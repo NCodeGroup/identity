@@ -20,15 +20,16 @@
          directly, so there is no separate pack step and all packages land in one folder for the publish job. -->
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts/packages</PackageOutputPath>
-    <PackageReadmeFile Condition="Exists('$(MSBuildProjectDirectory)\README.md')"
-      >README.md</PackageReadmeFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>oauth;oauth2;oidc;openid-connect;jwt;jose;jws;jwe;jwk;identity;authentication;security</PackageTags>
     <PackageReleaseNotes>See the changelog: https://github.com/NCodeGroup/identity/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <!-- Every package carries the family's logo as its icon: the {id} mark on its blue tile, from the brand kit (ADR-1492). -->
     <PackageIcon>ncode-identity-nuget-tile-blue.png</PackageIcon>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(IsPackable)' != 'false' And Exists('$(MSBuildProjectDirectory)\README.md')">
+  <!-- Every package carries its own README.md as the readme nuget.org shows; RequirePackingFollowsFolder fails a project
+       under src/ without one (ADR-1501). -->
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
@@ -133,7 +134,8 @@
     />
   </Target>
 
-  <!-- A project's top-level folder says whether it ships (ADR-1501): every project under src/ packs, and none outside it does. -->
+  <!-- A project's top-level folder says whether it ships (ADR-1501): every project under src/ packs, with its own
+       README.md as its package readme, and none outside it does. -->
   <Target Name="RequirePackingFollowsFolder" AfterTargets="ResolveReferences">
     <PropertyGroup>
       <_ProjectFolderFromRoot>$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').Replace('\', '/'))</_ProjectFolderFromRoot>
@@ -142,6 +144,10 @@
     <Error
       Condition="'$(_ProjectUnderSrc)' == 'true' And '$(IsPackable)' == 'false'"
       Text="$(MSBuildProjectName) is under src/, which holds only published packages, so it must pack: remove IsPackable=false, or put the project in the top-level folder of its role (ADR-1501)."
+    />
+    <Error
+      Condition="'$(_ProjectUnderSrc)' == 'true' And !Exists('$(MSBuildProjectDirectory)\README.md')"
+      Text="$(MSBuildProjectName) is under src/, so it ships, and every package carries its own README.md, which nuget.org shows as its readme: add README.md beside the project file (ADR-1501)."
     />
     <Error
       Condition="'$(_ProjectUnderSrc)' != 'true' And '$(IsPackable)' != 'false'"
