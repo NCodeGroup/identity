@@ -15,10 +15,10 @@ The NCode Group owns NCode.Identity. This table says who does what.
 | Contributor | Anyone | Opens issues, and a pull request a maintainer asked for on its issue, under [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) |
 | Automation | `ncode-review[bot]`, `ncode-review-approver[bot]`, Dependabot, GitHub Actions | Reviews every pull request and approves one whose review leaves no blocker or should-fix finding open, as `ncode-review-approver[bot]`, whose approval meets the ruleset's one required approval ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md), [project-template ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)); proposes dependency updates; runs CI and publishes the images, the chart and the prerelease packages; never merges a pull request, except the NCode Review pin bump that `code-review-auto-merge.yml` merges once its checks pass and it is approved |
 
-Only a maintainer has write access, and everyone with write access submits only work they have the right to submit
-under `Apache-2.0`. A contributor who keeps contributing reviewed, merged work can be invited to become a maintainer;
-the maintainers decide, and this file records the change. Path-scoped required reviewers (a `CODEOWNERS` file) wait
-until there is more than one maintainer.
+Only a maintainer has write access, and everyone with write access submits only work they have the right to submit under
+`Apache-2.0`. A contributor who keeps contributing reviewed, merged work can be invited to become a maintainer; the
+maintainers decide, and this file records the change. Path-scoped required reviewers (a `CODEOWNERS` file) wait until
+there is more than one maintainer.
 
 ## Continuity
 
