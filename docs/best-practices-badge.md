@@ -27,7 +27,8 @@ The silver criteria that need a document point to these:
 
 | Criteria | Where |
 | --- | --- |
-| `governance`, `roles_responsibilities` | [GOVERNANCE.md](../GOVERNANCE.md) |
+| `governance` | [GOVERNANCE.md](../GOVERNANCE.md) |
+| `roles_responsibilities` | [GOVERNANCE.md](../GOVERNANCE.md#roles), whose Who column names the maintainers |
 | `code_of_conduct` | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) |
 | `documentation_roadmap` | [ROADMAP.md](../ROADMAP.md) |
 | `documentation_architecture` | [architecture.md](architecture.md) |

@@ -23,8 +23,8 @@ $testCount = 0
 $projectCount = 0
 
 # Writes a project that sets the given lines and then imports the copied targets, which sit two folders above it.
-function New-GuardProject([string]$Folder, [string[]]$Lines, [string]$ProjectName) {
-    $directory = Join-Path $fixtureRoot $Folder 'Guard'
+function New-GuardProject([string]$Folder, [string[]]$Lines, [string]$ProjectName, [string]$ProjectFolder = 'Guard') {
+    $directory = Join-Path $fixtureRoot $Folder $ProjectFolder
     $null = [System.IO.Directory]::CreateDirectory($directory)
     if ($ProjectName -eq '') {
         $script:projectCount++
@@ -56,8 +56,8 @@ function Assert-Passes([string]$Name, [string]$Target, [string]$Folder, [string[
     Pass $Name
 }
 
-function Assert-Refuses([string]$Name, [string]$Target, [string]$Folder, [string[]]$Lines, [string]$Adr) {
-    $path = New-GuardProject $Folder $Lines ''
+function Assert-Refuses([string]$Name, [string]$Target, [string]$Folder, [string[]]$Lines, [string]$Adr, [string]$ProjectFolder = 'Guard') {
+    $path = New-GuardProject $Folder $Lines '' $ProjectFolder
     $run = Invoke-Guard $path $Target
     if ($run.ExitCode -eq 0 -or -not $run.Output.Contains($Adr, [StringComparison]::Ordinal)) {
         throw "Test '$Name' expected $Target to refuse with $Adr, got exit code $($run.ExitCode): $($run.Output)"
@@ -98,8 +98,12 @@ try {
 
     $notPackable = '<PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>'
     $target = 'RequirePackingFollowsFolder'
+    # Every src project of the cases below has a readme, apart from the one in its own folder that has none.
+    $null = [System.IO.Directory]::CreateDirectory((Join-Path $fixtureRoot 'src' 'Guard'))
+    [System.IO.File]::WriteAllText((Join-Path $fixtureRoot 'src' 'Guard' 'README.md'), "# Guard`n")
     Assert-Refuses 'a src project that does not pack is refused' $target 'src' @($notPackable) 'ADR-1501'
     Assert-Refuses 'a tests project that leaves packing unset is refused' $target 'tests' @() 'ADR-1501'
+    Assert-Refuses 'a src project without a README.md is refused' $target 'src' @() 'add README.md beside the project file (ADR-1501)' 'NoReadme'
     Assert-Passes 'a src project that leaves packing unset passes' $target 'src' @()
     Assert-Passes 'a tests project that does not pack passes' $target 'tests' @($notPackable)
 }

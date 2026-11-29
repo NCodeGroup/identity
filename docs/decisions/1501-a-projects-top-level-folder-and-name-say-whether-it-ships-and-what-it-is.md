@@ -19,11 +19,14 @@ reasoning that leaves ephemeral signing keys, a wildcard `AllowedHosts` and deve
 
 ## Decision
 
-**A project's top-level folder says whether it ships: `src/` holds only the published NuGet packages, every other role
-has a folder of its own, and the build fails a project whose folder and packing disagree. Its name says what it is.**
-`AGENTS.md` lists this as overriding the project template's instruction that production projects live under `src/`.
+**A project's top-level folder says whether it ships: `src/` holds only the published NuGet packages, each with its own
+readme, every other role has a folder of its own, and the build fails a project whose folder and packing disagree. Its
+name says what it is.** `AGENTS.md` lists this as overriding the project template's instruction that production projects
+live under `src/`.
 
-1. **`src/` holds only the published NuGet packages.** Every project there packs.
+1. **`src/` holds only the published NuGet packages.** Every project there packs, with its own `README.md` as the
+   package readme that nuget.org shows: what the package is for, which call registers it, the package it pairs with, and
+   links to the family's documentation, every link absolute because nuget.org shows the file outside the repository.
 2. **`hosts/` holds the deployables:** `NCode.Identity.OpenId.Host`, `NCode.Identity.OpenId.Host.Database`,
    `NCode.Identity.OpenId.Host.MigrationService`, `NCode.Identity.OpenId.LocalDev` and
    `NCode.Identity.ManagementConsole.Host`. `hosts/Directory.Build.props` turns packing off.
@@ -33,8 +36,9 @@ has a folder of its own, and the build fails a project whose folder and packing 
 5. **`tests/` and `benchmarks/` hold their projects and turn packing off in their own `Directory.Build.props`.** No
    project outside `src/` sets `IsPackable` itself. `charts/`, `brand/`, `build/` and `docs/` keep their roles.
 6. **The `RequirePackingFollowsFolder` target in `Directory.Build.targets` fails a project under `src/` that does not
-   pack and a project outside `src/` that does,** in every build: the IDE, `dod.ps1`, CI and the image builds. The
-   message names the folder rule.
+   pack or has no `README.md`, and a project outside `src/` that does pack,** in every build: the IDE, `dod.ps1`, CI and
+   the image builds. The message names the folder rule. `Directory.Build.targets` packs each package's `README.md` as
+   its readme.
 7. **Tools follow the folders.** `build/affected-tests.ps1` maps `src/`, `hosts/`, `analyzers/` and `tests/`, and
    `frontend/` to the end-to-end suites that serve its bundles; `build/doc-comment-citations.ps1` scans the same four;
    the production C# conventions apply to `src/`, `hosts/` and `analyzers/`; and `.dockerignore` admits `src/`,
@@ -69,6 +73,7 @@ has a folder of its own, and the build fails a project whose folder and packing 
 
 - A new deployable goes under `hosts/` and packs nothing without a flag; a new package goes under `src/` and packs
   without one.
+- A new package adds its `README.md` with it, or the build fails; nuget.org shows that file on the package's page.
 - A project in the wrong folder fails the build with a message that names the folder rule.
 - The image builds' context holds four project folders: `src/`, `hosts/`, `analyzers/` and `frontend/`.
 - Files under `frontend/` link to the repository with one `../` above the workspace.
@@ -77,6 +82,7 @@ has a folder of its own, and the build fails a project whose folder and packing 
 ## References
 
 - Issue [#759](https://github.com/NCodeGroup/identity/issues/759).
+- Issue [#849](https://github.com/NCodeGroup/identity/issues/849).
 - [ADR-1073](1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md),
   [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md),
   [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md),
