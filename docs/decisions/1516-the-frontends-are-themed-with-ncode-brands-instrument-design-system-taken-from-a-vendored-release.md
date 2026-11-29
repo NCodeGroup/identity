@@ -9,7 +9,7 @@
 NCode Brand publishes Instrument, its design system, as data that a Material UI theme is built from:
 `mui/instrument.json`, and `tokens/derive.mjs` with its `derive.d.mts` and `derive.vectors.json`. It leaves the theme's
 code to the application
-([`guidelines/12-applying.md`](https://github.com/NCodeGroup/brand/blob/v0.11.0/guidelines/12-applying.md)).
+([`guidelines/12-applying.md`](https://github.com/NCodeGroup/brand/blob/v0.13.0/guidelines/12-applying.md)).
 
 A theme built from Material UI's defaults passes a tenant's color through unchecked. A tenant that sets `#FACC15` gets
 yellow text on a white page at a contrast of 1.5 to 1, where WCAG 2.2 AA asks for 4.5 to 1. A frontend build and the
@@ -150,7 +150,7 @@ by SHA-256, and `createAppTheme` builds each surface's theme from them.**
   check of both locks and the weekly watch.
 - [`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md) — the typefaces' notices.
 - NCode Brand's
-  [`guidelines/12-applying.md`](https://github.com/NCodeGroup/brand/blob/v0.11.0/guidelines/12-applying.md) — applying
+  [`guidelines/12-applying.md`](https://github.com/NCodeGroup/brand/blob/v0.13.0/guidelines/12-applying.md) — applying
   Instrument.
 - Issue [#861](https://github.com/NCodeGroup/identity/issues/861)
 - Issue [#862](https://github.com/NCodeGroup/identity/issues/862)

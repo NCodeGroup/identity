@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-01
 - **Deciders:** NCode Group
-- **Refines:** [project-template ADR-0005](project-template/0005-the-default-branch-accepts-changes-only-through-pull-requests.md), [project-template ADR-0006](project-template/0006-a-person-merges-every-pull-request.md)
+- **Refines:** [project-template ADR-0005](project-template/0005-the-default-branch-accepts-changes-only-through-pull-requests.md), [project-template ADR-0006](project-template/0006-a-person-merges-every-pull-request.md), [project-template ADR-0022](project-template/0022-ncode-reviews-approval-gates-the-merge.md), [project-template ADR-0036](project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)
 - **Supersedes:** [project-template ADR-0013](project-template/0013-pull-requests-merge-with-a-merge-commit-or-by-rebasing.md)
 
 ## Context
@@ -26,9 +26,9 @@ The merge queue runs the full gate on the merged result
 agent opens it as a draft that its author reviews before it can merge.
 
 1. **The ruleset.** The repository ruleset `main` targets the default branch, is active and has no bypass actors. Its
-   rules are `deletion`, `non_fast_forward`, `required_linear_history`, `pull_request` (0 required approvals, stale
-   reviews dismissed on push, every review thread resolved), `required_status_checks` without the strict up-to-date
-   policy, `merge_queue` and `code_scanning` (CodeQL).
+   rules are `deletion`, `non_fast_forward`, `required_linear_history`, `pull_request` (one required approval, of the
+   last push, stale reviews dismissed on push, every review thread resolved), `required_status_checks` without the
+   strict up-to-date policy, `merge_queue` and `code_scanning` (CodeQL).
 2. **The merge queue.** It squash-merges, groups only all-green entries (`ALLGREEN`), builds and merges at most 5
    entries at a time and times out a check after 60 minutes. Its run on the merged result stands for a branch that is
    up to date with `main`.
@@ -51,12 +51,17 @@ agent opens it as a draft that its author reviews before it can merge.
    checks for it ([project-template ADR-0018](project-template/0018-agent-attribution-is-avoided-not-enforced.md)).
 7. **Drafts and approval.** An agent opens every pull request as a draft and never marks it ready or enables
    auto-merge. A draft cannot enter the merge queue, so the ruleset enforces the sequence. The author requests changes
-   by leaving an unresolved review thread, and approves by resolving every thread, clicking **Ready for review** and
-   enabling auto-merge (`gh pr merge <number> --auto --squash`).
+   by leaving an unresolved review thread, and lets it merge, once NCode Review's approval of the last push is in, by
+   resolving every thread, clicking **Ready for review** and enabling auto-merge
+   (`gh pr merge <number> --auto --squash`).
 8. **Threads are checked on entry only.** GitHub checks thread resolution when a pull request enters the merge queue
    and not again before the queue merges it, so a pull request already in the queue is removed from it before it is
    reviewed again or changed.
-9. **An approval requirement of one** is added when a second maintainer exists.
+9. **The required approval is NCode Review's.** The NCode Review Approver, an app that can write, submits it for a
+   review that leaves no blocker or should-fix finding open, from the key the `code-review` environment holds, which
+   only `main` can deploy to. A push dismisses it, so a `/review` comment after each push asks for the review again
+   ([project-template ADR-0022](project-template/0022-ncode-reviews-approval-gates-the-merge.md),
+   [project-template ADR-0036](project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)).
 
 ## Options considered
 
@@ -66,8 +71,8 @@ agent opens it as a draft that its author reviews before it can merge.
 - **Rebase merges.** Rejected: each unverified `Plan step` checkpoint, which only its own step's check verified, would
   land on `main`.
 - **Requiring every status, including Codecov and `copilot-setup-steps`.** Rejected: see decision 3.
-- **Opening a pull request ready with auto-merge on.** Rejected: the author's review is the approval, and an agent must
-  not give it.
+- **Opening a pull request ready with auto-merge on.** Rejected: the author's review decides that it merges, and an
+  agent must not decide it.
 - **A label-triggered workflow that submits review states.** Rejected: unresolved threads and the draft state already
   carry the author's decision without extra automation.
 - **Squash through the merge queue (chosen).** A linear `main` with one commit per pull request, each the merged result
@@ -81,6 +86,8 @@ agent opens it as a draft that its author reviews before it can merge.
 - A merge to `main` waits for the required checks, and `git log` on `main` reads as one conventional commit per pull
   request; the step commits remain on the merged pull request.
 - A trailer that a tool adds to a branch commit can reach `main` through the squash commit.
+- A pull request whose last push NCode Review hasn't approved can't enter the merge queue: a push after its approval
+  needs a `/review` comment, and a review that leaves a blocker or should-fix finding open approves nothing.
 
 ## References
 
@@ -92,8 +99,10 @@ agent opens it as a draft that its author reviews before it can merge.
   greenfield pre-release posture.
 - [project-template ADR-0005](project-template/0005-the-default-branch-accepts-changes-only-through-pull-requests.md),
   [project-template ADR-0006](project-template/0006-a-person-merges-every-pull-request.md),
-  [project-template ADR-0013](project-template/0013-pull-requests-merge-with-a-merge-commit-or-by-rebasing.md) and
-  [project-template ADR-0018](project-template/0018-agent-attribution-is-avoided-not-enforced.md).
+  [project-template ADR-0013](project-template/0013-pull-requests-merge-with-a-merge-commit-or-by-rebasing.md),
+  [project-template ADR-0018](project-template/0018-agent-attribution-is-avoided-not-enforced.md),
+  [project-template ADR-0022](project-template/0022-ncode-reviews-approval-gates-the-merge.md) and
+  [project-template ADR-0036](project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md).
 - [project-template ADR-0001](project-template/0001-conventions-and-lessons-live-in-the-repository.md) — why the
   workflow is recorded in the repository.
 - [`GOVERNANCE.md`](../../GOVERNANCE.md) — change control and the required checks.

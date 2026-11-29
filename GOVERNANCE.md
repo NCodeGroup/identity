@@ -8,6 +8,9 @@ any one host feature.
 ## Ownership
 
 - **Maintainers:** the **NCode Group**. Maintainers review and merge pull requests and cut releases.
+- **Contributors:** anyone opens issues, and a pull request a maintainer asked for on its issue, under
+  [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Everyone with write access submits
+  only work they have the right to submit under `Apache-2.0`.
 - Ownership is a team fact. Path-scoped required reviewers (a `CODEOWNERS` file) are a future improvement, not needed
   while the maintainer set is small.
 
@@ -16,7 +19,8 @@ any one host feature.
 The repository, its issues, decision records, build, release automation and documentation all live in the `NCodeGroup`
 GitHub organization, so anyone given access to it can carry the project on with no knowledge held elsewhere. Prerelease
 packages reach nuget.org through trusted publishing, which keeps no stored API key to hand over, and the images and the
-chart reach GHCR through the repository's own workflows.
+chart reach GHCR through the repository's own workflows. The organization's owners can administer every repository it
+holds, so they can step in when the repository's maintainers can't.
 
 Access continuity, the OpenSSF Best Practices criterion `access_continuity`, needs at least two people who can
 administer the GitHub organization and the nuget.org packages under the `NCode` prefix; the same second owner gives the
@@ -79,9 +83,11 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
   `Build host image` and `End-to-end` status checks, resolved review threads, and linear history; it forbids
   force pushes and deletion, and nobody bypasses it. A pull request runs the fast gate: its `Definition of Done` check
   runs only the tests its change reaches. A merge goes through the **merge queue**, which runs the full gate on the
-  merged result and squash-merges it, so a branch need not be up to date with `main`. An approval requirement is added
-  when a second maintainer exists
-  ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md);
+  merged result and squash-merges it, so a branch need not be up to date with `main`. It requires one approval, of the
+  last push, which the NCode Review Approver submits for a review that leaves no blocker or should-fix finding open; a
+  push dismisses it
+  ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md),
+  [project-template ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md);
   [ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md) for the gate
   tiers and the merge queue).
 - The [scripted Definition of Done](build/dod.ps1) must pass — it is the single entrypoint that CI and developers run,

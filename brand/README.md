@@ -179,4 +179,4 @@ file of the release, add its entry with an empty `sha256` and run `--update`.
 The names NCode, NCode Group and NCode Identity and the marks are trademarks of NCode Group. The marks' artwork, every
 file here from the release's `logo/identity/`, is copyright NCode Group, all rights reserved: the repository's Apache
 License 2.0 does not cover them. NCodeGroup/brand's
-[TRADEMARKS.md](https://github.com/NCodeGroup/brand/blob/v0.11.0/TRADEMARKS.md) says how they may be used.
+[TRADEMARKS.md](https://github.com/NCodeGroup/brand/blob/v0.13.0/TRADEMARKS.md) says how they may be used.

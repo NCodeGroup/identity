@@ -34,28 +34,29 @@ Until the first stable release, the [Unreleased] section describes the product a
   `AddLocalAccountStore`) ([#931](https://github.com/NCodeGroup/identity/issues/931),
   [ADR-1535](docs/decisions/1535-a-tenant-signs-users-in-through-named-connections-and-a-local-account-belongs-to-one.md)).
 
-- **Every frontend is themed with NCode Brand's Instrument design system (`frontend`).**
-  `@ncodegroup/identity-brand` (`frontend/packages/brand`) vendors NCode Brand's `mui/instrument.json`, its brace data
-  (`brace/brace.json`), its tenant color derivation (`tokens/derive.mjs`, with its types and test vectors) and its two
-  typefaces, Instrument Sans and Martian Mono, with their SIL Open Font License texts, from the release `brand/` takes,
-  pinned by SHA-256 in `frontend/packages/brand/brand.lock.json` and held by `pnpm run check:brand`, the frontend job
-  and the `brand kit` stage of `./build/dod.ps1`, and every bundle loads them as a `brand` chunk of their own. Every app
-  loads the typefaces from its own `assets/`, which its host serves under the page's `font-src 'self'`, sets code in
-  Martian Mono through `typography.code`, and ships each typeface's license beside the fonts (`emitFontLicenses()` in
-  `@ncodegroup/identity-vite-config`). `createAppTheme` in `@ncodegroup/identity-ui` builds the Material UI theme from
-  the Instrument data: every color role of both themes under `palette.instrument`, each typography variant in its
-  Instrument type role with the code style as `typography.code` and its family as `typography.fontFamilyMono`, a 6-pixel
-  radius, the 8-pixel spacing unit, four depths, Instrument's durations, easings and breakpoints, keys that stand on a
-  lip and travel down when pressed, without a ripple, and sink unlit when disabled, wells cut into the surface with
-  their field's label above them, cards as plates, dialogs that are sheets on a phone, tooltips as small screens,
-  engraved table heads, alerts with a signal bar, a title in their role's color and hazard tape on a caution, and a
-  focus ring of the `focus` color, 2 pixels wide and 2 pixels off the control. A branding without a color mode follows
-  the reader's system setting, a reader who asks for reduced motion sees no animation or transition, and Storybook's
-  toolbar shows every story in both modes and in a tenant's colors. The sign-in, consent and authorization error cards
-  stand between two braces in the tenant's scope color (`TenantCard`). A non-production tenant's banner is a hazard
-  band, its text on the hazard color between two runs of tape (`HazardBand`). The weekly `brand-watch` workflow keeps
-  one `brand-update` issue open while NCodeGroup/brand has a release at least three days old that the locks do not pin
-  ([#861](https://github.com/NCodeGroup/identity/issues/861), [#862](https://github.com/NCodeGroup/identity/issues/862),
+- **Every frontend is themed with NCode Brand's Instrument design system (`frontend`).** `@ncodegroup/identity-brand`
+  (`frontend/packages/brand`) vendors NCode Brand's `mui/instrument.json`, its brace data (`brace/brace.json`), its
+  tenant color derivation (`tokens/derive.mjs`, with its types and test vectors) and its two typefaces, Instrument Sans,
+  roman and italic, and Martian Mono, with their SIL Open Font License texts, from NCode Brand 0.13.0, the release
+  `brand/` takes, pinned by SHA-256 in `frontend/packages/brand/brand.lock.json` and held by `pnpm run check:brand`, the
+  frontend job and the `brand kit` stage of `./build/dod.ps1`, and every bundle loads them as a `brand` chunk of their
+  own. Every app loads the typefaces from its own `assets/`, which its host serves under the page's `font-src 'self'`,
+  sets code in Martian Mono through `typography.code`, and ships each typeface's license beside the fonts
+  (`emitFontLicenses()` in `@ncodegroup/identity-vite-config`). `createAppTheme` in `@ncodegroup/identity-ui` builds the
+  Material UI theme from the Instrument data: every color role of both themes under `palette.instrument`, each
+  typography variant in its Instrument type role with the code style as `typography.code` and its family as
+  `typography.fontFamilyMono`, a 6-pixel radius, the 8-pixel spacing unit, four depths, Instrument's durations, easings
+  and breakpoints, keys that stand on a lip and travel down when pressed, without a ripple, and sink unlit when
+  disabled, wells cut into the surface with their field's label above them, cards as plates, dialogs that are sheets on
+  a phone, tooltips as small screens, engraved table heads, alerts with a signal bar, a title in their role's color and
+  hazard tape on a caution, and a focus ring of the `focus` color, 2 pixels wide and 2 pixels off the control. A
+  branding without a color mode follows the reader's system setting, a reader who asks for reduced motion sees no
+  animation or transition, and Storybook's toolbar shows every story in both modes and in a tenant's colors. The
+  sign-in, consent and authorization error cards stand between two braces in the tenant's scope color (`TenantCard`). A
+  non-production tenant's banner is a hazard band, its text on the hazard color between two runs of tape (`HazardBand`).
+  The weekly `brand-watch` workflow keeps one `brand-update` issue open while NCodeGroup/brand has a release at least
+  three days old that the locks do not pin ([#861](https://github.com/NCodeGroup/identity/issues/861),
+  [#862](https://github.com/NCodeGroup/identity/issues/862), [#939](https://github.com/NCodeGroup/identity/issues/939),
   [ADR-1516](docs/decisions/1516-the-frontends-are-themed-with-ncode-brands-instrument-design-system-taken-from-a-vendored-release.md)).
 
 - **A setup wizard at `/setup` creates an instance's first administrator.** Setup runs once per platform, on the
@@ -264,8 +265,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.113.1.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.113.1. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.145.1.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.145.1. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps `## [Unreleased]` a catalog under `### Added` and `### Security`,
   `/review-plan-diff` checks that a plan's texts describe the product as it is, and no change keeps compatibility, so a
@@ -300,13 +301,22 @@ Until the first stable release, the [Unreleased] section describes the product a
   level asks for, of which `ROADMAP.md` gives the family's direction for the next twelve months, `docs/architecture.md`
   its components and design rules, and `docs/assurance-case.md` its security requirements, threat model, the secure
   design principles it applies and the weaknesses it counters; and a `Copyright` without the build year, so a rebuild in
-  a later year produces the same assemblies and packages. The workflow commands that post to GitHub run through `gh api`
-  REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session; `/ship-plan` and
-  `/run-issues` delete agent attribution lines from the pull request title and description they write, and nothing
-  checks commits or pull requests for attribution (project-template ADR-0018). The template's `file_header_template` is
-  the two-line SPDX header [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md)
-  enforces, and `build/dod.ps1` and `.vscode/settings.json` are this repository's own: the `project_owned_files` answer
-  names them, so template updates leave them alone ([#516](https://github.com/NCodeGroup/identity/issues/516),
+  a later year produces the same assemblies and packages. They also include the CodeQL workflow,
+  `.github/workflows/codeql.yml`, which analyzes the GitHub Actions workflows, the C# and the TypeScript of every pull
+  request, a fork's too, of each merge queue entry, of each push to `main` and weekly, so a fork's pull request can meet
+  the ruleset's code-scanning rule (project-template ADR-0044); the `Check .NET support` step of CI,
+  `build/Test-DotnetSupport.ps1`, which fails an SDK or a target framework that isn't an LTS release Microsoft supports
+  (project-template ADR-0155); `/decompose-issue`, which splits an epic into stories filed as its sub-issues; and the
+  `curated` contribution policy that the `contributions` answer records, under which issues and discussion are welcome
+  and code is by invitation, as `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies
+  to people outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to
+  GitHub run through `gh api` REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud
+  session; `/ship-plan` and `/run-issues` delete agent attribution lines from the pull request title and description
+  they write, and nothing checks commits or pull requests for attribution (project-template ADR-0018). The template's
+  `file_header_template` is the two-line SPDX header
+  [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
+  `build/dod.ps1` and `.vscode/settings.json` are this repository's own: the `project_owned_files` answer names them, so
+  template updates leave them alone ([#516](https://github.com/NCodeGroup/identity/issues/516),
   [#536](https://github.com/NCodeGroup/identity/issues/536), [#542](https://github.com/NCodeGroup/identity/issues/542),
   [#855](https://github.com/NCodeGroup/identity/issues/855), [#899](https://github.com/NCodeGroup/identity/issues/899),
   [#900](https://github.com/NCodeGroup/identity/issues/900)).
@@ -7058,13 +7068,18 @@ Until the first stable release, the [Unreleased] section describes the product a
   such lines from the pull request title and description they write, which the squash merge makes the commit on
   `main`. Nothing checks commits, pushes or pull requests for attribution, so one a tool adds anyway blocks nothing
   ([project-template ADR-0018](docs/decisions/project-template/0018-agent-attribution-is-avoided-not-enforced.md)).
-- **NCode Review approves a pull request whose review leaves no blocker or should-fix finding open.**
-  `.github/workflows/code-review.yml` passes `approve: true`, which OpenSSF Scorecard's Code-Review check counts, and
-  the NCode Review Approver's key, with which NCode Review v1.5.0 and later submit the approval as an app that can
-  write, so it can meet a required approval; a push dismisses the approval
-  ([#898](https://github.com/NCodeGroup/identity/issues/898),
+- **NCode Review's approval of the last push is the approval a merge needs.** `.github/workflows/code-review.yml` pins
+  NCode Review v1.7.0 and passes `approve: true`, which OpenSSF Scorecard's Code-Review check counts, and the NCode
+  Review Approver's key, which the `code-review` environment holds, so a review that leaves no blocker or should-fix
+  finding open is approved by an app that can write, and that approval meets the `main` ruleset's one required approval,
+  of the last push; a push dismisses it. NCode Review also reviews a Dependabot pull request after each push Dependabot
+  makes, and a fork's pull request once it is ready, which it never approves
+  ([#898](https://github.com/NCodeGroup/identity/issues/898), [#952](https://github.com/NCodeGroup/identity/issues/952),
+  [ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md),
   [project-template ADR-0022](docs/decisions/project-template/0022-ncode-reviews-approval-gates-the-merge.md),
-  [project-template ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)).
+  [project-template ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md),
+  [project-template ADR-0041](docs/decisions/project-template/0041-ncode-review-reviews-and-approves-dependabots-pull-requests.md),
+  [project-template ADR-0043](docs/decisions/project-template/0043-ncode-review-reviews-a-forks-ready-pull-request-and-never-approves-it.md)).
 - **A master key is bounded in time and destroyed once nothing names it.** An owner's master key rotates every year, the
   values a tenant's key protected, and a platform value that a registered protected-value source reports, are rewrapped
   under the new version without their payloads being touched, a retired key is destroyed only after its grace and when

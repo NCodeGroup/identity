@@ -1,29 +1,29 @@
 {
-  "version": "0.11.0",
+  "version": "0.13.0",
   "files": {
     "vendor/mui/instrument.json": {
       "source": "mui/instrument.json",
-      "sha256": "1011762908c9a24ee96b0811c03ec04dd94a5ad82f343d7297cbed134862cab6"
+      "sha256": "129f03c1689b786fb786dcc34d0c0dfce5ac083ccc92e7107ede0356af1e95d1"
     },
     "vendor/tokens/derive.mjs": {
       "source": "tokens/derive.mjs",
-      "sha256": "b7823862ac28a134ff9e1a29c73f62d188502e8fe98b6142bd7ef12a3782566f"
+      "sha256": "a91a0c2c92b097dba143e06fe2ceeca1fdb999a4698de9d80c8d24df7d70b045"
     },
     "vendor/tokens/derive.d.mts": {
       "source": "tokens/derive.d.mts",
-      "sha256": "da5ceb804a40e1a82730d947fac6586b54191b2982bca113e4a453ecfc595d16"
+      "sha256": "07103f530809703870efef11e1fad90b034d7c7777de9b0cfc79b04add500875"
     },
     "vendor/tokens/derive.vectors.json": {
       "source": "tokens/derive.vectors.json",
-      "sha256": "14e4b3476d3cc18bea7c32dc5f25cb475fb919899e35d0903e962044c0858629"
+      "sha256": "3df4a4c9adefcae4e82e84e7a97f32a28477e31670a81cddf391829e47b80f02"
     },
     "vendor/brace/brace.json": {
       "source": "brace/brace.json",
-      "sha256": "83d94222176e19e8a812202c8879db38b2d9f9184b222c4579f9eed66890b39c"
+      "sha256": "8b105cf659a4884d841eefa7f727627bac3e795bf43b39f838b3be4b182b347b"
     },
     "vendor/css/fonts.css": {
       "source": "css/fonts.css",
-      "sha256": "edff8a23be2b246f2e88df4779be842713d7b67e0df64847d292290d9afa90d3"
+      "sha256": "2529253cea1d5611fc70ed6ab29716da8ef8add917dbba1804bada2499a634c6"
     },
     "vendor/fonts/instrument-sans-latin-wdth-normal.woff2": {
       "source": "fonts/instrument-sans-latin-wdth-normal.woff2",
@@ -32,6 +32,14 @@
     "vendor/fonts/instrument-sans-latin-ext-wdth-normal.woff2": {
       "source": "fonts/instrument-sans-latin-ext-wdth-normal.woff2",
       "sha256": "f21fc6486d81d72d2f8c389ac41befccf199b9c02367ea8377368321cad3e779"
+    },
+    "vendor/fonts/instrument-sans-latin-wdth-italic.woff2": {
+      "source": "fonts/instrument-sans-latin-wdth-italic.woff2",
+      "sha256": "9519d501bfa0407e45c68bae27e014c85754413ea7b68ccd883471bc83c05d0f"
+    },
+    "vendor/fonts/instrument-sans-latin-ext-wdth-italic.woff2": {
+      "source": "fonts/instrument-sans-latin-ext-wdth-italic.woff2",
+      "sha256": "d8165a8b1a46021ad3296447cf8ca4e14df5e4f027c91748b06186eeed9ca5dd"
     },
     "vendor/fonts/martian-mono-latin-wdth-normal.woff2": {
       "source": "fonts/martian-mono-latin-wdth-normal.woff2",

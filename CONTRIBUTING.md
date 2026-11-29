@@ -1,9 +1,16 @@
 # Contributing to NCode.Identity
 
-Thanks for helping improve NCode.Identity. These are security-relevant libraries built for publication, so they hold to
-an explicit, enforced quality bar. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md);
-[GOVERNANCE.md](GOVERNANCE.md) says who decides what, and [ROADMAP.md](ROADMAP.md) where the family is going. Issues
-labeled `good first issue` are small, self-contained tasks for a first contribution.
+This repository's contribution policy is `curated`: issues and discussion are welcome, and code is by invitation while
+the design settles: we don't assign issues, and a pull request from outside the maintainers is merged only when a
+maintainer asked for it. Thanks for helping improve NCode.Identity. These are security-relevant libraries built for
+publication, so they hold to an explicit, enforced quality bar. Everyone taking part follows the
+[Code of Conduct](CODE_OF_CONDUCT.md); [GOVERNANCE.md](GOVERNANCE.md) says who decides what, and
+[ROADMAP.md](ROADMAP.md) where the family is going. When the maintainers decline an issue, close a pull request or
+answer a request to be assigned an issue, they post the reply [docs/replies.md](docs/replies.md) holds for it. NCode
+Review reviews a pull request from a fork once it is marked ready and never approves it, so a maintainer approves it.
+This file, [SECURITY.md](SECURITY.md), the Code of Conduct and [GOVERNANCE.md](GOVERNANCE.md) take precedence over the
+defaults in the `.github` repository of the organization that owns this one, which cover the organization's repositories
+that have none of their own.
 
 ## Prerequisites
 

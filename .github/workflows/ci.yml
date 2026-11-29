@@ -79,6 +79,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
 
+      # The SDK and every target framework are LTS releases Microsoft supports (project-template ADR-0155).
+      - name: Check .NET support
+        shell: pwsh
+        run: ./build/Test-DotnetSupport.ps1
+
       # The gate's brand kit stage runs brand/vendor-brand.mjs on the Node major pinned once, in frontend/.node-version
       # (ADR-1152, ADR-1492).
       - name: Setup Node
