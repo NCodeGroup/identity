@@ -34,7 +34,7 @@ name: Code review
 # `github.event.pull_request.head.repo.full_name == github.repository &&` back in place of the review job's fork line,
 # and add `&& github.event.pull_request.head.repo.full_name == github.repository` to the end of the outcomes job's if:.
 # docs/decisions/project-template/0043-ncode-review-reviews-a-forks-ready-pull-request-and-never-approves-it.md says
-# why, with NCodeGroup/code-review's ADR-1013.
+# why.
 # v1.7.0 was released on 2026-11-27, under the three days ADR-0009 waits: it is pinned by that record's commented
 # exception, because review-forks needs it, and this sentence goes once 2026-11-30 has passed (NCodeGroup/identity#960).
 #
