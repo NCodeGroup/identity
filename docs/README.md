@@ -24,6 +24,11 @@ the design keeps, and why the design meets its security requirements.
 criterion that needs a document, and [`best-practices-criteria.md`](./best-practices-criteria.md), which the project
 template owns, maps every criterion of the three levels to its answer and evidence.
 
+## Replies
+
+[`replies.md`](./replies.md) holds the standard replies to people outside the project, for declining an issue, closing a
+pull request and answering a claim, which the maintainers post word for word.
+
 ## Audit records
 
 [`audit-records.md`](./audit-records.md) documents the audit record: its JSON fields, the vocabularies of its values, the

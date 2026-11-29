@@ -23,6 +23,9 @@ through public contracts.
 > than compatibility shims ([ADR-1025](docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)). Do not use this
 > in production, and do not depend on anything here staying put.
 
+Issues and discussion are welcome, and code is by invitation while the design settles, as
+[CONTRIBUTING.md](CONTRIBUTING.md) says.
+
 ## Status
 
 | Aspect         | Where it stands                                                                                  |
@@ -189,6 +192,7 @@ and shipped versions are serviced from `release/vX.Y` lines beside it
 | [`CONTRIBUTING.md`](CONTRIBUTING.md)                           | Build, conventions, and the change workflow                                                                                              |
 | [`GOVERNANCE.md`](GOVERNANCE.md)                               | Ownership, versioning, releases, and publishing                                                                                          |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)                     | How everyone taking part treats each other, and where to report a problem                                                                |
+| [`docs/replies.md`](docs/replies.md)                           | The replies the maintainers post to people outside the project                                                                           |
 | [`ROADMAP.md`](ROADMAP.md)                                     | Where the family is going over the next year                                                                                             |
 | [`SECURITY.md`](SECURITY.md)                                   | How to report a vulnerability                                                                                                            |
 | [`brand/`](brand/README.md)                                    | The logo kit, vendored from an NCodeGroup/brand release: the `{id}` mark as SVG masters and as the PNG and ICO files each platform takes |
