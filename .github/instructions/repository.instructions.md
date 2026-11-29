@@ -179,7 +179,7 @@ pull request against `main` as a **draft** if none exists (a push to an open pul
 plan, `/ship-plan` does both, as the [Landing](../../AGENTS.md#landing) section of `AGENTS.md` says: its `draft: yes`
 opens the pull request as a draft, and its `gate` runs gate 4 below before each push. Without a plan, push the branch
 and run `gh pr create --draft`. The agent stops there: it never marks the pull request ready for review and never
-enables auto-merge, because the user self-reviews the draft and that step is the approval
+enables auto-merge, because the user self-reviews the draft and that step decides that it merges
 ([ADR-1261](../../docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)). Run these gates
 **before** pushing:
 
@@ -222,9 +222,12 @@ enables auto-merge, because the user self-reviews the draft and that step is the
       resolved files have (`.template/Test-AdrIndex.ps1` for `docs/decisions/README.md`), and push without
       `./build/dod.ps1`. A merge that conflicts in any other file runs the gate.
 
-The user then reviews the draft: a comment left as an unresolved thread requests changes, and resolving every thread,
-clicking **Ready for review** and enabling auto-merge (`gh pr merge <number> --auto --squash`) approves it. Once
-approved, the pull request merges through the merge queue, which runs the full gate on its merged result; to change a
+The user then reviews the draft: a comment left as an unresolved thread requests changes. The ruleset requires one
+approval, of the last push, which the NCode Review Approver submits for a review that leaves no blocker or should-fix
+finding open; a push dismisses it, so a `/review` comment follows each push. Once that approval is in, resolving every
+thread, clicking **Ready for review** and enabling auto-merge (`gh pr merge <number> --auto --squash`) lets it merge
+([project-template ADR-0036](../../docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)).
+The pull request then merges through the merge queue, which runs the full gate on its merged result; to change a
 pull request that is already in the queue, remove it from the queue first. An
 item is done only when the merge queue merges the pull request and every GitHub Actions run for the resulting `main`
 commit succeeds. Remediate any failure in the same change, and name every issue it completes with `Closes #<number>`
