@@ -25,7 +25,7 @@ public sealed class BuiltBundleTypefaces<TIndex>(
 {
     private const string StylesheetLinkPattern = "<link rel=\"stylesheet\"[^>]*>";
     private const string FontUrlPattern = "url\\((?<quote>[\"']?)(?<url>[^\"')]+)\\k<quote>\\)";
-    private const int FontCount = 4;
+    private const int FontCount = 6;
 
     private BuiltBundleLayout Layout { get; } = layout;
 
@@ -33,7 +33,7 @@ public sealed class BuiltBundleTypefaces<TIndex>(
 
     /// <summary>
     /// Asserts that every stylesheet link of the bundle's <c>index.html</c> carries the nonce placeholder, and that the
-    /// host serves each of the four fonts that the stylesheets load from the bundle's assets as <c>font/woff2</c>.
+    /// host serves each of the six fonts that the stylesheets load from the bundle's assets as <c>font/woff2</c>.
     /// </summary>
     public void AssertNoncesEveryStylesheetAndServesEveryTypeface()
     {
