@@ -5,14 +5,20 @@ repository is owned, changed, versioned, and released. Governance is enforced in
 scripted Definition of Done, tag-driven releases, and — once shipped — protected branches) so it does not depend on
 any one host feature.
 
-## Ownership
+## Roles
 
-- **Maintainers:** the **NCode Group**. Maintainers review and merge pull requests and cut releases.
-- **Contributors:** anyone opens issues, and a pull request a maintainer asked for on its issue, under
-  [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Everyone with write access submits
-  only work they have the right to submit under `Apache-2.0`.
-- Ownership is a team fact. Path-scoped required reviewers (a `CODEOWNERS` file) are a future improvement, not needed
-  while the maintainer set is small.
+The NCode Group owns NCode.Identity. This table says who does what.
+
+| Role | Who | Responsibilities |
+| --- | --- | --- |
+| Maintainer | @polewskm | Sets direction, triages issues, reviews and merges pull requests, cuts releases, answers vulnerability reports, owns the repository's settings |
+| Contributor | Anyone | Opens issues, and a pull request a maintainer asked for on its issue, under [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) |
+| Automation | `ncode-review[bot]`, `ncode-review-approver[bot]`, Dependabot, GitHub Actions | Reviews every pull request and approves one whose review leaves no blocker or should-fix finding open, as `ncode-review-approver[bot]`, whose approval meets the ruleset's one required approval ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md), [project-template ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)); proposes dependency updates; runs CI and publishes the images, the chart and the prerelease packages; never merges a pull request, except the NCode Review pin bump that `code-review-auto-merge.yml` merges once its checks pass and it is approved |
+
+Only a maintainer has write access, and everyone with write access submits only work they have the right to submit
+under `Apache-2.0`. A contributor who keeps contributing reviewed, merged work can be invited to become a maintainer;
+the maintainers decide, and this file records the change. Path-scoped required reviewers (a `CODEOWNERS` file) wait
+until there is more than one maintainer.
 
 ## Continuity
 
@@ -21,6 +27,8 @@ GitHub organization, so anyone given access to it can carry the project on with 
 packages reach nuget.org through trusted publishing, which keeps no stored API key to hand over, and the images and the
 chart reach GHCR through the repository's own workflows. The organization's owners can administer every repository it
 holds, so they can step in when the repository's maintainers can't.
+
+Owners today: @polewskm, the organization's one owner.
 
 Access continuity, the OpenSSF Best Practices criterion `access_continuity`, needs at least two people who can
 administer the GitHub organization and the nuget.org packages under the `NCode` prefix; the same second owner gives the
