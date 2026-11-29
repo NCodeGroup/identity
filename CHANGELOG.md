@@ -282,13 +282,13 @@ Until the first stable release, the [Unreleased] section describes the product a
   tool started it; `/run-issues`, which does the same for the pull requests it opens and turns a finding the issue
   doesn't ask for into a follow-up; project-template ADR-0014, under which every such discussion is remediated and
   replied to before the pull request merges, with the person who merges resolving each thread; the weekly
-  `template-update` workflow, which keeps an issue open while a newer template version is out; the template's `Tag and
-  publish release` workflow, `.github/workflows/tag-release.yml`, which runs `.template/Publish-Release.ps1` on each
-  push to `main` and publishes nothing, because the Landing section says `release: none`; `/ship-plan`'s choice to act
-  on a plan's follow-ups next, which files them as issues and has `/finish-plan` end with a `/plan-issue` command for
-  each; Claude Code settings that allow every Bash and PowerShell command and deny reading `.env` files and `secrets/`,
-  with a `SessionStart` hook, `.claude/hooks/session-start.sh`, that runs each `.claude/hooks/ensure-*.sh` in a Claude
-  Code cloud session, among them `ensure-pwsh.sh`, which installs `pwsh` where it is missing;
+  `template-update` workflow, which keeps an issue open while a newer template version is out; the template's
+  `Tag and publish release` workflow, `.github/workflows/tag-release.yml`, which runs `.template/Publish-Release.ps1` on
+  each push to `main` and publishes nothing, because the Landing section says `release: none`; `/ship-plan`'s choice to
+  act on a plan's follow-ups next, which files them as issues and has `/finish-plan` end with a `/plan-issue` command
+  for each; Claude Code settings that allow every Bash and PowerShell command and deny reading `.env` files and
+  `secrets/`, with a `SessionStart` hook, `.claude/hooks/session-start.sh`, that runs each `.claude/hooks/ensure-*.sh`
+  in a Claude Code cloud session, among them `ensure-pwsh.sh`, which installs `pwsh` where it is missing;
   `code-review-auto-merge.yml` for NCode Review pin bumps, which turns on auto-merge with the first merge method `main`
   allows; the template's C# test conventions in `.github/instructions/csharp-tests.instructions.md`; and the template's
   general decision records in `docs/decisions/project-template/`, the source of truth for the rules they cover. They
