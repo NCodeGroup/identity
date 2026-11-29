@@ -180,10 +180,12 @@ holds.
   ([ADR-1018](decisions/1018-tenant-selection-is-shared-and-tenant-bound-rows-are-scoped-at-the-persistence-layer.md))
   and `NCID0005` a `Guid` on a public contract
   ([ADR-1517](decisions/1517-internal-surrogate-keys-are-uuidv7-minted-in-process-behind-one-seam-and-never-reach-a-caller.md)).
-- **Static analysis:** with CodeQL's default setup configured and analyzing at least one language, the repository
-  ruleset blocks a pull request that adds a CodeQL alert at warning level or above, or a security alert of any severity
+- **Static analysis:** with `.github/workflows/codeql.yml`, which runs CodeQL on every pull request, a fork's too, the
+  repository ruleset blocks a pull request that adds a CodeQL alert at warning level or above, or a security alert of
+  any severity
   ([project-template ADR-0005](decisions/project-template/0005-the-default-branch-accepts-changes-only-through-pull-requests.md),
-  [project-template ADR-0030](decisions/project-template/0030-the-code-scanning-rule-is-added-only-where-codeql-analyzes-a-language.md)).
+  [project-template ADR-0030](decisions/project-template/0030-the-code-scanning-rule-is-added-only-where-codeql-analyzes-a-language.md),
+  [project-template ADR-0044](decisions/project-template/0044-a-fork-pull-request-merges-without-a-bypass.md)).
 - **Review:** every change reaches the default branch through a pull request with passing CI and every conversation
   resolved, and the ruleset refuses force pushes and deletion
   ([project-template ADR-0005](decisions/project-template/0005-the-default-branch-accepts-changes-only-through-pull-requests.md),
