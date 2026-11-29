@@ -15,6 +15,13 @@ In short:
 
 It holds until the first stable release.
 
+## Outside Contributions
+
+For an agent working for someone without write access to this repository. First read the contribution policy at the
+top of [CONTRIBUTING.md](CONTRIBUTING.md); it is `curated`. Code is by invitation: open no pull request unless a
+maintainer asked for it on its issue, and post no comment that only claims an issue. A person may file an issue in
+their own words.
+
 ## Project Template
 
 - @.github/instructions/project-template.instructions.md — the plan-then-execute workflow and base conventions, from the project template. Template updates replace it; never edit it. Where this file or a file it lists says otherwise, the project's instruction wins.
