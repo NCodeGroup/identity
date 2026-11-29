@@ -11,8 +11,7 @@ maintainers say whether it fits.
 ## Next Twelve Months
 
 - **First stable release.** Retire the pre-release posture ([#535](https://github.com/NCodeGroup/identity/issues/535)),
-  publish signed packages from a release tag ([#184](https://github.com/NCodeGroup/identity/issues/184)), and give every
-  published package a readme ([#849](https://github.com/NCodeGroup/identity/issues/849)).
+  and publish signed packages from a release tag ([#184](https://github.com/NCodeGroup/identity/issues/184)).
 - **Certification.** OpenID Foundation conformance for the OpenID Connect and FAPI profiles
   ([#124](https://github.com/NCodeGroup/identity/issues/124),
   [#761](https://github.com/NCodeGroup/identity/issues/761)), on an ephemeral test environment
