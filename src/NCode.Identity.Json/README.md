@@ -6,7 +6,7 @@ strict base64url decoder `StrictBase64Url`, and the schema-versioned serializer 
 
 A value a remote party sends, such as a `NumericDate` or a whole number, is read strictly through one set of readers
 ([ADR-1123](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)),
-and a stored payload names its schema version so a record written with members it no longer has fails closed
+and a stored payload names its schema version, so a stored record that lacks a member its version wrote fails closed
 ([ADR-1395](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1395-grant-payloads-have-one-versioned-serializer-and-a-stored-record-missing-written-members-fails-closed.md)).
 
 ## Registration
