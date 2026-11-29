@@ -21,13 +21,12 @@ reasoning that leaves ephemeral signing keys, a wildcard `AllowedHosts` and deve
 
 **A project's top-level folder says whether it ships: `src/` holds only the published NuGet packages, each with its own
 readme, every other role has a folder of its own, and the build fails a project whose folder and packing disagree. Its
-name says what it is.** `AGENTS.md` lists this as overriding the project template's instruction that production
-projects live under `src/`.
+name says what it is.** `AGENTS.md` lists this as overriding the project template's instruction that production projects
+live under `src/`.
 
 1. **`src/` holds only the published NuGet packages.** Every project there packs, with its own `README.md` as the
-   package readme that nuget.org shows: what the package is for, which call registers it, the package it pairs with,
-   and links to the family's documentation, every link absolute because nuget.org shows the file outside the
-   repository.
+   package readme that nuget.org shows: what the package is for, which call registers it, the package it pairs with, and
+   links to the family's documentation, every link absolute because nuget.org shows the file outside the repository.
 2. **`hosts/` holds the deployables:** `NCode.Identity.OpenId.Host`, `NCode.Identity.OpenId.Host.Database`,
    `NCode.Identity.OpenId.Host.MigrationService`, `NCode.Identity.OpenId.LocalDev` and
    `NCode.Identity.ManagementConsole.Host`. `hosts/Directory.Build.props` turns packing off.
@@ -37,9 +36,9 @@ projects live under `src/`.
 5. **`tests/` and `benchmarks/` hold their projects and turn packing off in their own `Directory.Build.props`.** No
    project outside `src/` sets `IsPackable` itself. `charts/`, `brand/`, `build/` and `docs/` keep their roles.
 6. **The `RequirePackingFollowsFolder` target in `Directory.Build.targets` fails a project under `src/` that does not
-   pack or has no `README.md`, and a project outside `src/` that does pack,** in every build: the IDE, `dod.ps1`, CI
-   and the image builds. The message names the folder rule. `Directory.Build.targets` packs each package's
-   `README.md` as its readme.
+   pack or has no `README.md`, and a project outside `src/` that does pack,** in every build: the IDE, `dod.ps1`, CI and
+   the image builds. The message names the folder rule. `Directory.Build.targets` packs each package's `README.md` as
+   its readme.
 7. **Tools follow the folders.** `build/affected-tests.ps1` maps `src/`, `hosts/`, `analyzers/` and `tests/`, and
    `frontend/` to the end-to-end suites that serve its bundles; `build/doc-comment-citations.ps1` scans the same four;
    the production C# conventions apply to `src/`, `hosts/` and `analyzers/`; and `.dockerignore` admits `src/`,
