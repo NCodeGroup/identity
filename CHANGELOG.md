@@ -300,8 +300,9 @@ Until the first stable release, the [Unreleased] section describes the product a
   `docs/best-practices-badge.md` and `docs/best-practices-criteria.md`, the documents the OpenSSF Best Practices silver
   level asks for, of which `ROADMAP.md` gives the family's direction for the next twelve months, `docs/architecture.md`
   its components and design rules, and `docs/assurance-case.md` its security requirements, threat model, the secure
-  design principles it applies and the weaknesses it counters; and a `Copyright` without the build year, so a rebuild in
-  a later year produces the same assemblies and packages. They also include the CodeQL workflow,
+  design principles it applies and the weaknesses it counters, while `GOVERNANCE.md`'s Roles table names the maintainers
+  and its Continuity section the organization's owners; and a `Copyright` without the build year, so a rebuild in a
+  later year produces the same assemblies and packages. They also include the CodeQL workflow,
   `.github/workflows/codeql.yml`, which analyzes the GitHub Actions workflows, the C# and the TypeScript of every pull
   request, a fork's too, of each merge queue entry, of each push to `main` and weekly, so a fork's pull request can meet
   the ruleset's code-scanning rule (project-template ADR-0044); the `Check .NET support` step of CI,
@@ -4108,13 +4109,15 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#477](https://github.com/NCodeGroup/identity/issues/477), [#490](https://github.com/NCodeGroup/identity/issues/490)).
 
 - **A project's top-level folder says whether it ships, and the build holds every project to its folder.** `src/` holds
-  only the published NuGet packages, and every project there packs. `hosts/` holds the deployables
-  (`NCode.Identity.OpenId.Host`, `NCode.Identity.OpenId.Host.Database`, `NCode.Identity.OpenId.Host.MigrationService`,
-  `NCode.Identity.OpenId.LocalDev` and `NCode.Identity.ManagementConsole.Host`), `analyzers/` the repository's own
-  Roslyn analyzers, and `frontend/` the pnpm workspace of the web apps; `tests/` and `benchmarks/` hold the tests and
-  benchmarks. Each folder outside `src/` turns packing off in its `Directory.Build.props`, and the build fails a project
-  under `src/` that does not pack and a project outside it that does
-  ([#759](https://github.com/NCodeGroup/identity/issues/759),
+  only the published NuGet packages, and every project there packs, carrying its own `README.md` that says what it is
+  for, which call registers it and the package it pairs with, which nuget.org shows as its readme. `hosts/` holds the
+  deployables (`NCode.Identity.OpenId.Host`, `NCode.Identity.OpenId.Host.Database`,
+  `NCode.Identity.OpenId.Host.MigrationService`, `NCode.Identity.OpenId.LocalDev` and
+  `NCode.Identity.ManagementConsole.Host`), `analyzers/` the repository's own Roslyn analyzers, and `frontend/` the pnpm
+  workspace of the web apps; `tests/` and `benchmarks/` hold the tests and benchmarks. Each folder outside `src/` turns
+  packing off in its `Directory.Build.props`, and the build fails a project under `src/` that does not pack or has no
+  `README.md` and a project outside it that does pack ([#759](https://github.com/NCodeGroup/identity/issues/759),
+  [#849](https://github.com/NCodeGroup/identity/issues/849),
   [ADR-1501](docs/decisions/1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md)).
 
 - **Code a self-hoster could use is public, and the product's repositories and artifacts follow one naming scheme.**
