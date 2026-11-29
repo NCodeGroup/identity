@@ -1,9 +1,9 @@
 # Standard Replies
 
-The replies the maintainers of NCode.Identity post to people outside the project, so each of them hears the same
-thing. Post a reply word for word: fill in only the part in angle brackets, such as `<reason>`. A reply changes here,
-in a pull request, never in the comment that posts it. A workflow that posts a reply reads the text in the one fenced
-block under its heading, so keep each heading and its single block.
+The replies the maintainers of NCode.Identity post to people outside the project, so each of them hears the same thing.
+Post a reply word for word: fill in only the part in angle brackets, such as `<reason>`. A reply changes here, in a pull
+request, never in the comment that posts it. A workflow that posts a reply reads the text in the one fenced block under
+its heading, so keep each heading and its single block.
 
 They follow the contribution policy [CONTRIBUTING.md](../CONTRIBUTING.md) states for this repository: `curated`.
 
