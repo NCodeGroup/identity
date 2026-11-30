@@ -226,34 +226,46 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
     public async Task RemoveAsync_WithAChildTeam_LeavesTheParentCached()
     {
         const string childTeamId = "acme-web";
+        var childDisposed = CreateCompletionSource();
         var parentTeam = CreateMockTeam();
         var childTeam = CreateMockTeam(
             childTeamId,
             parent: CreateMockParentTeam(TeamId, "parent-ct")
         );
+        SetupDisposal(childTeam, childDisposed);
         var propertyBag = new PropertyBagDictionary();
 
-        await using var parentOwner = AsyncSharedReference.Create(parentTeam.Object);
-        await using var childOwner = AsyncSharedReference.Create(childTeam.Object);
-        await Cache.SetAsync(TeamId, parentOwner, propertyBag, CancellationToken.None);
-        await Cache.SetAsync(childTeamId, childOwner, propertyBag, CancellationToken.None);
+        // Only the cache holds the teams once the creators release their own references.
+        await using (var parentOwner = AsyncSharedReference.Create(parentTeam.Object))
+        await using (var childOwner = AsyncSharedReference.Create(childTeam.Object))
+        {
+            await Cache.SetAsync(TeamId, parentOwner, propertyBag, CancellationToken.None);
+            await Cache.SetAsync(childTeamId, childOwner, propertyBag, CancellationToken.None);
+        }
 
         await Cache.RemoveAsync(childTeamId, propertyBag, CancellationToken.None);
 
-        await using var parentLease = await Cache.TryGetAsync(
-            TeamId,
-            propertyBag,
-            CancellationToken.None
-        );
-        Assert.True(parentLease.IsActive);
-        Assert.Same(parentTeam.Object, parentLease.Value);
+        await using (
+            var parentLease = await Cache.TryGetAsync(TeamId, propertyBag, CancellationToken.None)
+        )
+        {
+            Assert.True(parentLease.IsActive);
+            Assert.Same(parentTeam.Object, parentLease.Value);
+        }
 
-        await using var childLease = await Cache.TryGetAsync(
-            childTeamId,
-            propertyBag,
-            CancellationToken.None
-        );
-        Assert.False(childLease.IsActive);
+        await using (
+            var childLease = await Cache.TryGetAsync(
+                childTeamId,
+                propertyBag,
+                CancellationToken.None
+            )
+        )
+        {
+            Assert.False(childLease.IsActive);
+        }
+
+        // The eviction releases the cache's reference to the child, so the child is disposed; the parent stays cached.
+        await childDisposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
     }
 
     #endregion
@@ -325,7 +337,9 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
     [Fact]
     public async Task SetAsync_WhenTheLifetimeElapses_EvictsTheTeam()
     {
+        var disposed = CreateCompletionSource();
         var mockTeam = CreateMockTeam();
+        SetupDisposal(mockTeam, disposed);
         var propertyBag = new PropertyBagDictionary();
         var options = new OpenIdOptions
         {
@@ -359,12 +373,17 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
 
             await Task.Delay(TimeSpan.FromMilliseconds(20), CancellationToken.None);
         }
+
+        // The expiry releases the cache's reference, so the team is disposed.
+        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
     }
 
     [Fact]
     public async Task SetAsync_ReadsTheLifetimeFromTheOptionsOnUse()
     {
+        var disposed = CreateCompletionSource();
         var mockTeam = CreateMockTeam();
+        SetupDisposal(mockTeam, disposed);
         var propertyBag = new PropertyBagDictionary();
         var options = new OpenIdOptions();
 
@@ -395,6 +414,9 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
 
             await Task.Delay(TimeSpan.FromMilliseconds(20), CancellationToken.None);
         }
+
+        // The expiry releases the cache's reference, so the team is disposed.
+        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
     }
 
     #endregion
