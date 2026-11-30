@@ -142,7 +142,8 @@ public class DirectoryOutboxPublisherTests : BaseTests
 
         await Publisher.DrainAsync(CancellationToken.None);
 
-        var measurement = Assert.Single(collector.GetMeasurementSnapshot());
+        var snapshot = collector.GetMeasurementSnapshot();
+        var measurement = Assert.Single(snapshot);
         Assert.Equal(1, measurement.Value);
         Assert.Equal(kind, measurement.Tags[DirectoryMetrics.KindAttribute]);
     }

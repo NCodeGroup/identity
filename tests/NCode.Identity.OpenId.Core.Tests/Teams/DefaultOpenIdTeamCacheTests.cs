@@ -17,6 +17,8 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
 {
     private const string TeamId = "acme";
 
+    private static TimeSpan DisposalTimeout { get; } = TimeSpan.FromSeconds(5);
+
     private MemoryCache MemoryCache { get; } = new(new MemoryCacheOptions());
     private DefaultOpenIdTeamCache Cache { get; }
 
@@ -141,7 +143,7 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
 
         // Releasing the last lease disposes the team, so the eviction released exactly the cache's reference.
         await handedOut.DisposeAsync();
-        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await disposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
     }
 
     [Fact]
@@ -166,7 +168,7 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
             Assert.False(afterRemoval.IsActive);
         }
 
-        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await disposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
     }
 
     [Fact]
@@ -218,8 +220,8 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
             Assert.False(removed.IsActive);
         }
 
-        await parentDisposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
-        await childDisposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await parentDisposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
+        await childDisposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
     }
 
     [Fact]
@@ -265,7 +267,7 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
         }
 
         // The eviction releases the cache's reference to the child, so the child is disposed; the parent stays cached.
-        await childDisposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await childDisposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
     }
 
     #endregion
@@ -305,8 +307,8 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
         }
 
         // The eviction releases the cache's references, so each team is disposed.
-        await firstDisposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
-        await secondDisposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await firstDisposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
+        await secondDisposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
     }
 
     [Fact]
@@ -375,7 +377,7 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
         }
 
         // The expiry releases the cache's reference, so the team is disposed.
-        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await disposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
     }
 
     [Fact]
@@ -416,7 +418,7 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
         }
 
         // The expiry releases the cache's reference, so the team is disposed.
-        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await disposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
     }
 
     #endregion
@@ -458,7 +460,7 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
         await Cache.RemoveAsync(TeamId, propertyBag, CancellationToken.None);
 
         // The eviction callback removes the index entry before it releases the team.
-        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await disposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
 
         var revisions = await Cache.GetRevisionsAsync(propertyBag, CancellationToken.None);
 
@@ -482,7 +484,7 @@ public sealed class DefaultOpenIdTeamCacheTests : BaseTests
         }
 
         // The replaced entry's eviction callback removes its index entry before it releases the team.
-        await replacedDisposed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await replacedDisposed.Task.WaitAsync(DisposalTimeout, CancellationToken.None);
 
         var revisions = await Cache.GetRevisionsAsync(propertyBag, CancellationToken.None);
 
