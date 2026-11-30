@@ -440,8 +440,8 @@ nothing; the family has released nothing and stores nothing a reader must keep
 ([ADR-1025](docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)),
 so `pre-release` is `untracked`; a pull request stays a draft until its author reviews it
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
-so `draft` is `yes`; its author, never an agent, then turns on auto-merge, so `merge` is `person`; `gate` is the
-push protocol's local pre-push gate
+so `draft` is `yes`; its author, never an agent, then turns on auto-merge, so `merge` is `person`; `gate` is the push
+protocol's local pre-push gate
 ([ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md));
 NCode Review reviews every pull request (`.github/workflows/code-review.yml`), so `review-bots` is `ncode-review`;
 nothing needs a shell set up, so `prelude` is `none`; and a plan's title is already the conventional commit subject the
