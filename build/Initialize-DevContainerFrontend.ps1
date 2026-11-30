@@ -78,14 +78,14 @@ function Invoke-NodeRequest([string] $Uri, [string] $OutFile) {
             return Invoke-RestMethod -Uri $Uri @timeouts
         }
         catch {
-            $response = $_.Exception.Response
-            $status = [int] $response.StatusCode
+            $response = $_.Exception.PSObject.Properties['Response']?.Value
+            $status = if ($response) { [int] $response.StatusCode } else { 0 }
             if ($attempt -ge $maxAttempts -or ($status -ge 400 -and $status -lt 500 -and $status -notin 408, 429)) { throw }
             $retryAfter = if ($status -in 429, 503) { $response.Headers.RetryAfter }
-            $delay = if ($null -ne $retryAfter.Delta) {
+            $delay = if ($null -ne ${retryAfter}?.Delta) {
                 $retryAfter.Delta.TotalSeconds
             }
-            elseif ($null -ne $retryAfter.Date) {
+            elseif ($null -ne ${retryAfter}?.Date) {
                 ($retryAfter.Date - [DateTimeOffset]::UtcNow).TotalSeconds
             }
             else {
