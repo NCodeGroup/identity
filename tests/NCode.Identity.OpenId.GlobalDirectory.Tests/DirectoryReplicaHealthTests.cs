@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics.Metrics;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -11,21 +12,26 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Tests;
 
 public class DirectoryReplicaHealthTests : BaseTests
 {
+    private ServiceProvider MetricsProvider { get; } =
+        new ServiceCollection().AddMetrics().BuildServiceProvider();
+    private IMeterFactory MeterFactory => MetricsProvider.GetRequiredService<IMeterFactory>();
+
     private FakeTimeProvider TimeProvider { get; } =
         new(new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
     private DirectoryReplicaHealth CreateHealth() =>
         new(
             TimeProvider,
-            new DirectoryMetrics(new TestMeterFactory()),
+            new DirectoryMetrics(MeterFactory),
             Options.Create(new CellOptions { Name = "cell-a" })
         );
 
-    private sealed class TestMeterFactory : IMeterFactory
+    protected override void Dispose(bool disposing)
     {
-        public Meter Create(MeterOptions options) => new(options);
+        if (disposing)
+            MetricsProvider.Dispose();
 
-        public void Dispose() { }
+        base.Dispose(disposing);
     }
 
     [Fact]

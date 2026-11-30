@@ -3,6 +3,8 @@
 
 using System.Diagnostics.Metrics;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -17,6 +19,10 @@ public class DirectoryOutboxPublisherTests : BaseTests
 
     private FakeTimeProvider TimeProvider { get; } =
         new(new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero));
+
+    private ServiceProvider MetricsProvider { get; } =
+        new ServiceCollection().AddMetrics().BuildServiceProvider();
+    private IMeterFactory MeterFactory => MetricsProvider.GetRequiredService<IMeterFactory>();
 
     private Mock<IPlatformTopology> TopologyMock { get; }
     private Mock<IDirectoryOutbox> OutboxMock { get; }
@@ -41,23 +47,19 @@ public class DirectoryOutboxPublisherTests : BaseTests
             DirectoryMock.Object,
             Options.Create(new DirectoryClientOptions()),
             timeProvider,
-            new DirectoryMetrics(new TestMeterFactory()),
+            new DirectoryMetrics(MeterFactory),
             NullLogger<DirectoryOutboxPublisher>.Instance
         );
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
+        {
             Publisher.Dispose();
+            MetricsProvider.Dispose();
+        }
 
         base.Dispose(disposing);
-    }
-
-    private sealed class TestMeterFactory : IMeterFactory
-    {
-        public Meter Create(MeterOptions options) => new(options);
-
-        public void Dispose() { }
     }
 
     private static ReplicatedDocument Document(string kind, string key, long revision) =>
@@ -118,17 +120,11 @@ public class DirectoryOutboxPublisherTests : BaseTests
     {
         var kind = ReplicatedDocumentKinds.PlatformAuthority;
         var newest = Document(kind, "", 4);
-        var tags = new List<KeyValuePair<string, object?>>();
-        using var listener = new MeterListener();
-        listener.InstrumentPublished = (instrument, meterListener) =>
-        {
-            if (instrument.Name == DirectoryMetrics.PublishedCounterName)
-                meterListener.EnableMeasurementEvents(instrument);
-        };
-        listener.SetMeasurementEventCallback<long>(
-            (_, _, measurementTags, _) => tags.AddRange(measurementTags.ToArray())
+        using var collector = new MetricCollector<long>(
+            MeterFactory,
+            DirectoryMetrics.MeterName,
+            DirectoryMetrics.PublishedCounterName
         );
-        listener.Start();
         OutboxMock
             .Setup(x =>
                 x.ListPendingAsync(DirectoryOutboxPublisher.PageSize, It.IsAny<CancellationToken>())
@@ -146,9 +142,10 @@ public class DirectoryOutboxPublisherTests : BaseTests
 
         await Publisher.DrainAsync(CancellationToken.None);
 
-        var tag = Assert.Single(tags);
-        Assert.Equal("ncode.identity.directory.document.kind", tag.Key);
-        Assert.Equal(kind, tag.Value);
+        var snapshot = collector.GetMeasurementSnapshot();
+        var measurement = Assert.Single(snapshot);
+        Assert.Equal(1, measurement.Value);
+        Assert.Equal(kind, measurement.Tags[DirectoryMetrics.KindAttribute]);
     }
 
     [Fact]

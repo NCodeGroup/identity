@@ -323,7 +323,9 @@ public sealed class TeamSettingsReconciliationServiceTests : BaseTests
     [Fact]
     public async Task ExecuteAsync_WhenTriggersKeepComing_RetriesAnUnsettledTeamAtItsDeadline()
     {
-        var timeProvider = new FakeTimeProvider();
+        var timeProvider = new FakeTimeProvider(
+            new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero)
+        );
         var lease = OpenIdOptions.Team.ReconciliationLeaseDuration;
         var reconciled = Channel.CreateUnbounded<string>();
         var acmeCalls = 0;
@@ -332,6 +334,11 @@ public sealed class TeamSettingsReconciliationServiceTests : BaseTests
             .Returns(
                 (string teamId, CancellationToken _) =>
                 {
+                    // Each triggered pass moves the clock a quarter of the lease on the service's own loop, after its
+                    // wait's timer is gone and before it reads the clock again, so the fourth pass ends exactly at the
+                    // deadline.
+                    if (teamId == OtherTeamId)
+                        timeProvider.Advance(lease / 4);
                     var settled = teamId != TeamId || Interlocked.Increment(ref acmeCalls) > 1;
                     reconciled.Writer.TryWrite(teamId);
                     return ValueTask.FromResult(settled);
@@ -358,7 +365,7 @@ public sealed class TeamSettingsReconciliationServiceTests : BaseTests
         await service.StartAsync(CancellationToken.None);
         Assert.Equal(TeamId, await reconciled.Reader.ReadAsync().AsTask().WaitAsync(Deadline));
 
-        // Each trigger arrives within the lease, and the clock reaches the deadline in quarters of it.
+        // Each trigger arrives within the lease, and the clock reaches the deadline as the fourth trigger's pass ends.
         for (var i = 0; i < 4; i++)
         {
             Trigger.Trigger(OtherTeamId);
@@ -366,7 +373,6 @@ public sealed class TeamSettingsReconciliationServiceTests : BaseTests
                 OtherTeamId,
                 await reconciled.Reader.ReadAsync().AsTask().WaitAsync(Deadline)
             );
-            timeProvider.Advance(lease / 4);
         }
 
         // The deadline has passed, so the unsettled team is attempted again whatever the triggers did.

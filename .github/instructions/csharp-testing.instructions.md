@@ -120,7 +120,10 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
 - 👁 **Hermetic: no network, no ambient host** — template [Isolation](csharp-tests.instructions.md#isolation); a stub a
   single test needs is a small local `private sealed` type in the test file.
 - 👁 **A test that listens to a framework meter sees the whole process** — template
-  [Isolation](csharp-tests.instructions.md#isolation).
+  [Isolation](csharp-tests.instructions.md#isolation). A test collects a family meter's measurements with a
+  `MetricCollector` scoped to the `IMeterFactory` of its own `new ServiceCollection().AddMetrics()` provider, the
+  factory the test also builds the metrics type under test from, so both share one meter scope, never with a
+  `MeterListener` that matches an instrument by name (`DirectoryMetricsTests`, `DirectoryOutboxPublisherTests`).
 - 👁 **Dispose a test's real service provider asynchronously** — template
   [Real Collaborators](csharp-tests.instructions.md#real-collaborators): a test that resolves the real algorithms or
   key types (`AddSecretsLibrary().AddJoseLibrary()`) implements `IAsyncLifetime` and awaits its `DisposeAsync()`.
@@ -164,14 +167,16 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
   arguments of its own, give it its own setup, or the narrower setup above. `SetupSequence` stays only in the
   read-and-retry case under [Persistence & integration tests](#persistence--integration-tests).
 - ⏳ **Read time from a `FakeTimeProvider`** — template
-  [Time and Concurrency](csharp-tests.instructions.md#time-and-concurrency). A test project that reads time
-  references `Microsoft.Extensions.TimeProvider.Testing` in its own `.csproj`, as it references `Moq`. Start the clock
-  at a fixed instant and move it with `Advance`, or with `SetUtcNow` to an exact later instant; it never moves back, so
-  a test that needs an earlier time starts there; `DefaultOpenIdClientResolverTests` and
-  `DefaultInProcessExpiringKeySetTests` show it. Never write a `TimeProvider` subclass or mock `GetUtcNow`. A strict
-  `TimeProvider` mock stays only where a test drives a timer loop through the captured `CreateTimer` callback, below,
-  whose setup pins the period. Rolling out: the strict `GetUtcNow` mocks still in other test classes move to it
-  ([#509](https://github.com/NCodeGroup/identity/issues/509)).
+  [Time and Concurrency](csharp-tests.instructions.md#time-and-concurrency). A test project that reads time references
+  `Microsoft.Extensions.TimeProvider.Testing` in its own `.csproj`, as it references `Moq`. Start the clock at a fixed
+  instant and move it with `Advance`, or with `SetUtcNow` to an exact later instant; it never moves back, so a test that
+  needs an earlier time starts there; `DefaultOpenIdClientResolverTests` and `DefaultInProcessExpiringKeySetTests` show
+  it. Never write a `TimeProvider` subclass or mock `GetUtcNow`. A strict `TimeProvider` mock stays only where a test
+  drives a timer loop through the captured `CreateTimer` callback, below, whose setup pins the period. A test that moves
+  the clock under a running service moves it from a collaborator call that the service's loop makes, never from the test
+  thread: the service may have read the clock and not yet armed the timer it computed from it, which then wakes too late
+  (`ExecuteAsync_WhenTriggersKeepComing_RetriesAnUnsettledTeamAtItsDeadline`). Rolling out: the strict `GetUtcNow` mocks
+  still in other test classes move to it ([#509](https://github.com/NCodeGroup/identity/issues/509)).
 - 👁 **Drive a `BackgroundService`'s timer loop through the captured timer callback.** A `PeriodicTimer` on a
   `TimeProvider` asks it for `CreateTimer(callback, state, period, period)`: set that up on the strict `TimeProvider`
   mock, capture the callback and state in a `TaskCompletionSource`, return a strict `ITimer` whose `Dispose()` is set
@@ -241,9 +246,11 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
 - 👁 **Test a read-modify-write through the update function it passes** — template
   [Setup Techniques](csharp-tests.instructions.md#setup-techniques) (`DefaultSessionServiceTests`,
   [ADR-1222](../../docs/decisions/1222-a-grant-is-changed-by-a-read-modify-write-and-a-revocation-that-retry-a-lost-race.md)).
-- 👁 **A mocked `OpenIdContext` or `OpenIdTenant` that the code under test disposes sets up its protected
+- 👁 **A mocked `OpenIdContext`, `OpenIdTenant` or `OpenIdTeam` that the code under test disposes sets up its protected
   `DisposeAsyncCore`** — template [Setup Techniques](csharp-tests.instructions.md#setup-techniques)
-  (`EndedSessionTerminationServiceTests`).
+  (`EndedSessionTerminationServiceTests`). A cache that evicts on a background thread ends the last reference of a
+  shared mock on its own schedule, so a test whose mock it evicts releases its own references first, sets up the
+  disposal and awaits it (`DefaultOpenIdTeamCacheTests`).
 - 👁 **A global query filter is bypassed for change-tracked entities** — template
   [Entity Framework Core](csharp-tests.instructions.md#entity-framework-core); the tenant-scoping filter
   ([ADR-1018](../../docs/decisions/1018-tenant-selection-is-shared-and-tenant-bound-rows-are-scoped-at-the-persistence-layer.md)) behaves this way, and EF
