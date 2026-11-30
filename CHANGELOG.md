@@ -265,8 +265,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.153.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.153.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.154.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.154.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps `## [Unreleased]` a catalog under `### Added` and `### Security`,
   `/review-plan-diff` checks that a plan's texts describe the product as it is, and no change keeps compatibility, so a
@@ -322,14 +322,17 @@ Until the first stable release, the [Unreleased] section describes the product a
   vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: person` in the
   Landing section leaves every merge to a person (project-template ADR-0006), and the workflow commands recommend no
-  merge while an Actions run on `main`'s newest commit has failed (project-template ADR-0067). The template's
-  `file_header_template` is the two-line SPDX header
+  merge while an Actions run on `main`'s newest commit has failed (project-template ADR-0067).
+  `.template/Update-Project.ps1` ends each update with the command that brings the repository's GitHub settings up to
+  the new version, project-template's `tools/Set-RepositoryBaseline.ps1 -Repo NCodeGroup/identity`, which derives the
+  checks `main` requires from `.copier-answers.yml`, the Landing section and `main`'s workflows (project-template
+  ADR-0068). The template's `file_header_template` is the two-line SPDX header
   [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
   `build/dod.ps1` and `.vscode/settings.json` are this repository's own: the `project_owned_files` answer names them, so
   template updates leave them alone ([#516](https://github.com/NCodeGroup/identity/issues/516),
   [#536](https://github.com/NCodeGroup/identity/issues/536), [#542](https://github.com/NCodeGroup/identity/issues/542),
   [#855](https://github.com/NCodeGroup/identity/issues/855), [#899](https://github.com/NCodeGroup/identity/issues/899),
-  [#900](https://github.com/NCodeGroup/identity/issues/900)).
+  [#900](https://github.com/NCodeGroup/identity/issues/900), [#978](https://github.com/NCodeGroup/identity/issues/978)).
 
 - **The reference host, its local-dev orchestrator and the shipped library carry distinct names.**
   `NCode.Identity.OpenId.Host` is the deployable reference host, with its companions
