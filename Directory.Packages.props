@@ -182,7 +182,6 @@
 
   <!-- Aspire local-dev orchestrator (Host.AppHost only; never packed). See ADR-1071. The Aspire.AppHost.Sdk
        MSBuild SDK is pinned in lockstep in global.json ('msbuild-sdks'). -->
-  <!-- Cooldown exception (project-template ADR-0009): 13.6.5 clears GHSA-f7vh-h5g3-7jrh on 13.6.4; remove this note once the version is three days old. -->
   <ItemGroup>
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="13.6.5" />
