@@ -313,11 +313,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   to people outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to
   GitHub run through `gh api` REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud
   session; `/ship-plan` and `/run-issues` delete agent attribution lines from the pull request title and description
-  they write, and nothing checks commits or pull requests for attribution (project-template ADR-0018). They also
-  include a dev container, `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub
-  Codespace or VS Code's Dev Containers opens with PowerShell 7 and the tools and packages the Copilot cloud agent's
-  setup installs (project-template ADR-0062); the `Markdown checks` job of CI, which runs `.template/check-markdown.mjs`
-  and fails a relative link or heading anchor in a tracked Markdown file that points nowhere;
+  they write, and nothing checks commits or pull requests for attribution (project-template ADR-0018). They also include
+  a dev container, `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS
+  Code's Dev Containers opens with PowerShell 7 and the tools and packages the Copilot cloud agent's setup installs
+  (project-template ADR-0062); the `Markdown checks` job of CI, which runs `.template/check-markdown.mjs` and fails a
+  relative link or heading anchor in a tracked Markdown file that points nowhere;
   `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency with a known
   vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: person` in the
