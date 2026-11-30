@@ -8,7 +8,7 @@
 [![.NET CI](https://github.com/NCodeGroup/identity/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NCodeGroup/identity/actions/workflows/ci.yml)
 [![Frontend CI](https://github.com/NCodeGroup/identity/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/NCodeGroup/identity/actions/workflows/frontend.yml)
 [![codecov](https://codecov.io/gh/NCodeGroup/identity/graph/badge.svg?branch=main)](https://codecov.io/gh/NCodeGroup/identity)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE.txt)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](global.json)
 
 An **OpenID Connect** and **OAuth 2.x** provider for .NET, built as a family of independently-published libraries plus
@@ -268,7 +268,7 @@ The specifications this family implements, grouped by area.
 
 ## License
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE.txt).
 
 [rfc 7591]: https://datatracker.ietf.org/doc/html/rfc7591
 [rfc 7592]: https://datatracker.ietf.org/doc/html/rfc7592
