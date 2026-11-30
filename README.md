@@ -164,9 +164,10 @@ explorer, and the conformance posture dashboard. See [`frontend/README.md`](fron
 ## Build and test
 
 The quickest way to start is the dev container: open the repository in a GitHub Codespace, or in VS Code with the Dev
-Containers extension, and [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs PowerShell 7 and
-the project's tools and packages, so the commands below run as they are. [CONTRIBUTING.md](CONTRIBUTING.md) says what to
-install without it.
+Containers extension, and [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs PowerShell 7, the
+.NET SDK and runtimes, the local tools and the NuGet packages. Node.js, which the build's brand kit stage runs, and
+pnpm, which the frontend uses, still need installing there; [CONTRIBUTING.md](CONTRIBUTING.md) says how, and what to
+install without the container.
 
 [`build/dod.ps1`](build/dod.ps1) is the **Definition of Done** — one entrypoint that CI and developers both run, so a
 green run means the same thing in both places. It prints `Definition of Done: PASSED` as its final line.
