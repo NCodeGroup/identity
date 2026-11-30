@@ -121,9 +121,9 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
   single test needs is a small local `private sealed` type in the test file.
 - 👁 **A test that listens to a framework meter sees the whole process** — template
   [Isolation](csharp-tests.instructions.md#isolation). A test collects a family meter's measurements with a
-  `MetricCollector` scoped to the `IMeterFactory` of its own `new ServiceCollection().AddMetrics()` provider, which also
-  makes the metrics type under test, never with a `MeterListener` that matches an instrument by name
-  (`DirectoryMetricsTests`, `DirectoryOutboxPublisherTests`).
+  `MetricCollector` scoped to the `IMeterFactory` of its own `new ServiceCollection().AddMetrics()` provider, the
+  factory the test also builds the metrics type under test from, so both share one meter scope, never with a
+  `MeterListener` that matches an instrument by name (`DirectoryMetricsTests`, `DirectoryOutboxPublisherTests`).
 - 👁 **Dispose a test's real service provider asynchronously** — template
   [Real Collaborators](csharp-tests.instructions.md#real-collaborators): a test that resolves the real algorithms or
   key types (`AddSecretsLibrary().AddJoseLibrary()`) implements `IAsyncLifetime` and awaits its `DisposeAsync()`.
