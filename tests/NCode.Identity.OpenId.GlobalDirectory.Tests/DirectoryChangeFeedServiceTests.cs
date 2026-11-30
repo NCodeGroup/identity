@@ -4,6 +4,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics.Metrics;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -19,6 +20,9 @@ public class DirectoryChangeFeedServiceTests : BaseTests
     private static TimeSpan Timeout { get; } = TimeSpan.FromSeconds(10);
 
     private static TimeSpan PollInterval { get; } = TimeSpan.FromSeconds(30);
+
+    private ServiceProvider MetricsProvider { get; } =
+        new ServiceCollection().AddMetrics().BuildServiceProvider();
 
     private FakeTimeProvider TimeProvider { get; } =
         new(new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero));
@@ -50,16 +54,17 @@ public class DirectoryChangeFeedServiceTests : BaseTests
         ExpiringKeySetMock = CreateStrictMock<IExpiringKeySet>();
         ReplicaHealth = new DirectoryReplicaHealth(
             TimeProvider,
-            new DirectoryMetrics(new TestMeterFactory()),
+            new DirectoryMetrics(MetricsProvider.GetRequiredService<IMeterFactory>()),
             Options.Create(new CellOptions { Name = "cell-a" })
         );
     }
 
-    private sealed class TestMeterFactory : IMeterFactory
+    protected override void Dispose(bool disposing)
     {
-        public Meter Create(MeterOptions options) => new(options);
+        if (disposing)
+            MetricsProvider.Dispose();
 
-        public void Dispose() { }
+        base.Dispose(disposing);
     }
 
     private DirectoryChangeFeedService CreateService(bool isControlPlane = false) =>
