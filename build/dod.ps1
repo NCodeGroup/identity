@@ -25,6 +25,10 @@
     The build guards stage checks the guards of Directory.Build.targets (ADR-1197, ADR-1385, ADR-1501, ADR-1519)
     against fixture projects.
 
+    The dev container frontend stage runs the fixture test of ./build/Initialize-DevContainerFrontend.ps1, which serves
+    a fixture Node.js distribution from a local listener, so it is build-free and offline. On a system that isn't Linux
+    it checks that the script refuses.
+
     The brand kit stage runs the fixture tests of ./build/brand-kit.ps1, which end with the repository's own kits. It
     checks brand/ and frontend/packages/brand against their locks and that both name one release, so it needs Node.js
     on PATH, the major frontend/.node-version pins (ADR-1492, ADR-1516).
@@ -283,6 +287,13 @@ try {
     # with no restore, so the stage is build-free and runs before the slow stages.
     Invoke-Step 'build guards' {
         & (Join-Path $PSScriptRoot 'tests\build-guards.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # The dev container's frontend setup script is checked against a fixture Node.js distribution that a local listener
+    # serves, so the stage is build-free and offline. On a system that isn't Linux it checks that the script refuses.
+    Invoke-Step 'dev container frontend' {
+        & (Join-Path $PSScriptRoot 'tests\Initialize-DevContainerFrontend.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 

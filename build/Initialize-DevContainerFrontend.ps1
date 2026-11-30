@@ -110,7 +110,9 @@ function Get-InstalledNodeMajor {
 function Get-ExpectedHash {
     param([Parameter(Mandatory)][string] $SumsPath, [Parameter(Mandatory)][string] $ArchiveName)
 
-    $line = @(Get-Content -LiteralPath $SumsPath | Where-Object { $_ -cmatch "\s$([regex]::Escape($ArchiveName))\z" })[0]
+    $line = Get-Content -LiteralPath $SumsPath |
+        Where-Object { $_ -cmatch "\s$([regex]::Escape($ArchiveName))\z" } |
+        Select-Object -First 1
     if (-not $line) {
         throw "SHASUMS256.txt has no line for $ArchiveName; nothing was installed."
     }
