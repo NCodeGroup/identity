@@ -14,6 +14,7 @@ public class DirectoryReplicaHealthTests : BaseTests
 {
     private ServiceProvider MetricsProvider { get; } =
         new ServiceCollection().AddMetrics().BuildServiceProvider();
+    private IMeterFactory MeterFactory => MetricsProvider.GetRequiredService<IMeterFactory>();
 
     private FakeTimeProvider TimeProvider { get; } =
         new(new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero));
@@ -21,7 +22,7 @@ public class DirectoryReplicaHealthTests : BaseTests
     private DirectoryReplicaHealth CreateHealth() =>
         new(
             TimeProvider,
-            new DirectoryMetrics(MetricsProvider.GetRequiredService<IMeterFactory>()),
+            new DirectoryMetrics(MeterFactory),
             Options.Create(new CellOptions { Name = "cell-a" })
         );
 

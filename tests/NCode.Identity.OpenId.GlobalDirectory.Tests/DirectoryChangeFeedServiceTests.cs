@@ -23,6 +23,7 @@ public class DirectoryChangeFeedServiceTests : BaseTests
 
     private ServiceProvider MetricsProvider { get; } =
         new ServiceCollection().AddMetrics().BuildServiceProvider();
+    private IMeterFactory MeterFactory => MetricsProvider.GetRequiredService<IMeterFactory>();
 
     private FakeTimeProvider TimeProvider { get; } =
         new(new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero));
@@ -54,7 +55,7 @@ public class DirectoryChangeFeedServiceTests : BaseTests
         ExpiringKeySetMock = CreateStrictMock<IExpiringKeySet>();
         ReplicaHealth = new DirectoryReplicaHealth(
             TimeProvider,
-            new DirectoryMetrics(MetricsProvider.GetRequiredService<IMeterFactory>()),
+            new DirectoryMetrics(MeterFactory),
             Options.Create(new CellOptions { Name = "cell-a" })
         );
     }
