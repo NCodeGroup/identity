@@ -315,11 +315,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   session; `/ship-plan` and `/run-issues` delete agent attribution lines from the pull request title and description
   they write, and nothing checks commits or pull requests for attribution (project-template ADR-0018). They also include
   a dev container, `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS
-  Code's Dev Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools and the NuGet packages
-  (project-template ADR-0062); the `Markdown checks` job of CI, which runs `.template/check-markdown.mjs` and fails a
-  relative link or heading anchor in a tracked Markdown file that points nowhere;
-  `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency with a known
-  vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
+  Code's Dev Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the
+  Node.js and pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job
+  of CI, which runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown
+  file that points nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency
+  with a known vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: person` in the
   Landing section leaves every merge to a person (project-template ADR-0006), and the workflow commands recommend no
   merge while an Actions run on `main`'s newest commit has failed (project-template ADR-0067). The template's
@@ -329,7 +329,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   template updates leave them alone ([#516](https://github.com/NCodeGroup/identity/issues/516),
   [#536](https://github.com/NCodeGroup/identity/issues/536), [#542](https://github.com/NCodeGroup/identity/issues/542),
   [#855](https://github.com/NCodeGroup/identity/issues/855), [#899](https://github.com/NCodeGroup/identity/issues/899),
-  [#900](https://github.com/NCodeGroup/identity/issues/900)).
+  [#900](https://github.com/NCodeGroup/identity/issues/900), [#979](https://github.com/NCodeGroup/identity/issues/979)).
 
 - **The reference host, its local-dev orchestrator and the shipped library carry distinct names.**
   `NCode.Identity.OpenId.Host` is the deployable reference host, with its companions
