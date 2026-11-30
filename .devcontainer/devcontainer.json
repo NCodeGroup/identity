@@ -9,7 +9,7 @@
   "remoteUser": "vscode",
   "remoteEnv": {
     "DOTNET_ROOT": "/home/vscode/.dotnet",
-    "PATH": "/home/vscode/.dotnet:${containerEnv:PATH}"
+    "PATH": "/home/vscode/.node/current/bin:/home/vscode/.dotnet:${containerEnv:PATH}"
   },
-  "postCreateCommand": "pwsh -NoProfile -File .template/Initialize-DevContainer.ps1"
+  "postCreateCommand": "pwsh -NoProfile -File .template/Initialize-DevContainer.ps1 && pwsh -NoProfile -File build/Initialize-DevContainerFrontend.ps1"
 }
