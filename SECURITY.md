@@ -27,6 +27,12 @@ timestamped. Verify a downloaded package with:
 dotnet nuget verify path/to/NCode.Identity.<version>.nupkg
 ```
 
+## Verify a Release
+
+Releases are immutable: once one is published, its tag and files can't change, and GitHub signs an attestation of them.
+`gh release verify <tag> --repo NCodeGroup/identity` checks a release's attestation, and
+`gh release verify-asset <tag> <file> --repo NCodeGroup/identity` checks a file downloaded from it.
+
 ## Scope
 
 The correct-by-default posture is a security feature: there is no public API to disable issuer / audience / signature /

@@ -14,6 +14,10 @@ that have none of their own.
 
 ## Prerequisites
 
+A GitHub Codespace or a dev container has the .NET SDK and runtimes, PowerShell 7, the local tools and the restored
+NuGet packages: [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created.
+Install the rest of this list there too, Node.js and pnpm included; elsewhere, install all of it.
+
 - The .NET SDK that [`global.json`](global.json) selects, 10.0.403 or a later .NET 10 SDK (an older one stops the build
   at once and names the version it needs), and the runtime of each older .NET a test project targets, which
   `./build/Get-TestRuntimes.ps1` names. `./build/Install-Dotnet.ps1` installs both beside the .NET that runs `dotnet`,

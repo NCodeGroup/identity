@@ -265,8 +265,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.145.1.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.145.1. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.153.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.153.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps `## [Unreleased]` a catalog under `### Added` and `### Security`,
   `/review-plan-diff` checks that a plan's texts describe the product as it is, and no change keeps compatibility, so a
@@ -313,7 +313,16 @@ Until the first stable release, the [Unreleased] section describes the product a
   to people outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to
   GitHub run through `gh api` REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud
   session; `/ship-plan` and `/run-issues` delete agent attribution lines from the pull request title and description
-  they write, and nothing checks commits or pull requests for attribution (project-template ADR-0018). The template's
+  they write, and nothing checks commits or pull requests for attribution (project-template ADR-0018). They also include
+  a dev container, `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS
+  Code's Dev Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools and the NuGet packages
+  (project-template ADR-0062); the `Markdown checks` job of CI, which runs `.template/check-markdown.mjs` and fails a
+  relative link or heading anchor in a tracked Markdown file that points nowhere;
+  `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency with a known
+  vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
+  `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: person` in the
+  Landing section leaves every merge to a person (project-template ADR-0006), and the workflow commands recommend no
+  merge while an Actions run on `main`'s newest commit has failed (project-template ADR-0067). The template's
   `file_header_template` is the two-line SPDX header
   [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
   `build/dod.ps1` and `.vscode/settings.json` are this repository's own: the `project_owned_files` answer names them, so
