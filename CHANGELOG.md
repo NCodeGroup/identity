@@ -5382,6 +5382,13 @@ Until the first stable release, the [Unreleased] section describes the product a
   Dependabot security updates bypass both gates, and any other urgent version goes in `minimumReleaseAgeExclude`
   ([ADR-1152](docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)).
 
+- **Frontend transitive dependencies are lifted past their advisories.** Where a dependent still asks for a vulnerable
+  range, an override in `frontend/pnpm-workspace.yaml` resolves it to the first fixed release: `minimatch` to 11.0.1 or
+  later, clear of GHSA-g3hv-75wg-m249, and `glob` to 14.0.6 or later, clear of GHSA-3g3m-2fjr-6pw4 and
+  GHSA-qxr8-q827-836c. Each selector names only the vulnerable range, so it lifts nothing once the dependents ask for a
+  fixed release
+  ([ADR-1152](docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)).
+
 - **Dependabot raises security updates, and version updates are held.** The `nuget` and `npm` ecosystems in
   `.github/dependabot.yml` set `open-pull-requests-limit: 0`, GitHub's documented way to hold version updates while
   keeping their configuration, and `github-actions` allows only the NCode Review pin (issue
