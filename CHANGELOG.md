@@ -265,8 +265,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.156.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.156.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.158.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.158.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps `## [Unreleased]` a catalog under `### Added` and `### Security`,
   `/review-plan-diff` checks that a plan's texts describe the product as it is, and no change keeps compatibility, so a
@@ -308,8 +308,10 @@ Until the first stable release, the [Unreleased] section describes the product a
   the ruleset's code-scanning rule (project-template ADR-0044); the `Check .NET support` step of CI,
   `build/Test-DotnetSupport.ps1`, which fails an SDK or a target framework that isn't an LTS release Microsoft supports
   (project-template ADR-0155); `/decompose-issue`, which splits an epic into stories filed as its sub-issues;
-  `/run-epic`, which takes an epic from open to closed, one pass per run, each story through `/run-issues-all-in`,
-  `/run-feedback`, `/ship-plan` and `/finish-plan` (project-template ADR-0042); and the `curated` contribution policy
+  `/run-epic`, which takes an epic in this repository or another one, such as a planning repository, from open to
+  closed, one pass per run, across the repositories its Repositories callout names, each story through
+  `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story until its blocker's release
+  is published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated` contribution policy
   that the `contributions` answer records, under which issues and discussion are welcome and code is by invitation, as
   `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people outside the project
   in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run through `gh api` REST
@@ -325,11 +327,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: person` in the
   Landing section leaves every merge to a person (project-template ADR-0006), the workflow commands open each merge
   recommendation with `Autopilot: ready to merge at <head commit>.`, and they recommend no merge while an Actions run on
-  `main`'s newest commit has failed (project-template ADR-0067). `.template/Update-Project.ps1` ends each update with
-  the command that brings the repository's GitHub settings up to the new version, project-template's
-  `tools/Set-RepositoryBaseline.ps1 -Repo NCodeGroup/identity`, which derives the checks `main` requires from
-  `.copier-answers.yml`, the Landing section and `main`'s workflows (project-template ADR-0068). The template's
-  `file_header_template` is the two-line SPDX header
+  `main`'s newest commit, other than a Dependabot update job, has failed (project-template ADR-0067 and ADR-0069).
+  `.template/Update-Project.ps1` ends each update with the command that brings the repository's GitHub settings up to
+  the new version, project-template's `tools/Set-RepositoryBaseline.ps1 -Repo NCodeGroup/identity`, which derives the
+  checks `main` requires from `.copier-answers.yml`, the Landing section and `main`'s workflows (project-template
+  ADR-0068). The template's `file_header_template` is the two-line SPDX header
   [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
   `build/dod.ps1` and `.vscode/settings.json` are this repository's own: the `project_owned_files` answer names them, so
   template updates leave them alone ([#516](https://github.com/NCodeGroup/identity/issues/516),
