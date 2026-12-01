@@ -67,7 +67,7 @@ When GitHub Copilot's cloud agent works on an issue in this repository, its envi
 - The 59 minutes count from the start of the `copilot-setup-steps` job in `.github/workflows/copilot-setup-steps.yml`, setup included, so the agent can begin several minutes in. On a Linux runner, `ps -o lstart= -p 1` prints when the runner booted, just before that job started: plan the session to end 59 minutes after it, and start the final gate early enough to finish.
 - Give one session one dependency chain of issues; run independent chains as separate sessions, each with its own runner and its own 59 minutes.
 - Push each finished item from the clone before starting the next; never leave finished work on a side branch or worktree to integrate later.
-- Leave an issue labelled `good first issue` or `help wanted` to the person who takes it up, unless the maintainer assigned it to you: assigning a labelled issue to the cloud agent names it, as naming its number does for `/run-issues`. Such an issue is offered to people outside the project (ADR-0052).
+- Leave an issue labelled `good first issue` or `help wanted` to the person who takes it up, unless the maintainer assigned it to you: assigning a labelled issue to the cloud agent names it, as naming its number does for `/run-issues`. Such an issue is offered to people outside the project (ADR-0052 in `docs/decisions/project-template/`).
 
 ## Template Files and Project Files
 
