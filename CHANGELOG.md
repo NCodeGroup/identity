@@ -309,27 +309,27 @@ Until the first stable release, the [Unreleased] section describes the product a
   `build/Test-DotnetSupport.ps1`, which fails an SDK or a target framework that isn't an LTS release Microsoft supports
   (project-template ADR-0155); `/decompose-issue`, which splits an epic into stories filed as its sub-issues;
   `/run-epic`, which takes an epic from open to closed, one pass per run, each story through `/run-issues-all-in`,
-  `/run-feedback`, `/ship-plan` and `/finish-plan` (project-template ADR-0042); and the
-  `curated` contribution policy that the `contributions` answer records, under which issues and discussion are welcome
-  and code is by invitation, as `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies
-  to people outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to
-  GitHub run through `gh api` REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud
-  session; `/ship-plan` and `/run-issues` delete agent attribution lines from the pull request title and description
-  they write, and nothing checks commits or pull requests for attribution (project-template ADR-0018). They also include
-  a dev container, `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS
-  Code's Dev Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the
-  Node.js and pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job
-  of CI, which runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown
-  file that points nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency
-  with a known vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
+  `/run-feedback`, `/ship-plan` and `/finish-plan` (project-template ADR-0042); and the `curated` contribution policy
+  that the `contributions` answer records, under which issues and discussion are welcome and code is by invitation, as
+  `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people outside the project
+  in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run through `gh api` REST
+  routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session; `/ship-plan` and
+  `/run-issues` delete agent attribution lines from the pull request title and description they write, and nothing
+  checks commits or pull requests for attribution (project-template ADR-0018). They also include a dev container,
+  `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS Code's Dev
+  Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the Node.js and
+  pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job of CI, which
+  runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown file that points
+  nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency with a known
+  vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: person` in the
   Landing section leaves every merge to a person (project-template ADR-0006), the workflow commands open each merge
-  recommendation with `Autopilot: ready to merge at <head commit>.`, and they recommend no merge while an Actions run
-  on `main`'s newest commit has failed (project-template ADR-0067).
-  `.template/Update-Project.ps1` ends each update with the command that brings the repository's GitHub settings up to
-  the new version, project-template's `tools/Set-RepositoryBaseline.ps1 -Repo NCodeGroup/identity`, which derives the
-  checks `main` requires from `.copier-answers.yml`, the Landing section and `main`'s workflows (project-template
-  ADR-0068). The template's `file_header_template` is the two-line SPDX header
+  recommendation with `Autopilot: ready to merge at <head commit>.`, and they recommend no merge while an Actions run on
+  `main`'s newest commit has failed (project-template ADR-0067). `.template/Update-Project.ps1` ends each update with
+  the command that brings the repository's GitHub settings up to the new version, project-template's
+  `tools/Set-RepositoryBaseline.ps1 -Repo NCodeGroup/identity`, which derives the checks `main` requires from
+  `.copier-answers.yml`, the Landing section and `main`'s workflows (project-template ADR-0068). The template's
+  `file_header_template` is the two-line SPDX header
   [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
   `build/dod.ps1` and `.vscode/settings.json` are this repository's own: the `project_owned_files` answer names them, so
   template updates leave them alone ([#516](https://github.com/NCodeGroup/identity/issues/516),
