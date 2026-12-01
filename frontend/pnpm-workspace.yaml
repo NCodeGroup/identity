@@ -18,9 +18,9 @@ overrides:
   # Lift the copies that security advisories name to their first fixed release, until every dependent asks for it:
   # minimatch GHSA-g3hv-75wg-m249 (eslint and typescript-eslint) and glob GHSA-3g3m-2fjr-6pw4 and GHSA-qxr8-q827-836c
   # (Storybook's docgen plugin). Each selector names only the vulnerable range, so it lifts nothing once the dependents
-  # move past it. Dependabot cannot raise a copy a selector holds: it asks pnpm for the dependency's newest version,
-  # which the selector maps back into its own range, so it reports the security update as impossible, and a new advisory
-  # in a held range is fixed by raising the selector's floor here.
+  # move past it. Dependabot cannot raise a copy a selector holds: its security update asks pnpm for the dependency's
+  # newest version, which the selector's own range excludes, so pnpm keeps the locked copy and Dependabot reports the
+  # update as impossible. A new advisory in a held range is fixed by raising the selector's floor here.
   'minimatch@>=7.0.0 <11.0.1': '^11.0.1'
   'glob@>=9.0.0 <14.0.6': '^14.0.6'
 
