@@ -9,8 +9,8 @@
     <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
   </ItemGroup>
 
-  <!-- Analyzers build/ProjectTemplate.props references for some projects: the null-forgiving operator banned outside test
-       projects. -->
+  <!-- Analyzers build/ProjectTemplate.props references for some projects: the null-forgiving operator banned outside
+       test projects. -->
   <ItemGroup>
     <PackageVersion Include="Nullable.Extended.Analyzer" Version="1.17.0" />
   </ItemGroup>
