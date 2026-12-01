@@ -310,9 +310,9 @@ Until the first stable release, the [Unreleased] section describes the product a
   (project-template ADR-0155); `/decompose-issue`, which splits an epic into stories filed as its sub-issues;
   `/run-epic`, which takes an epic in this repository or another one, such as a planning repository, from open to
   closed, one pass per run, across the repositories its Repositories callout names, each story through
-  `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story until its blocker's release
-  is published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated` contribution policy
-  that the `contributions` answer records, under which issues and discussion are welcome and code is by invitation, as
+  `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story until its blocker's release is
+  published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated` contribution policy that the
+  `contributions` answer records, under which issues and discussion are welcome and code is by invitation, as
   `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people outside the project
   in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run through `gh api` REST
   routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session; `/ship-plan` and
