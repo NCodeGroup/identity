@@ -1,6 +1,8 @@
 <Project>
 
-  <!-- Shared build settings from the project template, imported by Directory.Build.props. Template updates replace this file; never edit it. Override a setting in Directory.Build.props, after the import. The decisions behind them are in docs/decisions/project-template/. -->
+  <!-- Shared build settings from the project template, imported by Directory.Build.props. Template updates replace this
+       file; never edit it. Override a setting in Directory.Build.props, after the import. The decisions behind them are
+       in docs/decisions/project-template/. -->
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
@@ -11,7 +13,8 @@
     <!-- Roslyn reports unused usings (IDE0005) in the build only when it generates XML documentation. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <!-- A newly published NuGet advisory fails CI and the full Definition of Done (build/dod.ps1 sets FailOnNuGetAdvisories), but not a local build of unchanged code. -->
+    <!-- A newly published NuGet advisory fails CI and the full Definition of Done (build/dod.ps1 sets
+         FailOnNuGetAdvisories), but not a local build of unchanged code. -->
     <WarningsNotAsErrors Condition="'$(CI)' != 'true' and '$(FailOnNuGetAdvisories)' != 'true'">$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
     <!-- Minimal-API request delegates are generated at compile time; only the Web SDK reads this. -->
     <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
@@ -23,18 +26,26 @@
     <NeutralLanguage>en-US</NeutralLanguage>
   </PropertyGroup>
 
-  <!-- Analyzer severities (ProjectTemplate.globalconfig; .editorconfig overrides them) and the banned APIs (BannedApiAnalyzers, referenced in Directory.Packages.props). Add a list of the project's own as BannedSymbols.<name>.txt in Directory.Build.props. -->
+  <!-- Analyzer severities (ProjectTemplate.globalconfig; .editorconfig overrides them) and the banned APIs
+       (BannedApiAnalyzers, referenced in Directory.Packages.props). Add a list of the project's own as
+       BannedSymbols.<name>.txt in Directory.Build.props. -->
   <ItemGroup>
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)ProjectTemplate.globalconfig" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
   </ItemGroup>
 
-  <!-- The null-forgiving operator (!) fails the build outside test projects (Nullable.Extended.Analyzer, NX0001-NX0004). Restructure instead; its '// !' justification comment is not an escape here. Item conditions see the project's final properties. -->
+  <!-- The null-forgiving operator (!) fails the build outside test projects (Nullable.Extended.Analyzer,
+       NX0001-NX0004). Restructure instead; its '// !' justification comment is not an escape here. Item conditions see
+       the project's final properties. -->
   <ItemGroup Condition="!$(MSBuildProjectName.EndsWith('.Tests'))">
     <PackageReference Include="Nullable.Extended.Analyzer" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
   </ItemGroup>
 
-  <!-- .NET code targets only LTS releases (ADR-0155): a target framework on an odd-numbered major, a Standard Term Support release, fails the build. Only the majors of the yearly even/odd cadence are checked; build/Test-DotnetSupport.ps1 reports earlier ones, which are past their end of support. It reads only the target framework, so it needs no network and no clock. A project that can't migrate yet sets ProjectTemplateLtsCheck to false in Directory.Build.props until it has. -->
+  <!-- .NET code targets only LTS releases (ADR-0155): a target framework on an odd-numbered major, a Standard Term
+       Support release, fails the build. Only the majors of the yearly even/odd cadence are checked;
+       build/Test-DotnetSupport.ps1 reports earlier ones, which are past their end of support. It reads only the target
+       framework, so it needs no network and no clock. A project that can't migrate yet sets ProjectTemplateLtsCheck to
+       false in Directory.Build.props until it has. -->
   <Target Name="ProjectTemplateLtsTargetFramework" BeforeTargets="BeforeBuild" Condition="'$(ProjectTemplateLtsCheck)' != 'false' and '$(TargetFramework)' != '' and '$([MSBuild]::GetTargetFrameworkIdentifier($(TargetFramework)))' == '.NETCoreApp'">
     <PropertyGroup>
       <_ProjectTemplateFrameworkMajor>$([System.Version]::Parse($([MSBuild]::GetTargetFrameworkVersion($(TargetFramework)))).Major)</_ProjectTemplateFrameworkMajor>
@@ -42,7 +53,9 @@
     <Error Condition="$(_ProjectTemplateFrameworkMajor) &gt;= 5 and $([MSBuild]::Modulo($(_ProjectTemplateFrameworkMajor), 2)) == 1" Code="PT0155" Text="$(TargetFramework) is a Standard Term Support release: target an LTS release, an even-numbered major, or set ProjectTemplateLtsCheck to false in Directory.Build.props until the project migrates (docs/decisions/project-template/0155-dotnet-code-targets-only-lts-releases-and-prose-names-no-dotnet-version.md)." />
   </Target>
 
-  <!-- Test projects, named <Name>.Tests by the C# conventions. IsTestProject isn't set yet when this file is read. They keep XML documentation on, which IDE0005 needs, and take the severities in ProjectTemplate.Tests.globalconfig, which .editorconfig overrides. -->
+  <!-- Test projects, named <Name>.Tests by the C# conventions. IsTestProject isn't set yet when this file is read. They
+       keep XML documentation on, which IDE0005 needs, and take the severities in ProjectTemplate.Tests.globalconfig,
+       which .editorconfig overrides. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <IsPackable>false</IsPackable>
   </PropertyGroup>
