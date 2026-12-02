@@ -36,6 +36,10 @@ deterministic, source-linked builds with a symbol package and no embedded tracke
    lines in that file. The runner rejects a torn line at the end of the job (`Unable to process file command 'env'
    successfully`) and fails a job whose work succeeded. Nothing reads the variables. A workflow that needs the version
    asks for it explicitly with `nbgv get-version` rather than turning the export back on.
+5. **`version.json` holds the newest release's version.** A plan with a `Release:` line sets it
+   ([ADR-1302](1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)),
+   and `.template/Publish-Release.ps1` tags a release only on a commit whose `version.json` holds its version, so the
+   tagged commit's packages and images carry the release's version.
 
 ### Provenance and symbols
 

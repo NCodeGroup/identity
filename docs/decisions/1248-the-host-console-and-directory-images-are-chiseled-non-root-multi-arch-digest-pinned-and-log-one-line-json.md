@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-10-24
 - **Deciders:** NCode Group
-- **Refines:** [project-template ADR-0008](project-template/0008-external-inputs-are-pinned-and-kept-current.md), [project-template ADR-0115](project-template/0115-a-host-logs-to-standard-output.md)
+- **Refines:** [project-template ADR-0008](project-template/0008-external-inputs-are-pinned-and-kept-current.md), [project-template ADR-0115](project-template/0115-a-host-logs-to-standard-output.md), [project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md)
 
 ## Context
 
@@ -52,20 +52,30 @@ they write one-line JSON logs.
 ### Multi-arch without emulation
 
 The Node and SDK stages run `FROM --platform=$BUILDPLATFORM` and publish framework-dependent for `$TARGETARCH` with no
-app host, so `linux/amd64` and `linux/arm64` both build on an amd64 runner.
+app host, so `linux/amd64` and `linux/arm64` each build on either architecture without emulation. project-template's
+`Container image` check and `publish-image.yml` build each on a runner of its own architecture
+([project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md)).
 
 ### The build context
 
 `.dockerignore` is an allow-list. It excludes everything, then re-admits the root build files, `src/`, `hosts/`,
-`analyzers/` and `frontend/`, `build/stamp-version.ps1`, minus outputs, `node_modules`, `launchSettings.json` and local settings. A new root-imported
-build file must be re-admitted there, or only the image checks find it.
+`analyzers/` and `frontend/`, minus outputs, `node_modules`, `launchSettings.json`, local settings, the Dockerfiles and
+their `Dockerfile.test.ps1` checks. A new root-imported build file must be re-admitted there, or only the
+`Container image` check finds it.
 
 ### The version
 
-The build stage disables the git engine (`NBGV_GitEngine=Disabled`, no `.git` in the context), so the version comes
-from `version.json`, whose assembly version omits git height. The version an image reports is stamped by the optional
-`VERSION` build argument, which the Publish artifacts workflow sets on every merge to `main` and every release tag
-([ADR-1505](1505-every-merge-to-main-publishes-the-host-console-and-directory-images-the-chart-and-the-openapi-document-at-one-prerelease-version.md)).
+The build stage disables the git engine (`NBGV_GitEngine=Disabled`, no `.git` in the context), so the version comes from
+`version.json` alone, whose assembly version omits git height. A release's tagged commit holds the release's version
+there, so an image built from it reports that version
+([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
+
+### Labels
+
+The final stage of each Dockerfile labels the image with its title (`org.opencontainers.image.title`:
+`ncode-identity-host`, `ncode-identity-management-console` or `ncode-identity-directory`) and its license
+(`org.opencontainers.image.licenses`: `Apache-2.0`), so every build of the image carries them. The workflow that
+publishes the image adds its source, version and revision.
 
 ### Pinned base images
 
@@ -73,12 +83,11 @@ from `version.json`, whose assembly version omits git height. The version an ima
   `mcr.microsoft.com/dotnet/sdk:10.0-noble`, `mcr.microsoft.com/dotnet/aspnet:10.0-noble` for the `base` stage, and
   `aspnet:10.0-noble-chiseled-extra` for the final stage. The `base` stage stays on the full image because Visual
   Studio's fast-mode debugging needs a shell; the final image never builds from it.
-- No `ARG` builds a `FROM`: Dependabot cannot update one, and the digest overrides the version it names. Each
-  Dockerfile takes one build argument, the optional `VERSION`, which builds no `FROM`. The
-  `# syntax=docker/dockerfile:1` frontend stays unpinned.
-- The Node major is a literal. The `Host image` and `Console image` workflows fail unless the Dockerfile names
-  `node:<major>-trixie-slim@sha256:` for the major in `frontend/.node-version`. The .NET major moves with the target
-  framework.
+- No `ARG` builds a `FROM`: Dependabot cannot update one, and the digest overrides the version it names. No Dockerfile
+  takes a build argument. The `# syntax=docker/dockerfile:1` frontend stays unpinned.
+- The Node major is a literal. The Definition of Done's `node image pins` stage (`build/node-image-pins.ps1`) fails
+  unless every `FROM` of a host Dockerfile that names a Node image names `node:<major>-trixie-slim@sha256:<digest>` for
+  the major in `frontend/.node-version`. The .NET major moves with the target framework.
 - Dependabot's weekly `docker` entry covers the three Dockerfile directories with at most 5 pull requests, a 3-day
   cooldown, the groups `docker-base-images` and `docker-security`, and `version-update:semver-major` ignored. It runs
   while [#36](https://github.com/NCodeGroup/identity/issues/36) pauses the other ecosystems, because a digest gets
@@ -96,12 +105,20 @@ from `version.json`, whose assembly version omits git height. The version an ima
 
 ### The checks
 
-The `Host image` workflow (a required check), the `Console image` workflow (job `Build console image`) and the
-`Directory image` workflow (job `Build directory image`) build both architectures without pushing, on the same
-triggers, `merge_group` included. They fail unless `docker image inspect` of the amd64 image lists the three logging
-settings and the TLS contract of
-[ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md), and exposes only
-8443. `ProgramTests` pins the `json` formatter.
+Each Dockerfile has a check beside it, `Dockerfile.test.ps1`, which runs `build/image-contract.ps1` against a built
+image given `-Image` and `-Platform`. `build/image-contract.psd1` holds what every host image keeps, the three logging
+settings, the TLS contract of
+[ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md), port 8443 and the license
+label, and each check names only its image's bundle paths and title label. The check fails unless
+`docker image inspect` shows the platform asked for, a numeric non-root user, every setting and label both name, and
+only the contract's port exposed. project-template's `Container image` check, a required check, builds each image for
+`linux/amd64` and `linux/arm64` on every pull request and in the merge queue, runs the image's check and scans it with
+Grype, failing on a vulnerability of high severity or above that has a fix
+([project-template ADR-0064](project-template/0064-the-merge-gate-keeps-defects-off-the-default-branch-and-is-held-to-that-all-the-time.md),
+[project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md));
+`publish-image.yml` does the same before it pushes a release's images. The Definition of Done's `image checks` stage
+runs `build/image-contract.ps1`'s fixture tests and each check against stand-in inspections, and fails unless each
+Dockerfile sets what its check requires. `ProgramTests` pins the `json` formatter.
 
 ## Options considered
 
@@ -119,13 +136,13 @@ settings and the TLS contract of
 - Under its default `Production` environment the image refuses to start until the deployment supplies production
   settings.
 - The base layers of a build are reproducible. A base image moves in a pull request that Dependabot opens and the
-  image workflow builds, so the change is reviewed.
-- A Node major bump edits `.node-version` and the Dockerfile together. The workflow fails when they differ, and
-  Dependabot ignores a major.
+  `Container image` check builds, so the change is reviewed.
+- A Node major bump edits `.node-version` and the Dockerfile together. The Definition of Done fails when they differ,
+  and Dependabot ignores a major.
 - The `FROM` lines are longer than 120 columns, because a digest cannot wrap.
 - The output of `docker logs` is JSON, which is harder to read by eye. An operator who reads it directly sets
   `Logging__Console__FormatterName=simple`.
-- The three logging settings are a contract of the image. A change that drops one fails the image workflows, and
+- The three logging settings are a contract of the image. A change that drops one fails the image's check, and
   `ProgramTests` pins that the formatter they select writes an entry with a multi-line exception as one line that parses
   as JSON.
 
@@ -141,7 +158,14 @@ settings and the TLS contract of
   pinned and kept current.
 - [project-template ADR-0115](project-template/0115-a-host-logs-to-standard-output.md): logs go to standard output, and
   their format is configuration.
+- [project-template ADR-0064](project-template/0064-the-merge-gate-keeps-defects-off-the-default-branch-and-is-held-to-that-all-the-time.md):
+  the merge gate keeps defects off the default branch.
+- [project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md):
+  each image is built for every platform and checked before release workflows start.
 - Code: `hosts/NCode.Identity.OpenId.Host/Dockerfile`, `hosts/NCode.Identity.ManagementConsole.Host/Dockerfile`,
-  `hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile`, `.dockerignore`, `.github/dependabot.yml`,
-  `.github/workflows/host-image.yml`, `.github/workflows/directory-image.yml`,
+  `hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile`, `hosts/NCode.Identity.OpenId.Host/Dockerfile.test.ps1`,
+  `hosts/NCode.Identity.ManagementConsole.Host/Dockerfile.test.ps1`,
+  `hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile.test.ps1`, `build/image-contract.ps1`,
+  `build/image-contract.psd1`, `build/node-image-pins.ps1`, `.dockerignore`, `.github/dependabot.yml`,
+  `.github/workflows/container-image.yml`, `.github/workflows/publish-image.yml`,
   `tests/NCode.Identity.OpenId.Integration.Tests/ProgramTests.cs`.

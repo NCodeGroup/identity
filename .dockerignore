@@ -3,8 +3,8 @@
 # Everything else — .git, tests, docs, local settings, and build outputs — never reaches the Docker daemon.
 #
 # A file that a root build file imports must be re-admitted here too, as build/ProjectTemplate.props and the files it
-# imports are. The Definition of Done does not build the image; only the Host image, Console image and Directory image
-# checks find a missing one.
+# imports are. The Definition of Done does not build the images; only project-template's Container image check finds a
+# missing one.
 *
 
 !.editorconfig
@@ -16,7 +16,6 @@
 !build/ProjectTemplate.globalconfig
 !build/ProjectTemplate.Tests.globalconfig
 !build/BannedSymbols.txt
-!build/stamp-version.ps1
 !Directory.Build.props
 !Directory.Build.targets
 !Directory.Packages.props
@@ -40,3 +39,4 @@
 **/appsettings.*.local.json
 **/launchSettings.json
 **/Dockerfile
+**/Dockerfile.test.ps1

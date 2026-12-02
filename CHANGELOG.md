@@ -265,15 +265,15 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.158.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.158.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.160.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.160.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps `## [Unreleased]` a catalog under `### Added` and `### Security`,
   `/review-plan-diff` checks that a plan's texts describe the product as it is, and no change keeps compatibility, so a
   stored payload's shape changes in place at version 1 and a stored document that isn't a versioned envelope is refused
   (project-template ADR-0108); `build/Get-TestRuntimes.ps1`, which names the runtime of each older .NET a test project
   targets, and the `.github/actions/install-dotnet` composite action, through which CI, the end-to-end and frontend
-  checks, the prerelease publish and the Copilot cloud agent's setup install the SDK `global.json` selects and those
+  checks, the package publish and the Copilot cloud agent's setup install the SDK `global.json` selects and those
   runtimes; `build/Install-Dotnet.ps1`, which installs the same SDK and runtimes on a developer's machine, each download
   checked against the SHA-512 in Microsoft's release metadata; the `/address-feedback` and `/run-feedback` commands, in
   Claude Code and Copilot, which fix or answer every review thread, top-level comment and review summary on a pull
@@ -284,46 +284,47 @@ Until the first stable release, the [Unreleased] section describes the product a
   replied to before the pull request merges, with the person who merges resolving each thread; the weekly
   `template-update` workflow, which keeps an issue open while a newer template version is out; the template's
   `Tag and publish release` workflow, `.github/workflows/tag-release.yml`, which runs `.template/Publish-Release.ps1` on
-  each push to `main` and publishes nothing, because the Landing section says `release: none`; `/ship-plan`'s choice to
-  act on a plan's follow-ups next, which files them as issues and has `/finish-plan` end with a `/plan-issue` command
-  for each; Claude Code settings that allow every Bash and PowerShell command and deny reading `.env` files and
-  `secrets/`, with a `SessionStart` hook, `.claude/hooks/session-start.sh`, that runs each `.claude/hooks/ensure-*.sh`
-  in a Claude Code cloud session, among them `ensure-pwsh.sh`, which installs `pwsh` where it is missing;
-  `code-review-auto-merge.yml` for NCode Review pin bumps, which turns on auto-merge with the first merge method `main`
-  allows; the template's C# test conventions in `.github/instructions/csharp-tests.instructions.md`; and the template's
-  general decision records in `docs/decisions/project-template/`, the source of truth for the rules they cover. They
-  also include `/best-practices`, which checks the family's OpenSSF Best Practices answers against the repository and
-  writes the prompt that registers or updates them; `/run-issues-all-in`, which takes the issues it names into one plan
-  and one draft pull request and fixes every finding that holds; the OpenSSF Scorecard workflow,
-  `.github/workflows/scorecard.yml`, which publishes the score on each push to `main` and weekly and uploads its
-  findings to code scanning; `CODE_OF_CONDUCT.md`, `ROADMAP.md`, `docs/architecture.md`, `docs/assurance-case.md`,
-  `docs/best-practices-badge.md` and `docs/best-practices-criteria.md`, the documents the OpenSSF Best Practices silver
-  level asks for, of which `ROADMAP.md` gives the family's direction for the next twelve months, `docs/architecture.md`
-  its components and design rules, and `docs/assurance-case.md` its security requirements, threat model, the secure
-  design principles it applies and the weaknesses it counters, while `GOVERNANCE.md`'s Roles table names the maintainers
-  and its Continuity section the organization's owners; and a `Copyright` without the build year, so a rebuild in a
-  later year produces the same assemblies and packages. They also include the CodeQL workflow,
-  `.github/workflows/codeql.yml`, which analyzes the GitHub Actions workflows, the C# and the TypeScript of every pull
-  request, a fork's too, of each merge queue entry, of each push to `main` and weekly, so a fork's pull request can meet
-  the ruleset's code-scanning rule (project-template ADR-0044); the `Check .NET support` step of CI,
-  `build/Test-DotnetSupport.ps1`, which fails an SDK or a target framework that isn't an LTS release Microsoft supports
-  (project-template ADR-0155); `/decompose-issue`, which splits an epic into stories filed as its sub-issues;
-  `/run-epic`, which takes an epic in this repository or another one, such as a planning repository, from open to
-  closed, one pass per run, across the repositories its Repositories callout names, each story through
-  `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story until its blocker's release is
-  published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated` contribution policy that the
-  `contributions` answer records, under which issues and discussion are welcome and code is by invitation, as
-  `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people outside the project
-  in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run through `gh api` REST
-  routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session; `/ship-plan` and
-  `/run-issues` delete agent attribution lines from the pull request title and description they write, and nothing
-  checks commits or pull requests for attribution (project-template ADR-0018). They also include a dev container,
-  `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS Code's Dev
-  Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the Node.js and
-  pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job of CI, which
-  runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown file that points
-  nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency with a known
-  vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
+  each push to `main` and, because the Landing section says `release: tag+release`, tags the merge commit of a pull
+  request whose description has a `Release:` line, signed with gitsign, publishes its GitHub release and starts
+  `publish-image.yml`; `/ship-plan`'s choice to act on a plan's follow-ups next, which files them as issues and has
+  `/finish-plan` end with a `/plan-issue` command for each; Claude Code settings that allow every Bash and PowerShell
+  command and deny reading `.env` files and `secrets/`, with a `SessionStart` hook, `.claude/hooks/session-start.sh`,
+  that runs each `.claude/hooks/ensure-*.sh` in a Claude Code cloud session, among them `ensure-pwsh.sh`, which installs
+  `pwsh` where it is missing; `code-review-auto-merge.yml` for NCode Review pin bumps, which turns on auto-merge with
+  the first merge method `main` allows; the template's C# test conventions in
+  `.github/instructions/csharp-tests.instructions.md`; and the template's general decision records in
+  `docs/decisions/project-template/`, the source of truth for the rules they cover. They also include `/best-practices`,
+  which checks the family's OpenSSF Best Practices answers against the repository and writes the prompt that registers
+  or updates them; `/run-issues-all-in`, which takes the issues it names into one plan and one draft pull request and
+  fixes every finding that holds; the OpenSSF Scorecard workflow, `.github/workflows/scorecard.yml`, which publishes the
+  score on each push to `main` and weekly and uploads its findings to code scanning; `CODE_OF_CONDUCT.md`, `ROADMAP.md`,
+  `docs/architecture.md`, `docs/assurance-case.md`, `docs/best-practices-badge.md` and
+  `docs/best-practices-criteria.md`, the documents the OpenSSF Best Practices silver level asks for, of which
+  `ROADMAP.md` gives the family's direction for the next twelve months, `docs/architecture.md` its components and design
+  rules, and `docs/assurance-case.md` its security requirements, threat model, the secure design principles it applies
+  and the weaknesses it counters, while `GOVERNANCE.md`'s Roles table names the maintainers and its Continuity section
+  the organization's owners; and a `Copyright` without the build year, so a rebuild in a later year produces the same
+  assemblies and packages. They also include the CodeQL workflow, `.github/workflows/codeql.yml`, which analyzes the
+  GitHub Actions workflows, the C# and the TypeScript of every pull request, a fork's too, of each merge queue entry, of
+  each push to `main` and weekly, so a fork's pull request can meet the ruleset's code-scanning rule (project-template
+  ADR-0044); the `Check .NET support` step of CI, `build/Test-DotnetSupport.ps1`, which fails an SDK or a target
+  framework that isn't an LTS release Microsoft supports (project-template ADR-0155); `/decompose-issue`, which splits
+  an epic into stories filed as its sub-issues; `/run-epic`, which takes an epic in this repository or another one, such
+  as a planning repository, from open to closed, one pass per run, across the repositories its Repositories callout
+  names, each story through `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story
+  until its blocker's release is published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated`
+  contribution policy that the `contributions` answer records, under which issues and discussion are welcome and code is
+  by invitation, as `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people
+  outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run
+  through `gh api` REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session;
+  `/ship-plan` and `/run-issues` delete agent attribution lines from the pull request title and description they write,
+  and nothing checks commits or pull requests for attribution (project-template ADR-0018). They also include a dev
+  container, `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS
+  Code's Dev Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the
+  Node.js and pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job
+  of CI, which runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown
+  file that points nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency
+  with a known vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: person` in the
   Landing section leaves every merge to a person (project-template ADR-0006), the workflow commands open each merge
   recommendation with `Autopilot: ready to merge at <head commit>.`, and they recommend no merge while an Actions run on
@@ -560,9 +561,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   builds the `apps/auth` interactive bundle and serves it from `/app/auth`, so the container renders login and consent,
   and it carries the migration worker in `/app/migrations`. The SDK and Node stages cross-build on the build platform,
   so the image builds for `linux/amd64` and `linux/arm64` without emulation in one multi-architecture build, whose NuGet
-  cache mount is locked so the two publishes take turns rather than reading packages the other is still extracting; the
-  `Host image` CI workflow builds both. The build context is an allow-list
-  ([ADR-1248](docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md)).
+  cache mount is locked so the two publishes take turns rather than reading packages the other is still extracting;
+  project-template's `Container image` check builds both, each on a runner of its own architecture. The build context is
+  an allow-list
+  ([ADR-1248](docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md),
+  [#992](https://github.com/NCodeGroup/identity/issues/992)).
 
 - **The host image writes one-line JSON logs.** The image sets `Logging__Console__FormatterName=json`,
   `Logging__Console__FormatterOptions__UseUtcTimestamp=true` and
@@ -574,10 +577,11 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **The management console host ships a production container image.**
   `hosts/NCode.Identity.ManagementConsole.Host/Dockerfile` builds the console host on the host image's pinned chiseled
   base images: no shell, the non-root `app` user, HTTPS only on port 8443 from the certificate and key mounted at
-  `/etc/ncode-identity/tls`, the `apps/mgmt` bundle served from `/app/mgmt`, and one-line JSON logs; the `Console image`
-  CI workflow builds it for `linux/amd64` and `linux/arm64`
+  `/etc/ncode-identity/tls`, the `apps/mgmt` bundle served from `/app/mgmt`, and one-line JSON logs; project-template's
+  `Container image` check builds it for `linux/amd64` and `linux/arm64`
   ([ADR-1248](docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md),
-  issue [#610](https://github.com/NCodeGroup/identity/issues/610)).
+  issue [#610](https://github.com/NCodeGroup/identity/issues/610),
+  [#992](https://github.com/NCodeGroup/identity/issues/992)).
 
 - **The host has a Helm chart.** `charts/ncode-identity-host` deploys `NCode.Identity.OpenId.Host` on Kubernetes 1.30 or
   later under the restricted Pod Security Standard: non-root, read-only root filesystem, no capabilities, and no default
@@ -675,14 +679,15 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **The host chart's README documents a GitOps deployment with Flux, and CI checks the example.** The `GitOps` section
   deploys the chart from Git: two Flux `Kustomization`s apply a namespace that enforces the restricted Pod Security
   level and the prerequisite Secrets and ConfigMap, then a `HelmRepository` of type `oci`
-  (`oci://ghcr.io/ncodegroup/charts`) and a `HelmRelease` whose version range includes prereleases, so following the
+  (`oci://ghcr.io/ncodegroup/charts`) and a `HelmRelease` whose version range follows every release, so following the
   chart follows the images its `appVersion` pins. The `HelmRelease`'s `timeout` outlasts the pre-install and
   pre-upgrade migration Job, a failed migration fails the release before any pod is replaced, and a failed upgrade
   rolls back to the previous revision. The manifests under `examples/flux/` and `ci/gitops-values.yaml` hold the same
   values: the `Host chart` workflow lints and renders them, and checks that the README shows each manifest as it is,
-  that the release names the chart and its source, follows prereleases and outlasts the migration Job, and that every
+  that the release names the chart and its source, follows every release and outlasts the migration Job, and that every
   manifest is valid against the CRD schemas of the pinned Flux release, with unknown fields refused
-  ([#784](https://github.com/NCodeGroup/identity/issues/784)).
+  ([#784](https://github.com/NCodeGroup/identity/issues/784),
+  [#992](https://github.com/NCodeGroup/identity/issues/992)).
 
 - **The family builds with repository-wide engineering conventions.** These are Central Package Management, lockstep
   Nerdbank.GitVersioning versioning, SourceLink-to-GitHub provenance with portable symbols, a scripted Definition of
@@ -749,10 +754,10 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **The frontend runs on Node 26, and its Node and pnpm versions are each set in one place.** Node 26 is in Active LTS
   and supported until 2029-04-30. `frontend/.node-version` is the only place the Node major is set: CI reads it
   (`node-version-file`), and so do the Aspire AppHost and `build/frontend-install.ps1`, which pick the NVS install by
-  version, and the `Host image` workflow checks the Dockerfile's Node image against it. `engines.node` is `>=26.0.0` and
-  `@types/node` is 26. `build/frontend-install.ps1` adds the pinned Node through NVS if it is missing and installs,
-  without Corepack, the exact pnpm the `packageManager` field pins; CI uses `pnpm/action-setup`. pnpm is 10.34, the
-  newest major Dependabot supports, because Dependabot cannot read the lockfile pnpm 12 writes (issue
+  version, and the Definition of Done checks the host and console Dockerfiles' Node image against it. `engines.node` is
+  `>=26.0.0` and `@types/node` is 26. `build/frontend-install.ps1` adds the pinned Node through NVS if it is missing and
+  installs, without Corepack, the exact pnpm the `packageManager` field pins; CI uses `pnpm/action-setup`. pnpm is
+  10.34, the newest major Dependabot supports, because Dependabot cannot read the lockfile pnpm 12 writes (issue
   [#153](https://github.com/NCodeGroup/identity/issues/153)). Every pnpm setting lives in `pnpm-workspace.yaml`, and a
   dependency's install script fails `pnpm install` until it is allowed or denied there; esbuild's is denied because
   esbuild does not need it
@@ -4498,11 +4503,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   under `/directory/v1/` (the token endpoint, tenants, retired issuers, teams, the platform document, cells, replicated
   documents and the change feed) over its own `DirectoryDbContext`, and
   `hosts/NCode.Identity.OpenId.GlobalDirectory.Host` is the deployable, with its own Postgres database, migrations,
-  image (`ghcr.io/ncodegroup/ncode-identity-directory`, which `directory-image.yml` builds and the `Publish artifacts`
-  workflow publishes) and chart (`charts/ncode-identity-directory`). The host reads its database from the connection
-  string `ConnectionStrings:directory` or the `DirectoryDatabase` parts (`Host`, `Port`, `Name`, `Username`,
-  `Password`), exactly one of which is set, and its `migrate` command applies the migrations, grants the runtime role
-  that `DirectoryMigration:RuntimeRole` names the data access it needs, and refuses a database whose migrations history
+  image (`ghcr.io/ncodegroup/ncode-identity-directory`, which the `Container image` check builds and each release
+  publishes) and chart (`charts/ncode-identity-directory`). The host reads its database from the connection string
+  `ConnectionStrings:directory` or the `DirectoryDatabase` parts (`Host`, `Port`, `Name`, `Username`, `Password`),
+  exactly one of which is set, and its `migrate` command applies the migrations, grants the runtime role that
+  `DirectoryMigration:RuntimeRole` names the data access it needs, and refuses a database whose migrations history
   records a migration the host does not hold, with the recovery of dropping and recreating the directory's database. The
   command exits `0` when it migrates and `1` when it fails, which it logs. The change feed holds each team's and the
   platform's latest change, each carrying the whole document or the retire, so it stays bounded by the number of teams
@@ -4540,7 +4545,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   deeper than eight levels, the bound of a cell's team tree. A stored team or platform document whose settings are
   missing or not a JSON object, `null` included, fails the tenant-limit check, which refuses the reservation, and a
   cell's remote directory adapter fails closed on a document that lacks its settings or its root keys
-  ([ADR-1536](docs/decisions/1536-a-platforms-global-plane-is-a-standalone-directory-and-a-dedicated-control-plane-cell-and-every-other-cell-runs-and-is-managed-on-its-own.md), [#940](https://github.com/NCodeGroup/identity/issues/940)).
+  ([ADR-1536](docs/decisions/1536-a-platforms-global-plane-is-a-standalone-directory-and-a-dedicated-control-plane-cell-and-every-other-cell-runs-and-is-managed-on-its-own.md),
+  [#940](https://github.com/NCodeGroup/identity/issues/940)).
 
 - **The control plane serves every cell through replicated documents.** The control-plane cell owns platform and team
   authority, setup and the team root keys, and publishes the authority and its management keys to the directory; every
@@ -4957,16 +4963,30 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#863](https://github.com/NCodeGroup/identity/issues/863),
   [ADR-1520](docs/decisions/1520-a-caller-is-authenticated-before-its-request-body-is-read.md)).
 
-- **Every merge to `main` and every release tag publishes the host image, the management console image, the directory
-  image, the chart and the host's OpenAPI document.** The five artifacts share one version on GHCR, are signed and
-  carry build provenance, and a verification job pulls them anonymously; a stable version also tags every image
-  `latest`, and the images' assemblies and the document's `info.version` report the version they were published at.
-  `build/openapi.ps1` generates the document (`v1.json`) at build time from a host that runs as a control-plane cell,
-  so it describes every route, the full Definition of Done runs it and CI uploads it as the `openapi` artifact, so a
-  client generator reads the management API description without a deployment serving it
-  ([#773](https://github.com/NCodeGroup/identity/issues/773),
-  [#809](https://github.com/NCodeGroup/identity/issues/809),
-  [ADR-1505](docs/decisions/1505-every-merge-to-main-publishes-the-host-console-and-directory-images-the-chart-and-the-openapi-document-at-one-prerelease-version.md)).
+- **Every release publishes the host, management console and directory images, both charts and the host's OpenAPI
+  document at its version.** Every plan that ships is a release tagged `v0.x.y` on `main`, signed with gitsign, with its
+  GitHub release. project-template's `publish-image.yml` builds each image for `linux/amd64` and `linux/arm64` on
+  runners of their own architecture, checks and scans it, pushes one index per image to GHCR under the version tag,
+  attests its provenance and SPDX SBOM, signs the index and each platform's image with cosign keyless and records them
+  in the release's `image.json`; then `publish-charts-and-openapi.yml`, for a tag whose commit `main` or a release line
+  holds and whose release records every image, builds the OpenAPI document in a job that holds no publishing permission
+  and pushes the host and directory charts and the document at the same version, signed and attested, never over a
+  version GHCR holds, and a verification job pulls every artifact anonymously. The images' assemblies, the charts'
+  `appVersion` and the document's `info.version` report the release's version, which `version.json` and both charts hold
+  at the tagged commit and the Definition of Done's `chart versions` stage keeps equal. `build/openapi.ps1` generates
+  the document (`v1.json`) at build time from a host that runs as a control-plane cell, so it describes every route, the
+  full Definition of Done runs it and CI uploads it as the `openapi` artifact, so a client generator reads the
+  management API description without a deployment serving it ([#773](https://github.com/NCodeGroup/identity/issues/773),
+  [#809](https://github.com/NCodeGroup/identity/issues/809), [#992](https://github.com/NCodeGroup/identity/issues/992),
+  [ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md),
+  [ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
+
+- **A maintainer publishes a release's packages to nuget.org.** The `Publish packages` workflow runs on a release's tag,
+  runs the full Definition of Done, checks with `build/package-version.ps1` that every package carries the version the
+  tag names, and pushes the packages and their symbol packages through nuget.org trusted publishing from the protected
+  `nuget` environment, refusing a release whose packages are all published
+  ([#324](https://github.com/NCodeGroup/identity/issues/324), [#992](https://github.com/NCodeGroup/identity/issues/992),
+  [ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)).
 
 - **`LocalDevelopmentOptions` is the one switch for a local inner-loop host.** `NCode.Identity.AspNetCore` binds the
   `LocalDevelopment` section (`Enabled`, `false` when absent) strictly into `LocalDevelopmentOptions` through
@@ -4977,6 +4997,16 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1370](docs/decisions/1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md)).
 
 ### Security
+
+- **Every image keeps its contract and is scanned for known vulnerabilities on both architectures before it merges and
+  before it publishes.** project-template's `Container image` check and `publish-image.yml` build the host, management
+  console and directory images for `linux/amd64` and `linux/arm64`, run each Dockerfile's `Dockerfile.test.ps1`, which
+  fails unless the image is built for its platform, runs as a numeric non-root user, sets its one-line JSON logging,
+  HTTPS-only TLS and bundle settings, exposes only 8443 and carries its title and license labels, and scan it with
+  Grype, failing on a vulnerability of high severity or above that has a fix; the Definition of Done's `image checks`
+  stage tests each check and that each Dockerfile sets what its check requires
+  ([ADR-1248](docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md),
+  [#992](https://github.com/NCodeGroup/identity/issues/992)).
 
 - **Management tokens are DPoP-bound on a platform with a directory.** The control-plane tenant issues a token for the
   audience `urn:ncode:management` only to a token request that carries a DPoP proof, so every such token is bound by
@@ -5366,13 +5396,14 @@ Until the first stable release, the [Unreleased] section describes the product a
   stored secrets unreadable after the next restart, recoverable only with the recovery key
   ([ADR-1235](docs/decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md)).
 
-- **The host image's base images are pinned by digest and tracked by Dependabot.** Every `FROM` of the host, console
-  and directory Dockerfiles names its tag and the digest of its multi-architecture index, and each Dockerfile takes its
-  .NET version, and the host's and the console's their Node version, from those lines alone, with no version build
-  argument; a weekly `docker` Dependabot stream moves the digests of every image in one pull request, and the `Host
-  image` workflow checks the Node major against `.node-version`
-  ([ADR-1248](docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md), issue
-  [#226](https://github.com/NCodeGroup/identity/issues/226)).
+- **The host image's base images are pinned by digest and tracked by Dependabot.** Every `FROM` of the host, console and
+  directory Dockerfiles names its tag and the digest of its multi-architecture index, and each Dockerfile takes its .NET
+  version, and the host's and the console's their Node version, from those lines alone, with no version build argument;
+  a weekly `docker` Dependabot stream moves the digests of every image in one pull request, and the Definition of Done
+  checks the Node major against `.node-version`
+  ([ADR-1248](docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md),
+  issue [#226](https://github.com/NCodeGroup/identity/issues/226),
+  [#992](https://github.com/NCodeGroup/identity/issues/992)).
 
 - **Dependencies are pinned to releases without known advisories.** Every `Microsoft.AspNetCore.*`,
   `Microsoft.EntityFrameworkCore.*`, `Microsoft.Extensions.*`, `System.Text.Json`, and

@@ -181,6 +181,8 @@ function Get-WorkflowEvents([string]$Text) {
 
 # Whether a workflow's workflow_dispatch block declares a tag input, as the template's publish.yml does: only then does
 # the dispatch pass the tag as inputs[tag], since GitHub refuses an input the workflow doesn't declare.
+# .template/Update-Project.ps1 and publish-image.yml's check job hold copies, which tests/Test-UpdateNotes.ps1 and
+# tests/Test-PublishImage.ps1 check match.
 function Test-DispatchTagInput([string]$Text) {
     $lines = @($Text -split '\r?\n')
     for ($i = 0; $i -lt $lines.Count; $i++) {

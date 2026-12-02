@@ -1,0 +1,106 @@
+# Builds each container image the container_dockerfile answer names a Dockerfile for, for each platform the
+# container_platforms answer names (linux/amd64 when blank) on that platform's native runner, with the repository root
+# as its build context. It runs the Dockerfile's own <Dockerfile>.test.ps1 check when there is one, then scans the image
+# with Grype, on each push to the default branch, every pull request, the merge queue and by hand, so the merge gate's
+# required Container image check holds back an image that doesn't build, fails its check or has a vulnerability of high
+# severity or above that has a fix (the template's ADR-0064, ADR-0071 and ADR-0073). It pushes nothing and holds only
+# contents: read. .github/workflows/publish-image.yml builds, checks, scans and pushes each release's images the same
+# way. The template renders this file only where the container_dockerfile answer names a Dockerfile,
+# and owns it, so a template update replaces it: a project whose image needs build arguments, secrets or another
+# context makes it project-owned with the project_owned_files answer and keeps the Container image job's name, which
+# the gate requires. Actions are pinned to a full commit SHA with the tag in a comment, and Grype to one release.
+name: Container image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  # A required check must also report in a merge queue.
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The same groups as ci.yml: a newer push to a pull request or a topic branch cancels the run it supersedes, and a run
+# for a default-branch commit or a merge queue entry is never cancelled.
+concurrency:
+  group: container-image-${{ github.ref }}-${{ (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.event_name == 'merge_group') && github.sha || 'latest' }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'merge_group' }}
+
+jobs:
+  # One run for each Dockerfile, so each image's build and scan reports on its own, and a failure in one doesn't stop
+  # the others.
+  build:
+    name: Build and scan ${{ matrix.dockerfile }} for ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        dockerfile:
+          - 'hosts/NCode.Identity.OpenId.Host/Dockerfile'
+          - 'hosts/NCode.Identity.ManagementConsole.Host/Dockerfile'
+          - 'hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile'
+        platform:
+          - 'linux/amd64'
+          - 'linux/arm64'
+        include:
+          - platform: 'linux/amd64'
+            runner: ubuntu-latest
+          - platform: 'linux/arm64'
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        env:
+          DOCKERFILE: ${{ matrix.dockerfile }}
+          PLATFORM: ${{ matrix.platform }}
+        run: docker buildx build --platform "$PLATFORM" --file "$DOCKERFILE" --tag container-image:ci --load --provenance=false --sbom=false .
+      # A Dockerfile's own check, <Dockerfile>.test.ps1 beside it, runs against the built image with -Image and
+      # -Platform, such as docker image inspect of its environment, ports and files; an image without one is built and
+      # scanned only (the template's ADR-0073).
+      - name: Run the image's own check
+        shell: pwsh
+        env:
+          DOCKERFILE: ${{ matrix.dockerfile }}
+          PLATFORM: ${{ matrix.platform }}
+          IMAGE: container-image:ci
+        run: |
+          $check = "$env:DOCKERFILE.test.ps1"
+          if (-not (Test-Path -LiteralPath $check -PathType Leaf)) { "$env:DOCKERFILE has no $check beside it: nothing to check beyond the build and the scan."; exit 0 }
+          & pwsh -NoProfile -File $check -Image $env:IMAGE -Platform $env:PLATFORM
+          if ($LASTEXITCODE) { throw "$check failed with exit code $LASTEXITCODE for $env:IMAGE on ${env:PLATFORM}: the image breaks its own check, so nothing is pushed (the template's ADR-0073)." }
+          "$check passed for $env:IMAGE on $env:PLATFORM."
+      - name: Scan the image for vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: container-image:ci
+          grype-version: v0.122.1
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
+
+  # The check the merge gate requires: one name, which passes only once every image built and passed its scan, so the
+  # ruleset requires the same check whatever the number of images (the template's ADR-0064). It runs even when a build
+  # failed or the run was cancelled, since a required check that is skipped counts as passed.
+  image:
+    name: Container image
+    needs: build
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check every image built and passed its checks and scan on every platform
+        shell: pwsh
+        env:
+          RESULT: ${{ needs.build.result }}
+        run: |
+          if ($env:RESULT -ne 'success') { throw "An image didn't build, pass its checks or pass its scan on a platform: the Build and scan jobs ended with ${env:RESULT}, and each names its Dockerfile and platform." }
+          'Every image built and passed its checks and its scan on every platform.'

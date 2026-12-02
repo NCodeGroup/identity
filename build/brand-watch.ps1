@@ -46,6 +46,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'script-helpers.ps1')
+
 $label = 'brand-update'
 $brandRepo = 'NCodeGroup/brand'
 # The cooldown, in days, before a release counts as newest; project-template ADR-0009 sets it.
@@ -63,9 +65,9 @@ function Get-LockVersion([string]$RelativePath) {
     $file = Join-Path $Root $RelativePath
     if (-not (Test-Path -LiteralPath $file)) { throw "$RelativePath does not exist under $Root." }
     $lock = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
-    $version = $lock.PSObject.Properties['version']
-    if (-not $version -or -not $version.Value) { throw "$RelativePath names no version." }
-    "$($version.Value)"
+    $version = Get-Field $lock 'version'
+    if (-not $version) { throw "$RelativePath names no version." }
+    "$version"
 }
 
 $brandVersion = Get-LockVersion $brandLock

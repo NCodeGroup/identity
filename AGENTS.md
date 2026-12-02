@@ -155,8 +155,9 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   reference OP), `NCode.Identity.OpenId.Host.Database` (the host's EF Core migrations and Npgsql wiring),
   `NCode.Identity.OpenId.Host.MigrationService` (the migration worker the host image carries),
   `NCode.Identity.ManagementConsole.Host` (the management console's BFF host),
-  `NCode.Identity.OpenId.GlobalDirectory.Host` (the directory host, with a `migrate` command; its image is built by the
-  `Directory image` check) and `NCode.Identity.OpenId.LocalDev` (the .NET Aspire local-dev orchestrator)
+  `NCode.Identity.OpenId.GlobalDirectory.Host` (the directory host, with a `migrate` command) and
+  `NCode.Identity.OpenId.LocalDev` (the .NET Aspire local-dev orchestrator); project-template's `Container image` check
+  builds, checks and scans the three hosts' images, and each release publishes them
   ([ADR-1411](docs/decisions/1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md),
   [ADR-1073](docs/decisions/1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md),
   [ADR-1180](docs/decisions/1180-each-host-contexts-migrations-run-before-the-rollout-and-only-expand-the-schema.md),
@@ -434,9 +435,10 @@ round, and they and `/ship-plan` follow it with `/review`. `prelude`: `none`; on
 shell the workflow's commands run in, which `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedback`
 dot-source before the gate. Here the `main` ruleset already requires pull requests through the merge queue
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
-so `protect` is `none`; releases are tagged on `release/vX.Y` lines, never one per plan
-([GOVERNANCE.md](GOVERNANCE.md#releases-branches--tags)), so `release` is `none` and `tag-release.yml` publishes
-nothing; the family has released nothing and stores nothing a reader must keep
+so `protect` is `none`; every plan that ships is a release tagged on `main`, whose merge publishes the GitHub release
+and the release's images, charts and OpenAPI document at its version
+([GOVERNANCE.md](GOVERNANCE.md#releases-branches--tags)), so `release` is `tag+release`; the family has no stable
+release and stores nothing a reader must keep
 ([ADR-1025](docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)),
 so `pre-release` is `untracked`; a pull request stays a draft until its author reviews it
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
@@ -448,7 +450,7 @@ nothing needs a shell set up, so `prelude` is `none`; and a plan's title is alre
 squash merge takes, so `pr-format` is `none`.
 
 - integrate: pull-request
-- release: none
+- release: tag+release
 - changelog: CHANGELOG.md
 - pre-release: untracked
 - draft: yes
@@ -461,6 +463,12 @@ squash merge takes, so `pr-format` is `none`.
 - review-bots: ncode-review
 - max-review-rounds: 3
 - prelude: none
+
+A plan with a `Release:` line also sets the `version` and `appVersion` of `charts/ncode-identity-host/Chart.yaml` and
+`charts/ncode-identity-directory/Chart.yaml` to its version, in the same last step that sets `version.json`'s: the
+Definition of Done's `chart versions` stage fails while they differ, and each release publishes the charts at the
+version its tag names
+([ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
 ## Build, test & contributing
 

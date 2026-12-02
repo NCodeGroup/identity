@@ -27,10 +27,11 @@ function Invoke-Git([string]$Root, [string[]]$Arguments) {
     }
 }
 
-# A committed repository holding the scripts e2e.ps1 runs, so the scripts themselves are not a change.
+# A committed repository holding the scripts e2e.ps1 runs and the helper script they load, so the scripts themselves
+# are not a change.
 function New-Fixture([string]$Name, [bool]$WithEndToEnd, [bool]$WithFrontendSuite) {
     $root = Join-Path $fixtureRoot $Name
-    foreach ($script in 'e2e.ps1', 'test-projects.ps1', 'affected-tests.ps1') {
+    foreach ($script in 'e2e.ps1', 'test-projects.ps1', 'affected-tests.ps1', 'script-helpers.ps1') {
         Write-FixtureFile (Join-Path $root 'build' $script) (Get-Content -LiteralPath (Join-Path $buildFolder $script) -Raw)
     }
     Write-Project $root 'src/A/A.csproj' @()

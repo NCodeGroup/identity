@@ -18,9 +18,9 @@
     The test stage tests every test project under tests/ except the end-to-end suites (the *.EndToEnd.Tests projects),
     which ./build/e2e.ps1 runs.
 
-    The openapi script stage runs the fixture test of ./build/openapi.ps1, and a full run's openapi document stage
-    generates the host's OpenAPI document at artifacts/openapi/v1.json from the build output, which CI uploads
-    (ADR-1505).
+    The openapi version stage runs the fixture tests of ./build/openapi-version.ps1, which stamps a release's version
+    into the OpenAPI document, and a full run's openapi document stage generates the host's OpenAPI document at
+    artifacts/openapi/v1.json from the build output, which CI uploads (ADR-1505).
 
     The build guards stage checks the guards of Directory.Build.targets (ADR-1197, ADR-1385, ADR-1501, ADR-1519)
     against fixture projects.
@@ -35,6 +35,28 @@
 
     The brand watch stage runs the fixture tests of ./build/brand-watch.ps1, the weekly watch's script, with GitHub's
     command line stubbed, so it is build-free and offline (ADR-1516).
+
+    The script helpers stage runs the fixture tests of ./build/script-helpers.ps1, the functions the build scripts share.
+
+    The node image pins stage runs the fixture tests of ./build/node-image-pins.ps1, which end with the repository's
+    own Dockerfiles: each FROM that names a Node image pins, by digest, the major frontend/.node-version names
+    (ADR-1152, ADR-1248).
+
+    The image checks stage runs the fixture tests of ./build/image-contract.ps1 and of each host Dockerfile's
+    Dockerfile.test.ps1 against stand-in inspections, and checks that each Dockerfile sets the settings, port and
+    labels its check requires (ADR-1248).
+
+    The chart versions stage runs the fixture tests of ./build/chart-versions.ps1, which end with the repository's own
+    charts: each chart's version and appVersion are the version version.json holds (ADR-1505).
+
+    The registry tag digest stage runs the fixture tests of ./build/registry-tag-digest.ps1 against a local listener
+    that stands in for GHCR, so it is build-free and offline (ADR-1505).
+
+    The release tag stage runs the fixture tests of ./build/release-tag.ps1, which the publishing workflows run: a run
+    publishes only on a release tag whose commit main or a release line holds (ADR-1302, ADR-1505).
+
+    The image record stage runs the fixture tests of ./build/image-record.ps1, which checks that a release's image.json
+    records every image at the release's version for both platforms (ADR-1505).
 
 .PARAMETER Configuration
     The build configuration. Defaults to Release.
@@ -265,21 +287,68 @@ try {
         $global:LASTEXITCODE = 0
     }
 
-    # The artifact version script is build-free like the other script checks, so it runs before the slow stages.
-    Invoke-Step 'artifact version' {
-        & (Join-Path $PSScriptRoot 'tests\artifact-version.tests.ps1')
+    # Script helpers gate: the functions the build scripts dot-source are build-free, so they are tested before the
+    # slow stages.
+    Invoke-Step 'script helpers' {
+        & (Join-Path $PSScriptRoot 'tests\script-helpers.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 
-    # The version stamping script of the image builds is build-free too, so it runs before the slow stages.
-    Invoke-Step 'stamp version' {
-        & (Join-Path $PSScriptRoot 'tests\stamp-version.tests.ps1')
+    # Node image pins gate: a Dockerfile's FROM can't read frontend/.node-version, so the Node major each host
+    # Dockerfile names is checked against it (ADR-1152, ADR-1248). Build-free, so it runs before the slow stages. Its
+    # fixture tests end with the repository's own Dockerfiles.
+    Invoke-Step 'node image pins' {
+        & (Join-Path $PSScriptRoot 'tests\node-image-pins.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 
-    # The OpenAPI document script's fixture test is build-free as well, so it runs before the slow stages.
-    Invoke-Step 'openapi script' {
-        & (Join-Path $PSScriptRoot 'tests\openapi.tests.ps1')
+    # Image checks gate: each host Dockerfile's check and the contract script it runs are tested against stand-in
+    # inspections, and each Dockerfile must set what its check requires (ADR-1248). Build-free, so it runs before the
+    # slow stages; project-template's Container image check runs the checks against the built images.
+    Invoke-Step 'image checks' {
+        & (Join-Path $PSScriptRoot 'tests\image-contract.tests.ps1')
+        & (Join-Path $PSScriptRoot 'tests\dockerfile-checks.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # Chart versions gate: each chart's version and appVersion are the release version version.json holds, so a release's
+    # charts name its images (ADR-1505). Build-free, so it runs before the slow stages. Its fixture tests end with the
+    # repository's own charts.
+    Invoke-Step 'chart versions' {
+        & (Join-Path $PSScriptRoot 'tests\chart-versions.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # The OpenAPI version script's fixture tests are build-free as well, so they run before the slow stages.
+    Invoke-Step 'openapi version' {
+        & (Join-Path $PSScriptRoot 'tests\openapi-version.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # The package version script of the Publish packages workflow is build-free too, so it runs before the slow stages.
+    Invoke-Step 'package version' {
+        & (Join-Path $PSScriptRoot 'tests\package-version.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # The release tag check of the publishing workflows runs against fixture git repositories, so it is build-free and
+    # runs before the slow stages.
+    Invoke-Step 'release tag' {
+        & (Join-Path $PSScriptRoot 'tests\release-tag.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # The registry tag lookup of the Publish charts and OpenAPI document workflow is checked against a local listener
+    # that stands in for GHCR, so the stage is build-free and offline.
+    Invoke-Step 'registry tag digest' {
+        & (Join-Path $PSScriptRoot 'tests\registry-tag-digest.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # The image record check of the Publish charts and OpenAPI document workflow is build-free, so it runs before the
+    # slow stages.
+    Invoke-Step 'image record' {
+        & (Join-Path $PSScriptRoot 'tests\image-record.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 

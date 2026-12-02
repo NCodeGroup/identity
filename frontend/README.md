@@ -46,7 +46,7 @@ major as the floor — it is also what makes Turborepo's cache miss when the run
 that major, not the newest release
 ([ADR-1152](../docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)). Moving to a
 new major changes `.node-version`, `engines.node`, the `@types/node` ranges, and the Node image of the host
-[`Dockerfile`](../hosts/NCode.Identity.OpenId.Host/Dockerfile) together; the `Host image` workflow checks that image's
+[`Dockerfile`](../hosts/NCode.Identity.OpenId.Host/Dockerfile) together; the Definition of Done checks that image's
 major. With NVS: `nvs auto on` switches automatically on `cd`; it only lasts for the current shell, so persist it in
 your shell profile:
 

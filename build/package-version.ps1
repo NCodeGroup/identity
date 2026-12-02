@@ -3,21 +3,24 @@
 
 <#
 .SYNOPSIS
-    Prints the version of the packages a full Definition of Done packed, after checking it is one prerelease version.
+    Prints the version of the packages a full Definition of Done packed, after checking it is the one the release's tag
+    names.
 .DESCRIPTION
-    Nerdbank.GitVersioning versions the family's packages in lockstep (version.json), so every package in
-    artifacts/packages must carry the same version. The prerelease workflow publishes only a prerelease version: release
-    packages are signed and published from a release tag (GOVERNANCE.md "Publishing"). A tag the workflow publishes from
-    must name exactly the packed version, so the tag and the packages on nuget.org never disagree.
+    Nerdbank.GitVersioning versions the family's packages in lockstep from version.json, so every package in
+    artifacts/packages must carry the same version. The Publish packages workflow publishes a release's packages, so
+    that version must be the one the release's tag names, and the tag and the packages on nuget.org never disagree
+    (ADR-1302).
 .PARAMETER PackagesPath
     The folder of the packed .nupkg files. Defaults to artifacts/packages.
 .PARAMETER Tag
-    The tag the workflow runs for, such as v0.1.0-alpha.3, or empty for a manual run from main.
+    The release's tag, such as v0.1.0.
+.EXAMPLE
+    ./build/package-version.ps1 -Tag v0.1.0
 #>
 [CmdletBinding()]
 param(
     [string]$PackagesPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'artifacts/packages'),
-    [string]$Tag = ''
+    [Parameter(Mandatory)][string]$Tag
 )
 
 Set-StrictMode -Version Latest
@@ -58,11 +61,7 @@ if ($versions.Count -ne 1) {
 }
 
 $version = $versions[0]
-if (-not $version.Contains('-')) {
-    throw "The packages carry the release version $version; this workflow publishes prereleases only."
-}
-
-if ($Tag -and $Tag -cne "v$version") {
+if ($Tag -cne "v$version") {
     throw "The tag $Tag does not name the packed version $version."
 }
 

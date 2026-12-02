@@ -54,8 +54,8 @@ newest major its upstream supports.
      account for Node versions. It stays advisory, with no `engineStrict`, because Dependabot's updater runs its own
      Node.
    - The `@types/node` range, in the root and in `apps/conformance-runner`.
-   - The `node:<major>` image of the OP host and console host Dockerfiles, whose major the `Host image` and
-     `Console image` workflows check
+   - The `node:<major>` image of the OP host and console host Dockerfiles, whose major the Definition of Done's
+     `node image pins` stage checks
      ([ADR-1248](1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md)).
 3. **`@types/node` tracks the runtime major.** The `pnpm-workspace.yaml` override `'@types/node': '$@types/node'` forces
    every transitive and auto-installed copy to the root range, and Dependabot ignores its majors, so a runtime move is

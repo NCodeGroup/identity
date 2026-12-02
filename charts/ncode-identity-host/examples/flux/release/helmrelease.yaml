@@ -11,8 +11,8 @@ spec:
   chart:
     spec:
       chart: ncode-identity-host
-      # The chart's appVersion pins every image, so a range that includes prereleases rolls the images out too.
-      version: ">=0.0.1-alpha"
+      # The chart's appVersion pins every image, so a range that follows every release rolls the images out too.
+      version: ">=0.1.0"
       sourceRef:
         kind: HelmRepository
         name: ncode-identity

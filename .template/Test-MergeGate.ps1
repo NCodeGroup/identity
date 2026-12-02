@@ -31,6 +31,11 @@
     Leaves out the allow auto-merge part, for tools/Set-RepositoryBaseline.ps1, which turns it on once every other part
     is present.
 
+.PARAMETER Merge
+    Checks the gate as merge: auto, whatever AGENTS.md says, and reads no AGENTS.md: for
+    tools/Set-RepositoryBaseline.ps1, which sets up the gate before the pull request that says merge: auto lands.
+    Takes auto only, and not with -Landing or -KeepIssue, which follow AGENTS.md.
+
 .PARAMETER Landing
     For the landing stage, before it turns on auto-merge: exits 1 unless the gate is complete, whatever else it finds,
     and adds the part no open merge-gate issue.
@@ -47,10 +52,14 @@
 #>
 
 [CmdletBinding()]
-param([string]$Repository = $env:GH_REPO, [switch]$WithoutAutoMerge, [switch]$Landing, [switch]$KeepIssue)
+param([string]$Repository = $env:GH_REPO, [switch]$WithoutAutoMerge, [switch]$Landing, [switch]$KeepIssue, [string]$Merge)
 
 $ErrorActionPreference = 'Stop'
 if ($Landing -and $KeepIssue) { throw 'Pass -Landing or -KeepIssue, not both.' }
+# No ValidateSet: the script assigns $merge below, and variable names ignore case, so an attribute on $Merge would stay
+# on that variable and refuse the later 'person'.
+if ($PSBoundParameters.ContainsKey('Merge') -and $Merge -cne 'auto') { throw '-Merge takes auto only.' }
+if ($Merge -and ($Landing -or $KeepIssue)) { throw 'Pass -Merge without -Landing and -KeepIssue: they follow what AGENTS.md says.' }
 
 # With -Landing or -KeepIssue, every exit that isn't 0 is 1.
 function Get-ExitCode([int]$Code) { if (($Landing -or $KeepIssue) -and $Code) { 1 } else { $Code } }
@@ -212,9 +221,11 @@ if (-not $info -or -not $info.default_branch) {
 }
 $branch = "$($info.default_branch)"
 
-$agents = Get-RepositoryFile 'AGENTS.md'
-if ($agents.Why) { Write-Output "merge gate: unreadable ($($agents.Why))"; exit (Get-ExitCode 2) }
-$merge = if ($agents.Missing) { 'person' } else { Get-MergeValue $agents.Text }
+if (-not $Merge) {
+    $agents = Get-RepositoryFile 'AGENTS.md'
+    if ($agents.Why) { Write-Output "merge gate: unreadable ($($agents.Why))"; exit (Get-ExitCode 2) }
+    $merge = if ($agents.Missing) { 'person' } else { Get-MergeValue $agents.Text }
+}
 if ($merge -cne 'auto') {
     $says = if ($merge -ceq 'person') { 'merge: person' } else { "merge: $merge, which is neither person nor auto, so the repository lands as under merge: person" }
     $outside = if ($Landing) { '; nothing lands through auto-merge outside merge: auto' } else { '' }

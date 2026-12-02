@@ -33,10 +33,10 @@ agent opens it as a draft that its author reviews before it can merge.
    entries at a time and times out a check after 60 minutes. Its run on the merged result stands for a branch that is
    up to date with `main`.
 3. **The required checks** are the jobs that build, test, lint and package the family: `Definition of Done`,
-   `Lint, typecheck, test, build`, `Lint and render the host chart`, `Build host image`, `Build console image` and
-   `End-to-end`. Codecov's statuses are not required, because a third party's outage would
-   block every merge, and `copilot-setup-steps` is not required, because it reports only when its own workflow file
-   changes.
+   `Lint, typecheck, test, build`, `Lint and render the host chart`, `Container image` (project-template's, which
+   builds, checks and scans every image) and `End-to-end`. Codecov's statuses are not required, because a third party's
+   outage would block every merge, and `copilot-setup-steps` is not required, because it reports only when its own
+   workflow file changes.
 4. **A required check reports on every pull request.** A path-filtered workflow would leave its check pending, so
    Frontend CI decides inside its `Detect frontend changes` job whether `Lint, typecheck, test, build` runs, and a
    skipped job reports success. A gating workflow added later joins the ruleset and reports on every pull request and
