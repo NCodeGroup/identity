@@ -85,7 +85,9 @@
     .github/workflows/publish.yml out of a library whose own workflow already runs nuget push, and warns when both
     publish. When the project has .github/workflows/tag-release.yml and a publish.yml without a workflow_dispatch
     trigger, it says what to add. With release: tag+release, it also names each workflow the nuget_publisher answer
-    names that has no workflow_dispatch trigger or doesn't exist, which tag-release.yml starts the same way. When
+    names that has no workflow_dispatch trigger or doesn't exist, which tag-release.yml starts the same way. It also
+    names each workflow the container_release_workflows answer names that doesn't exist or has no workflow_dispatch
+    trigger with a tag input, which publish-image.yml refuses a release for (the template's ADR-0073). When
     tag-release.yml runs ci.yml and ci.yml has no workflow_call trigger, it says to add one. When a job of ci.yml, or
     its top-level permissions, asks for more than contents: read, which tag-release.yml grants it, it names each and
     says to move such a job into a workflow of its own (the template's ADR-0026). When it has release-provenance.yml or
@@ -427,6 +429,28 @@ function Get-PublisherDispatchNote {
     }
 }
 
+# A project whose container_release_workflows answer names release workflows that .github/workflows/publish-image.yml
+# starts once every image is recorded: publish-image.yml refuses each release, before it pushes any image, while one is
+# missing or has no workflow_dispatch trigger with a tag input (the template's ADR-0073).
+function Get-ReleaseWorkflowNote {
+    foreach ($workflow in @("$(Get-Answer 'container_release_workflows')" -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
+        if (-not (Test-Path -LiteralPath $workflow -PathType Leaf)) {
+            ''
+            "$workflow, which the container_release_workflows answer names, doesn't exist. .github/workflows/publish-image.yml refuses each release while it is missing, before it pushes any image (the template's ADR-0073, in docs/decisions/project-template/). Restore $workflow, or take it out of the answer with ./.template/Update-Project.ps1 -Data @{ container_release_workflows = '<the workflows to keep>' }."
+            continue
+        }
+        $text = Get-Content -LiteralPath $workflow -Raw
+        if (@(Get-WorkflowEvents $text) -contains 'workflow_dispatch' -and (Test-DispatchTagInput $text)) { continue }
+        ''
+        "$workflow, which the container_release_workflows answer names, has no workflow_dispatch trigger with a tag input. .github/workflows/publish-image.yml starts it on the release's tag with the tag as its tag input once every image is recorded, and refuses each release while the trigger or the input is missing, before it pushes any image (the template's ADR-0073, in docs/decisions/project-template/). Add to its on: section:"
+        '  workflow_dispatch:'
+        '    inputs:'
+        '      tag:'
+        '        required: true'
+        '        type: string'
+    }
+}
+
 # A .NET library on GitHub, or a project whose container_dockerfile answer gave it .github/workflows/publish-image.yml,
 # whose AGENTS.md says release: none or tag, or has no release line, publishes nothing as a release's pull request
 # merges, though the template gives it tag+release and the workflows that publish on merge (the template's ADR-0016,
@@ -494,6 +518,26 @@ function Get-WorkflowEvents([string]$Text) {
         return @($names | ForEach-Object { $_.Trim().Trim('"', "'") } | Where-Object { $_ -match '^[A-Za-z_]+$' })
     }
     @()
+}
+
+# Whether a workflow's workflow_dispatch block declares a tag input, as the template's publish.yml does: only then does
+# the dispatch pass the tag as inputs[tag], since GitHub refuses an input the workflow doesn't declare.
+# A copy of Publish-Release.ps1's; tests/Test-UpdateNotes.ps1 checks they match.
+function Test-DispatchTagInput([string]$Text) {
+    $lines = @($Text -split '\r?\n')
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -notmatch '^(\s+)workflow_dispatch\s*:\s*(#.*)?$') { continue }
+        $indent = $Matches[1].Length
+        for ($j = $i + 1; $j -lt $lines.Count; $j++) {
+            $line = $lines[$j]
+            if ($line -match '^\s*(#.*)?$') { continue }
+            $null = $line -match '^(\s*)'
+            if ($Matches[1].Length -le $indent) { break }
+            if ($line -match '^\s+tag\s*:') { return $true }
+        }
+        return $false
+    }
+    $false
 }
 
 # Whether a workflow's text runs on a release event, or uploads release assets with gh, an upload action or the API
@@ -1949,6 +1993,7 @@ try {
     }
     Get-ReleasePolicyNote
     Get-PublisherDispatchNote
+    Get-ReleaseWorkflowNote
     Get-CiCallNote
     Get-CiPermissionNote
     Get-CodeQLVisibilityNote
