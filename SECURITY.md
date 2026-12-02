@@ -39,7 +39,8 @@ With gitsign installed, check a tag in a clone of the repository:
 gitsign verify-tag --certificate-identity https://github.com/NCodeGroup/identity/.github/workflows/tag-release.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com <tag>
 ```
 
-Releases stay mutable, so `publish-image.yml` can attach each release's `image.json`.
+Releases stay mutable, so `publish-image.yml` can attach each release's `image.json` and `publish-chart.yml` its
+`chart.json`.
 
 ## Verify an Image
 
@@ -58,13 +59,25 @@ cosign signature, as Flux, Kyverno and Sigstore's policy controller do:
 cosign verify ghcr.io/ncodegroup/<image>@<digest> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-image\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-A release's charts and OpenAPI document, `ghcr.io/ncodegroup/charts/ncode-identity-host`,
-`ghcr.io/ncodegroup/charts/ncode-identity-directory` and `ghcr.io/ncodegroup/openapi/ncode-identity-host`, are signed
-and attested by `.github/workflows/publish-charts-and-openapi.yml`: check one with the same `gh attestation verify`
-command and with:
+## Verify a Chart
+
+Each Helm chart of a release, `ncode-identity-host` and `ncode-identity-directory`, is packaged in CI from the tagged
+commit at the release's version, which is also its `appVersion`, and pushed by `.github/workflows/publish-chart.yml`
+to the GitHub container registry as `oci://ghcr.io/ncodegroup/charts/<chart>`, a version that is never pushed again,
+once every image of the release is recorded. The release's `chart.json` lists each chart with its digest. Each digest
+is attested and signed: the first command checks that this repository's workflows built it from the tagged commit, and
+the second checks its cosign signature:
 
 ```shell
-cosign verify ghcr.io/ncodegroup/charts/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-charts-and-openapi\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+gh attestation verify oci://ghcr.io/ncodegroup/charts/<chart>@<digest> --repo NCodeGroup/identity
+cosign verify ghcr.io/ncodegroup/charts/<chart>@<digest> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-chart\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+A release's OpenAPI document, `ghcr.io/ncodegroup/openapi/ncode-identity-host`, is signed and attested by
+`.github/workflows/publish-openapi.yml`: check it with the same `gh attestation verify` command and with:
+
+```shell
+cosign verify ghcr.io/ncodegroup/openapi/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-openapi\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ## Scope
