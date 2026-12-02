@@ -103,6 +103,18 @@ try {
     $f = New-Fixture 'capital-key' '{ "version": "0.1.0" }' @{ 'a' = "Version: 0.1.0`nappVersion: 0.1.0`n" }
     Assert-Problems 'a key in other case is not the version line' $f '' @('has no version line')
 
+    $f = New-Fixture 'commented' '{ "version": "0.1.0" }' @{ 'a' = "version: 0.1.0 # the release`nappVersion: `"0.1.0`" # the images`n" }
+    Assert-Problems 'a trailing comment is not part of the value' $f '' @()
+
+    $f = New-Fixture 'commented-old' '{ "version": "0.1.0" }' @{ 'a' = "version: 0.0.9 # older`nappVersion: 0.1.0`n" }
+    Assert-Problems 'a commented value that differs is reported without its comment' $f '' @("version is '0.0.9', not 0.1.0")
+
+    $f = New-Fixture 'hash-in-quotes' '{ "version": "0.1.0" }' @{ 'a' = "version: 0.1.0`nappVersion: `"0.1.0#x`"`n" }
+    Assert-Problems 'a hash inside quotes is part of the value' $f '' @("appVersion is '0.1.0#x'")
+
+    $f = New-Fixture 'crlf' '{ "version": "0.1.0" }' @{ 'a' = "apiVersion: v2`r`nversion: 0.1.0`r`nappVersion: `"0.1.0`"`r`n" }
+    Assert-Problems 'a Chart.yaml with CRLF line endings is read' $f '' @()
+
     $repository = @{
         Charts  = Join-Path $PSScriptRoot '..' '..' 'charts'
         Version = Join-Path $PSScriptRoot '..' '..' 'version.json'

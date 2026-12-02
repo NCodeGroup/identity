@@ -46,16 +46,19 @@ $ErrorActionPreference = 'Stop'
 $problems = [System.Collections.Generic.List[string]]::new()
 $base = Split-Path -Parent $Charts
 
-# Reads a top-level scalar line of a Chart.yaml and removes one pair of surrounding quotes; $null when it has no line.
+# Reads a top-level scalar line of a Chart.yaml: a value in one pair of quotes is the text between them, and an
+# unquoted value ends where a comment starts, at a # after whitespace, as YAML reads it; $null when the Chart.yaml has
+# no such line.
 function Get-ChartValue([string[]]$Lines, [string]$Name) {
     foreach ($line in $Lines) {
-        if ($line -cmatch "^${Name}:\s*(.+?)\s*\z") {
-            $value = $Matches[1]
-            if ($value.Length -ge 2 -and (($value.StartsWith('"') -and $value.EndsWith('"')) -or ($value.StartsWith("'") -and $value.EndsWith("'")))) {
-                $value = $value.Substring(1, $value.Length - 2)
-            }
-            return $value
+        if ($line -cnotmatch "^${Name}:(?<rest>.*)\z") {
+            continue
         }
+        $rest = $Matches['rest']
+        if ($rest -cmatch '^[ \t]*"(?<value>[^"]*)"[ \t]*(?:#.*)?\z' -or $rest -cmatch "^[ \t]*'(?<value>[^']*)'[ \t]*(?:#.*)?\z") {
+            return $Matches['value']
+        }
+        return ($rest -creplace '(?:^|[ \t])#.*\z', '').Trim()
     }
     return $null
 }

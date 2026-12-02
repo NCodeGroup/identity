@@ -106,6 +106,12 @@ try {
         'Dockerfile:1: names node:24'
     )
 
+    $f = New-Fixture 'crlf' "26`r" @{ 'a' = "# frontend`r`nFROM node:26-trixie-slim@sha256:$digest AS frontend`r`n" }
+    Assert-Problems 'a Dockerfile and a .node-version with CRLF line endings are read' $f.Hosts $f.Version @()
+
+    $f = New-Fixture 'crlf-other-major' '26' @{ 'a' = "FROM scratch`r`nFROM node:24-trixie-slim@sha256:$digest`r`n" }
+    Assert-Problems 'a CRLF Dockerfile line is reported without its line break' $f.Hosts $f.Version @("Dockerfile:2: names node:24-trixie-slim@sha256:$digest;")
+
     Assert-Problems 'the repository hosts have no problems' `
         (Join-Path $PSScriptRoot '..' '..' 'hosts') `
         (Join-Path $PSScriptRoot '..' '..' 'frontend' '.node-version') @()
