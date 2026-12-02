@@ -86,7 +86,7 @@ the first stable release, and a maintainer publishes a release's packages throug
     Actions tab on a release's tag, with the tag as its `tag` input, never on its own: every shipped plan is a release,
     and nuget.org versions are permanent.
 11. **Only a release tag on a protected line publishes.** It refuses a run whose ref isn't its tag input and a tag whose
-    commit neither `main` nor a release line holds.
+    commit neither `main` nor a release line holds (`build/release-tag.ps1`).
 12. **One version, the one the tag names.** After the full Definition of Done packs every shippable project,
     `build/package-version.ps1` requires the packages to share one version, the tag's without its `v`. Until the first
     stable release the packages publish unsigned; signed and timestamped publishing is issue

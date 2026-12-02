@@ -41,12 +41,12 @@ the host's OpenAPI document at the release's version, signed and attested.**
    and record every image in the release's `image.json`.
 3. **The charts and the document publish once every image is recorded.** The `container_release_workflows` answer names
    `.github/workflows/publish-charts-and-openapi.yml`, which `publish-image.yml` starts on the tag with the tag as its
-   `tag` input. It publishes only a release whose tag names a commit `main` or a `release/v*` line holds, whose
-   `image.json` records every image at the version for both platforms (`build/image-record.ps1`) and whose charts name
-   the version, and pushes `oci://ghcr.io/ncodegroup/charts/ncode-identity-host`,
-   `oci://ghcr.io/ncodegroup/charts/ncode-identity-directory` and `oci://ghcr.io/ncodegroup/openapi/ncode-identity-host`
-   at the version, never over a version GHCR holds (`build/registry-tag-digest.ps1`). It signs each digest with cosign
-   keyless under
+   `tag` input. It publishes only a release whose tag names a commit `main` or a `release/v*` line holds
+   (`build/release-tag.ps1`), whose `image.json` records every image at the version for both platforms
+   (`build/image-record.ps1`) and whose charts name the version, and pushes
+   `oci://ghcr.io/ncodegroup/charts/ncode-identity-host`, `oci://ghcr.io/ncodegroup/charts/ncode-identity-directory` and
+   `oci://ghcr.io/ncodegroup/openapi/ncode-identity-host` at the version, never over a version GHCR holds
+   (`build/registry-tag-digest.ps1`). It signs each digest with cosign keyless under
    `https://github.com/NCodeGroup/identity/.github/workflows/publish-charts-and-openapi.yml@refs/tags/<tag>` and attests
    its provenance.
 4. **A verification job pulls every artifact anonymously.** It holds read permissions only (`contents` and
@@ -125,4 +125,4 @@ the host's OpenAPI document at the release's version, signed and attested.**
   [project-template ADR-0072](project-template/0072-a-story-blocked-by-an-image-release-starts-once-the-registry-lists-its-digest.md),
   [project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md)
 - `.github/workflows/publish-image.yml`, `.github/workflows/publish-charts-and-openapi.yml`, `build/chart-versions.ps1`,
-  `build/image-record.ps1`, `build/registry-tag-digest.ps1`, `build/openapi.ps1`
+  `build/image-record.ps1`, `build/registry-tag-digest.ps1`, `build/release-tag.ps1`, `build/openapi.ps1`

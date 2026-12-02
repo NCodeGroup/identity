@@ -53,23 +53,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Check the run is on the release's tag
+      # Only a release tag on a protected line publishes (GOVERNANCE.md "Publishing"): the run must be on its tag input,
+      # and the tag must name a commit that main or a release line already holds, so a tag pushed on an unreviewed
+      # commit publishes nothing.
+      - name: Check the release's tag and its commit
         shell: pwsh
         env:
           TAG: ${{ inputs.tag }}
           REF: ${{ github.ref }}
         run: |
-          if ($env:TAG -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') { throw "The tag input, '$env:TAG', isn't a release tag such as v0.1.0." }
-          if ($env:REF -cne "refs/tags/$env:TAG") { throw "This run is on $env:REF, not the tag ${env:TAG}: run it with Use workflow from set to the tag $env:TAG." }
-
-      # Only protected refs publish (GOVERNANCE.md "Publishing"): the tag must name a commit that main or a release line
-      # already holds, so a tag pushed on an unreviewed commit publishes nothing.
-      - name: Check the tagged commit is on a protected line
-        shell: pwsh
-        run: |
-          $lines = @(git for-each-ref --format='%(refname)' refs/remotes/origin/main 'refs/remotes/origin/release/v*')
-          $onLine = $lines | Where-Object { git merge-base --is-ancestor HEAD $_; $LASTEXITCODE -eq 0 }
-          if (-not $onLine) { throw "The tag names a commit that is on neither main nor a release line." }
+          $problems = @(./build/release-tag.ps1 -Tag $env:TAG -Ref $env:REF)
+          if ($problems.Count) { throw "Nothing is published: $($problems -join ' ')" }
 
       # The SDK global.json selects and the runtime of each older .NET a test project targets.
       - name: Install .NET

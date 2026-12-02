@@ -52,6 +52,9 @@
     The registry tag digest stage runs the fixture tests of ./build/registry-tag-digest.ps1 against a local listener
     that stands in for GHCR, so it is build-free and offline (ADR-1505).
 
+    The release tag stage runs the fixture tests of ./build/release-tag.ps1, which the publishing workflows run: a run
+    publishes only on a release tag whose commit main or a release line holds (ADR-1302, ADR-1505).
+
     The image record stage runs the fixture tests of ./build/image-record.ps1, which checks that a release's image.json
     records every image at the release's version for both platforms (ADR-1505).
 
@@ -325,6 +328,13 @@ try {
     # The package version script of the Publish packages workflow is build-free too, so it runs before the slow stages.
     Invoke-Step 'package version' {
         & (Join-Path $PSScriptRoot 'tests\package-version.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # The release tag check of the publishing workflows runs against fixture git repositories, so it is build-free and
+    # runs before the slow stages.
+    Invoke-Step 'release tag' {
+        & (Join-Path $PSScriptRoot 'tests\release-tag.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 

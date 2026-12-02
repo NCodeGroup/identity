@@ -48,8 +48,8 @@ jobs:
     env:
       TAG: ${{ inputs.tag }}
     outputs:
-      version: ${{ steps.version.outputs.version }}
-      commit: ${{ steps.commit.outputs.commit }}
+      version: ${{ steps.release.outputs.version }}
+      commit: ${{ steps.release.outputs.commit }}
 
     steps:
       - name: Checkout
@@ -59,39 +59,26 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # The run must be on the tag, so its signatures and attestations name it, and the charts must name the
-      # release's version, which the images publish-image.yml pushed carry.
-      - name: Check the run is on the release's tag
-        id: version
+      # The run must be on the tag, so its signatures and attestations name it; the tag must name a commit that main or
+      # a release line holds, so only reviewed code publishes, as publish-packages.yml requires; and the charts must
+      # name the release's version, which the images publish-image.yml pushed carry. The publish job checks out the
+      # commit this step outputs, so a tag moved during the run changes nothing.
+      - name: Check the release's tag, its commit and the charts
+        id: release
         shell: pwsh
         env:
           REF: ${{ github.ref }}
         run: |
-          if ($env:TAG -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') { throw "The tag input, '$env:TAG', isn't a release tag such as v0.1.0." }
-          if ($env:REF -cne "refs/tags/$env:TAG") { throw "This run is on $env:REF, not the tag ${env:TAG}: run it with Use workflow from set to the tag $env:TAG, so its signatures and attestations name the tag." }
+          $problems = @(./build/release-tag.ps1 -Tag $env:TAG -Ref $env:REF)
+          if ($problems.Count) { throw "Nothing is published: $($problems -join ' ')" }
           $version = $env:TAG.Substring(1)
           $problems = @(./build/chart-versions.ps1 -Version $version)
           if ($problems.Count) { throw "The charts don't name the release's version, so nothing is published: $($problems -join ' ')" }
+          $commit = git rev-parse HEAD
+          if ($LASTEXITCODE) { throw "git rev-parse failed with exit code $LASTEXITCODE." }
           "version=$version" >> $env:GITHUB_OUTPUT
+          "commit=$commit" >> $env:GITHUB_OUTPUT
           "Publishing the charts and the OpenAPI document at **$version**." >> $env:GITHUB_STEP_SUMMARY
-
-      # Only reviewed code publishes, so the tag must name a commit that main or a release line holds, as
-      # publish-packages.yml requires. The publish job checks out this commit, so a tag moved during the run changes
-      # nothing.
-      - name: Check the tagged commit is on main or a release line
-        id: commit
-        shell: pwsh
-        run: |
-          $lines = @(git for-each-ref --format='%(refname)' refs/remotes/origin/main 'refs/remotes/origin/release/v*')
-          if ($LASTEXITCODE) { throw "git for-each-ref failed with exit code $LASTEXITCODE." }
-          $onLine = $false
-          foreach ($line in $lines) {
-            git merge-base --is-ancestor HEAD $line
-            if ($LASTEXITCODE -eq 0) { $onLine = $true; break }
-            if ($LASTEXITCODE -ne 1) { throw "git merge-base failed with exit code $LASTEXITCODE for $line." }
-          }
-          if (-not $onLine) { throw "The tag $env:TAG names a commit that neither main nor a release line holds, so nothing is published: tag a commit that is." }
-          "commit=$(git rev-parse HEAD)" >> $env:GITHUB_OUTPUT
 
       # Each chart's appVersion names the images, so the charts publish only once publish-image.yml has recorded every
       # image on the release, which also refuses a run started by hand before the images publish.
@@ -100,7 +87,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           $release = gh api "repos/$env:GH_REPO/releases/tags/$env:TAG" | ConvertFrom-Json
           if ($LASTEXITCODE) { throw "gh api couldn't read the GitHub release $env:TAG (exit code $LASTEXITCODE), so nothing is published." }
@@ -119,7 +106,7 @@ jobs:
       - name: Generate the OpenAPI document
         shell: pwsh
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.release.outputs.version }}
         run: ./build/openapi.ps1 -Version $env:VERSION
 
       - name: Upload the OpenAPI document
