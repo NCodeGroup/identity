@@ -47,6 +47,9 @@
     The chart versions stage runs the fixture tests of ./build/chart-versions.ps1, which end with the repository's own
     charts: each chart's version and appVersion are the version version.json holds (ADR-1505).
 
+    The registry tag digest stage runs the fixture tests of ./build/registry-tag-digest.ps1 against a local listener
+    that stands in for GHCR, so it is build-free and offline (ADR-1505).
+
 .PARAMETER Configuration
     The build configuration. Defaults to Release.
 
@@ -310,6 +313,13 @@ try {
     # The package version script of the Publish packages workflow is build-free too, so it runs before the slow stages.
     Invoke-Step 'package version' {
         & (Join-Path $PSScriptRoot 'tests\package-version.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # The registry tag lookup of the Publish charts and OpenAPI document workflow is checked against a local listener
+    # that stands in for GHCR, so the stage is build-free and offline.
+    Invoke-Step 'registry tag digest' {
+        & (Join-Path $PSScriptRoot 'tests\registry-tag-digest.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 
