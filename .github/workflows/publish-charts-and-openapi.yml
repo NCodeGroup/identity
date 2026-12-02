@@ -102,12 +102,15 @@ jobs:
       - name: Install .NET
         uses: ./.github/actions/install-dotnet
 
-      # The document is generated in this job, which holds no publishing permission.
+      # The document is generated, and stamped with the release's version, in this job, which holds no publishing
+      # permission.
       - name: Generate the OpenAPI document
         shell: pwsh
         env:
           VERSION: ${{ steps.release.outputs.version }}
-        run: ./build/openapi.ps1 -Version $env:VERSION
+        run: |
+          ./build/openapi.ps1
+          ./build/openapi-version.ps1 -Document artifacts/openapi/v1.json -Version $env:VERSION
 
       - name: Upload the OpenAPI document
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -55,10 +55,11 @@ the host's OpenAPI document at the release's version, signed and attested.**
    charts' `version` and `appVersion`, and the document's `info.version`.
 5. **A read-only job checks the release and builds the document, and the publishing job runs no build.** The `build`
    job holds `contents: read` alone: it refuses a run off the tag and every release decision 3 doesn't publish,
-   generates the document with `build/openapi.ps1 -Version`, and uploads it. The `publish` job, which holds
-   `packages`, `id-token` and `attestations` write, checks out the commit the `build` job checked, packages the
-   charts with Helm, checks the document's `info.version`, and pushes, signs and attests them, so no package restore
-   or third-party build code holds a publishing credential, as
+   generates the document with `build/openapi.ps1`, stamps the release's version as its `info.version` with
+   `build/openapi-version.ps1`, and uploads it. The `publish` job, which holds `packages`, `id-token` and
+   `attestations` write, checks out the commit the `build` job checked, packages the charts with Helm, checks the
+   document's `info.version`, and pushes, signs and attests them, so no package restore or third-party build code
+   holds a publishing credential, as
    [ADR-1143](1143-ci-presents-test-results-and-hand-written-code-coverage-through-job-summaries-annotations-and-codecov.md)
    splits the privileged upload from build code.
 6. **No approval gate guards the publish.** The merge is the decision to release
@@ -69,9 +70,9 @@ the host's OpenAPI document at the release's version, signed and attested.**
    `artifacts/openapi/v1.json`, in the `Staging` environment with `LocalDevelopment:Enabled`
    ([ADR-1370](1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md)),
    an ephemeral root key, a static issuer and a control-plane cell, so the host starts without a database or a secret
-   store and maps every route. With `-Version` the script stamps the release's version as the document's `info.version`.
-   The full Definition of Done generates the document, and CI uploads it as the `openapi` workflow artifact. Each
-   release publishes it whatever the `ApiReference` switches of
+   store and maps every route. `build/openapi-version.ps1` stamps a release's version as the document's
+   `info.version`. The full Definition of Done generates the document, and CI uploads it as the `openapi` workflow
+   artifact. Each release publishes it whatever the `ApiReference` switches of
    [ADR-1481](1481-the-composition-layer-serves-the-api-reference-only-where-a-host-enables-it-and-each-management-problem-says-when-it-occurs.md)
    say, because the document describes the product, not a deployment.
 
@@ -125,4 +126,4 @@ the host's OpenAPI document at the release's version, signed and attested.**
   [project-template ADR-0072](project-template/0072-a-story-blocked-by-an-image-release-starts-once-the-registry-lists-its-digest.md),
   [project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md)
 - `.github/workflows/publish-image.yml`, `.github/workflows/publish-charts-and-openapi.yml`, `build/chart-versions.ps1`,
-  `build/image-record.ps1`, `build/registry-tag-digest.ps1`, `build/release-tag.ps1`, `build/openapi.ps1`
+  `build/image-record.ps1`, `build/registry-tag-digest.ps1`, `build/release-tag.ps1`, `build/openapi.ps1`, `build/openapi-version.ps1`

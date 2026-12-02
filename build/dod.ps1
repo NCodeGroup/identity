@@ -18,9 +18,9 @@
     The test stage tests every test project under tests/ except the end-to-end suites (the *.EndToEnd.Tests projects),
     which ./build/e2e.ps1 runs.
 
-    The openapi script stage runs the fixture test of ./build/openapi.ps1, and a full run's openapi document stage
-    generates the host's OpenAPI document at artifacts/openapi/v1.json from the build output, which CI uploads
-    (ADR-1505).
+    The openapi version stage runs the fixture tests of ./build/openapi-version.ps1, which stamps a release's version
+    into the OpenAPI document, and a full run's openapi document stage generates the host's OpenAPI document at
+    artifacts/openapi/v1.json from the build output, which CI uploads (ADR-1505).
 
     The build guards stage checks the guards of Directory.Build.targets (ADR-1197, ADR-1385, ADR-1501, ADR-1519)
     against fixture projects.
@@ -319,9 +319,9 @@ try {
         $global:LASTEXITCODE = 0
     }
 
-    # The OpenAPI document script's fixture test is build-free as well, so it runs before the slow stages.
-    Invoke-Step 'openapi script' {
-        & (Join-Path $PSScriptRoot 'tests\openapi.tests.ps1')
+    # The OpenAPI version script's fixture tests are build-free as well, so they run before the slow stages.
+    Invoke-Step 'openapi version' {
+        & (Join-Path $PSScriptRoot 'tests\openapi-version.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 
