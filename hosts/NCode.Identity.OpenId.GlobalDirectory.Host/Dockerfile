@@ -1,13 +1,14 @@
 # syntax=docker/dockerfile:1
 #
 # The production image of NCode.Identity.OpenId.GlobalDirectory.Host (ADR-1248). Build it from the repository root; it
-# takes one optional build argument, VERSION, the version the assemblies report (the publishing workflow passes it):
+# takes no build argument:
 #
 #   docker buildx build --platform linux/amd64,linux/arm64 \
 #     --file hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile .
 #
 # Every base image is pinned by tag and by the digest of its multi-architecture index, and Dependabot moves the digests
-# (ADR-1248). The directory serves no frontend, so the image has no Node stage.
+# (ADR-1248). The directory serves no frontend, so the image has no Node stage. Dockerfile.test.ps1 beside this file
+# checks each built image's contract, which project-template's Container image check runs (ADR-1248).
 #
 # Every build stage runs on the build machine's own architecture and cross-publishes for the target, so a multi-arch
 # build needs no emulation: the only target-architecture stage copies files and runs nothing.
@@ -16,15 +17,11 @@
 # 'migrate' command runs them and exits, so a one-off Job runs this image and the image carries no separate worker.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-noble@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d AS build
 ARG TARGETARCH
-# The build context carries no .git directory, so the version comes from version.json alone rather than commit height.
+# The build context carries no .git directory, so the version comes from version.json alone, which a release's tagged
+# commit sets to the release's version (ADR-1505).
 ENV NBGV_GitEngine=Disabled
 WORKDIR /source
 COPY . .
-# The published version, when the publishing workflow gives one, replaces the version in version.json, which is the
-# only version input here because the git engine is disabled. build/stamp-version.ps1 refuses a malformed version and
-# fails unless version.json then holds it. A CI image build passes none and keeps version.json's.
-ARG VERSION=""
-RUN if [ -n "$VERSION" ]; then pwsh -NoProfile -File build/stamp-version.ps1 -Version "$VERSION"; fi
 # A multi-arch build runs this stage once per target at the same time. The NuGet cache is locked, not shared, because
 # NuGet extracts a package through a temporary file that a concurrent restore of the same package cannot see.
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
@@ -49,6 +46,9 @@ EXPOSE 8080
 # from the PEM certificate and key mounted at /etc/ncode-identity/tls; the host refuses to start without a usable
 # certificate unless LocalDevelopment:Enabled is set (ADR-1504).
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:c8dd08a50d8ffd19bd8da72edee05a7ac15b486a5b1869cf46fdb370bf1fbc76 AS final
+# The image's name and license; the workflow that publishes the image adds its source, version and revision.
+LABEL org.opencontainers.image.title="ncode-identity-directory" \
+      org.opencontainers.image.licenses="Apache-2.0"
 WORKDIR /app
 COPY --from=build /app/publish ./
 # The console writes one JSON object per line with a UTC timestamp, so a container log collector keeps an entry and its
