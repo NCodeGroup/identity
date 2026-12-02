@@ -40,6 +40,10 @@
     own Dockerfiles: each FROM that names a Node image pins, by digest, the major frontend/.node-version names
     (ADR-1152, ADR-1248).
 
+    The image checks stage runs the fixture tests of ./build/image-contract.ps1 and of each host Dockerfile's
+    Dockerfile.test.ps1 against stand-in inspections, and checks that each Dockerfile sets the settings, port and
+    labels its check requires (ADR-1248).
+
 .PARAMETER Configuration
     The build configuration. Defaults to Release.
 
@@ -274,6 +278,15 @@ try {
     # fixture tests end with the repository's own Dockerfiles.
     Invoke-Step 'node image pins' {
         & (Join-Path $PSScriptRoot 'tests\node-image-pins.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # Image checks gate: each host Dockerfile's check and the contract script it runs are tested against stand-in
+    # inspections, and each Dockerfile must set what its check requires (ADR-1248). Build-free, so it runs before the
+    # slow stages; project-template's Container image check runs the checks against the built images.
+    Invoke-Step 'image checks' {
+        & (Join-Path $PSScriptRoot 'tests\image-contract.tests.ps1')
+        & (Join-Path $PSScriptRoot 'tests\dockerfile-checks.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 
