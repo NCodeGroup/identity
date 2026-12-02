@@ -5423,7 +5423,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   later, clear of GHSA-g3hv-75wg-m249, `glob` to 14.0.6 or later, clear of GHSA-3g3m-2fjr-6pw4 and GHSA-qxr8-q827-836c,
   and `cross-spawn` to 7.1.0 or later, clear of GHSA-ghv9-86vm-4v8m, a critical command injection on Windows when
   spawning batch files. Each selector names only the vulnerable range, so it lifts nothing once the dependents ask for a
-  fixed release ([Dependabot alert #61](https://github.com/NCodeGroup/identity/security/dependabot/61),
+  fixed release. Where the dependent's range already admits a fixed release, the lockfile resolves it with no override:
+  the `ws` Storybook brings in is 8.23.0 or later, clear of GHSA-37g9-w4hg-h9qr, a memory-exhaustion denial of service
+  through unbounded automatic Pong responses
+  ([Dependabot alert #61](https://github.com/NCodeGroup/identity/security/dependabot/61),
+  [Dependabot alert #62](https://github.com/NCodeGroup/identity/security/dependabot/62),
   [ADR-1152](docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)).
 
 - **Dependabot raises security updates, and version updates are held.** The `nuget` and `npm` ecosystems in
