@@ -19,7 +19,7 @@
 # The chart serves no API reference unless its values enable it (ADR-1481).
 # The README's GitOps example, the Flux manifests under examples/flux/, must agree with ci/gitops-values.yaml, the chart
 # and the README, and validate against the CRD schemas of the pinned Flux release (issue #784).
-# Each release publishes the chart through publish-charts-and-openapi.yml (ADR-1505).
+# Each release publishes the chart through the template's publish-chart.yml (ADR-1505).
 name: Host chart
 
 on:

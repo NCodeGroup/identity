@@ -5,8 +5,8 @@
 .SYNOPSIS
     Stamps a release's version into an OpenAPI document's info.version.
 .DESCRIPTION
-    Each release's publish-charts-and-openapi.yml stamps the release's version into the document build/openapi.ps1
-    generates (ADR-1505). A version with a character outside [0-9A-Za-z.-] is refused before the document is read. The
+    Each release's publish-openapi.yml stamps the release's version into the document build/openapi.ps1 generates
+    (ADR-1505). A version with a character outside [0-9A-Za-z.-] is refused before the document is read. The
     document is rewritten indented, UTF-8 without a byte order mark, with LF line endings.
 .PARAMETER Document
     The OpenAPI document to stamp, such as artifacts/openapi/v1.json.

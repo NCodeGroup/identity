@@ -6,9 +6,9 @@
     Prints the digest a registry holds under a repository's tag, or nothing when it holds none.
 
 .DESCRIPTION
-    publish-charts-and-openapi.yml pushes a chart or the OpenAPI document only when GHCR holds no manifest under the
-    release's version, so a version is never pushed twice (ADR-1505). The token it asks for is the pull and push token
-    of the job that publishes, so a package that doesn't exist yet answers 404 and not a refusal.
+    publish-openapi.yml pushes the OpenAPI document only when GHCR holds no manifest under the release's version, so a
+    version is never pushed twice (ADR-1505). The token it asks for is the pull and push token of the job that
+    publishes, so a package that doesn't exist yet answers 404 and not a refusal.
 
     Outputs one of three outcomes:
     - the digest, such as sha256:<64 hex digits>, when the registry holds a manifest under the tag;
@@ -17,7 +17,7 @@
       token, or when the digest isn't a sha256 digest, so whether the tag is published can't be told.
 
 .PARAMETER Repository
-    The repository name, such as ncodegroup/charts/ncode-identity-host.
+    The repository name, such as ncodegroup/openapi/ncode-identity-host.
 
 .PARAMETER Tag
     The tag to look up, such as 0.1.0.
@@ -32,7 +32,7 @@
     The registry's address. Defaults to https://ghcr.io; a test serves a stand-in registry from a local listener.
 
 .EXAMPLE
-    ./build/registry-tag-digest.ps1 -Repository ncodegroup/charts/ncode-identity-host -Tag 0.1.0 -Username <user> -Token <token>
+    ./build/registry-tag-digest.ps1 -Repository ncodegroup/openapi/ncode-identity-host -Tag 0.1.0 -Username <user> -Token <token>
 #>
 [CmdletBinding()]
 param(
@@ -50,7 +50,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 if ($Repository -cnotmatch '^[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*(/[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*)*\z') {
-    throw "'$Repository' isn't a repository name such as ncodegroup/charts/ncode-identity-host."
+    throw "'$Repository' isn't a repository name such as ncodegroup/openapi/ncode-identity-host."
 }
 if ($Tag -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}\z') {
     throw "'$Tag' isn't a tag such as 0.1.0."

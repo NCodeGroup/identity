@@ -6,7 +6,7 @@
     Checks that a publishing run is on a release tag whose commit main or a release line holds.
 
 .DESCRIPTION
-    Both publishing workflows, publish-packages.yml and publish-charts-and-openapi.yml, run it first (ADR-1302,
+    This repository's own publishing workflows, publish-packages.yml and publish-openapi.yml, run it first (ADR-1302,
     ADR-1505): a run publishes only when its tag is a release tag, its ref is that tag, and the tagged commit, which is
     the checkout's HEAD, is held by origin/main or an origin/release/v* line, so only reviewed code publishes. A git
     failure is reported as one, never as a commit off the lines.
