@@ -88,8 +88,9 @@ Secrets `ExternalSecret` that writes the same Secret with the same keys works th
 ## Published artifacts
 
 Every release publishes six artifacts to GHCR at the release's version, such as `0.1.0` for the tag `v0.1.0`
-([ADR-1505](../../docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)): project-template's `Publish container image` workflow publishes the images, then
-`Publish charts and OpenAPI document` publishes the charts and the document:
+([ADR-1505](../../docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)):
+project-template's `Publish container image` workflow publishes the images, then `Publish charts and OpenAPI document`
+publishes the charts and the document:
 
 - `ghcr.io/ncodegroup/ncode-identity-host:<version>`, the host image.
 - `ghcr.io/ncodegroup/ncode-identity-management-console:<version>`, the management console image.

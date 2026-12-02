@@ -126,8 +126,8 @@ the first stable release, and a maintainer publishes a release's packages throug
   fixes backported to it.
 - Each fix a release line needs costs one backport pull request.
 - A release's notes are the changelog's `## [Unreleased]` catalog as it stands when the release merges.
-- Release publishing (issue #184) reuses the trusted publishing policy, the `nuget` environment and the two-job shape,
-  adding signing, timestamping and `dotnet nuget verify`.
+- Release publishing ([#184](https://github.com/NCodeGroup/identity/issues/184)) reuses the trusted publishing policy,
+  the `nuget` environment and the two-job shape, adding signing, timestamping and `dotnet nuget verify`.
 - The `nuget` environment, the trusted publishing policy for `NCodeGroup/identity` and `publish-packages.yml`, and the
   `NUGET_USER` variable are configured on the host, not in the repository. `NUGET_USER` is an `NCodeGroup` organization
   variable, so every repository that publishes to the same nuget.org account reads one value; a repository or
