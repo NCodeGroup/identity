@@ -65,9 +65,9 @@ their `Dockerfile.test.ps1` checks. A new root-imported build file must be re-ad
 
 ### The version
 
-The build stage disables the git engine (`NBGV_GitEngine=Disabled`, no `.git` in the context), so the version comes
-from `version.json` alone, whose assembly version omits git height. A release's tagged commit holds the release's
-version there, so an image built from it reports that version
+The build stage disables the git engine (`NBGV_GitEngine=Disabled`, no `.git` in the context), so the version comes from
+`version.json` alone, whose assembly version omits git height. A release's tagged commit holds the release's version
+there, so an image built from it reports that version
 ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
 ### Labels
@@ -83,8 +83,8 @@ publishes the image adds its source, version and revision.
   `mcr.microsoft.com/dotnet/sdk:10.0-noble`, `mcr.microsoft.com/dotnet/aspnet:10.0-noble` for the `base` stage, and
   `aspnet:10.0-noble-chiseled-extra` for the final stage. The `base` stage stays on the full image because Visual
   Studio's fast-mode debugging needs a shell; the final image never builds from it.
-- No `ARG` builds a `FROM`: Dependabot cannot update one, and the digest overrides the version it names.
-  No Dockerfile takes a build argument. The `# syntax=docker/dockerfile:1` frontend stays unpinned.
+- No `ARG` builds a `FROM`: Dependabot cannot update one, and the digest overrides the version it names. No Dockerfile
+  takes a build argument. The `# syntax=docker/dockerfile:1` frontend stays unpinned.
 - The Node major is a literal. The Definition of Done's `node image pins` stage (`build/node-image-pins.ps1`) fails
   unless every `FROM` of a host Dockerfile that names a Node image names `node:<major>-trixie-slim@sha256:<digest>` for
   the major in `frontend/.node-version`. The .NET major moves with the target framework.
@@ -161,8 +161,7 @@ Dockerfile sets what its check requires. `ProgramTests` pins the `json` formatte
 - [project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md):
   each image is built for every platform and checked before release workflows start.
 - Code: `hosts/NCode.Identity.OpenId.Host/Dockerfile`, `hosts/NCode.Identity.ManagementConsole.Host/Dockerfile`,
-  `hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile`,
-  `hosts/NCode.Identity.OpenId.Host/Dockerfile.test.ps1`,
+  `hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile`, `hosts/NCode.Identity.OpenId.Host/Dockerfile.test.ps1`,
   `hosts/NCode.Identity.ManagementConsole.Host/Dockerfile.test.ps1`,
   `hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile.test.ps1`, `build/image-contract.ps1`,
   `build/node-image-pins.ps1`, `.dockerignore`, `.github/dependabot.yml`, `.github/workflows/container-image.yml`,

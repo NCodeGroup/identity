@@ -71,27 +71,26 @@ the host's OpenAPI document at the release's version, signed and attested.**
 
 ## Options considered
 
-- **Publishing every merge to `main` at a prerelease version with a commit count.** Rejected: project-template
-  publishes images from a release alone (project-template ADR-0071), and a release gives what a per-merge version
-  doesn't: release notes, a signed tag, and the `image.json` record that a story blocked by an image release waits on
+- **Publishing every merge to `main` at a prerelease version with a commit count.** Rejected: project-template publishes
+  images from a release alone (project-template ADR-0071), and a release gives what a per-merge version doesn't: release
+  notes, a signed tag, and the `image.json` record that a story blocked by an image release waits on
   ([project-template ADR-0072](project-template/0072-a-story-blocked-by-an-image-release-starts-once-the-registry-lists-its-digest.md)).
 - **A version build argument stamped over `version.json` in the image build.** Rejected: the tagged commit's
   `version.json` holds the release's version, so the image needs no argument, and project-template's build passes none.
 - **A `latest` tag on each image.** Rejected: a deployment follows a chart, whose `appVersion` pins the images.
 - **Publishing the charts through project-template.** Rejected: its `helm_chart` answer lints and renders one chart and
-  publishes none
-  ([NCodeGroup/project-template#719](https://github.com/NCodeGroup/project-template/issues/719)).
+  publishes none ([NCodeGroup/project-template#719](https://github.com/NCodeGroup/project-template/issues/719)).
 - **Fetching the document from a running host.** Rejected: a running host needs a database and a deployment, and the
   document describes the product, not a deployment.
 - **A GitHub release asset for the document.** Rejected: the OCI artifact shares the images' registry, signing,
   provenance and version.
-- **Every release publishes its images through project-template and its charts and document through a workflow it
-  starts (chosen).**
+- **Every release publishes its images through project-template and its charts and document through a workflow it starts
+  (chosen).**
 
 ## Consequences
 
-- A consumer follows one version range, such as `>=0.1.0`, and receives the host, the console, the directory, the
-  charts and the OpenAPI document together, and a chart never names an image the registry lacks.
+- A consumer follows one version range, such as `>=0.1.0`, and receives the host, the console, the directory, the charts
+  and the OpenAPI document together, and a chart never names an image the registry lacks.
 - The pre-deploy migration Job refuses a database whose migration history is ahead of the image's migrations
   ([ADR-1180](1180-each-host-contexts-migrations-run-before-the-rollout-and-only-expand-the-schema.md)).
 - A release takes as long as its slowest image build: project-template builds without a layer cache
@@ -115,5 +114,5 @@ the host's OpenAPI document at the release's version, signed and attested.**
   [project-template ADR-0071](project-template/0071-a-release-publishes-its-container-image-to-the-github-container-registry.md),
   [project-template ADR-0072](project-template/0072-a-story-blocked-by-an-image-release-starts-once-the-registry-lists-its-digest.md),
   [project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md)
-- `.github/workflows/publish-image.yml`, `.github/workflows/publish-charts-and-openapi.yml`,
-  `build/chart-versions.ps1`, `build/openapi.ps1`
+- `.github/workflows/publish-image.yml`, `.github/workflows/publish-charts-and-openapi.yml`, `build/chart-versions.ps1`,
+  `build/openapi.ps1`

@@ -286,46 +286,45 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Tag and publish release` workflow, `.github/workflows/tag-release.yml`, which runs `.template/Publish-Release.ps1` on
   each push to `main` and, because the Landing section says `release: tag+release`, tags the merge commit of a pull
   request whose description has a `Release:` line, signed with gitsign, publishes its GitHub release and starts
-  `publish-image.yml`; `/ship-plan`'s choice to
-  act on a plan's follow-ups next, which files them as issues and has `/finish-plan` end with a `/plan-issue` command
-  for each; Claude Code settings that allow every Bash and PowerShell command and deny reading `.env` files and
-  `secrets/`, with a `SessionStart` hook, `.claude/hooks/session-start.sh`, that runs each `.claude/hooks/ensure-*.sh`
-  in a Claude Code cloud session, among them `ensure-pwsh.sh`, which installs `pwsh` where it is missing;
-  `code-review-auto-merge.yml` for NCode Review pin bumps, which turns on auto-merge with the first merge method `main`
-  allows; the template's C# test conventions in `.github/instructions/csharp-tests.instructions.md`; and the template's
-  general decision records in `docs/decisions/project-template/`, the source of truth for the rules they cover. They
-  also include `/best-practices`, which checks the family's OpenSSF Best Practices answers against the repository and
-  writes the prompt that registers or updates them; `/run-issues-all-in`, which takes the issues it names into one plan
-  and one draft pull request and fixes every finding that holds; the OpenSSF Scorecard workflow,
-  `.github/workflows/scorecard.yml`, which publishes the score on each push to `main` and weekly and uploads its
-  findings to code scanning; `CODE_OF_CONDUCT.md`, `ROADMAP.md`, `docs/architecture.md`, `docs/assurance-case.md`,
-  `docs/best-practices-badge.md` and `docs/best-practices-criteria.md`, the documents the OpenSSF Best Practices silver
-  level asks for, of which `ROADMAP.md` gives the family's direction for the next twelve months, `docs/architecture.md`
-  its components and design rules, and `docs/assurance-case.md` its security requirements, threat model, the secure
-  design principles it applies and the weaknesses it counters, while `GOVERNANCE.md`'s Roles table names the maintainers
-  and its Continuity section the organization's owners; and a `Copyright` without the build year, so a rebuild in a
-  later year produces the same assemblies and packages. They also include the CodeQL workflow,
-  `.github/workflows/codeql.yml`, which analyzes the GitHub Actions workflows, the C# and the TypeScript of every pull
-  request, a fork's too, of each merge queue entry, of each push to `main` and weekly, so a fork's pull request can meet
-  the ruleset's code-scanning rule (project-template ADR-0044); the `Check .NET support` step of CI,
-  `build/Test-DotnetSupport.ps1`, which fails an SDK or a target framework that isn't an LTS release Microsoft supports
-  (project-template ADR-0155); `/decompose-issue`, which splits an epic into stories filed as its sub-issues;
-  `/run-epic`, which takes an epic in this repository or another one, such as a planning repository, from open to
-  closed, one pass per run, across the repositories its Repositories callout names, each story through
-  `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story until its blocker's release is
-  published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated` contribution policy that the
-  `contributions` answer records, under which issues and discussion are welcome and code is by invitation, as
-  `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people outside the project
-  in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run through `gh api` REST
-  routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session; `/ship-plan` and
-  `/run-issues` delete agent attribution lines from the pull request title and description they write, and nothing
-  checks commits or pull requests for attribution (project-template ADR-0018). They also include a dev container,
-  `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS Code's Dev
-  Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the Node.js and
-  pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job of CI, which
-  runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown file that points
-  nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency with a known
-  vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
+  `publish-image.yml`; `/ship-plan`'s choice to act on a plan's follow-ups next, which files them as issues and has
+  `/finish-plan` end with a `/plan-issue` command for each; Claude Code settings that allow every Bash and PowerShell
+  command and deny reading `.env` files and `secrets/`, with a `SessionStart` hook, `.claude/hooks/session-start.sh`,
+  that runs each `.claude/hooks/ensure-*.sh` in a Claude Code cloud session, among them `ensure-pwsh.sh`, which installs
+  `pwsh` where it is missing; `code-review-auto-merge.yml` for NCode Review pin bumps, which turns on auto-merge with
+  the first merge method `main` allows; the template's C# test conventions in
+  `.github/instructions/csharp-tests.instructions.md`; and the template's general decision records in
+  `docs/decisions/project-template/`, the source of truth for the rules they cover. They also include `/best-practices`,
+  which checks the family's OpenSSF Best Practices answers against the repository and writes the prompt that registers
+  or updates them; `/run-issues-all-in`, which takes the issues it names into one plan and one draft pull request and
+  fixes every finding that holds; the OpenSSF Scorecard workflow, `.github/workflows/scorecard.yml`, which publishes the
+  score on each push to `main` and weekly and uploads its findings to code scanning; `CODE_OF_CONDUCT.md`, `ROADMAP.md`,
+  `docs/architecture.md`, `docs/assurance-case.md`, `docs/best-practices-badge.md` and
+  `docs/best-practices-criteria.md`, the documents the OpenSSF Best Practices silver level asks for, of which
+  `ROADMAP.md` gives the family's direction for the next twelve months, `docs/architecture.md` its components and design
+  rules, and `docs/assurance-case.md` its security requirements, threat model, the secure design principles it applies
+  and the weaknesses it counters, while `GOVERNANCE.md`'s Roles table names the maintainers and its Continuity section
+  the organization's owners; and a `Copyright` without the build year, so a rebuild in a later year produces the same
+  assemblies and packages. They also include the CodeQL workflow, `.github/workflows/codeql.yml`, which analyzes the
+  GitHub Actions workflows, the C# and the TypeScript of every pull request, a fork's too, of each merge queue entry, of
+  each push to `main` and weekly, so a fork's pull request can meet the ruleset's code-scanning rule (project-template
+  ADR-0044); the `Check .NET support` step of CI, `build/Test-DotnetSupport.ps1`, which fails an SDK or a target
+  framework that isn't an LTS release Microsoft supports (project-template ADR-0155); `/decompose-issue`, which splits
+  an epic into stories filed as its sub-issues; `/run-epic`, which takes an epic in this repository or another one, such
+  as a planning repository, from open to closed, one pass per run, across the repositories its Repositories callout
+  names, each story through `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story
+  until its blocker's release is published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated`
+  contribution policy that the `contributions` answer records, under which issues and discussion are welcome and code is
+  by invitation, as `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people
+  outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run
+  through `gh api` REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session;
+  `/ship-plan` and `/run-issues` delete agent attribution lines from the pull request title and description they write,
+  and nothing checks commits or pull requests for attribution (project-template ADR-0018). They also include a dev
+  container, `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS
+  Code's Dev Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the
+  Node.js and pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job
+  of CI, which runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown
+  file that points nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency
+  with a known vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: person` in the
   Landing section leaves every merge to a person (project-template ADR-0006), the workflow commands open each merge
   recommendation with `Autopilot: ready to merge at <head commit>.`, and they recommend no merge while an Actions run on
@@ -4504,11 +4503,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   under `/directory/v1/` (the token endpoint, tenants, retired issuers, teams, the platform document, cells, replicated
   documents and the change feed) over its own `DirectoryDbContext`, and
   `hosts/NCode.Identity.OpenId.GlobalDirectory.Host` is the deployable, with its own Postgres database, migrations,
-  image (`ghcr.io/ncodegroup/ncode-identity-directory`, which the `Container image` check builds and each
-  release publishes) and chart (`charts/ncode-identity-directory`). The host reads its database from the connection
-  string `ConnectionStrings:directory` or the `DirectoryDatabase` parts (`Host`, `Port`, `Name`, `Username`,
-  `Password`), exactly one of which is set, and its `migrate` command applies the migrations, grants the runtime role
-  that `DirectoryMigration:RuntimeRole` names the data access it needs, and refuses a database whose migrations history
+  image (`ghcr.io/ncodegroup/ncode-identity-directory`, which the `Container image` check builds and each release
+  publishes) and chart (`charts/ncode-identity-directory`). The host reads its database from the connection string
+  `ConnectionStrings:directory` or the `DirectoryDatabase` parts (`Host`, `Port`, `Name`, `Username`, `Password`),
+  exactly one of which is set, and its `migrate` command applies the migrations, grants the runtime role that
+  `DirectoryMigration:RuntimeRole` names the data access it needs, and refuses a database whose migrations history
   records a migration the host does not hold, with the recovery of dropping and recreating the directory's database. The
   command exits `0` when it migrates and `1` when it fails, which it logs. The change feed holds each team's and the
   platform's latest change, each carrying the whole document or the retire, so it stays bounded by the number of teams
@@ -4546,7 +4545,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   deeper than eight levels, the bound of a cell's team tree. A stored team or platform document whose settings are
   missing or not a JSON object, `null` included, fails the tenant-limit check, which refuses the reservation, and a
   cell's remote directory adapter fails closed on a document that lacks its settings or its root keys
-  ([ADR-1536](docs/decisions/1536-a-platforms-global-plane-is-a-standalone-directory-and-a-dedicated-control-plane-cell-and-every-other-cell-runs-and-is-managed-on-its-own.md), [#940](https://github.com/NCodeGroup/identity/issues/940)).
+  ([ADR-1536](docs/decisions/1536-a-platforms-global-plane-is-a-standalone-directory-and-a-dedicated-control-plane-cell-and-every-other-cell-runs-and-is-managed-on-its-own.md),
+  [#940](https://github.com/NCodeGroup/identity/issues/940)).
 
 - **The control plane serves every cell through replicated documents.** The control-plane cell owns platform and team
   authority, setup and the team root keys, and publishes the authority and its management keys to the directory; every
@@ -4972,22 +4972,19 @@ Until the first stable release, the [Unreleased] section describes the product a
   OpenAPI document at the same version, signed and attested, never over a version GHCR holds, and a verification job
   pulls every artifact anonymously. The images' assemblies, the charts' `appVersion` and the document's `info.version`
   report the release's version, which `version.json` and both charts hold at the tagged commit and the Definition of
-  Done's `chart versions` stage keeps equal.
-  `build/openapi.ps1` generates the document (`v1.json`) at build time from a host that runs as a control-plane cell,
-  so it describes every route, the full Definition of Done runs it and CI uploads it as the `openapi` artifact, so a
-  client generator reads the management API description without a deployment serving it
-  ([#773](https://github.com/NCodeGroup/identity/issues/773),
-  [#809](https://github.com/NCodeGroup/identity/issues/809),
-  [#992](https://github.com/NCodeGroup/identity/issues/992),
+  Done's `chart versions` stage keeps equal. `build/openapi.ps1` generates the document (`v1.json`) at build time from a
+  host that runs as a control-plane cell, so it describes every route, the full Definition of Done runs it and CI
+  uploads it as the `openapi` artifact, so a client generator reads the management API description without a deployment
+  serving it ([#773](https://github.com/NCodeGroup/identity/issues/773),
+  [#809](https://github.com/NCodeGroup/identity/issues/809), [#992](https://github.com/NCodeGroup/identity/issues/992),
   [ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md),
   [ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
-- **A maintainer publishes a release's packages to nuget.org.** The `Publish packages` workflow runs on a release's
-  tag, runs the full Definition of Done, checks with `build/package-version.ps1` that every package carries the version
-  the tag names, and pushes the packages and their symbol packages through nuget.org trusted publishing from the
-  protected `nuget` environment, refusing a release whose packages are all published
-  ([#324](https://github.com/NCodeGroup/identity/issues/324),
-  [#992](https://github.com/NCodeGroup/identity/issues/992),
+- **A maintainer publishes a release's packages to nuget.org.** The `Publish packages` workflow runs on a release's tag,
+  runs the full Definition of Done, checks with `build/package-version.ps1` that every package carries the version the
+  tag names, and pushes the packages and their symbol packages through nuget.org trusted publishing from the protected
+  `nuget` environment, refusing a release whose packages are all published
+  ([#324](https://github.com/NCodeGroup/identity/issues/324), [#992](https://github.com/NCodeGroup/identity/issues/992),
   [ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)).
 
 - **`LocalDevelopmentOptions` is the one switch for a local inner-loop host.** `NCode.Identity.AspNetCore` binds the

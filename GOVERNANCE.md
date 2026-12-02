@@ -23,11 +23,10 @@ there is more than one maintainer.
 ## Continuity
 
 The repository, its issues, decision records, build, release automation and documentation all live in the `NCodeGroup`
-GitHub organization, so anyone given access to it can carry the project on with no knowledge held elsewhere.
-A release's packages reach nuget.org through trusted publishing, which keeps no stored API key to hand over, and its
-images, charts and OpenAPI document reach GHCR through the repository's own and project-template's workflows. The
-organization's owners can administer every repository it holds, so they can step in when the repository's maintainers
-can't.
+GitHub organization, so anyone given access to it can carry the project on with no knowledge held elsewhere. A release's
+packages reach nuget.org through trusted publishing, which keeps no stored API key to hand over, and its images, charts
+and OpenAPI document reach GHCR through the repository's own and project-template's workflows. The organization's owners
+can administer every repository it holds, so they can step in when the repository's maintainers can't.
 
 Owners today: @polewskm, the organization's one owner.
 
@@ -88,17 +87,16 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
   reach agreement on the issue and be recorded as an **ADR** under [`docs/decisions/`](docs/decisions/) before the pull request.
   Bug fixes, patches, and small changes go straight to a PR that references the issue.
 - `main` is the single trunk and accepts changes only through a pull request. A repository ruleset requires the pull
-  request, the `Definition of Done`, `Lint, typecheck, test, build`, `Lint and render the host chart`,
-  `Container image` and `End-to-end` status checks, resolved review threads, and linear history; it forbids force
-  pushes and deletion, and nobody bypasses it. A pull request runs the fast gate: its `Definition of Done` check
-  runs only the tests its change reaches. A merge goes through the **merge queue**, which runs the full gate on the
-  merged result and squash-merges it, so a branch need not be up to date with `main`. It requires one approval, of the
-  last push, which the NCode Review Approver submits for a review that leaves no blocker or should-fix finding open; a
-  push dismisses it
+  request, the `Definition of Done`, `Lint, typecheck, test, build`, `Lint and render the host chart`, `Container image`
+  and `End-to-end` status checks, resolved review threads, and linear history; it forbids force pushes and deletion, and
+  nobody bypasses it. A pull request runs the fast gate: its `Definition of Done` check runs only the tests its change
+  reaches. A merge goes through the **merge queue**, which runs the full gate on the merged result and squash-merges it,
+  so a branch need not be up to date with `main`. It requires one approval, of the last push, which the NCode Review
+  Approver submits for a review that leaves no blocker or should-fix finding open; a push dismisses it
   ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md),
   [project-template ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md);
-  [ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md) for the gate
-  tiers and the merge queue).
+  [ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md)
+  for the gate tiers and the merge queue).
 - The [scripted Definition of Done](build/dod.ps1) must pass — it is the single entrypoint that CI and developers run,
   each place in the gate tier that ADR-1263 assigns it. See [CONTRIBUTING](CONTRIBUTING.md).
 - Versioning is **lockstep** across the whole family via Nerdbank.GitVersioning (one root `version.json`,
@@ -154,8 +152,8 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
   [ADR-1003](docs/decisions/1003-the-family-versions-in-lockstep-from-one-version-json-and-ships-source-linked-symbol-packages.md))
   are published to [nuget.org](https://www.nuget.org) from a release's tag only, through the `Publish packages` workflow
   (`.github/workflows/publish-packages.yml`): a maintainer runs it from the Actions tab with **Use workflow from** set
-  to the tag and the tag as its input, and approves the `nuget` environment. Its publishing job holds only a
-  short-lived key from nuget.org trusted publishing, and it refuses a release whose packages are all published
+  to the tag and the tag as its input, and approves the `nuget` environment. Its publishing job holds only a short-lived
+  key from nuget.org trusted publishing, and it refuses a release whose packages are all published
   ([ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)).
 - Until the first stable release the packages publish unsigned; from it, release packages are signed and RFC-3161
   timestamped so signatures outlive the certificate ([#184](https://github.com/NCodeGroup/identity/issues/184)); verify

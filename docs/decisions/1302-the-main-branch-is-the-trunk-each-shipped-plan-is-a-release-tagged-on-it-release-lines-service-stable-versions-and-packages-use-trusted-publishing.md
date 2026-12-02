@@ -43,8 +43,8 @@ the first stable release, and a maintainer publishes a release's packages throug
 
 ### Releases
 
-3. **Every plan that ships is a release tagged on `main`.** `AGENTS.md`'s Landing section says `release: tag+release`.
-   A plan that changes what a release ships carries a `Release:` line
+3. **Every plan that ships is a release tagged on `main`.** `AGENTS.md`'s Landing section says `release: tag+release`. A
+   plan that changes what a release ships carries a `Release:` line
    ([project-template ADR-0032](project-template/0032-a-plan-is-released-only-when-it-changes-what-a-release-ships.md)),
    and its last step sets `version.json`'s version and both charts' `version` and `appVersion` to it. When its pull
    request merges, the `Tag and publish release` workflow tags the merge commit `v<version>`, signed with gitsign, and
@@ -61,9 +61,9 @@ the first stable release, and a maintainer publishes a release's packages throug
 
 ### Release lines
 
-6. **From the first stable release, each shipped `major.minor` is serviced from `release/vX.Y`**
-   (`version.json` `release.branchName`), cut from its `vX.Y.0` tag. A patch release is an annotated tag `vX.Y.Z` on its
-   line, never moved or deleted; its images publish once project-template publishes from a release line
+6. **From the first stable release, each shipped `major.minor` is serviced from `release/vX.Y`** (`version.json`
+   `release.branchName`), cut from its `vX.Y.0` tag. A patch release is an annotated tag `vX.Y.Z` on its line, never
+   moved or deleted; its images publish once project-template publishes from a release line
    ([NCodeGroup/project-template#716](https://github.com/NCodeGroup/project-template/issues/716)), which the first
    release line needs.
 7. **Two rulesets protect the lines and tags.**
@@ -103,8 +103,8 @@ the first stable release, and a maintainer publishes a release's packages throug
 
 ## Options considered
 
-- **An integration branch.** Rejected: it adds a merge step and splits history for isolation that nothing lacks,
-  because release lines keep shipped versions apart and the merge queue tests every branch on the merged result.
+- **An integration branch.** Rejected: it adds a merge step and splits history for isolation that nothing lacks, because
+  release lines keep shipped versions apart and the merge queue tests every branch on the merged result.
 - **Release lines from the first release.** Rejected: before the first stable release nothing is serviced, and every
   consumer takes the newest release (SECURITY.md).
 - **Releases tagged only on release lines, with `release: none`.** Rejected: project-template publishes a release's

@@ -1506,8 +1506,8 @@ spec:
 ```
 
 - `version: ">=0.1.0"` selects the newest chart version in the range, which every release publishes. The chart's
-  `appVersion` pins every image, so a newer chart version rolls the host and the console out too. Name one exact
-  version to stop following.
+  `appVersion` pins every image, so a newer chart version rolls the host and the console out too. Name one exact version
+  to stop following.
 - `timeout` is Helm's wait for each operation, the migration Job included, so it outlasts the Job's
   `migrations.activeDeadlineSeconds` (600 seconds). Raise both for a long migration.
 - `install.remediation` retries a failed install three times, uninstalling between attempts. `upgrade.remediation`

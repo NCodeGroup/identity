@@ -168,8 +168,8 @@ the document when each problem occurs.
 - A change to a shared meaning is made once, in the operation transformer.
 - A project that maps management routes calls `AddOpenApi`; without it, its handlers' descriptions never reach the
   document and its theory fails.
-- Each release publishes the same document as an OCI artifact whatever these switches say, so client generators read
-  it without a deployment serving it
+- Each release publishes the same document as an OCI artifact whatever these switches say, so client generators read it
+  without a deployment serving it
   ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
 ## References
