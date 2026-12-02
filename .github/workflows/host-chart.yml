@@ -19,7 +19,7 @@
 # The chart serves no API reference unless its values enable it (ADR-1481).
 # The README's GitOps example, the Flux manifests under examples/flux/, must agree with ci/gitops-values.yaml, the chart
 # and the README, and validate against the CRD schemas of the pinned Flux release (issue #784).
-# The Publish artifacts workflow publishes the chart (ADR-1505).
+# Each release publishes the chart through publish-charts-and-openapi.yml (ADR-1505).
 name: Host chart
 
 on:
@@ -301,8 +301,8 @@ jobs:
           minutes=$(sed -n 's/^  timeout: \([0-9][0-9]*\)m$/\1/p' "$release")
           deadline=$(awk '/^migrations:/ { m = 1 } m && /activeDeadlineSeconds:/ { print $2; exit }' "$CHART/values.yaml")
           if ! grep -qx "      chart: $chart" "$release" || ! grep -qx "        name: $repository" "$release" ||
-             ! grep -Eqx '      version: ".*-.+"' "$release" || (( ${minutes:-0} * 60 <= deadline )); then
-            echo "::error::The Flux HelmRelease must name the chart and its source, follow prereleases and outlast the migration Job."
+             ! grep -Eqx '      version: ">=[0-9]+\.[0-9]+\.[0-9]+"' "$release" || (( ${minutes:-0} * 60 <= deadline )); then
+            echo "::error::The Flux HelmRelease must name the chart and its source, follow every release and outlast the migration Job."
             exit 1
           fi
 
@@ -1048,6 +1048,7 @@ jobs:
         with:
           version: v4.3.1
 
+      # The kind jobs keep build caches of their own, which main's runs write and every run reads.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -1059,7 +1060,8 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: ncode-identity-host:kind
-          cache-from: type=gha,scope=host-image
+          cache-from: type=gha,scope=kind-host
+          cache-to: type=gha,mode=max,scope=kind-host
 
       - name: Build the console image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -1069,7 +1071,8 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: ncode-identity-management-console:kind
-          cache-from: type=gha,scope=console-image
+          cache-from: type=gha,scope=kind-console
+          cache-to: type=gha,mode=max,scope=kind-console
 
       - name: Create the cluster
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
@@ -1404,6 +1407,7 @@ jobs:
         with:
           version: v4.3.1
 
+      # The kind jobs keep build caches of their own, which main's runs write and every run reads.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -1415,7 +1419,8 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: ncode-identity-host:kind
-          cache-from: type=gha,scope=host-image
+          cache-from: type=gha,scope=kind-host
+          cache-to: type=gha,mode=max,scope=kind-host
 
       - name: Build the directory image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -1425,7 +1430,8 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: ncode-identity-directory:kind
-          cache-from: type=gha,scope=directory-image
+          cache-from: type=gha,scope=kind-directory
+          cache-to: type=gha,mode=max,scope=kind-directory
 
       - name: Create the cluster
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2

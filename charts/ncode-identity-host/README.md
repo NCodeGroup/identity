@@ -1416,8 +1416,8 @@ spec:
   chart:
     spec:
       chart: ncode-identity-host
-      # The chart's appVersion pins every image, so a range that includes prereleases rolls the images out too.
-      version: ">=0.0.1-alpha"
+      # The chart's appVersion pins every image, so a range that follows every release rolls the images out too.
+      version: ">=0.1.0"
       sourceRef:
         kind: HelmRepository
         name: ncode-identity
@@ -1498,9 +1498,9 @@ spec:
               - manage.example.com
 ```
 
-- `version: ">=0.0.1-alpha"` selects the newest chart version in the range, prereleases included, which covers every
-  `0.0.1-alpha.<n>` that a merge to `main` publishes. The chart's `appVersion` pins every image, so a newer chart
-  version rolls the host and the console out too. Name one exact version to stop following.
+- `version: ">=0.1.0"` selects the newest chart version in the range, which every release publishes. The chart's
+  `appVersion` pins every image, so a newer chart version rolls the host and the console out too. Name one exact
+  version to stop following.
 - `timeout` is Helm's wait for each operation, the migration Job included, so it outlasts the Job's
   `migrations.activeDeadlineSeconds` (600 seconds). Raise both for a long migration.
 - `install.remediation` retries a failed install three times, uninstalling between attempts. `upgrade.remediation`
@@ -1545,7 +1545,7 @@ checks that:
 
 - `ci/gitops-values.yaml` is the `values` of `examples/flux/release/helmrelease.yaml`;
 - this README shows each file under `examples/flux/` as it is;
-- the `HelmRelease` names the chart and the `HelmRepository`, its version range includes prereleases, and its `timeout`
+- the `HelmRelease` names the chart and the `HelmRepository`, its version range follows every release, and its `timeout`
   outlasts the migration Job's `migrations.activeDeadlineSeconds`;
 - every manifest under `examples/flux/` is valid against the CRD schemas that Flux v2.10.0 publishes, with unknown
   fields refused.

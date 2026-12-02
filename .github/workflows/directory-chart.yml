@@ -7,7 +7,8 @@
 # as a finished connection string or as the parts of a Postgres operator's Secret, and refuses both for one connection
 # (ADR-1509). The pods serve HTTPS only: the probes, the Service and the Ingress backend use it, a cert-manager
 # Certificate issues the certificate, and the chosen route verifies it (ADR-1504, ADR-1507).
-# The Publish artifacts workflow publishes the chart beside the host chart (ADR-1505).
+# Each release publishes the chart beside the host chart through publish-charts-and-openapi.yml
+# (ADR-1505).
 name: Directory chart
 
 on:
