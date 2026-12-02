@@ -38,8 +38,3 @@ allowBuilds:
 # .github/dependabot.yml, and it must never be shorter: Dependabot enforces its cooldown on every version already in the
 # lockfile, so a younger one would fail its updates until it aged (ADR-1152). Security updates bypass both gates.
 minimumReleaseAge: 4320
-# Exception (ADR-1152): cross-spawn 7.1.0, the first release clear of the critical GHSA-ghv9-86vm-4v8m, is locked before
-# it is three days old (published 2026-11-28T18:48Z). Only that version is excluded, so pnpm still refuses every younger
-# cross-spawn release, and the exclusion comes out once 7.1.0 is three days old.
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.0
