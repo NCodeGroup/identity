@@ -182,10 +182,12 @@ hostnames are `allowedHosts`, attached to the Gateways in `httpRoute.parentRefs`
 
 ## Published artifacts
 
-Every merge to `main` and every release tag `v*.*.*` publishes the directory image and this chart at one version through
-the Publish artifacts workflow:
+Every release publishes the directory image and this chart at the release's version, through project-template's
+`Publish container image` workflow and then `Publish charts and OpenAPI document`
+([ADR-1505](../../docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)):
 
 - `ghcr.io/ncodegroup/ncode-identity-directory:<version>`, the directory image.
 - `oci://ghcr.io/ncodegroup/charts/ncode-identity-directory`, this chart, at version `<version>`.
 
-The chart pins its image tag to its own `appVersion`, so following the chart follows the image.
+The chart pins its image tag to its own `appVersion`, so following the chart follows the image. The host chart's README
+says how to verify the signatures ([Published artifacts](../ncode-identity-host/README.md#published-artifacts)).

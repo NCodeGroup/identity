@@ -87,37 +87,44 @@ Secrets `ExternalSecret` that writes the same Secret with the same keys works th
 
 ## Published artifacts
 
-Every merge to `main` and every release tag `v*.*.*` publishes five artifacts to GHCR at one version
-(`0.0.1-alpha.<n>` for a merge to `main`, the tag's version for a release tag), through the Publish artifacts workflow ([ADR-1505](../../docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)):
+Every release publishes six artifacts to GHCR at the release's version, such as `0.1.0` for the tag `v0.1.0`
+([ADR-1505](../../docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)): project-template's `Publish container image` workflow publishes the images, then
+`Publish charts and OpenAPI document` publishes the charts and the document:
 
 - `ghcr.io/ncodegroup/ncode-identity-host:<version>`, the host image.
 - `ghcr.io/ncodegroup/ncode-identity-management-console:<version>`, the management console image.
 - `ghcr.io/ncodegroup/ncode-identity-directory:<version>`, the global directory image, which the `ncode-identity-directory` chart runs.
 - `oci://ghcr.io/ncodegroup/charts/ncode-identity-host`, this chart, at version `<version>`.
+- `oci://ghcr.io/ncodegroup/charts/ncode-identity-directory`, the directory's chart, at version `<version>`.
 - `oci://ghcr.io/ncodegroup/openapi/ncode-identity-host` at version `<version>`, the host's OpenAPI document (`v1.json`), which `oras pull` fetches.
 
-The chart pins its image tags to its own `appVersion`, so following the chart follows the images. A stable version also
-tags every image `latest`. A Flux `HelmRelease` or `helm install` takes a semver range that includes prereleases, such
-as `>=0.0.1-alpha`, to follow them.
+Each image is one index of `linux/amd64` and `linux/arm64`, and its version is its only tag. The chart pins its image
+tags to its own `appVersion`, so following the chart follows the images. A Flux `HelmRelease` or `helm install` takes a
+semver range, such as `>=0.1.0`, to follow every release.
 
-Verify the chart signature, then the host image provenance:
+Verify the chart signature, then an image's signature, provenance and software bill of materials:
 
 ```bash
-cosign verify ghcr.io/ncodegroup/charts/ncode-identity-host:<version> --certificate-identity-regexp '^https://github.com/NCodeGroup/identity/\.github/workflows/publish-artifacts\.yml@refs/(heads/main|tags/v.+)$' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/ncodegroup/charts/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-charts-and-openapi\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+```bash
+cosign verify ghcr.io/ncodegroup/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-image\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ```bash
 gh attestation verify oci://ghcr.io/ncodegroup/ncode-identity-host:<version> --repo NCodeGroup/identity
+gh attestation verify oci://ghcr.io/ncodegroup/ncode-identity-host:<version> --repo NCodeGroup/identity --predicate-type https://spdx.dev/Document/v2.3
 ```
 
 ### Package access
 
 Each package's access is set once, in GitHub: no API sets a package's Actions access, its repository link or its
-visibility. A package the workflow creates is linked to this repository and the workflow can write to it, but it starts
-private. A package first pushed by hand is neither linked nor writable by the workflow, and the workflow's push to it
-fails. For each of `ncode-identity-host`, `ncode-identity-management-console`, `ncode-identity-directory`,
-`charts/ncode-identity-host` and `openapi/ncode-identity-host`, open the package from the organization's **Packages**
-tab and:
+visibility. A package the publishing workflows create is linked to this repository and they can write to it, but it
+starts private. A package first pushed by hand is neither linked nor writable by the workflows, and a push to it fails.
+For each of `ncode-identity-host`, `ncode-identity-management-console`, `ncode-identity-directory`,
+`charts/ncode-identity-host`, `charts/ncode-identity-directory` and `openapi/ncode-identity-host`, open the package from
+the organization's **Packages** tab and:
 
 1. In **Package settings**, under **Manage Actions access**, click **Add repository**, choose `NCodeGroup/identity`
    and give it the **Write** role.
@@ -125,8 +132,8 @@ tab and:
 3. In **Package settings**, under **Danger Zone**, use **Change visibility** to make the package **Public**, so a
    cluster pulls it without credentials.
 
-The `verify` job pulls every artifact anonymously, so a package that is still private fails the run with a hint that
-points here.
+The `Verify the release's artifacts anonymously` job of `Publish charts and OpenAPI document` pulls every artifact
+anonymously, so a package that is still private fails the run with a hint that points here.
 
 ## Install
 

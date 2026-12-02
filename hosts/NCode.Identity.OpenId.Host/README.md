@@ -426,7 +426,7 @@ when `LocalDevelopment:Enabled` is set
 The `Dockerfile` builds the production image from the repository root. Its base images are pinned by tag and digest, and
 Dependabot moves the digests
 ([ADR-1248](../../docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md)); the
-Node image's major matches the single pin in `frontend/.node-version`, which the `Host image` workflow checks:
+Node image's major matches the single pin in `frontend/.node-version`, which the Definition of Done checks:
 
 ```bash
 docker build --file hosts/NCode.Identity.OpenId.Host/Dockerfile --tag ncode-identity-host .
@@ -440,8 +440,9 @@ and private key it finds at `/etc/ncode-identity/tls/tls.crt` and `/etc/ncode-id
 Secret does; `Kestrel__Endpoints__<name>__…` settings replace the default endpoint and certificate. TLS ends at the pod:
 a proxy in front of it connects over HTTPS. Probe `/health/live` for liveness and `/health/ready` for readiness. The
 image writes one JSON object per line to standard output, with a UTC timestamp, so a log collector keeps an entry and
-its exception in one record; set `Logging__Console__FormatterName=simple` to write text. CI builds it for `linux/amd64` and
-`linux/arm64`
+its exception in one record; set `Logging__Console__FormatterName=simple` to write text. The `Container image` check of
+the project template builds it for `linux/amd64` and `linux/arm64`, and `Dockerfile.test.ps1` beside the Dockerfile
+checks each build's contract
 ([ADR-1248](../../docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md)).
 
 The `ProxyClientCertificate` section makes the host require the reverse proxy's client certificate. With

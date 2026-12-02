@@ -155,8 +155,9 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   reference OP), `NCode.Identity.OpenId.Host.Database` (the host's EF Core migrations and Npgsql wiring),
   `NCode.Identity.OpenId.Host.MigrationService` (the migration worker the host image carries),
   `NCode.Identity.ManagementConsole.Host` (the management console's BFF host),
-  `NCode.Identity.OpenId.GlobalDirectory.Host` (the directory host, with a `migrate` command; its image is built by the
-  `Directory image` check) and `NCode.Identity.OpenId.LocalDev` (the .NET Aspire local-dev orchestrator)
+  `NCode.Identity.OpenId.GlobalDirectory.Host` (the directory host, with a `migrate` command) and
+  `NCode.Identity.OpenId.LocalDev` (the .NET Aspire local-dev orchestrator); project-template's `Container image` check
+  builds, checks and scans the three hosts' images, and each release publishes them
   ([ADR-1411](docs/decisions/1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md),
   [ADR-1073](docs/decisions/1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md),
   [ADR-1180](docs/decisions/1180-each-host-contexts-migrations-run-before-the-rollout-and-only-expand-the-schema.md),
