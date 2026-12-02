@@ -24,6 +24,9 @@ release for one platform, `linux/amd64`, and leaves five gaps.
   that publishes a chart for the image, start from the release event, before the images exist, so they can't name an
   image's digest or rely on it.
 
+As ADR-0010 asks, this record decides the pipeline's consumer-visible changes, the answers, `image.json`'s shape and
+the signing identity, before they are built.
+
 ## Decision
 
 `publish-image.yml` and `container-image.yml` build every image for every platform the project names, check it, scan
@@ -53,7 +56,7 @@ release workflows.
 5. Record: each entry of `image.json` gains `platforms`:
    `{"image","tag","digest","platforms":[{"platform","digest"}]}`, where `digest` is the index's and `platforms` follows
    the answer's order. `/run-epic` and ADR-0072 read only `image`, `tag` and `digest`.
-6. Image check: `<Dockerfile>.test.ps1` beside the Dockerfile, run as
+6. Image check: `<Dockerfile>.test.ps1` beside the Dockerfile, PowerShell as ADR-0021 orders a project's tooling, run as
    `pwsh -NoProfile -File <check> -Image <local tag> -Platform <platform>` after the build and before the scan, in
    every leg of both workflows. A non-zero exit fails the leg before anything is pushed. A Dockerfile with no such file
    has no check.
@@ -89,9 +92,10 @@ ADR-0071's decisions 2, 5, 6, 7, 8 and 12.
 ## Options considered
 
 - QEMU emulation of `linux/arm64` on an `amd64` runner (rejected): it is slow, and a native runner tests what deploys.
-- An image check in Node.js, or with container-structure-test (rejected): Node.js would need `setup-node` and a
-  `.node-version` in every image project, and container-structure-test is one more Go tool to pin that can't say that
-  8443/tcp is the only exposed port.
+- An image check in Node.js, or with container-structure-test (rejected): ADR-0021 takes the first of Node.js, Go and
+  PowerShell that fits the job, and Node.js doesn't fit here, since it would need `setup-node` and a `.node-version` in
+  every image project, while PowerShell runs on every runner with no setup; container-structure-test is one more Go
+  tool to pin, and it can't say that 8443/tcp is the only exposed port.
 - A BuildKit SBOM (rejected): the build would need a registry credential.
 - Provenance alone, with no signature (rejected): Flux, Kyverno and the policy controller verify cosign signatures,
   and none reads a GitHub attestation as one.

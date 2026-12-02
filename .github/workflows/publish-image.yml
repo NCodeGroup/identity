@@ -165,6 +165,8 @@ jobs:
         id: workflows
         shell: pwsh
         run: |
+          # A copy of .template/Publish-Release.ps1's and .template/Update-Project.ps1's, which
+          # tests/Test-PublishImage.ps1 checks it matches.
           function Test-DispatchTagInput([string]$Text) {
               $lines = @($Text -split '\r?\n')
               for ($i = 0; $i -lt $lines.Count; $i++) {
@@ -332,8 +334,8 @@ jobs:
           if (@($index.manifests | Where-Object { $_.platform.os -cne 'unknown' }).Count -gt $platforms.Count) { throw "The index $($env:IMAGE)@$digest holds more images than the platforms $($platforms -join ', '): a version is published as one index of every platform it names (the template's ADR-0073)." }
           "digest=$digest" >> $env:GITHUB_OUTPUT
           "platforms=$(ConvertTo-Json -InputObject $entries -Compress)" >> $env:GITHUB_OUTPUT
-      # The attest and record jobs read the image's digest from this entry, since a job that runs once for each image
-      # keeps only one run's outputs.
+      # The attest, sign and record jobs read the image's index and platform digests from this entry, since a job that
+      # runs once for each image keeps only one run's outputs.
       - name: Write the image's entry for the record
         shell: pwsh
         env:
@@ -502,6 +504,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       IMAGE: ${{ matrix.image }}
+      IDENTITY: ${{ github.server_url }}/${{ github.workflow_ref }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -551,21 +554,20 @@ jobs:
       # cosign keyless signs with this run's GitHub token: a consumer pins the identity
       # https://github.com/<owner>/<repo>/.github/workflows/publish-image.yml@refs/tags/<tag> and the issuer
       # https://token.actions.githubusercontent.com (the template's ADR-0073).
+      # Any failure of the pre-check verify counts as not signed yet, so the digest is signed: a second keyless
+      # signature is harmless, and the verify step after this one fails the job on any digest that doesn't verify.
+      # A failed sign names what the pre-check said.
       - name: Sign the index and each platform's image
         shell: pwsh
-        env:
-          IDENTITY: ${{ github.server_url }}/${{ github.workflow_ref }}
         run: |
           foreach ($subject in @($env:DIGEST) + @($env:PLATFORM_DIGESTS.Split(' '))) {
-            cosign verify "$($env:IMAGE)@$subject" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com *> $null
+            $verify = cosign verify "$($env:IMAGE)@$subject" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com 2>&1
             if (-not $LASTEXITCODE) { "$($env:IMAGE)@$subject is signed already: nothing to sign."; continue }
             cosign sign --yes "$($env:IMAGE)@$subject"
-            if ($LASTEXITCODE) { throw "cosign sign failed with exit code $LASTEXITCODE for $($env:IMAGE)@$subject." }
+            if ($LASTEXITCODE) { throw "cosign sign failed with exit code $LASTEXITCODE for $($env:IMAGE)@$subject; cosign verify said: $($verify -join ' ')" }
           }
       - name: Verify the signatures
         shell: pwsh
-        env:
-          IDENTITY: ${{ github.server_url }}/${{ github.workflow_ref }}
         run: |
           foreach ($subject in @($env:DIGEST) + @($env:PLATFORM_DIGESTS.Split(' '))) {
             cosign verify "$($env:IMAGE)@$subject" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com
