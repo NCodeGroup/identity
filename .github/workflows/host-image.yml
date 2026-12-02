@@ -101,3 +101,15 @@ jobs:
             echo "::error::The image must expose only 8443/tcp, not ${ports}"
             exit 1
           fi
+
+      # The scan of project-template's Container image check: the same action, Grype release and thresholds, so the
+      # image fails on a vulnerability of high severity or above that has a fix (project-template ADR-0064).
+      - name: Scan the image for vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ncode-identity-host:ci
+          grype-version: v0.122.1
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
