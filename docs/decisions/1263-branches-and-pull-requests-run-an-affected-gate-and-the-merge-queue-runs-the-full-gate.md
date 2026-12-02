@@ -60,8 +60,9 @@ merged result passed the full gate.
    "Advisories" means NuGet vulnerability advisories (NU1901–NU1904) fail the build; `-Fast` reports them as warnings.
    Compile warnings are errors in every tier.
 5. **Every workflow that reports a required check runs in the merge queue and on the release lines.** `.NET CI`,
-   `Frontend CI`, `Host chart`, `Host image`, `Console image` and `End-to-end` trigger on `merge_group` and on pushes to
-   and pull requests into `release/**`. Frontend CI's `Detect frontend changes` job runs the frontend job for every event
+   `Frontend CI`, `Host chart` and `End-to-end` trigger on `merge_group` and on pushes to and pull requests into
+   `release/**`; project-template's `Container image` triggers on `merge_group`, every pull request and pushes to
+   `main`, so a release line's pull requests run it too. Frontend CI's `Detect frontend changes` job runs the frontend job for every event
    other than `pull_request`, so the queue runs it in full. A required check added later must do the same, or the queue
    and the release-line pull requests wait for it. The Codecov uploads are skipped on `merge_group`: the queue's run
    duplicates the coverage that `main`'s push uploads.
@@ -115,7 +116,7 @@ merged result passed the full gate.
   the selector; [`build/tests/affected-tests.tests.ps1`](../../build/tests/affected-tests.tests.ps1) — its tests.
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`frontend.yml`](../../.github/workflows/frontend.yml),
   [`host-chart.yml`](../../.github/workflows/host-chart.yml) and
-  [`host-image.yml`](../../.github/workflows/host-image.yml) — the workflows that report the required checks.
+  [`container-image.yml`](../../.github/workflows/container-image.yml) — the workflows that report the required checks.
 - [`codecov.yml`](../../codecov.yml) — the pull-request comment setting.
 - [`GOVERNANCE.md`](../../GOVERNANCE.md) — change control, release lines, tags and servicing.
 - [`CONTRIBUTING.md`](../../CONTRIBUTING.md) — the day-to-day contributor workflow.

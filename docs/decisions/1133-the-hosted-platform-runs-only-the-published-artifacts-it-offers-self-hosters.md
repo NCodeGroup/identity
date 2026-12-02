@@ -98,7 +98,7 @@ small components composed into opinionated stacks, and the supported set is limi
   process; stacks stay thin wiring over them.
 - Self-hosting documentation is part of the product, and issues from other environments are triaged within the
   supported tiers.
-- The Publish artifacts workflow publishes the images, the chart and the OpenAPI document to GHCR
+- Each release publishes the images, the charts and the OpenAPI document to GHCR
   ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)); publishing the rest of the artifacts is tracked in
   [#87](https://github.com/NCodeGroup/identity/issues/87).
 

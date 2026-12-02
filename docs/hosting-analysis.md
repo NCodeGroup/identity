@@ -856,7 +856,7 @@ the stacks and components is [#87](https://github.com/NCodeGroup/identity/issues
   Before each rollout it migrates the database in a Job from the same image, and every migration keeps the previous
   release working
   ([ADR-1180](decisions/1180-each-host-contexts-migrations-run-before-the-rollout-and-only-expand-the-schema.md)). Every
-  merge to `main` publishes the image, the chart and the OpenAPI document
+  release publishes the images, the charts and the OpenAPI document
   ([ADR-1505](decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 - **Per-tenant rate limits and quotas**
   ([ADR-1246](decisions/1246-rate-limits-are-registered-descriptors-counted-in-a-shared-expiring-counter-set.md),

@@ -128,7 +128,7 @@ release the host or the console would refuse.**
 - The `Host chart` workflow fails a change that makes an unsafe release render.
 - A crash of a host, a migration, setup or rewrap Job ends its container, so Kubernetes restarts the pod or retries the
   Job.
-- The Publish artifacts workflow publishes the chart with the images as a signed OCI artifact
+- Each release publishes the chart, once its images are published, as a signed OCI artifact
   ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
 ## References

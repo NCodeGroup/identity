@@ -88,7 +88,7 @@ client's.**
    unless Traefik verifies against the ingress Secret by default, against an operator's `ingressSecret` when set, and
    never against a serving Secret. The `cluster` job installs the chart's server and management console in a kind
    cluster behind Traefik and then behind an Envoy Gateway, with cert-manager and a Postgres stub, from the host image
-   and the console image built from the `host-image` and `console-image` build caches. It proves that:
+   and the console image built with the job's `kind-host` and `kind-console` build caches. It proves that:
    - the pods become Ready over HTTPS, and a request through the controller succeeds;
    - Traefik verifies the pods' certificate through the `ServersTransport` and presents the ingress client certificate,
      and a controller whose verification Secret holds a foreign CA refuses the request, with `500` from Traefik;
