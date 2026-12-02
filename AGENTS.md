@@ -434,9 +434,10 @@ round, and they and `/ship-plan` follow it with `/review`. `prelude`: `none`; on
 shell the workflow's commands run in, which `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedback`
 dot-source before the gate. Here the `main` ruleset already requires pull requests through the merge queue
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
-so `protect` is `none`; releases are tagged on `release/vX.Y` lines, never one per plan
-([GOVERNANCE.md](GOVERNANCE.md#releases-branches--tags)), so `release` is `none` and `tag-release.yml` publishes
-nothing; the family has released nothing and stores nothing a reader must keep
+so `protect` is `none`; every plan that ships is a release tagged on `main`, whose merge publishes the GitHub release
+and the release's images, charts and OpenAPI document at its version
+([GOVERNANCE.md](GOVERNANCE.md#releases-branches--tags)), so `release` is `tag+release`; the family has no stable
+release and stores nothing a reader must keep
 ([ADR-1025](docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)),
 so `pre-release` is `untracked`; a pull request stays a draft until its author reviews it
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
@@ -448,7 +449,7 @@ nothing needs a shell set up, so `prelude` is `none`; and a plan's title is alre
 squash merge takes, so `pr-format` is `none`.
 
 - integrate: pull-request
-- release: none
+- release: tag+release
 - changelog: CHANGELOG.md
 - pre-release: untracked
 - draft: yes
