@@ -50,6 +50,9 @@
     The registry tag digest stage runs the fixture tests of ./build/registry-tag-digest.ps1 against a local listener
     that stands in for GHCR, so it is build-free and offline (ADR-1505).
 
+    The image record stage runs the fixture tests of ./build/image-record.ps1, which checks that a release's image.json
+    records every image at the release's version for both platforms (ADR-1505).
+
 .PARAMETER Configuration
     The build configuration. Defaults to Release.
 
@@ -320,6 +323,13 @@ try {
     # that stands in for GHCR, so the stage is build-free and offline.
     Invoke-Step 'registry tag digest' {
         & (Join-Path $PSScriptRoot 'tests\registry-tag-digest.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # The image record check of the Publish charts and OpenAPI document workflow is build-free, so it runs before the
+    # slow stages.
+    Invoke-Step 'image record' {
+        & (Join-Path $PSScriptRoot 'tests\image-record.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 
