@@ -78,7 +78,7 @@ env:
   DOCKERFILES: 'hosts/NCode.Identity.OpenId.Host/Dockerfile, hosts/NCode.Identity.ManagementConsole.Host/Dockerfile, hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile'
   IMAGE_NAMES: 'ncode-identity-host, ncode-identity-management-console, ncode-identity-directory'
   PLATFORMS: 'linux/amd64, linux/arm64'
-  RELEASE_WORKFLOWS: '.github/workflows/publish-charts-and-openapi.yml'
+  RELEASE_WORKFLOWS: '.github/workflows/publish-openapi.yml, .github/workflows/publish-chart.yml'
 
 jobs:
   check:
