@@ -23,10 +23,11 @@ there is more than one maintainer.
 ## Continuity
 
 The repository, its issues, decision records, build, release automation and documentation all live in the `NCodeGroup`
-GitHub organization, so anyone given access to it can carry the project on with no knowledge held elsewhere. Prerelease
-packages reach nuget.org through trusted publishing, which keeps no stored API key to hand over, and the images and the
-chart reach GHCR through the repository's own workflows. The organization's owners can administer every repository it
-holds, so they can step in when the repository's maintainers can't.
+GitHub organization, so anyone given access to it can carry the project on with no knowledge held elsewhere.
+A release's packages reach nuget.org through trusted publishing, which keeps no stored API key to hand over, and its
+images, charts and OpenAPI document reach GHCR through the repository's own and project-template's workflows. The
+organization's owners can administer every repository it holds, so they can step in when the repository's maintainers
+can't.
 
 Owners today: @polewskm, the organization's one owner.
 
