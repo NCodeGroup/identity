@@ -35,5 +35,6 @@ function Assert-Throws([string]$Name, [string[]]$Arguments, [string]$Fragment) {
 
 Assert-Throws 'a version with a space is refused' @('-NoBuild', '-Version', 'bad version') 'is not a version'
 Assert-Throws 'a shell character is refused' @('-NoBuild', '-Version', '1.0;rm') 'is not a version'
+Assert-Throws 'a version ending in a line break is refused' @('-NoBuild', '-Version', "0.1.0`n") 'is not a version'
 
 Write-Host "OpenAPI: $testCount tests passed."

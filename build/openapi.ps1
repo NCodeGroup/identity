@@ -31,7 +31,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if ($Version -and $Version -cnotmatch '^[0-9A-Za-z.-]+$') { throw "VERSION '$Version' is not a version." }
+if ($Version -and $Version -cnotmatch '^[0-9A-Za-z.-]+\z') { throw "VERSION '$Version' is not a version." }
 
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $hostDirectory = Join-Path $repositoryRoot 'hosts' 'NCode.Identity.OpenId.Host'
