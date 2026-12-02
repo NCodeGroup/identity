@@ -12,12 +12,12 @@
 # once for each image (build and attest for each platform too), and a failure in one leg doesn't stop the other legs of
 # that job. Each job waits for every leg of the job before it, though, so one image's failed build, check or scan
 # pushes no image:
-#   - check checks once that the run is on the tag, that the tag is a version (v1.2.3 or v1.2.3-rc.1), names a commit
-#     the default branch holds and has a release that can take the record, and that each release workflow exists at the
-#     tag with a workflow_dispatch trigger and a tag input, then names the images. It refuses before anything is
-#     pushed, and holds contents: read only;
-#   - build builds, labels, checks and scans an image for a platform from the commit check checked, and uploads it. It
-#     holds contents: read only;
+#   - check checks once that the run is on the tag, that the tag is a version (v1.2.3 or v1.2.3-rc.1), still names the
+#     run's commit, which the default branch holds and has a release that can take the record, and that each release
+#     workflow exists at the tag with a workflow_dispatch trigger and a tag input, then names the images. It refuses
+#     before anything is pushed, and holds contents: read only;
+#   - build builds, labels, checks and scans an image for a platform from the run's own commit, which check proved is
+#     the tag's, and uploads it. It holds contents: read only;
 #   - publish pushes each platform's image by digest, then one index under the version tag, and holds packages: write
 #     only. It reads the version's tag in the registry first and never pushes over one the registry holds, so a rerun
 #     takes the index already there, which must hold exactly one image for each platform. In a public repository it
@@ -83,7 +83,6 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
-      commit: ${{ steps.commit.outputs.commit }}
       matrix: ${{ steps.images.outputs.matrix }}
       builds: ${{ steps.images.outputs.builds }}
       platforms: ${{ steps.images.outputs.platforms }}
@@ -102,23 +101,25 @@ jobs:
           "tag=$env:TAG" >> $env:GITHUB_OUTPUT
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The tagged commit, also in a run started by hand from another branch.
-          ref: refs/tags/${{ steps.version.outputs.tag }}
           # Every branch's history, for the check below.
           fetch-depth: 0
           persist-credentials: false
-      # Only reviewed code publishes: the tag must name a commit the default branch already holds. The build jobs build
-      # that commit, not the tag, which can't then move under them.
+      # Only reviewed code publishes: the run's own commit, which the checkout holds, must be the tag's, so the tag
+      # hasn't moved since the run started, and the default branch must already hold it. The build jobs build it.
       - name: Check the tagged commit is on the default branch
         id: commit
         shell: pwsh
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
+          $tagCommit = "$(git rev-parse "refs/tags/$env:TAG^{commit}")"
+          if ($LASTEXITCODE) { throw "git rev-parse failed with exit code $LASTEXITCODE for the tag ${env:TAG}: nothing is pushed. Start Publish container image again from the tag (the template's ADR-0073)." }
+          if ($tagCommit -cne $env:GITHUB_SHA) { throw "The tag $env:TAG now names $tagCommit, not this run's commit $env:GITHUB_SHA, because it moved after the run started, so nothing is pushed: start Publish container image again from the tag (the template's ADR-0073)." }
           git merge-base --is-ancestor HEAD "origin/$env:DEFAULT_BRANCH"
           if ($LASTEXITCODE -eq 1) { throw "The release tag names a commit that isn't on ${env:DEFAULT_BRANCH}: tag a commit that is." }
           if ($LASTEXITCODE) { throw "git merge-base failed with exit code $LASTEXITCODE." }
-          "commit=$(git rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+          "commit=$env:GITHUB_SHA" >> $env:GITHUB_OUTPUT
       # The images' record is uploaded to the release, so it must exist and must not be immutable: nothing is pushed
       # for a release that can't take the record.
       - name: Check the release can take the image record
@@ -183,6 +184,7 @@ jobs:
               }
               $false
           }
+          if ("$env:RELEASE_WORKFLOWS".Trim() -and @("$env:RELEASE_WORKFLOWS".Split(',') | ForEach-Object { $_.Trim() }) -contains '') { throw "The container_release_workflows answer, '$env:RELEASE_WORKFLOWS', has an empty entry: name each workflow once, separated by commas (the template's ADR-0073)." }
           $names = @(foreach ($workflow in @("$env:RELEASE_WORKFLOWS".Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
             if ($workflow -cnotmatch '^\.github/workflows/[A-Za-z0-9_][A-Za-z0-9._-]*\.ya?ml\z' -or (Split-Path -Leaf $workflow) -cin 'publish-image.yml', 'container-image.yml') { throw "The container_release_workflows answer names ${workflow}: name workflows in .github/workflows/ other than publish-image.yml and container-image.yml, such as .github/workflows/publish-charts.yml." }
             if (-not (Test-Path -LiteralPath $workflow -PathType Leaf)) { throw "$workflow, which the container_release_workflows answer names, isn't in the tagged commit: nothing is pushed. Restore it, or take it out of the answer with ./.template/Update-Project.ps1, then publish the next version." }
@@ -206,8 +208,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The commit the check job checked.
-          ref: ${{ needs.check.outputs.commit }}
+          # No ref: this checks out the run's own commit, which the check job proved is the tag's and on the default
+          # branch.
           persist-credentials: false
       - name: Build the image
         env:
@@ -566,6 +568,9 @@ jobs:
             cosign sign --yes "$($env:IMAGE)@$subject"
             if ($LASTEXITCODE) { throw "cosign sign failed with exit code $LASTEXITCODE for $($env:IMAGE)@$subject; cosign verify said: $($verify -join ' ')" }
           }
+      # The verify with the job's registry login fails the job: a signature that doesn't verify even there is wrong. The
+      # anonymous verify only warns: a first package is private (ADR-0071 decision 11) until its owner makes it public,
+      # and no consumer without a login can verify it before then (the template's ADR-0073).
       - name: Verify the signatures
         shell: pwsh
         run: |
@@ -573,6 +578,17 @@ jobs:
             cosign verify "$($env:IMAGE)@$subject" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com
             if ($LASTEXITCODE) { throw "cosign verify failed with exit code $LASTEXITCODE for $($env:IMAGE)@$subject." }
           }
+          $anonymous = Join-Path $env:RUNNER_TEMP "anonymous-$([guid]::NewGuid())"
+          New-Item -ItemType Directory -Path $anonymous | Out-Null
+          $dockerConfig = $env:DOCKER_CONFIG
+          $env:DOCKER_CONFIG = $anonymous
+          $unverified = @()
+          foreach ($subject in @($env:DIGEST) + @($env:PLATFORM_DIGESTS.Split(' '))) {
+            cosign verify "$($env:IMAGE)@$subject" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com *> $null
+            if ($LASTEXITCODE) { $unverified += "$($env:IMAGE)@$subject" }
+          }
+          $env:DOCKER_CONFIG = $dockerConfig
+          if ($unverified.Count) { "::warning::A consumer without a registry login can't verify the signature of $($unverified -join ', ') yet, most likely because the package is still private, as the publish job's visibility step says (ADR-0071 decision 11, the template's ADR-0073)." } else { "Every signature of $($env:IMAGE) verified anonymously too." }
 
   record:
     name: Record the images on the release
