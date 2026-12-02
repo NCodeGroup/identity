@@ -1,0 +1,249 @@
+# Publish OpenAPI document - publishes the host's OpenAPI document to GHCR at a release's version, signed and attested
+# (ADR-1505).
+#
+# project-template's publish-image.yml starts it on the release's tag, with the tag as its tag input, once it has
+# pushed, attested, signed and recorded every image (the container_release_workflows answer, project-template
+# ADR-0073); it starts the template's publish-chart.yml, which publishes the charts, the same way (project-template
+# ADR-0076). A maintainer can also run it from the Actions tab, with Use workflow from set to the tag. It never pushes
+# over a version GHCR holds, so a run started again signs, attests and verifies what the first one pushed.
+#
+# The build job holds contents: read alone. It publishes nothing for a run off the tag or a tag whose commit neither
+# main nor a release/v* line holds. It generates the OpenAPI document and uploads it, so no package restore or build
+# code holds a publishing credential. The publish job pushes, signs and attests the document; verify pulls it
+# anonymously.
+#
+# The signing identity of every signature and attestation is this workflow on the release's tag:
+# https://github.com/NCodeGroup/identity/.github/workflows/publish-openapi.yml@refs/tags/<tag>
+#
+# Package visibility and the Actions access of a package are owner settings in GitHub that no workflow can change; see
+# the host chart's README, section "Published artifacts".
+name: Publish OpenAPI document
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, such as v0.1.0, whose images publish-image.yml has published.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One publication at a time; a second waits rather than racing the first to the registry.
+concurrency:
+  group: publish-openapi
+  cancel-in-progress: false
+
+jobs:
+
+  build:
+    name: Check the release and build the OpenAPI document
+    if: github.repository == 'NCodeGroup/identity'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ inputs.tag }}
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      commit: ${{ steps.release.outputs.commit }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nerdbank.GitVersioning computes the version from the history and fails on a shallow clone.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The run must be on the tag, so its signatures and attestations name it, and the tag must name a commit that main
+      # or a release line holds, so only reviewed code publishes, as publish-packages.yml requires. The publish job
+      # checks out the commit this step outputs, so a tag moved during the run changes nothing.
+      - name: Check the release's tag and its commit
+        id: release
+        shell: pwsh
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          $problems = @(./build/release-tag.ps1 -Tag $env:TAG -Ref $env:REF)
+          if ($problems.Count) { throw "Nothing is published: $($problems -join ' ')" }
+          $version = $env:TAG.Substring(1)
+          $commit = git rev-parse HEAD
+          if ($LASTEXITCODE) { throw "git rev-parse failed with exit code $LASTEXITCODE." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "commit=$commit" >> $env:GITHUB_OUTPUT
+          "Publishing the OpenAPI document at **$version**." >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Install .NET
+        uses: ./.github/actions/install-dotnet
+
+      # The document is generated, and stamped with the release's version, in this job, which holds no publishing
+      # permission.
+      - name: Generate the OpenAPI document
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          ./build/openapi.ps1
+          ./build/openapi-version.ps1 -Document artifacts/openapi/v1.json -Version $env:VERSION
+
+      - name: Upload the OpenAPI document
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openapi-document
+          path: artifacts/openapi/v1.json
+          retention-days: 14
+          if-no-files-found: error
+
+  publish:
+    name: Publish the OpenAPI document
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    outputs:
+      openapi: ${{ steps.push.outputs.openapi }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.commit }}
+          persist-credentials: false
+
+      - name: Download the OpenAPI document
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: openapi-document
+          path: artifacts/openapi
+
+      - name: Check the document names the release's version
+        shell: pwsh
+        run: |
+          $document = Get-Content -LiteralPath artifacts/openapi/v1.json -Raw | ConvertFrom-Json
+          if ("$($document.info.version)" -cne $env:VERSION) { throw "The OpenAPI document names the version '$($document.info.version)', not $env:VERSION, so nothing is published." }
+
+      - name: Set up oras
+        uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63 # v2.0.3
+        with:
+          version: 1.3.6
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The document is pushed only when GHCR holds no manifest under the version, so a version is never pushed twice;
+      # either way the step outputs the digest GHCR holds.
+      - name: Push the OpenAPI document
+        id: push
+        shell: pwsh
+        env:
+          ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $repository = 'ncodegroup/openapi/ncode-identity-host'
+          $digest = & ./build/registry-tag-digest.ps1 -Repository $repository -Tag $env:VERSION -Username $env:ACTOR -Token $env:GH_TOKEN
+          if ($digest) {
+            "$($repository):$env:VERSION is published already, as ${digest}: nothing is pushed."
+          } else {
+            Push-Location artifacts/openapi
+            try {
+              oras push "ghcr.io/$($repository):$env:VERSION" --artifact-type application/vnd.oai.openapi+json v1.json:application/vnd.oai.openapi+json | Out-Host
+              if ($LASTEXITCODE) { throw "oras push failed with exit code $LASTEXITCODE for $repository." }
+            }
+            finally {
+              Pop-Location
+            }
+            $digest = & ./build/registry-tag-digest.ps1 -Repository $repository -Tag $env:VERSION -Username $env:ACTOR -Token $env:GH_TOKEN
+            if (-not $digest) { throw "$($repository):$env:VERSION is missing after the push." }
+          }
+          "openapi=$digest" >> $env:GITHUB_OUTPUT
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.5
+
+      # cosign signs keyless with this run's GitHub token. Any failure of the pre-check verify counts as not signed yet,
+      # so the digest is signed: a second keyless signature of a digest is harmless, and the verify job's Signature
+      # verifies step fails the run on a digest that doesn't verify. A failed sign names what the pre-check said.
+      - name: Sign the OpenAPI document
+        shell: pwsh
+        env:
+          IDENTITY: ${{ github.server_url }}/${{ github.workflow_ref }}
+          OPENAPI: ${{ steps.push.outputs.openapi }}
+        run: |
+          $subject = "ghcr.io/ncodegroup/openapi/ncode-identity-host@$env:OPENAPI"
+          $verify = cosign verify $subject --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com 2>&1
+          if (-not $LASTEXITCODE) { "$subject is signed already: nothing to sign."; exit 0 }
+          cosign sign --yes $subject
+          if ($LASTEXITCODE) { throw "cosign sign failed with exit code $LASTEXITCODE for $subject; cosign verify said: $($verify -join ' ')" }
+
+      # A run started again adds a second attestation to a digest, which verifies the same.
+      - name: Attest the OpenAPI document
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/ncodegroup/openapi/ncode-identity-host
+          subject-digest: ${{ steps.push.outputs.openapi }}
+          push-to-registry: true
+
+
+  verify:
+    name: Verify the OpenAPI document anonymously
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # There is no registry login on purpose: every pull is anonymous, so a private package fails here.
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      # The document's reference by digest, for the steps that verify its signature and its attestation.
+      ARTIFACT_REF: openapi/ncode-identity-host@${{ needs.publish.outputs.openapi }}
+      IDENTITY: ${{ github.server_url }}/${{ github.workflow_ref }}
+      PACKAGE_HINT: "If the package is private, make it public and give this repository write access under the package's 'Manage Actions access' (host chart README, 'Published artifacts')."
+
+    steps:
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.5
+
+      - name: Set up oras
+        uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63 # v2.0.3
+        with:
+          version: 1.3.6
+
+      - name: Signature verifies
+        shell: pwsh
+        run: |
+          cosign verify "ghcr.io/ncodegroup/$env:ARTIFACT_REF" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com > $null
+          if ($LASTEXITCODE) { throw "$env:ARTIFACT_REF has no valid signature." }
+
+      - name: Provenance attestation verifies
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "oci://ghcr.io/ncodegroup/$env:ARTIFACT_REF" --repo $env:GITHUB_REPOSITORY --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/publish-openapi.yml" > $null
+          if ($LASTEXITCODE) { throw "$env:ARTIFACT_REF has no valid provenance attestation." }
+
+      - name: The OpenAPI document pulls anonymously
+        shell: pwsh
+        run: |
+          oras pull "ghcr.io/ncodegroup/openapi/ncode-identity-host:$env:VERSION" -o pulled-openapi
+          if ($LASTEXITCODE) { throw "oras pull failed. $env:PACKAGE_HINT" }
+          $document = Get-Content -LiteralPath pulled-openapi/v1.json -Raw | ConvertFrom-Json
+          if ($document.info.version -ne $env:VERSION) { throw "The pulled OpenAPI document is not version $env:VERSION." }
