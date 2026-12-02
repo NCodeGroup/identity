@@ -45,6 +45,8 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+. (Join-Path $PSScriptRoot 'script-helpers.ps1')
 $ProgressPreference = 'SilentlyContinue'
 
 if ($Repository -cnotmatch '^[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*(/[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*)*\z') {
@@ -69,8 +71,7 @@ if ([int]$tokenResponse.StatusCode -ne 200) {
 $bearer = $null
 try {
     $body = $tokenResponse.Content | ConvertFrom-Json -ErrorAction Stop
-    $property = if ($null -ne $body) { $body.PSObject.Properties['token'] } else { $null }
-    if ($property) { $bearer = $property.Value }
+    $bearer = Get-Field $body 'token'
 }
 catch { $bearer = $null }
 if ($bearer -isnot [string] -or [string]::IsNullOrEmpty($bearer)) {

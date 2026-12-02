@@ -34,16 +34,14 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'script-helpers.ps1')
+
 $problems = [System.Collections.Generic.List[string]]::new()
 $base = Split-Path -Parent $Hosts
 
-function Get-RelativePath([string]$Path) {
-    return [IO.Path]::GetRelativePath($base, $Path).Replace('\', '/')
-}
-
 $major = (Get-Content -LiteralPath $NodeVersionFile -Raw).Trim()
 if ($major -cnotmatch '^[0-9]+\z') {
-    "$(Get-RelativePath $NodeVersionFile): holds '$major', not a Node major such as 26."
+    "$(Get-RelativePath $base $NodeVersionFile): holds '$major', not a Node major such as 26."
     return
 }
 
@@ -58,7 +56,7 @@ foreach ($folderName in $folderNames) {
     }
 
     $checked++
-    $relative = Get-RelativePath $dockerfile
+    $relative = Get-RelativePath $base $dockerfile
     $lines = @(Get-Content -LiteralPath $dockerfile)
     for ($i = 0; $i -lt $lines.Count; $i++) {
         if ($lines[$i] -inotmatch '^\s*FROM\s+(.*)\z') {
@@ -82,7 +80,7 @@ foreach ($folderName in $folderNames) {
 }
 
 if ($checked -eq 0) {
-    $problems.Add("$(Get-RelativePath $Hosts): holds no host folder with a Dockerfile.")
+    $problems.Add("$(Get-RelativePath $base $Hosts): holds no host folder with a Dockerfile.")
 }
 
 $problems

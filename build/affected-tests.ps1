@@ -43,12 +43,10 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'script-helpers.ps1')
+
 $Root = [IO.Path]::GetFullPath($Root)
 $globalTrigger = '^(build/|\.config/|global\.json$|nuget\.config$|version\.json$|NCode\.Identity\.slnx$|\.editorconfig$|BannedSymbols(\.[^/]+)?\.txt$)|(^|/)Directory\.[^/]+$|\.runsettings$'
-
-function ConvertTo-RelativePath([string]$FullPath) {
-    return [IO.Path]::GetRelativePath($Root, $FullPath).Replace('\', '/')
-}
 
 function Invoke-Git {
     param([string[]]$Arguments, [string]$Failure)
@@ -95,7 +93,7 @@ foreach ($folder in @('src', 'hosts', 'analyzers', 'tests')) {
         continue
     }
     foreach ($file in Get-ChildItem -LiteralPath $folderPath -Recurse -File -Filter '*.csproj') {
-        $relativePath = ConvertTo-RelativePath $file.FullName
+        $relativePath = Get-RelativePath $Root $file.FullName
         if ($relativePath -match '/(bin|obj)/') {
             continue
         }
@@ -107,10 +105,10 @@ foreach ($folder in @('src', 'hosts', 'analyzers', 'tests')) {
                 continue
             }
             $referencePath = [IO.Path]::GetFullPath((Join-Path $file.DirectoryName $include.Replace('\', '/')))
-            $references.Add((ConvertTo-RelativePath $referencePath))
+            $references.Add((Get-RelativePath $Root $referencePath))
         }
         $projects[$relativePath] = [pscustomobject]@{
-            Directory  = (ConvertTo-RelativePath $file.DirectoryName) + '/'
+            Directory  = (Get-RelativePath $Root $file.DirectoryName) + '/'
             References = $references
         }
     }

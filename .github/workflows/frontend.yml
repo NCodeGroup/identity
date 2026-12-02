@@ -28,6 +28,7 @@ on:
       - '.github/actions/install-dotnet/**'
       - 'build/Get-TestRuntimes.ps1'
       - 'build/test-report.ps1'
+      - 'build/script-helpers.ps1'
       - 'build/coverage-report.ps1'
       - '.config/dotnet-tools.json'
       - 'src/NCode.Identity.OpenId.Authentication.Interactive/**'
@@ -83,7 +84,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ "$EVENT" != "pull_request" ]; then echo "frontend=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          pattern='^(frontend/|brand/vendor-brand\.mjs$|\.github/workflows/frontend\.yml$|\.github/actions/install-dotnet/|build/Get-TestRuntimes\.ps1$|build/test-report\.ps1$|build/coverage-report\.ps1$|\.config/dotnet-tools\.json$|src/NCode\.Identity\.OpenId\.Authentication\.Interactive/|tests/NCode\.Identity\.OpenId\.Authentication\.Interactive\.Tests/)'
+          pattern='^(frontend/|brand/vendor-brand\.mjs$|\.github/workflows/frontend\.yml$|\.github/actions/install-dotnet/|build/Get-TestRuntimes\.ps1$|build/test-report\.ps1$|build/script-helpers\.ps1$|build/coverage-report\.ps1$|\.config/dotnet-tools\.json$|src/NCode\.Identity\.OpenId\.Authentication\.Interactive/|tests/NCode\.Identity\.OpenId\.Authentication\.Interactive\.Tests/)'
           # Capture the list first: piping into `grep -q` under pipefail fails on a large diff, because grep exits at
           # the first match and `git diff` then dies of SIGPIPE, which reads as "no frontend change".
           changed="$(git diff --name-only "$BASE" HEAD)"

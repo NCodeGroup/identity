@@ -36,6 +36,8 @@
     The brand watch stage runs the fixture tests of ./build/brand-watch.ps1, the weekly watch's script, with GitHub's
     command line stubbed, so it is build-free and offline (ADR-1516).
 
+    The script helpers stage runs the fixture tests of ./build/script-helpers.ps1, the functions the build scripts share.
+
     The node image pins stage runs the fixture tests of ./build/node-image-pins.ps1, which end with the repository's
     own Dockerfiles: each FROM that names a Node image pins, by digest, the major frontend/.node-version names
     (ADR-1152, ADR-1248).
@@ -279,6 +281,13 @@ try {
     # src/. Build-free, so it runs before the slow stages. Its fixture tests end with the repository's own kit and apps.
     Invoke-Step 'favicon copies' {
         & (Join-Path $PSScriptRoot 'tests\favicon-copies.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # Script helpers gate: the functions the build scripts dot-source are build-free, so they are tested before the
+    # slow stages.
+    Invoke-Step 'script helpers' {
+        & (Join-Path $PSScriptRoot 'tests\script-helpers.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 

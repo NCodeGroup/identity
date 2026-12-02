@@ -41,12 +41,10 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'script-helpers.ps1')
+
 $problems = [System.Collections.Generic.List[string]]::new()
 $base = Split-Path -Parent $Charts
-
-function Get-RelativePath([string]$Path) {
-    return [IO.Path]::GetRelativePath($base, $Path).Replace('\', '/')
-}
 
 # Reads a top-level scalar line of a Chart.yaml and removes one pair of surrounding quotes; $null when it has no line.
 function Get-ChartValue([string[]]$Lines, [string]$Name) {
@@ -66,19 +64,19 @@ $expected = $Version
 if (-not $expected) {
     try {
         $json = Get-Content -LiteralPath $VersionFile -Raw | ConvertFrom-Json
-        $property = $json.PSObject.Properties['version']
-        if ($null -ne $property -and $property.Value) {
-            $expected = [string]$property.Value
+        $value = Get-Field $json 'version'
+        if ($value) {
+            $expected = [string]$value
         }
     }
     catch {
-        "$(Get-RelativePath $VersionFile): can't be read: $($_.Exception.Message)"
+        "$(Get-RelativePath $base $VersionFile): can't be read: $($_.Exception.Message)"
         return
     }
 }
 
 if (-not $expected) {
-    "$(Get-RelativePath $VersionFile): holds no version."
+    "$(Get-RelativePath $base $VersionFile): holds no version."
     return
 }
 
@@ -93,7 +91,7 @@ foreach ($folderName in $folderNames) {
     }
     $checked++
 
-    $relative = Get-RelativePath $chartFile
+    $relative = Get-RelativePath $base $chartFile
     $lines = @(Get-Content -LiteralPath $chartFile)
     foreach ($name in @('version', 'appVersion')) {
         $value = Get-ChartValue $lines $name
@@ -107,7 +105,7 @@ foreach ($folderName in $folderNames) {
 }
 
 if ($checked -eq 0) {
-    $problems.Add("$(Get-RelativePath $Charts): holds no chart folder with a Chart.yaml.")
+    $problems.Add("$(Get-RelativePath $base $Charts): holds no chart folder with a Chart.yaml.")
 }
 
 $problems

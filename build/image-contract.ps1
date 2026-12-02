@@ -53,18 +53,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-function Get-Field([object]$Object, [string]$Name) {
-    if ($null -eq $Object) {
-        return $null
-    }
-
-    $property = $Object.PSObject.Properties[$Name]
-    if ($null -eq $property) {
-        return $null
-    }
-
-    return $property.Value
-}
+. (Join-Path $PSScriptRoot 'script-helpers.ps1')
 
 $json = @(& $Docker image inspect $Image)
 if ($LASTEXITCODE -ne 0) {

@@ -43,6 +43,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'script-helpers.ps1')
+
 $invariant = [System.Globalization.CultureInfo]::InvariantCulture
 $onGitHub = $env:GITHUB_ACTIONS -eq 'true'
 
@@ -108,10 +110,6 @@ function Get-CodeFence([string]$Content) {
     return '`' * [Math]::Max(3, $longest + 1)
 }
 
-function Get-RepositoryRelativePath([string]$FullPath) {
-    [System.IO.Path]::GetRelativePath($Root, $FullPath).Replace('\', '/')
-}
-
 # Resolves a path from a stack frame to an existing file inside the repository, or $null. Deterministic CI builds map
 # source roots to '/_/' (SourceLink), relative frames (Vitest) are relative to the package that owns the report, and
 # third-party frames (node_modules) are never the location a reader wants.
@@ -167,13 +165,13 @@ function Find-FailureLocation([string]$Text, [string]$ClassName, [string]$Report
         foreach ($match in [regex]::Matches($Text, $pattern) | Select-Object -First 30) {
             $file = Resolve-SourceFile $match.Groups['file'].Value $ReportDirectory
             if ($file) {
-                return @{ File = (Get-RepositoryRelativePath $file); Line = [int]$match.Groups['line'].Value }
+                return @{ File = (Get-RelativePath $Root $file); Line = [int]$match.Groups['line'].Value }
             }
         }
     }
     $file = Resolve-SourceFile $ClassName $ReportDirectory
     if ($file) {
-        return @{ File = (Get-RepositoryRelativePath $file); Line = $null }
+        return @{ File = (Get-RelativePath $Root $file); Line = $null }
     }
     return $null
 }
@@ -220,7 +218,7 @@ function Get-ReportLabel([System.Xml.XmlNodeList]$Suites, [System.IO.FileInfo]$R
             Write-Verbose "Ignoring unreadable ${packageJson}: $($_.Exception.Message)"
         }
     }
-    return Get-RepositoryRelativePath $directory.FullName
+    return Get-RelativePath $Root $directory.FullName
 }
 
 $reports = @(
@@ -247,7 +245,7 @@ foreach ($report in $reports) {
         $xml = [xml]$content
     }
     catch {
-        $message = "Skipping unreadable JUnit report $(Get-RepositoryRelativePath $report.FullName): $($_.Exception.Message)"
+        $message = "Skipping unreadable JUnit report $(Get-RelativePath $Root $report.FullName): $($_.Exception.Message)"
         Write-Warning $message
         if ($onGitHub) {
             Write-Host "::warning title=$(ConvertTo-CommandProperty $Title)::$(ConvertTo-CommandData $message)"

@@ -29,6 +29,11 @@ The build scripts under `build/` are PowerShell 7 and run under `Set-StrictMode 
   early, build-free stage. A fixture is a temporary directory, and a git repository when the script reads git, that the
   test deletes in a `finally` block. Run a script whose `return` or `throw` the test asserts in a child
   `pwsh -NoProfile -File` process.
+- **A function two build scripts need lives once, in `build/script-helpers.ps1`.** A script dot-sources it after
+  `$ErrorActionPreference`, with `. (Join-Path $PSScriptRoot 'script-helpers.ps1')`, and
+  `build/tests/script-helpers.tests.ps1` tests each function; a script never carries its own copy. A workflow whose
+  `paths` filter names a script that dot-sources it names `build/script-helpers.ps1` too
+  (`.github/workflows/frontend.yml`).
 - **A child's error message wraps at its console's width.** PowerShell's error view breaks a thrown message at spaces to
   fit the console and starts each continuation line with a `|` gutter, so a fixture test compares a child run's output
   with the gutters removed and each whitespace run collapsed to one space (`Get-ComparableText` in

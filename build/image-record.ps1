@@ -46,20 +46,10 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'script-helpers.ps1')
+
 $name = Split-Path -Leaf $Record
 $digestPattern = '^sha256:[0-9a-f]{64}\z'
-
-# Reads a property that may be missing; $null when the value has no such property.
-function Get-Field([object]$Value, [string]$PropertyName) {
-    if ($null -eq $Value -or $Value -isnot [System.Management.Automation.PSCustomObject]) {
-        return $null
-    }
-    $property = $Value.PSObject.Properties[$PropertyName]
-    if ($null -eq $property) {
-        return $null
-    }
-    return $property.Value
-}
 
 try {
     $json = Get-Content -LiteralPath $Record -Raw | ConvertFrom-Json -NoEnumerate
