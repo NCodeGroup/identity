@@ -36,6 +36,10 @@
     The brand watch stage runs the fixture tests of ./build/brand-watch.ps1, the weekly watch's script, with GitHub's
     command line stubbed, so it is build-free and offline (ADR-1516).
 
+    The node image pins stage runs the fixture tests of ./build/node-image-pins.ps1, which end with the repository's
+    own Dockerfiles: each FROM that names a Node image pins, by digest, the major frontend/.node-version names
+    (ADR-1152, ADR-1248).
+
 .PARAMETER Configuration
     The build configuration. Defaults to Release.
 
@@ -262,6 +266,14 @@ try {
     # src/. Build-free, so it runs before the slow stages. Its fixture tests end with the repository's own kit and apps.
     Invoke-Step 'favicon copies' {
         & (Join-Path $PSScriptRoot 'tests\favicon-copies.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # Node image pins gate: a Dockerfile's FROM can't read frontend/.node-version, so the Node major each host
+    # Dockerfile names is checked against it (ADR-1152, ADR-1248). Build-free, so it runs before the slow stages. Its
+    # fixture tests end with the repository's own Dockerfiles.
+    Invoke-Step 'node image pins' {
+        & (Join-Path $PSScriptRoot 'tests\node-image-pins.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 
