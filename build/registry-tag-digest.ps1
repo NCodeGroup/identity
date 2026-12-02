@@ -7,7 +7,8 @@
 
 .DESCRIPTION
     publish-charts-and-openapi.yml pushes a chart or the OpenAPI document only when GHCR holds no manifest under the
-    release's version, so a version is never pushed twice (ADR-1505).
+    release's version, so a version is never pushed twice (ADR-1505). The token it asks for is the pull and push token
+    of the job that publishes, so a package that doesn't exist yet answers 404 and not a refusal.
 
     Outputs one of three outcomes:
     - the digest, such as sha256:<64 hex digits>, when the registry holds a manifest under the tag;
@@ -60,7 +61,7 @@ $authority = $uri.Authority
 $root = $Registry.TrimEnd('/')
 
 $basic = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${Username}:${Token}"))
-$tokenResponse = Invoke-WebRequest -Uri "$root/token?service=$authority&scope=repository:${Repository}:pull" `
+$tokenResponse = Invoke-WebRequest -Uri "$root/token?service=$authority&scope=repository:${Repository}:pull,push" `
     -Headers @{ Authorization = "Basic $basic" } -SkipHttpErrorCheck -TimeoutSec 60
 if ([int]$tokenResponse.StatusCode -ne 200) {
     throw "$authority answered $([int]$tokenResponse.StatusCode) to the token request for $Repository, so whether ${Repository}:${Tag} is published can't be told."

@@ -69,7 +69,10 @@ try {
                 $response = $context.Response
                 $path = $request.Url.AbsolutePath
                 if ($path -eq '/token') {
-                    if ($request.Headers['Authorization'] -ne $basic) {
+                    if (([string]$request.QueryString['scope']) -cnotmatch '^repository:[a-z/]+:pull,push\z') {
+                        $response.StatusCode = 403
+                    }
+                    elseif ($request.Headers['Authorization'] -ne $basic) {
                         $response.StatusCode = 401
                     }
                     else {
@@ -131,6 +134,11 @@ try {
 
     Assert-Refused 'a token answer without a token is refused' (Invoke-Lookup 'ns/tokenless' '0.1.0' 'secret') 'gave no token for ns/tokenless'
     Pass 'a token answer without a token is refused'
+
+    $pullOnly = Invoke-WebRequest -Uri "http://127.0.0.1:$port/token?service=127.0.0.1:$port&scope=repository:ns/held:pull" `
+        -SkipHttpErrorCheck
+    Assert-True ([int]$pullOnly.StatusCode -eq 403) 'a token request for pull alone is refused by the stand-in' "status $([int]$pullOnly.StatusCode)"
+    Pass 'a token request for pull alone is refused by the stand-in'
 
     Assert-Refused 'a repository name with capitals is refused' (Invoke-Lookup 'NS/Held' '0.1.0' 'secret') 'isn''t a repository name'
     Pass 'a repository name with capitals is refused'
