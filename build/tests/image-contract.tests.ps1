@@ -45,9 +45,19 @@ function Set-Inspect([hashtable]$Changes, [int]$ExitCode = 0) {
     Set-Content -LiteralPath (Join-Path $fixtureRoot 'inspect.json') -Value (ConvertTo-Json -InputObject @($image) -Depth 5)
 }
 
-function Assert-Problems([string]$Name, [string[]]$ExpectedFragments) {
-    $problems = @(& $checker -Image 'example:ci' -Platform 'linux/amd64' -Environment 'A=1', 'B=two' `
-            -Labels 'org.opencontainers.image.title=example', 'org.opencontainers.image.licenses=Apache-2.0' -Docker $standIn)
+function Assert-Problems(
+    [string]$Name,
+    [string[]]$ExpectedFragments,
+    [string]$Contract = (Join-Path $fixtureRoot 'contract.psd1'),
+    [switch]$NoInspection
+) {
+    $argumentsFile = Join-Path $fixtureRoot 'arguments.txt'
+    if (Test-Path -LiteralPath $argumentsFile) {
+        Remove-Item -LiteralPath $argumentsFile -Force
+    }
+
+    $problems = @(& $checker -Image 'example:ci' -Platform 'linux/amd64' -Contract $Contract -Environment 'B=two' `
+            -Labels 'org.opencontainers.image.title=example' -Docker $standIn)
     if ($problems.Count -ne $ExpectedFragments.Count) {
         throw "Test '$Name' expected $($ExpectedFragments.Count) problem(s), got $($problems.Count): $($problems -join ' | ')"
     }
@@ -57,9 +67,16 @@ function Assert-Problems([string]$Name, [string[]]$ExpectedFragments) {
         }
     }
 
-    $arguments = (Get-Content -LiteralPath (Join-Path $fixtureRoot 'arguments.txt') -Raw).Trim()
-    if ($arguments -cne 'image inspect example:ci') {
-        throw "Test '$Name' expected the stand-in to get 'image inspect example:ci', got '$arguments'."
+    if ($NoInspection) {
+        if (Test-Path -LiteralPath $argumentsFile) {
+            throw "Test '$Name' expected the stand-in not to run, but it did."
+        }
+    }
+    else {
+        $arguments = (Get-Content -LiteralPath $argumentsFile -Raw).Trim()
+        if ($arguments -cne 'image inspect example:ci') {
+            throw "Test '$Name' expected the stand-in to get 'image inspect example:ci', got '$arguments'."
+        }
     }
 
     $script:testCount++
@@ -76,8 +93,24 @@ try {
         'exit 0'
     )
 
+    Set-Content -LiteralPath (Join-Path $fixtureRoot 'contract.psd1') -Value @(
+        '@{'
+        '    Environment = @(''A=1'')'
+        '    Ports       = @(''8443/tcp'')'
+        '    Labels      = @(''org.opencontainers.image.licenses=Apache-2.0'')'
+        '}'
+    )
+    Set-Content -LiteralPath (Join-Path $fixtureRoot 'bad.psd1') -Value '@{ Environment = '
+    Set-Content -LiteralPath (Join-Path $fixtureRoot 'noports.psd1') -Value '@{ Environment = @(); Labels = @() }'
+
     Set-Inspect @{}
     Assert-Problems 'a conforming image has no problems' @()
+
+    Assert-Problems 'a contract file that cannot be read is reported' @("bad.psd1: can't be read: ") `
+        -Contract (Join-Path $fixtureRoot 'bad.psd1') -NoInspection
+
+    Assert-Problems 'a contract without a Ports list is reported' @('noports.psd1: has no Ports list.') `
+        -Contract (Join-Path $fixtureRoot 'noports.psd1') -NoInspection
 
     Set-Inspect @{ User = '0' } 3
     Assert-Problems 'a failing inspection is reported' @('failed with exit code 3')
@@ -102,14 +135,14 @@ try {
 
     Set-Inspect @{ Labels = [ordered]@{ 'org.opencontainers.image.title' = 'other' } }
     Assert-Problems 'a different label value and a missing label are reported' @(
-        'label org.opencontainers.image.title=example',
-        'label org.opencontainers.image.licenses=Apache-2.0'
+        'label org.opencontainers.image.licenses=Apache-2.0',
+        'label org.opencontainers.image.title=example'
     )
 
     Set-Inspect @{ Labels = $null }
     Assert-Problems 'an image without labels is reported' @(
-        'label org.opencontainers.image.title=example',
-        'label org.opencontainers.image.licenses=Apache-2.0'
+        'label org.opencontainers.image.licenses=Apache-2.0',
+        'label org.opencontainers.image.title=example'
     )
 
     Set-Inspect @{ Architecture = 'arm64'; User = '0'; Env = @(); ExposedPorts = $null; Labels = $null }
@@ -119,8 +152,8 @@ try {
         "doesn't set A=1",
         "doesn't set B=two",
         'exposes no port',
-        'label org.opencontainers.image.title=example',
-        'label org.opencontainers.image.licenses=Apache-2.0'
+        'label org.opencontainers.image.licenses=Apache-2.0',
+        'label org.opencontainers.image.title=example'
     )
 
     Write-Host "$testCount image-contract checks passed."

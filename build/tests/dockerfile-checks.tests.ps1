@@ -16,29 +16,22 @@ $fixtureRoot = Join-Path ([System.IO.Path]::GetTempPath()) "identity-dockerfile-
 $testCount = 0
 $standIn = Join-Path $fixtureRoot 'docker.ps1'
 
-$loggingAndHttps = @(
-    'Logging__Console__FormatterName=json'
-    'Logging__Console__FormatterOptions__UseUtcTimestamp=true'
-    'Logging__Console__FormatterOptions__TimestampFormat=O'
-    'ASPNETCORE_URLS=https://+:8443'
-    'Kestrel__Certificates__Default__Path=/etc/ncode-identity/tls/tls.crt'
-    'Kestrel__Certificates__Default__KeyPath=/etc/ncode-identity/tls/tls.key'
-)
+$contract = Import-PowerShellDataFile -LiteralPath (Join-Path $repositoryRoot 'build' 'image-contract.psd1')
 $hosts = [ordered]@{
     'NCode.Identity.OpenId.Host'                  = @{
         Title       = 'ncode-identity-host'
-        Environment = @($loggingAndHttps) + @(
+        Environment = @(
             'InteractiveAuthentication__BundleRootPath=/app/auth'
             'Setup__BundleRootPath=/app/setup'
         )
     }
     'NCode.Identity.ManagementConsole.Host'       = @{
         Title       = 'ncode-identity-management-console'
-        Environment = @($loggingAndHttps) + @('ManagementConsole__BundleRootPath=/app/mgmt')
+        Environment = @('ManagementConsole__BundleRootPath=/app/mgmt')
     }
     'NCode.Identity.OpenId.GlobalDirectory.Host'  = @{
         Title       = 'ncode-identity-directory'
-        Environment = @($loggingAndHttps)
+        Environment = @()
     }
 }
 
@@ -52,18 +45,25 @@ function Get-ComparableText([string]$Text) {
 }
 
 function Set-Inspect([string]$Title, [string[]]$Environment) {
+    $exposedPorts = [ordered]@{}
+    foreach ($port in $contract.Ports) {
+        $exposedPorts[$port] = @{}
+    }
+    $imageLabels = [ordered]@{}
+    foreach ($label in $contract.Labels) {
+        $separator = $label.IndexOf('=', [StringComparison]::Ordinal)
+        $imageLabels[$label.Substring(0, $separator)] = $label.Substring($separator + 1)
+    }
+    $imageLabels['org.opencontainers.image.title'] = $Title
+    $imageLabels['org.opencontainers.image.version'] = '0.1.0'
     $image = [ordered]@{
         Os           = 'linux'
         Architecture = 'arm64'
         Config       = [ordered]@{
             User         = '1654'
             Env          = $Environment
-            ExposedPorts = [ordered]@{ '8443/tcp' = @{} }
-            Labels       = [ordered]@{
-                'org.opencontainers.image.title'    = $Title
-                'org.opencontainers.image.licenses' = 'Apache-2.0'
-                'org.opencontainers.image.version'  = '0.1.0'
-            }
+            ExposedPorts = $exposedPorts
+            Labels       = $imageLabels
         }
     }
     Set-Content -LiteralPath (Join-Path $fixtureRoot 'exit.txt') -Value 0
@@ -93,13 +93,25 @@ try {
 
     foreach ($hostName in $hosts.Keys) {
         $title = $hosts[$hostName].Title
-        $environment = [string[]]$hosts[$hostName].Environment
+        $environment = [string[]](@($contract.Environment) + @($hosts[$hostName].Environment))
+
+        $checkText = Get-Content -LiteralPath (Join-Path $repositoryRoot 'hosts' $hostName 'Dockerfile.test.ps1') -Raw
+        foreach ($entry in @($contract.Environment) + @($contract.Labels)) {
+            if ($checkText.Contains($entry, [StringComparison]::Ordinal)) {
+                throw "The check of $hostName names '$entry', which build/image-contract.psd1 holds."
+            }
+        }
+        Pass "$hostName's check names only its image's own settings"
 
         $dockerfile = Get-Content -LiteralPath (Join-Path $repositoryRoot 'hosts' $hostName 'Dockerfile') -Raw
+        $contractLabels = @($contract.Labels | ForEach-Object {
+                $separator = $_.IndexOf('=', [StringComparison]::Ordinal)
+                "$($_.Substring(0, $separator))=`"$($_.Substring($separator + 1))`""
+            })
         $required = @($environment) + @(
-            'EXPOSE 8443'
+            @($contract.Ports | ForEach-Object { "EXPOSE $($_.Split('/')[0])" })
+            $contractLabels
             "org.opencontainers.image.title=`"$title`""
-            'org.opencontainers.image.licenses="Apache-2.0"'
         )
         foreach ($entry in $required) {
             if (-not $dockerfile.Contains($entry, [StringComparison]::Ordinal)) {

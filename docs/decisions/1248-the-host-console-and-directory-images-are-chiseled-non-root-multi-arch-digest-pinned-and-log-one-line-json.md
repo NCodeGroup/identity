@@ -106,12 +106,14 @@ publishes the image adds its source, version and revision.
 ### The checks
 
 Each Dockerfile has a check beside it, `Dockerfile.test.ps1`, which runs `build/image-contract.ps1` against a built
-image given `-Image` and `-Platform`. It fails unless `docker image inspect` shows the platform asked for, a numeric
-non-root user, the three logging settings, the TLS contract of
-[ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md), the image's bundle paths, only
-port 8443 exposed, and the title and license labels. project-template's `Container image` check, a required check,
-builds each image for `linux/amd64` and `linux/arm64` on every pull request and in the merge queue, runs the image's
-check and scans it with Grype, failing on a vulnerability of high severity or above that has a fix
+image given `-Image` and `-Platform`. `build/image-contract.psd1` holds what every host image keeps, the three logging
+settings, the TLS contract of
+[ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md), port 8443 and the license
+label, and each check names only its image's bundle paths and title label. The check fails unless
+`docker image inspect` shows the platform asked for, a numeric non-root user, every setting and label both name, and
+only the contract's port exposed. project-template's `Container image` check, a required check, builds each image for
+`linux/amd64` and `linux/arm64` on every pull request and in the merge queue, runs the image's check and scans it with
+Grype, failing on a vulnerability of high severity or above that has a fix
 ([project-template ADR-0064](project-template/0064-the-merge-gate-keeps-defects-off-the-default-branch-and-is-held-to-that-all-the-time.md),
 [project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md));
 `publish-image.yml` does the same before it pushes a release's images. The Definition of Done's `image checks` stage
@@ -164,5 +166,6 @@ Dockerfile sets what its check requires. `ProgramTests` pins the `json` formatte
   `hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile`, `hosts/NCode.Identity.OpenId.Host/Dockerfile.test.ps1`,
   `hosts/NCode.Identity.ManagementConsole.Host/Dockerfile.test.ps1`,
   `hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile.test.ps1`, `build/image-contract.ps1`,
-  `build/node-image-pins.ps1`, `.dockerignore`, `.github/dependabot.yml`, `.github/workflows/container-image.yml`,
-  `.github/workflows/publish-image.yml`, `tests/NCode.Identity.OpenId.Integration.Tests/ProgramTests.cs`.
+  `build/image-contract.psd1`, `build/node-image-pins.ps1`, `.dockerignore`, `.github/dependabot.yml`,
+  `.github/workflows/container-image.yml`, `.github/workflows/publish-image.yml`,
+  `tests/NCode.Identity.OpenId.Integration.Tests/ProgramTests.cs`.

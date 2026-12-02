@@ -7,8 +7,9 @@
 
 .DESCRIPTION
     project-template's Container image check and publish-image.yml run this check against each image they build
-    from the Dockerfile beside it, before they scan it (project-template ADR-0073). It runs build/image-contract.ps1
-    with what the directory image sets (ADR-1248, ADR-1504) and fails, naming each problem, when the image breaks it.
+    from the Dockerfile beside it, before they scan it (project-template ADR-0073). It runs build/image-contract.ps1,
+    which requires what every host image keeps (build/image-contract.psd1), with the directory image's title label
+    (ADR-1248, ADR-1504), and fails, naming each problem, when the image breaks it.
 
 .PARAMETER Image
     The built image's tag, such as container-image:ci.
@@ -33,16 +34,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $contract = Join-Path $PSScriptRoot '..' '..' 'build' 'image-contract.ps1'
-$environment = @(
-    'Logging__Console__FormatterName=json'
-    'Logging__Console__FormatterOptions__UseUtcTimestamp=true'
-    'Logging__Console__FormatterOptions__TimestampFormat=O'
-    'ASPNETCORE_URLS=https://+:8443'
-    'Kestrel__Certificates__Default__Path=/etc/ncode-identity/tls/tls.crt'
-    'Kestrel__Certificates__Default__KeyPath=/etc/ncode-identity/tls/tls.key'
-)
-$labels = @('org.opencontainers.image.title=ncode-identity-directory', 'org.opencontainers.image.licenses=Apache-2.0')
-$problems = @(& $contract -Image $Image -Platform $Platform -Docker $Docker -Environment $environment -Labels $labels)
+$labels = @('org.opencontainers.image.title=ncode-identity-directory')
+$problems = @(& $contract -Image $Image -Platform $Platform -Docker $Docker -Labels $labels)
 if ($problems.Count) {
     throw "The directory image breaks its contract (ADR-1248, ADR-1504): $($problems -join ' ')"
 }
