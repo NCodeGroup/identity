@@ -9,17 +9,17 @@
     Microsoft.Extensions.ApiDescription.Server in the Staging environment with LocalDevelopment:Enabled, an ephemeral
     root key, a static issuer and a control-plane cell, so the host starts without a database or a secret store and maps
     every route. The document describes the product whatever the ApiReference switches say (ADR-1481). With -Version
-    the script sets info.version of the document; the publish workflow stamps the artifact version this way
-    (ADR-1505). A version with a character outside [0-9A-Za-z.-] is refused before any build. The script prints the
-    document's path.
+    the script sets info.version of the document; each release's publish-charts-and-openapi.yml stamps the release's
+    version this way (ADR-1505). A version with a character outside [0-9A-Za-z.-] is refused before any build. The
+    script prints the document's path.
 .PARAMETER Configuration
     The build configuration. Defaults to Release.
 .PARAMETER NoBuild
     Skips the build of the host and generates from its existing output.
 .PARAMETER Version
-    The version to stamp into info.version, such as 0.0.1-alpha.57. Empty keeps the version the host reports.
+    The version to stamp into info.version, such as 0.1.0. Empty keeps the version the host reports.
 .EXAMPLE
-    ./build/openapi.ps1 -Version 0.0.1-alpha.57
+    ./build/openapi.ps1 -Version 0.1.0
 #>
 [CmdletBinding()]
 param(

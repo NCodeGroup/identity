@@ -1,0 +1,289 @@
+# Publish charts and OpenAPI document - publishes the host chart, the directory chart and the host's OpenAPI document
+# to GHCR at a release's version, signed and attested (ADR-1505).
+#
+# project-template's publish-image.yml starts it on the release's tag, with the tag as its tag input, once it has
+# pushed, attested, signed and recorded every image, because each chart's appVersion names the images (the
+# container_release_workflows answer, project-template ADR-0073). A maintainer can also run it from the Actions tab,
+# with Use workflow from set to the tag. It never pushes over a version GHCR holds, so a run started again signs,
+# attests and verifies what the first one pushed.
+#
+# The signing identity of every signature and attestation is this workflow on the release's tag:
+# https://github.com/NCodeGroup/identity/.github/workflows/publish-charts-and-openapi.yml@refs/tags/<tag>
+#
+# Package visibility and the Actions access of a package are owner settings in GitHub that no workflow can change; see
+# the host chart's README, section "Published artifacts".
+name: Publish charts and OpenAPI document
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, such as v0.1.0, whose images publish-image.yml has published.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One publication at a time; a second waits rather than racing the first to the registry.
+concurrency:
+  group: publish-charts-and-openapi
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the charts and the OpenAPI document
+    if: github.repository == 'NCodeGroup/identity'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.tag }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      host-chart: ${{ steps.push.outputs.host-chart }}
+      directory-chart: ${{ steps.push.outputs.directory-chart }}
+      openapi: ${{ steps.push.outputs.openapi }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nerdbank.GitVersioning computes the version from the history and fails on a shallow clone.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The run must be on the tag, so its signatures and attestations name it, and the charts must name the
+      # release's version, which the images publish-image.yml pushed carry.
+      - name: Check the run is on the release's tag
+        id: version
+        shell: pwsh
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if ($env:TAG -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') { throw "The tag input, '$env:TAG', isn't a release tag such as v0.1.0." }
+          if ($env:REF -cne "refs/tags/$env:TAG") { throw "This run is on $env:REF, not the tag ${env:TAG}: run it with Use workflow from set to the tag $env:TAG, so its signatures and attestations name the tag." }
+          $version = $env:TAG.Substring(1)
+          $problems = @(./build/chart-versions.ps1 -Version $version)
+          if ($problems.Count) { throw "The charts don't name the release's version, so nothing is published: $($problems -join ' ')" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "Publishing the charts and the OpenAPI document at **$version**." >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Set up Helm
+        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        with:
+          version: v4.3.1
+
+      - name: Set up oras
+        uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63 # v2.0.3
+        with:
+          version: 1.3.6
+
+      - name: Install .NET
+        uses: ./.github/actions/install-dotnet
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The document is generated before anything is pushed, so a failed build pushes nothing.
+      - name: Generate the OpenAPI document
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./build/openapi.ps1 -Version $env:VERSION
+
+      # Each artifact is pushed only when GHCR holds no manifest under the version, so a version is never pushed
+      # twice; either way the step outputs the digest GHCR holds.
+      - name: Push the charts and the OpenAPI document
+        id: push
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $basic = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("$($env:ACTOR):$($env:GH_TOKEN)"))
+          function Get-TagDigest([string]$Repository) {
+            $token = (Invoke-RestMethod -Uri "https://ghcr.io/token?service=ghcr.io&scope=repository:$($Repository):pull" -Headers @{ Authorization = "Basic $basic" } -TimeoutSec 60).token
+            $response = Invoke-WebRequest -Method Head -Uri "https://ghcr.io/v2/$Repository/manifests/$env:VERSION" -Headers @{ Authorization = "Bearer $token"; Accept = 'application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json' } -SkipHttpErrorCheck -TimeoutSec 60
+            if ($response.StatusCode -eq 404) { return '' }
+            if ($response.StatusCode -ne 200) { throw "ghcr.io answered $($response.StatusCode) for $($Repository):$($env:VERSION), so whether it is published can't be told: nothing more is pushed." }
+            $digest = "$($response.Headers['Docker-Content-Digest'])"
+            if ($digest -cnotmatch '^sha256:[0-9a-f]{64}\z') { throw "ghcr.io gave $($Repository):$($env:VERSION) the digest '$digest', not a sha256 digest." }
+            $digest
+          }
+          $artifacts = [ordered]@{
+            'host-chart' = 'ncodegroup/charts/ncode-identity-host'
+            'directory-chart' = 'ncodegroup/charts/ncode-identity-directory'
+            'openapi' = 'ncodegroup/openapi/ncode-identity-host'
+          }
+          foreach ($key in $artifacts.Keys) {
+            $repository = $artifacts[$key]
+            $name = Split-Path -Leaf $repository
+            $digest = Get-TagDigest $repository
+            if ($digest) {
+              "$($repository):$env:VERSION is published already, as ${digest}: nothing is pushed."
+            } elseif ($key -eq 'openapi') {
+              Push-Location artifacts/openapi
+              try {
+                oras push "ghcr.io/$($repository):$env:VERSION" --artifact-type application/vnd.oai.openapi+json v1.json:application/vnd.oai.openapi+json | Out-Host
+                if ($LASTEXITCODE) { throw "oras push failed with exit code $LASTEXITCODE for $repository." }
+              }
+              finally {
+                Pop-Location
+              }
+            } else {
+              helm package "charts/$name" --destination chart-out | Out-Host
+              if ($LASTEXITCODE) { throw "helm package failed with exit code $LASTEXITCODE for charts/$name." }
+              helm push "chart-out/$name-$($env:VERSION).tgz" oci://ghcr.io/ncodegroup/charts | Out-Host
+              if ($LASTEXITCODE) { throw "helm push failed with exit code $LASTEXITCODE for charts/$name." }
+            }
+            if (-not $digest) {
+              $digest = Get-TagDigest $repository
+              if (-not $digest) { throw "$($repository):$env:VERSION is missing after the push." }
+            }
+            "$key=$digest" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.5
+
+      # cosign signs keyless with this run's GitHub token; a digest an earlier run on the tag signed verifies and is
+      # not signed again.
+      - name: Sign the charts and the OpenAPI document
+        shell: pwsh
+        env:
+          IDENTITY: ${{ github.server_url }}/${{ github.workflow_ref }}
+          HOST_CHART: ${{ steps.push.outputs.host-chart }}
+          DIRECTORY_CHART: ${{ steps.push.outputs.directory-chart }}
+          OPENAPI: ${{ steps.push.outputs.openapi }}
+        run: |
+          $subjects = "ghcr.io/ncodegroup/charts/ncode-identity-host@$env:HOST_CHART", "ghcr.io/ncodegroup/charts/ncode-identity-directory@$env:DIRECTORY_CHART", "ghcr.io/ncodegroup/openapi/ncode-identity-host@$env:OPENAPI"
+          foreach ($subject in $subjects) {
+            cosign verify $subject --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com *> $null
+            if (-not $LASTEXITCODE) { "$subject is signed already: nothing to sign."; continue }
+            cosign sign --yes $subject
+            if ($LASTEXITCODE) { throw "cosign sign failed with exit code $LASTEXITCODE for $subject." }
+          }
+
+      # A run started again adds a second attestation to a digest, which verifies the same.
+      - name: Attest the host chart
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/ncodegroup/charts/ncode-identity-host
+          subject-digest: ${{ steps.push.outputs.host-chart }}
+          push-to-registry: true
+
+      - name: Attest the directory chart
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/ncodegroup/charts/ncode-identity-directory
+          subject-digest: ${{ steps.push.outputs.directory-chart }}
+          push-to-registry: true
+
+      - name: Attest the OpenAPI document
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/ncodegroup/openapi/ncode-identity-host
+          subject-digest: ${{ steps.push.outputs.openapi }}
+          push-to-registry: true
+
+  verify:
+    name: Verify the release's artifacts anonymously
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # There is no registry login on purpose: every pull is anonymous, so a private package fails here.
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+      HOST_CHART: ${{ needs.publish.outputs.host-chart }}
+      DIRECTORY_CHART: ${{ needs.publish.outputs.directory-chart }}
+      OPENAPI: ${{ needs.publish.outputs.openapi }}
+      IDENTITY: ${{ github.server_url }}/${{ github.workflow_ref }}
+      IMAGE_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/publish-image.yml@refs/tags/${{ inputs.tag }}
+      PACKAGE_HINT: "If the package is private, make it public and give this repository write access under the package's 'Manage Actions access' (host chart README, 'Published artifacts')."
+
+    steps:
+      - name: Set up Helm
+        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        with:
+          version: v4.3.1
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.5
+
+      - name: Set up oras
+        uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63 # v2.0.3
+        with:
+          version: 1.3.6
+
+      - name: The images pull anonymously for both architectures, signed
+        shell: pwsh
+        run: |
+          foreach ($image in 'ncode-identity-host', 'ncode-identity-management-console', 'ncode-identity-directory') {
+            $raw = docker buildx imagetools inspect --raw "ghcr.io/ncodegroup/${image}:$env:VERSION"
+            if ($LASTEXITCODE) { throw "docker buildx imagetools inspect failed for $image. $env:PACKAGE_HINT" }
+            $index = ($raw -join "`n") | ConvertFrom-Json
+            $platforms = @($index.manifests.platform | ForEach-Object { "$($_.os)/$($_.architecture)" })
+            foreach ($platform in 'linux/amd64', 'linux/arm64') {
+              if ($platforms -cnotcontains $platform) { throw "$image is missing the platform $platform." }
+            }
+            cosign verify "ghcr.io/ncodegroup/${image}:$env:VERSION" --certificate-identity $env:IMAGE_IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com > $null
+            if ($LASTEXITCODE) { throw "$image has no valid signature from publish-image.yml on the tag." }
+          }
+
+      - name: Signatures verify
+        shell: pwsh
+        run: |
+          $refs = "charts/ncode-identity-host@$env:HOST_CHART", "charts/ncode-identity-directory@$env:DIRECTORY_CHART", "openapi/ncode-identity-host@$env:OPENAPI"
+          foreach ($ref in $refs) {
+            cosign verify "ghcr.io/ncodegroup/$ref" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com > $null
+            if ($LASTEXITCODE) { throw "$ref has no valid signature." }
+          }
+
+      - name: Provenance attestations verify
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $refs = "charts/ncode-identity-host@$env:HOST_CHART", "charts/ncode-identity-directory@$env:DIRECTORY_CHART", "openapi/ncode-identity-host@$env:OPENAPI"
+          foreach ($ref in $refs) {
+            gh attestation verify "oci://ghcr.io/ncodegroup/$ref" --repo $env:GITHUB_REPOSITORY --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/publish-charts-and-openapi.yml" > $null
+            if ($LASTEXITCODE) { throw "$ref has no valid provenance attestation." }
+          }
+
+      - name: The charts pull anonymously
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path pulled | Out-Null
+          foreach ($chart in 'ncode-identity-host', 'ncode-identity-directory') {
+            helm pull "oci://ghcr.io/ncodegroup/charts/$chart" --version $env:VERSION --destination pulled
+            if ($LASTEXITCODE) { throw "helm pull failed for $chart. $env:PACKAGE_HINT" }
+            $text = helm show chart "pulled/$chart-$($env:VERSION).tgz"
+            if ($LASTEXITCODE) { throw "helm show chart failed for $chart." }
+            if ($text -notcontains "version: $env:VERSION") { throw "The pulled $chart chart is not version $env:VERSION." }
+            if ($text -notcontains "appVersion: $env:VERSION") { throw "The pulled $chart chart has the wrong appVersion." }
+          }
+
+      - name: The OpenAPI document pulls anonymously
+        shell: pwsh
+        run: |
+          oras pull "ghcr.io/ncodegroup/openapi/ncode-identity-host:$env:VERSION" -o pulled-openapi
+          if ($LASTEXITCODE) { throw "oras pull failed. $env:PACKAGE_HINT" }
+          $document = Get-Content -LiteralPath pulled-openapi/v1.json -Raw | ConvertFrom-Json
+          if ($document.info.version -ne $env:VERSION) { throw "The pulled OpenAPI document is not version $env:VERSION." }
