@@ -25,6 +25,7 @@ project_owned_files:
 - global.json
 - build/dod.ps1
 - .vscode/settings.json
+- .github/workflows/helm-chart.yml
 stack: dotnet
 test_command: ./build/dod.ps1 -Fast
 uses_node: false

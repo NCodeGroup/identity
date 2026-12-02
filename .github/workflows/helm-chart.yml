@@ -1,12 +1,14 @@
-# Lints each Helm chart the helm_chart answer names and applies it, with its default values, to a real API server as a
-# server-side dry run, helm install --dry-run=server on a kind cluster that lives only for its job, in a run of its own
-# for each chart, on each push to the default branch, every pull request, the merge queue and by hand. One Helm chart
-# check passes only once every chart did, so the merge gate's required check holds back a chart the API server refuses
-# and stays the same whatever the number of charts (the template's ADR-0064 and ADR-0076). It holds only contents:
-# read. The template renders this file only where the helm_chart answer names a chart, and owns it, so a template
-# update replaces it: a chart that needs other values or dependencies from a chart repository makes it project-owned
-# with the project_owned_files answer and keeps the Helm chart job's name. Actions are pinned to a full commit SHA with
-# the tag in a comment, and Helm, kind and kubectl to one release each.
+# Lints each Helm chart the helm_chart answer names and applies it, with its CI values, to a real API server as a
+# server-side dry run, helm install --dry-run=server on a kind cluster that lives only for its job and runs cert-manager,
+# in a run of its own for each chart, on each push to the default branch, every pull request, the merge queue and by
+# hand. One Helm chart check passes only once every chart did, so the merge gate's required check holds back a chart the
+# API server refuses and stays the same whatever the number of charts (the template's ADR-0064 and ADR-0076). It holds
+# only contents: read. The template renders this file where the helm_chart answer names a chart; this repository owns
+# it, through the project_owned_files answer, because both charts' schemas refuse their default values and the host
+# chart renders cert-manager's Certificate and Issuer resources, which a cluster without cert-manager refuses
+# (NCodeGroup/project-template#750). The Host chart and Directory chart workflows render, install and test the charts
+# in full (ADR-1458). Actions are pinned to a full commit SHA with the tag in a comment, and Helm, kind,
+# kubectl and cert-manager to one release each.
 name: Helm chart
 
 on:
@@ -38,9 +40,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chart:
-          - 'charts/ncode-identity-host'
-          - 'charts/ncode-identity-directory'
+        # Each chart with the CI values its dry run takes: values its schema accepts, which render no resource of a
+        # CRD the cluster lacks other than cert-manager's.
+        include:
+          - chart: 'charts/ncode-identity-host'
+            values: 'ci/single-replica-values.yaml'
+          - chart: 'charts/ncode-identity-directory'
+            values: 'ci/default-values.yaml'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,16 +62,24 @@ jobs:
           version: v0.33.0
           kubectl_version: v1.37.1
           cluster_name: helm-chart
+      # The host chart renders cert-manager's Certificate and Issuer, which the server-side dry run sends to
+      # cert-manager's webhook, so cert-manager runs before it, as the Host chart workflow installs it.
+      - name: Install cert-manager
+        run: |
+          helm install cert-manager oci://quay.io/jetstack/charts/cert-manager --version v1.21.3 \
+            --namespace cert-manager --create-namespace --set crds.enabled=true --wait --timeout 5m
       - name: Lint the chart
         env:
           CHART: ${{ matrix.chart }}
-        run: helm lint "$CHART"
+          VALUES: ${{ matrix.values }}
+        run: helm lint "$CHART" --values "$CHART/$VALUES"
       - name: Apply the chart to the cluster as a server-side dry run
         env:
           CHART: ${{ matrix.chart }}
+          VALUES: ${{ matrix.values }}
         run: |
           kubectl create namespace helm-chart
-          helm install helm-chart "$CHART" --namespace helm-chart --dry-run=server
+          helm install helm-chart "$CHART" --namespace helm-chart --values "$CHART/$VALUES" --dry-run=server
 
   # The check the merge gate requires: one name, which passes only once every chart passed its lint and its dry run, so
   # the ruleset requires the same check whatever the number of charts (the template's ADR-0064 and ADR-0076). It runs
