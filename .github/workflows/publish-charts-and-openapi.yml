@@ -225,8 +225,9 @@ jobs:
         with:
           cosign-release: v3.1.5
 
-      # cosign signs keyless with this run's GitHub token; a digest an earlier run on the tag signed verifies and is
-      # not signed again.
+      # cosign signs keyless with this run's GitHub token. Any failure of the pre-check verify counts as not signed yet,
+      # so the digest is signed: a second keyless signature of a digest is harmless, and the verify job's Signatures
+      # verify step fails the run on any digest that doesn't verify. A failed sign names what the pre-check said.
       - name: Sign the charts and the OpenAPI document
         shell: pwsh
         env:
@@ -237,10 +238,10 @@ jobs:
         run: |
           $subjects = "ghcr.io/ncodegroup/charts/ncode-identity-host@$env:HOST_CHART", "ghcr.io/ncodegroup/charts/ncode-identity-directory@$env:DIRECTORY_CHART", "ghcr.io/ncodegroup/openapi/ncode-identity-host@$env:OPENAPI"
           foreach ($subject in $subjects) {
-            cosign verify $subject --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com *> $null
+            $verify = cosign verify $subject --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com 2>&1
             if (-not $LASTEXITCODE) { "$subject is signed already: nothing to sign."; continue }
             cosign sign --yes $subject
-            if ($LASTEXITCODE) { throw "cosign sign failed with exit code $LASTEXITCODE for $subject." }
+            if ($LASTEXITCODE) { throw "cosign sign failed with exit code $LASTEXITCODE for $subject; cosign verify said: $($verify -join ' ')" }
           }
 
       # A run started again adds a second attestation to a digest, which verifies the same.
