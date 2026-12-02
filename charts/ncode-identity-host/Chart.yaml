@@ -4,9 +4,10 @@ description: >-
   NCode.Identity.OpenId.Host, the OpenID Connect and OAuth 2.0 server, as a rolling, non-root deployment behind an
   ingress, and optionally its management console on a host of its own.
 type: application
-# Released in lockstep with the host image; the release workflow stamps both from version.json.
-version: 0.0.1-alpha
-appVersion: "0.0.1-alpha"
+# The release's version, which version.json holds; the Definition of Done's chart versions stage keeps both equal
+# to it (ADR-1505).
+version: 0.1.0
+appVersion: "0.1.0"
 # The preStop drain uses the sleep lifecycle action, on by default since Kubernetes 1.30.
 kubeVersion: ">=1.30.0-0"
 home: https://github.com/NCodeGroup/identity
