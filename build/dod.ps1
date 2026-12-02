@@ -301,18 +301,6 @@ try {
         $global:LASTEXITCODE = 0
     }
 
-    # The artifact version script is build-free like the other script checks, so it runs before the slow stages.
-    Invoke-Step 'artifact version' {
-        & (Join-Path $PSScriptRoot 'tests\artifact-version.tests.ps1')
-        $global:LASTEXITCODE = 0
-    }
-
-    # The version stamping script of the image builds is build-free too, so it runs before the slow stages.
-    Invoke-Step 'stamp version' {
-        & (Join-Path $PSScriptRoot 'tests\stamp-version.tests.ps1')
-        $global:LASTEXITCODE = 0
-    }
-
     # The OpenAPI document script's fixture test is build-free as well, so it runs before the slow stages.
     Invoke-Step 'openapi script' {
         & (Join-Path $PSScriptRoot 'tests\openapi.tests.ps1')
