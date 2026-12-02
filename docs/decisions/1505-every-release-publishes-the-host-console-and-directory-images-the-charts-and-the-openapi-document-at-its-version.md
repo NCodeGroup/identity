@@ -18,8 +18,8 @@ attests and signs them, records them in the release's `image.json`, and then sta
 (project-template ADR-0071 and ADR-0073), and publishes the charts the `helm_chart` answer names once the release
 records every image (project-template ADR-0076). Each chart pins its image tags to its own `appVersion`, so a consumer
 follows the chart's version alone, and a chart must never name an image that isn't published. Client generators and
-operators read the management API description without a deployment serving it, so the OpenAPI document is an artifact
-of its own at the same version as the images and the charts.
+operators read the management API description without a deployment serving it, so the OpenAPI document is an artifact of
+its own at the same version as the images and the charts.
 
 ## Decision
 
@@ -58,19 +58,19 @@ the host's OpenAPI document at the release's version, signed and attested.**
 4. **Every artifact is checked after it is pushed.** `publish-openapi.yml`'s verification job holds read permissions
    only (`contents` and `attestations`) and logs in to no registry, so a private or unreachable document package fails
    the run; it checks the document's signature, its provenance and its `info.version`. `publish-image.yml` verifies each
-   image's platforms, signatures and attestations, and warns while an image's package is private
-   (project-template ADR-0071); `publish-chart.yml` verifies each chart's attestation and signature with its registry
-   login (project-template ADR-0076). Neither fails a release whose package is private
+   image's platforms, signatures and attestations, and warns while an image's package is private (project-template
+   ADR-0071); `publish-chart.yml` verifies each chart's attestation and signature with its registry login
+   (project-template ADR-0076). Neither fails a release whose package is private
    ([NCodeGroup/project-template#751](https://github.com/NCodeGroup/project-template/issues/751)).
-5. **A read-only job checks the release and builds the document, and the publishing job runs no build.** The `build`
-   job of `publish-openapi.yml` holds `contents: read` alone: it refuses a run off the tag and every release decision 3
+5. **A read-only job checks the release and builds the document, and the publishing job runs no build.** The `build` job
+   of `publish-openapi.yml` holds `contents: read` alone: it refuses a run off the tag and every release decision 3
    doesn't publish, generates the document with `build/openapi.ps1`, stamps the release's version as its `info.version`
    with `build/openapi-version.ps1`, and uploads it. The `publish` job, which holds `packages`, `id-token` and
    `attestations` write, checks out the commit the `build` job checked, checks the document's `info.version`, and
    pushes, signs and attests it, so no package restore or third-party build code holds a publishing credential, as
    [ADR-1143](1143-ci-presents-test-results-and-hand-written-code-coverage-through-job-summaries-annotations-and-codecov.md)
-   splits the privileged upload from build code. `publish-chart.yml` splits its jobs the same way
-   (project-template ADR-0076).
+   splits the privileged upload from build code. `publish-chart.yml` splits its jobs the same way (project-template
+   ADR-0076).
 6. **No approval gate guards the publish.** The merge is the decision to release
    ([project-template ADR-0063](project-template/0063-the-default-branch-is-always-deployable-and-the-merge-gate-is-the-only-gate.md)),
    and there is no environment approval.
@@ -117,8 +117,8 @@ the host's OpenAPI document at the release's version, signed and attested.**
   ([project-template ADR-0074](project-template/0074-images-publish-from-protected-release-lines-and-only-where-releases-publish-and-their-check-caches-layers.md)).
 - A run of `publish-chart.yml` or `publish-openapi.yml` started again pushes nothing GHCR holds and adds a second
   provenance attestation to each digest, which verifies the same.
-- A run of `publish-chart.yml` started before `publish-image.yml` records every image on the release, or a run of
-  either on a tag whose commit neither `main` nor a release line holds, publishes nothing.
+- A run of `publish-chart.yml` started before `publish-image.yml` records every image on the release, or a run of either
+  on a tag whose commit neither `main` nor a release line holds, publishes nothing.
 - A package created outside these workflows, including `openapi/ncode-identity-host`, needs this repository's write
   access under the package's "Manage Actions access" and public visibility. Both are GitHub settings that no workflow
   can change.

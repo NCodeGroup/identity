@@ -62,11 +62,11 @@ cosign verify ghcr.io/ncodegroup/<image>@<digest> --certificate-identity-regexp 
 ## Verify a Chart
 
 Each Helm chart of a release, `ncode-identity-host` and `ncode-identity-directory`, is packaged in CI from the tagged
-commit at the release's version, which is also its `appVersion`, and pushed by `.github/workflows/publish-chart.yml`
-to the GitHub container registry as `oci://ghcr.io/ncodegroup/charts/<chart>`, a version that is never pushed again,
-once every image of the release is recorded. The release's `chart.json` lists each chart with its digest. Each digest
-is attested and signed: the first command checks that this repository's workflows built it from the tagged commit, and
-the second checks its cosign signature:
+commit at the release's version, which is also its `appVersion`, and pushed by `.github/workflows/publish-chart.yml` to
+the GitHub container registry as `oci://ghcr.io/ncodegroup/charts/<chart>`, a version that is never pushed again, once
+every image of the release is recorded. The release's `chart.json` lists each chart with its digest. Each digest is
+attested and signed: the first command checks that this repository's workflows built it from the tagged commit, and the
+second checks its cosign signature:
 
 ```shell
 gh attestation verify oci://ghcr.io/ncodegroup/charts/<chart>@<digest> --repo NCodeGroup/identity

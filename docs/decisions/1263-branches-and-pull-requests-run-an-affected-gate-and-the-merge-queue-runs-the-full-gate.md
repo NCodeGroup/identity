@@ -61,8 +61,8 @@ merged result passed the full gate.
    Compile warnings are errors in every tier.
 5. **Every workflow that reports a required check runs in the merge queue and on the release lines.** `.NET CI`,
    `Frontend CI`, `Host chart` and `End-to-end` trigger on `merge_group` and on pushes to and pull requests into
-   `release/**`; project-template's `Container image` and `Helm chart` trigger on `merge_group`, every pull request
-   and pushes to `main`, so a release line's pull requests run them too. Frontend CI's `Detect frontend changes` job runs
+   `release/**`; project-template's `Container image` and `Helm chart` trigger on `merge_group`, every pull request and
+   pushes to `main`, so a release line's pull requests run them too. Frontend CI's `Detect frontend changes` job runs
    the frontend job for every event other than `pull_request`, so the queue runs it in full. A required check added
    later must do the same, or the queue and the release-line pull requests wait for it. The Codecov uploads are skipped
    on `merge_group`: the queue's run duplicates the coverage that `main`'s push uploads.

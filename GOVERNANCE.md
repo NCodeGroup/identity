@@ -87,12 +87,13 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
   reach agreement on the issue and be recorded as an **ADR** under [`docs/decisions/`](docs/decisions/) before the pull request.
   Bug fixes, patches, and small changes go straight to a PR that references the issue.
 - `main` is the single trunk and accepts changes only through a pull request. A repository ruleset requires the pull
-  request, the `Definition of Done`, `Lint, typecheck, test, build`, `Lint and render the host chart`, `Container image`,
-  `Helm chart` and `End-to-end` status checks, resolved review threads, and linear history; it forbids force pushes and
-  deletion, and nobody bypasses it. A pull request runs the fast gate: its `Definition of Done` check runs only the tests
-  its change reaches. A merge goes through the **merge queue**, which runs the full gate on the merged result and
-  squash-merges it, so a branch need not be up to date with `main`. It requires one approval, of the last push, which the
-  NCode Review Approver submits for a review that leaves no blocker or should-fix finding open; a push dismisses it
+  request, the `Definition of Done`, `Lint, typecheck, test, build`, `Lint and render the host chart`,
+  `Container image`, `Helm chart` and `End-to-end` status checks, resolved review threads, and linear history; it
+  forbids force pushes and deletion, and nobody bypasses it. A pull request runs the fast gate: its `Definition of Done`
+  check runs only the tests its change reaches. A merge goes through the **merge queue**, which runs the full gate on
+  the merged result and squash-merges it, so a branch need not be up to date with `main`. It requires one approval, of
+  the last push, which the NCode Review Approver submits for a review that leaves no blocker or should-fix finding open;
+  a push dismisses it
   ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md),
   [project-template ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md);
   [ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md)
