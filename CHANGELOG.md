@@ -562,8 +562,9 @@ Until the first stable release, the [Unreleased] section describes the product a
   builds the `apps/auth` interactive bundle and serves it from `/app/auth`, so the container renders login and consent,
   and it carries the migration worker in `/app/migrations`. The SDK and Node stages cross-build on the build platform,
   so the image builds for `linux/amd64` and `linux/arm64` without emulation in one multi-architecture build, whose NuGet
-  cache mount is locked so the two publishes take turns rather than reading packages the other is still extracting; project-template's
-  `Container image` check builds both, each on a runner of its own architecture. The build context is an allow-list
+  cache mount is locked so the two publishes take turns rather than reading packages the other is still extracting;
+  project-template's `Container image` check builds both, each on a runner of its own architecture. The build context is
+  an allow-list
   ([ADR-1248](docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md),
   [#992](https://github.com/NCodeGroup/identity/issues/992)).
 
@@ -755,9 +756,9 @@ Until the first stable release, the [Unreleased] section describes the product a
   and supported until 2029-04-30. `frontend/.node-version` is the only place the Node major is set: CI reads it
   (`node-version-file`), and so do the Aspire AppHost and `build/frontend-install.ps1`, which pick the NVS install by
   version, and the Definition of Done checks the host and console Dockerfiles' Node image against it. `engines.node` is
-  `>=26.0.0` and `@types/node` is 26. `build/frontend-install.ps1` adds the pinned Node through NVS if it is missing and installs,
-  without Corepack, the exact pnpm the `packageManager` field pins; CI uses `pnpm/action-setup`. pnpm is 10.34, the
-  newest major Dependabot supports, because Dependabot cannot read the lockfile pnpm 12 writes (issue
+  `>=26.0.0` and `@types/node` is 26. `build/frontend-install.ps1` adds the pinned Node through NVS if it is missing and
+  installs, without Corepack, the exact pnpm the `packageManager` field pins; CI uses `pnpm/action-setup`. pnpm is
+  10.34, the newest major Dependabot supports, because Dependabot cannot read the lockfile pnpm 12 writes (issue
   [#153](https://github.com/NCodeGroup/identity/issues/153)). Every pnpm setting lives in `pnpm-workspace.yaml`, and a
   dependency's install script fails `pnpm install` until it is allowed or denied there; esbuild's is denied because
   esbuild does not need it
@@ -5397,13 +5398,14 @@ Until the first stable release, the [Unreleased] section describes the product a
   stored secrets unreadable after the next restart, recoverable only with the recovery key
   ([ADR-1235](docs/decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md)).
 
-- **The host image's base images are pinned by digest and tracked by Dependabot.** Every `FROM` of the host, console
-  and directory Dockerfiles names its tag and the digest of its multi-architecture index, and each Dockerfile takes its
-  .NET version, and the host's and the console's their Node version, from those lines alone, with no version build
-  argument; a weekly `docker` Dependabot stream moves the digests of every image in one pull request, and the Definition of Done checks the Node major against
-  `.node-version`
-  ([ADR-1248](docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md), issue
-  [#226](https://github.com/NCodeGroup/identity/issues/226), [#992](https://github.com/NCodeGroup/identity/issues/992)).
+- **The host image's base images are pinned by digest and tracked by Dependabot.** Every `FROM` of the host, console and
+  directory Dockerfiles names its tag and the digest of its multi-architecture index, and each Dockerfile takes its .NET
+  version, and the host's and the console's their Node version, from those lines alone, with no version build argument;
+  a weekly `docker` Dependabot stream moves the digests of every image in one pull request, and the Definition of Done
+  checks the Node major against `.node-version`
+  ([ADR-1248](docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md),
+  issue [#226](https://github.com/NCodeGroup/identity/issues/226),
+  [#992](https://github.com/NCodeGroup/identity/issues/992)).
 
 - **Dependencies are pinned to releases without known advisories.** Every `Microsoft.AspNetCore.*`,
   `Microsoft.EntityFrameworkCore.*`, `Microsoft.Extensions.*`, `System.Text.Json`, and

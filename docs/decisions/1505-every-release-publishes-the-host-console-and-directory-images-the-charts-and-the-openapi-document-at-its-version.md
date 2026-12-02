@@ -35,11 +35,10 @@ the host's OpenAPI document at the release's version, signed and attested.**
    answers in `.copier-answers.yml` make `.github/workflows/publish-image.yml` build
    `ghcr.io/ncodegroup/ncode-identity-host`, `ghcr.io/ncodegroup/ncode-identity-management-console` and
    `ghcr.io/ncodegroup/ncode-identity-directory` for `linux/amd64` and `linux/arm64`, each on a runner of its own
-   architecture; run each Dockerfile's check, `Dockerfile.test.ps1`, and the Grype scan on each; push one index per image
-   under the version tag; attest its provenance and an SPDX SBOM; sign the index and each platform's image with cosign
-   keyless under
-   `https://github.com/NCodeGroup/identity/.github/workflows/publish-image.yml@refs/tags/<tag>`; and record every image
-   in the release's `image.json`.
+   architecture; run each Dockerfile's check, `Dockerfile.test.ps1`, and the Grype scan on each; push one index per
+   image under the version tag; attest its provenance and an SPDX SBOM; sign the index and each platform's image with
+   cosign keyless under `https://github.com/NCodeGroup/identity/.github/workflows/publish-image.yml@refs/tags/<tag>`;
+   and record every image in the release's `image.json`.
 3. **The charts and the document publish once every image is recorded.** The `container_release_workflows` answer names
    `.github/workflows/publish-charts-and-openapi.yml`, which `publish-image.yml` starts on the tag with the tag as its
    `tag` input. It refuses a run that isn't on the tag and charts that don't name the release's version, generates the

@@ -105,9 +105,9 @@ publishes the image adds its source, version and revision.
 
 ### The checks
 
-Each Dockerfile has a check beside it, `Dockerfile.test.ps1`, which runs `build/image-contract.ps1` against a built image
-given `-Image` and `-Platform`. It fails unless `docker image inspect` shows the platform asked for, a numeric non-root
-user, the three logging settings, the TLS contract of
+Each Dockerfile has a check beside it, `Dockerfile.test.ps1`, which runs `build/image-contract.ps1` against a built
+image given `-Image` and `-Platform`. It fails unless `docker image inspect` shows the platform asked for, a numeric
+non-root user, the three logging settings, the TLS contract of
 [ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md), the image's bundle paths, only
 port 8443 exposed, and the title and license labels. project-template's `Container image` check, a required check,
 builds each image for `linux/amd64` and `linux/arm64` on every pull request and in the merge queue, runs the image's

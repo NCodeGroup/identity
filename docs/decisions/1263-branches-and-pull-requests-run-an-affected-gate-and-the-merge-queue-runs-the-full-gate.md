@@ -62,10 +62,10 @@ merged result passed the full gate.
 5. **Every workflow that reports a required check runs in the merge queue and on the release lines.** `.NET CI`,
    `Frontend CI`, `Host chart` and `End-to-end` trigger on `merge_group` and on pushes to and pull requests into
    `release/**`; project-template's `Container image` triggers on `merge_group`, every pull request and pushes to
-   `main`, so a release line's pull requests run it too. Frontend CI's `Detect frontend changes` job runs the frontend job for every event
-   other than `pull_request`, so the queue runs it in full. A required check added later must do the same, or the queue
-   and the release-line pull requests wait for it. The Codecov uploads are skipped on `merge_group`: the queue's run
-   duplicates the coverage that `main`'s push uploads.
+   `main`, so a release line's pull requests run it too. Frontend CI's `Detect frontend changes` job runs the frontend
+   job for every event other than `pull_request`, so the queue runs it in full. A required check added later must do the
+   same, or the queue and the release-line pull requests wait for it. The Codecov uploads are skipped on `merge_group`:
+   the queue's run duplicates the coverage that `main`'s push uploads.
 6. **Codecov's pull-request comment hides project coverage** (`comment.hide_project_coverage: true` in
    [`codecov.yml`](../../codecov.yml)). A pull request's run covers only the affected tests, so only its patch coverage
    is meaningful; `main`'s full runs keep reporting project coverage.
