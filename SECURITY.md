@@ -13,15 +13,17 @@ public disclosure.
 
 ## Supported versions
 
-Until the first stable (`1.0.0`) release the project is pre-release (`-alpha`); only the latest published version is
-supported. Once GA, security fixes target the newest patch of each supported `major.minor` line; see
-[GOVERNANCE.md](GOVERNANCE.md#releases-branches--tags) for the release-line model.
+Until the first stable (`1.0.0`) release the project is pre-release: every plan that ships is a `0.x.y` release, and
+only the newest release is supported. Once GA, security fixes target the newest patch of each supported `major.minor`
+line; see [GOVERNANCE.md](GOVERNANCE.md#releases-branches--tags) for the release-line model.
 
 ## Verifying packages
 
 Packages are built deterministically and source-linked to this public repository
-([ADR-1003](docs/decisions/1003-the-family-versions-in-lockstep-from-one-version-json-and-ships-source-linked-symbol-packages.md)); released packages should be signed and RFC-3161
-timestamped. Verify a downloaded package with:
+([ADR-1003](docs/decisions/1003-the-family-versions-in-lockstep-from-one-version-json-and-ships-source-linked-symbol-packages.md)); a maintainer
+publishes a release's packages to nuget.org, which signs each package it accepts. From the first stable release the
+packages are also signed and RFC-3161 timestamped by the project
+([#184](https://github.com/NCodeGroup/identity/issues/184)). Verify a downloaded package with:
 
 ```shell
 dotnet nuget verify path/to/NCode.Identity.<version>.nupkg
@@ -29,9 +31,41 @@ dotnet nuget verify path/to/NCode.Identity.<version>.nupkg
 
 ## Verify a Release
 
-Releases are immutable: once one is published, its tag and files can't change, and GitHub signs an attestation of them.
-`gh release verify <tag> --repo NCodeGroup/identity` checks a release's attestation, and
-`gh release verify-asset <tag> <file> --repo NCodeGroup/identity` checks a file downloaded from it.
+While the repository is public, the Tag and publish release workflow signs each release tag with
+[gitsign](https://github.com/sigstore/gitsign), through Sigstore's keyless signing, so no signing key exists to leak.
+With gitsign installed, check a tag in a clone of the repository:
+
+```shell
+gitsign verify-tag --certificate-identity https://github.com/NCodeGroup/identity/.github/workflows/tag-release.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com <tag>
+```
+
+Releases stay mutable, so `publish-image.yml` can attach each release's `image.json`.
+
+## Verify an Image
+
+Each container image of a release, `ncode-identity-host`, `ncode-identity-management-console` and
+`ncode-identity-directory`, is built in CI from the tagged commit for `linux/amd64` and `linux/arm64`, checked, scanned
+with Grype, and pushed by `.github/workflows/publish-image.yml` to the GitHub container registry as one index,
+`ghcr.io/ncodegroup/<image>:<version>`, a tag that is never pushed again;
+`docker buildx imagetools inspect ghcr.io/ncodegroup/<image>:<version>` lists its platforms. The release's `image.json`
+lists each image with the index's digest and each platform's. Each digest is attested and signed:
+`gh attestation verify oci://ghcr.io/ncodegroup/<image>@<digest> --repo NCodeGroup/identity` checks that this
+repository's workflows built it from the tagged commit, the same command with
+`--predicate-type https://spdx.dev/Document/v2.3` checks its software bill of materials, and this command checks its
+cosign signature, as Flux, Kyverno and Sigstore's policy controller do:
+
+```shell
+cosign verify ghcr.io/ncodegroup/<image>@<digest> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-image\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+A release's charts and OpenAPI document, `ghcr.io/ncodegroup/charts/ncode-identity-host`,
+`ghcr.io/ncodegroup/charts/ncode-identity-directory` and `ghcr.io/ncodegroup/openapi/ncode-identity-host`, are signed
+and attested by `.github/workflows/publish-charts-and-openapi.yml`: check one with the same `gh attestation verify`
+command and with:
+
+```shell
+cosign verify ghcr.io/ncodegroup/charts/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-charts-and-openapi\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
 
 ## Scope
 

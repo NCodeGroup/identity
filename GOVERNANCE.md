@@ -13,7 +13,7 @@ The NCode Group owns NCode.Identity. This table says who does what.
 | --- | --- | --- |
 | Maintainer | @polewskm | Sets direction, triages issues, reviews and merges pull requests, cuts releases, answers vulnerability reports, owns the repository's settings |
 | Contributor | Anyone | Opens issues, and a pull request a maintainer asked for on its issue, under [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) |
-| Automation | `ncode-review[bot]`, `ncode-review-approver[bot]`, Dependabot, GitHub Actions | Reviews every pull request and approves one whose review leaves no blocker or should-fix finding open, as `ncode-review-approver[bot]`, whose approval meets the ruleset's one required approval ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md), [project-template ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)); proposes dependency updates; runs CI and publishes the images, the chart and the prerelease packages; never merges a pull request, except the NCode Review pin bump that `code-review-auto-merge.yml` merges once its checks pass and it is approved |
+| Automation | `ncode-review[bot]`, `ncode-review-approver[bot]`, Dependabot, GitHub Actions | Reviews every pull request and approves one whose review leaves no blocker or should-fix finding open, as `ncode-review-approver[bot]`, whose approval meets the ruleset's one required approval ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md), [project-template ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)); proposes dependency updates; runs CI and publishes the images, the charts and the OpenAPI document of each release; never merges a pull request, except the NCode Review pin bump that `code-review-auto-merge.yml` merges once its checks pass and it is approved |
 
 Only a maintainer has write access, and everyone with write access submits only work they have the right to submit under
 `Apache-2.0`. A contributor who keeps contributing reviewed, merged work can be invited to become a maintainer; the
@@ -88,8 +88,8 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
   Bug fixes, patches, and small changes go straight to a PR that references the issue.
 - `main` is the single trunk and accepts changes only through a pull request. A repository ruleset requires the pull
   request, the `Definition of Done`, `Lint, typecheck, test, build`, `Lint and render the host chart`,
-  `Build host image` and `End-to-end` status checks, resolved review threads, and linear history; it forbids
-  force pushes and deletion, and nobody bypasses it. A pull request runs the fast gate: its `Definition of Done` check
+  `Container image` and `End-to-end` status checks, resolved review threads, and linear history; it forbids force
+  pushes and deletion, and nobody bypasses it. A pull request runs the fast gate: its `Definition of Done` check
   runs only the tests its change reaches. A merge goes through the **merge queue**, which runs the full gate on the
   merged result and squash-merges it, so a branch need not be up to date with `main`. It requires one approval, of the
   last push, which the NCode Review Approver submits for a review that leaves no blocker or should-fix finding open; a
@@ -112,19 +112,26 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
 
 - **Trunk.** `main` is the single trunk; there is no long-lived integration branch
   ([project-template ADR-0004](docs/decisions/project-template/0004-trunk-based-development-on-the-default-branch.md)).
-  Until the first stable release the version is an `-alpha` prerelease.
-- **Release lines.** Each shipped `major.minor` is serviced from a long-lived `release/vX.Y` branch, cut with
-  `nbgv prepare-release` (which creates the branch and bumps the trunk to the next prerelease). These branches match
-  `publicReleaseRefSpec`, so their builds carry a clean version with no commit-height suffix. The ruleset
-  `release-lines` (`release/v*`) protects them like `main`, but without a merge queue: every pull request runs the full
-  gate on a branch up to date with its line
+  Until the first stable release every release is a `0.x.y` version.
+- **Releases.** Every plan that ships is a release. Its `Release:` line names the version, and its last step sets that
+  version in `version.json` and in both charts' `version` and `appVersion`. As its pull request merges, the template's
+  `Tag and publish release` workflow (`.github/workflows/tag-release.yml`) tags the merge commit, signed with gitsign,
+  and publishes the GitHub release with the changelog's `## [Unreleased]` catalog as its notes, because the
+  [Landing](AGENTS.md#landing) section of `AGENTS.md` says `release: tag+release`; the merge is the decision to release.
+  A plan that changes nothing a release ships, such as one that changes only docs, CI or tests, is no release
+  ([ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)).
+- **Release lines.** From the first stable release, each shipped `major.minor` is serviced from a long-lived
+  `release/vX.Y` branch, cut from its `vX.Y.0` tag. These branches match `publicReleaseRefSpec`, so their builds carry a
+  clean version with no commit-height suffix. The ruleset `release-lines` (`release/v*`) protects them like `main`, but
+  without a merge queue: every pull request runs the full gate on a branch up to date with its line
   ([ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md);
   [ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md) for the gate).
-- **Tags.** A release is an annotated (ideally signed) tag `vMAJOR.MINOR.PATCH` (prereleases `-rc.N` / `-alpha`) on a
-  release line. A tag is immutable — one tag = one published package set; the ruleset `release-tags` forbids deleting or
-  moving a `v*` tag. Only a **major** is gated behind a release candidate; minors and patches ship straight to GA.
-  The template's `Tag and publish release` workflow (`.github/workflows/tag-release.yml`) runs on each push to `main`
-  and tags nothing, because the [Landing](AGENTS.md#landing) section of `AGENTS.md` says `release: none`.
+- **Tags.** A release is an annotated tag `vMAJOR.MINOR.PATCH`, signed with gitsign: on `main` for each shipped plan,
+  and on a release line for a patch of a stable `major.minor`. A tag is immutable — one tag = one published set of
+  packages, images, charts and OpenAPI document; the ruleset `release-tags` forbids deleting or moving a `v*` tag. A
+  patch tag on a release line publishes its images once the project template publishes from a release line
+  ([NCodeGroup/project-template#716](https://github.com/NCodeGroup/project-template/issues/716)), which the first
+  release line needs.
 - **Servicing** is upstream-first. A fix merges to `main` first; a backport pull request cherry-picks it
   (`git cherry-pick -x`) onto a branch `backport/<pr>-vX.Y` cut from `release/vX.Y` and targets that line. Label the
   fix's pull request `backport vX.Y`, before or after it merges, and the `Backport` workflow
@@ -142,19 +149,21 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
 
 ## Publishing
 
-- Packages (`.nupkg`) and portable symbols (`.snupkg`, [ADR-1003](docs/decisions/1003-the-family-versions-in-lockstep-from-one-version-json-and-ships-source-linked-symbol-packages.md))
-  are published to [nuget.org](https://www.nuget.org). Only protected `main` / `release/*` / `v*` refs publish.
-- Release packages should be signed and RFC-3161 timestamped so signatures outlive the certificate; verify with
-  `dotnet nuget verify`. Prereleases may publish unsigned.
-- A prerelease publishes through the `Publish prerelease packages` workflow
-  (`.github/workflows/publish-prerelease.yml`) from a `v*.*.*-*` tag that names a commit on `main` or a release line, or
-  from a manual run on `main`: bump the prerelease version in `version.json`, merge it, then tag `v<version>` or run the
-  workflow, and approve the `nuget` environment. Its publishing job holds only a short-lived key from nuget.org trusted
-  publishing, and it refuses a version already published
+- Packages (`.nupkg`) and portable symbols (`.snupkg`,
+  [ADR-1003](docs/decisions/1003-the-family-versions-in-lockstep-from-one-version-json-and-ships-source-linked-symbol-packages.md))
+  are published to [nuget.org](https://www.nuget.org) from a release's tag only, through the `Publish packages` workflow
+  (`.github/workflows/publish-packages.yml`): a maintainer runs it from the Actions tab with **Use workflow from** set
+  to the tag and the tag as its input, and approves the `nuget` environment. Its publishing job holds only a
+  short-lived key from nuget.org trusted publishing, and it refuses a release whose packages are all published
   ([ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)).
-- The host image, the management console image, the directory image, the host chart and the host's OpenAPI document
-  publish to GHCR through the `Publish artifacts` workflow (`.github/workflows/publish-artifacts.yml`) on every merge
-  to `main` and every release tag, at one version, signed and with provenance
+- Until the first stable release the packages publish unsigned; from it, release packages are signed and RFC-3161
+  timestamped so signatures outlive the certificate ([#184](https://github.com/NCodeGroup/identity/issues/184)); verify
+  with `dotnet nuget verify`.
+- Each release publishes the host, management console and directory images to GHCR through the template's
+  `Publish container image` workflow (`.github/workflows/publish-image.yml`), for `linux/amd64` and `linux/arm64`,
+  checked, scanned, signed and attested, and then the host and directory charts and the host's OpenAPI document through
+  the `Publish charts and OpenAPI document` workflow (`.github/workflows/publish-charts-and-openapi.yml`), at the
+  release's version
   ([ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
 ## Definition of Done

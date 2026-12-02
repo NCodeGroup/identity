@@ -17,8 +17,8 @@ persistence, and the composition are separate packages, so a host takes the laye
 through public contracts.
 
 > [!WARNING]
-> **Greenfield, pre-release, under active development.** Nothing is shipped — no stable release; the packages on NuGet
-> are `-alpha` prereleases. **Anything can break at any time**: the public API, settings names, database schema, and
+> **Greenfield, pre-release, under active development.** Nothing is shipped — no stable release; every release is a
+> `0.x.y` pre-release version. **Anything can break at any time**: the public API, settings names, database schema, and
 > token formats all change without a deprecation cycle or migration path. Breaking changes land as clean cutovers rather
 > than compatibility shims
 > ([ADR-1025](docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
@@ -32,7 +32,7 @@ Issues and discussion are welcome, and code is by invitation while the design se
 | Aspect         | Where it stands                                                                                  |
 | -------------- | ------------------------------------------------------------------------------------------------ |
 | **Stage**      | Pre-1.0, greenfield, actively developed                                                           |
-| **Published**  | `0.0.1-alpha` prereleases of every package on nuget.org; no stable release, no GitHub release, no tag |
+| **Published**  | A `0.x.y` release per shipped plan, tagged on `main`: its images, charts and OpenAPI document on GHCR, and the packages of the releases a maintainer publishes on nuget.org; no stable release |
 | **Stability**  | None promised; public API, schema, and token formats are all free to change                       |
 | **Certified**  | Not yet — OpenID Foundation conformance work is in progress ([#124](https://github.com/NCodeGroup/identity/issues/124))  |
 | **Target**     | .NET 10                                                                                           |
@@ -184,7 +184,8 @@ annotated in place, and coverage history and pull-request diff coverage live on
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) has the full workflow. Work lands on the single `main` trunk
 ([project-template ADR-0004](docs/decisions/project-template/0004-trunk-based-development-on-the-default-branch.md)),
-and shipped versions are serviced from `release/vX.Y` lines beside it
+every plan that ships is a release tagged on it, and from the first stable release shipped versions are serviced from
+`release/vX.Y` lines beside it
 ([ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)).
 
 ## Documentation
