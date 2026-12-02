@@ -7,8 +7,8 @@
 # it, through the project_owned_files answer, because both charts' schemas refuse their default values and the host
 # chart renders cert-manager's Certificate and Issuer resources, which a cluster without cert-manager refuses
 # (NCodeGroup/project-template#750). The Host chart and Directory chart workflows render, install and test the charts
-# in full (ADR-1458). Actions are pinned to a full commit SHA with the tag in a comment, and Helm, kind,
-# kubectl and cert-manager to one release each.
+# in full (ADR-1458). Actions are pinned to a full commit SHA with the tag in a comment, and Helm, kind, kubectl and
+# cert-manager to one release each.
 name: Helm chart
 
 on:
