@@ -1,4 +1,4 @@
-# 1302. The main branch is the trunk, release lines service shipped versions, and prereleases use trusted publishing
+# 1302. The main branch is the trunk, each shipped plan is a release tagged on it, release lines service stable versions, and packages use trusted publishing
 
 - **Status:** Accepted
 - **Date:** 2026-11-01

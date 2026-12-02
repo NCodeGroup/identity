@@ -4966,7 +4966,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   client generator reads the management API description without a deployment serving it
   ([#773](https://github.com/NCodeGroup/identity/issues/773),
   [#809](https://github.com/NCodeGroup/identity/issues/809),
-  [ADR-1505](docs/decisions/1505-every-merge-to-main-publishes-the-host-console-and-directory-images-the-chart-and-the-openapi-document-at-one-prerelease-version.md)).
+  [ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
 - **`LocalDevelopmentOptions` is the one switch for a local inner-loop host.** `NCode.Identity.AspNetCore` binds the
   `LocalDevelopment` section (`Enabled`, `false` when absent) strictly into `LocalDevelopmentOptions` through

@@ -1,4 +1,4 @@
-# 1505. Every merge to main publishes the host, console and directory images, the chart and the OpenAPI document at one prerelease version
+# 1505. Every release publishes the host, console and directory images, the charts and the OpenAPI document at its version
 
 - **Status:** Accepted
 - **Date:** 2026-11-12

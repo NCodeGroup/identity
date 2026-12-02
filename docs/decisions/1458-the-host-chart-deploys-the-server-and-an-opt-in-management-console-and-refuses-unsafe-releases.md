@@ -129,7 +129,7 @@ release the host or the console would refuse.**
 - A crash of a host, a migration, setup or rewrap Job ends its container, so Kubernetes restarts the pod or retries the
   Job.
 - The Publish artifacts workflow publishes the chart with the images as a signed OCI artifact
-  ([ADR-1505](1505-every-merge-to-main-publishes-the-host-console-and-directory-images-the-chart-and-the-openapi-document-at-one-prerelease-version.md)).
+  ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
 ## References
 
