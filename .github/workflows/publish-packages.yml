@@ -1,41 +1,45 @@
-# Publish prerelease packages — pushes the family's prerelease NuGet packages to nuget.org (issue #324, ADR-1302).
+# Publish packages - pushes the family's NuGet packages of a release to nuget.org (issue #324, ADR-1302).
 #
-# A prerelease publishes from a prerelease tag (`v0.1.0-alpha`, `v1.0.0-rc.1`) on main or a release line, or from a
-# manual run on main; never from every merge, which would flood nuget.org with versions nobody asked for. Releases are
-# signed and published from a release tag by a separate workflow (issue #184), so this one refuses a release version.
+# A maintainer runs it from the Actions tab on a release's tag, with Use workflow from set to the tag and the tag
+# as its tag input: nuget.org versions are permanent and every shipped plan is a release, so a maintainer chooses
+# the releases whose packages publish. The packages carry the release's version, which version.json holds at the
+# tagged commit. Signed GA packages are issue #184.
 #
 # Two jobs, so the job that runs third-party build and test code never holds a publishing credential (ADR-1143):
-#   - build runs the full Definition of Done, which packs every shippable project, checks the packages carry one
-#     prerelease version that the tag, if any, names, and uploads them;
-#   - publish runs in the protected `nuget` environment, exchanges the job's OIDC token for a short-lived nuget.org API
-#     key through the nuget.org trusted publishing policy for this workflow, and pushes the packages and their symbols.
-#     It refuses a version already on nuget.org, which needs a bump in version.json, but skips duplicates within a
-#     version so a run that failed part way can be run again.
+#   - build runs the full Definition of Done, which packs every shippable project, checks the packages carry the
+#     version the tag names, and uploads them;
+#   - publish runs in the protected `nuget` environment, exchanges the job's OIDC token for a short-lived nuget.org
+#     API key through the nuget.org trusted publishing policy for this workflow, and pushes the packages and their
+#     symbols. It refuses a release whose packages are all on nuget.org, but skips duplicates within a release so
+#     a run that failed part way can be run again.
 #
 # Setup the maintainers own: a nuget.org trusted publishing policy for NCodeGroup/identity, this workflow file and the
-# `nuget` environment; the `nuget` environment with required reviewers and deployment rules for main and `v*` tags; and
-# the NCodeGroup organization's Actions variable NUGET_USER naming the nuget.org account that owns the policy, shared by
+# `nuget` environment; the `nuget` environment with required reviewers and a deployment rule for `v*` tags; and the
+# NCodeGroup organization's Actions variable NUGET_USER naming the nuget.org account that owns the policy, shared by
 # every repository that publishes to that account.
-name: Publish prerelease packages
+name: Publish packages
 
 on:
-  push:
-    tags: ['v*.*.*-*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, such as v0.1.0, whose packages to publish.
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 # One publication at a time; a second waits rather than racing the first to nuget.org.
 concurrency:
-  group: publish-prerelease
+  group: publish-packages
   cancel-in-progress: false
 
 jobs:
   build:
     name: Build and verify
-    # A manual run publishes only from main; a tag publishes from the commit it names, checked below.
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    # A run publishes only from a release's tag, checked below.
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -49,10 +53,18 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Only protected refs publish (GOVERNANCE.md "Publishing"): a tag must name a commit that main or a release line
+      - name: Check the run is on the release's tag
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+          REF: ${{ github.ref }}
+        run: |
+          if ($env:TAG -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') { throw "The tag input, '$env:TAG', isn't a release tag such as v0.1.0." }
+          if ($env:REF -cne "refs/tags/$env:TAG") { throw "This run is on $env:REF, not the tag ${env:TAG}: run it with Use workflow from set to the tag $env:TAG." }
+
+      # Only protected refs publish (GOVERNANCE.md "Publishing"): the tag must name a commit that main or a release line
       # already holds, so a tag pushed on an unreviewed commit publishes nothing.
       - name: Check the tagged commit is on a protected line
-        if: github.ref_type == 'tag'
         shell: pwsh
         run: |
           $lines = @(git for-each-ref --format='%(refname)' refs/remotes/origin/main 'refs/remotes/origin/release/v*')
@@ -87,7 +99,7 @@ jobs:
         id: version
         shell: pwsh
         env:
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          TAG: ${{ inputs.tag }}
         run: |
           $version = ./build/package-version.ps1 -Tag $env:TAG
           "version=$version" >> $env:GITHUB_OUTPUT
@@ -110,7 +122,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: nuget
-      url: https://www.nuget.org/packages?q=NCode.Identity&prerel=true
+      url: https://www.nuget.org/packages?q=NCode.Identity
     permissions:
       contents: read
       id-token: write
@@ -122,8 +134,8 @@ jobs:
           name: nuget-packages
           path: packages
 
-      # A version already on nuget.org needs a bump in version.json; a version some packages of which are already there
-      # is a run that failed part way, which the push below completes.
+      # A release every package of which is on nuget.org is published; one some packages of which are there is a run that
+      # failed part way, which the push below completes.
       - name: Check the version is new
         shell: pwsh
         env:
@@ -138,7 +150,7 @@ jobs:
             if ($versions -contains $env:VERSION.ToLowerInvariant()) { $published++ }
           }
           if ($published -eq $packages.Count) {
-            throw "Every package is already on nuget.org at $env:VERSION; bump the version in version.json."
+            throw "Every package is already on nuget.org at $env:VERSION: the release's packages are published."
           }
           "$published of $($packages.Count) packages are already on nuget.org at $env:VERSION." >> $env:GITHUB_STEP_SUMMARY
 

@@ -319,6 +319,12 @@ try {
         $global:LASTEXITCODE = 0
     }
 
+    # The package version script of the Publish packages workflow is build-free too, so it runs before the slow stages.
+    Invoke-Step 'package version' {
+        & (Join-Path $PSScriptRoot 'tests\package-version.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
     # The build's guards in Directory.Build.targets are checked against fixture projects that import the file alone,
     # with no restore, so the stage is build-free and runs before the slow stages.
     Invoke-Step 'build guards' {
