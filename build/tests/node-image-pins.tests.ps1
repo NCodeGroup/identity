@@ -87,6 +87,25 @@ try {
         'hosts/b/Dockerfile:1: names node:24'
     )
 
+    $f = New-Fixture 'empty' '26' @{}
+    Assert-Problems 'a hosts folder with no Dockerfile is reported' $f.Hosts $f.Version @(
+        'hosts: holds no host folder with a Dockerfile'
+    )
+
+    $f = New-Fixture 'other-digits' "$([char]0x0662)$([char]0x0666)" @{
+        'a' = "FROM node:26-trixie-slim@sha256:$digest`n"
+    }
+    Assert-Problems 'a .node-version in other digits is reported' $f.Hosts $f.Version @(
+        'not a Node major'
+    )
+
+    $f = New-Fixture 'lower-case' '26' @{
+        'a' = "from node:24-trixie-slim@sha256:$digest`n"
+    }
+    Assert-Problems 'a lower-case FROM is read' $f.Hosts $f.Version @(
+        'Dockerfile:1: names node:24'
+    )
+
     Assert-Problems 'the repository hosts have no problems' `
         (Join-Path $PSScriptRoot '..' '..' 'hosts') `
         (Join-Path $PSScriptRoot '..' '..' 'frontend' '.node-version') @()

@@ -11,7 +11,8 @@
 
     Outputs one string per problem, and nothing when clean:
     - a frontend/.node-version that doesn't hold a Node major such as 26;
-    - a Node image in a host Dockerfile's FROM line that isn't node:<major>-trixie-slim@sha256:<digest>.
+    - a Node image in a host Dockerfile's FROM line that isn't node:<major>-trixie-slim@sha256:<digest>;
+    - a hosts folder with no host folder that holds a Dockerfile.
 
     A Dockerfile with no Node image has no problem.
 
@@ -41,13 +42,14 @@ function Get-RelativePath([string]$Path) {
 }
 
 $major = (Get-Content -LiteralPath $NodeVersionFile -Raw).Trim()
-if ($major -notmatch '^\d+$') {
+if ($major -cnotmatch '^[0-9]+\z') {
     "$(Get-RelativePath $NodeVersionFile): holds '$major', not a Node major such as 26."
     return
 }
 
 $folderNames = @(Get-ChildItem -LiteralPath $Hosts -Directory | ForEach-Object { $_.Name })
 [Array]::Sort($folderNames, [StringComparer]::Ordinal)
+$checked = 0
 
 foreach ($folderName in $folderNames) {
     $dockerfile = Join-Path $Hosts $folderName 'Dockerfile'
@@ -55,10 +57,11 @@ foreach ($folderName in $folderNames) {
         continue
     }
 
+    $checked++
     $relative = Get-RelativePath $dockerfile
     $lines = @(Get-Content -LiteralPath $dockerfile)
     for ($i = 0; $i -lt $lines.Count; $i++) {
-        if ($lines[$i] -notmatch '^\s*FROM\s+(.*)$') {
+        if ($lines[$i] -inotmatch '^\s*FROM\s+(.*)\z') {
             continue
         }
 
@@ -68,14 +71,18 @@ foreach ($folderName in $folderNames) {
         }
 
         $image = $tokens[0]
-        if ($image -notmatch '^(docker\.io/)?(library/)?node[:@]') {
+        if ($image -cnotmatch '^(docker\.io/)?(library/)?node[:@]') {
             continue
         }
 
-        if ($image -notmatch "^node:$major-trixie-slim@sha256:[0-9a-f]{64}$") {
+        if ($image -cnotmatch "^node:$major-trixie-slim@sha256:[0-9a-f]{64}\z") {
             $problems.Add("${relative}:$($i + 1): names $image; a Node stage names node:$major-trixie-slim@sha256:<digest>, the major frontend/.node-version pins.")
         }
     }
+}
+
+if ($checked -eq 0) {
+    $problems.Add("$(Get-RelativePath $Hosts): holds no host folder with a Dockerfile.")
 }
 
 $problems
