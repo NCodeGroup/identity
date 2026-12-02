@@ -158,11 +158,11 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
 - Until the first stable release the packages publish unsigned; from it, release packages are signed and RFC-3161
   timestamped so signatures outlive the certificate ([#184](https://github.com/NCodeGroup/identity/issues/184)); verify
   with `dotnet nuget verify`.
-- Each release publishes the host, management console and directory images to GHCR through the template's `Publish
-  container image` workflow (`.github/workflows/publish-image.yml`), for `linux/amd64` and `linux/arm64`, checked,
-  scanned, signed and attested, and then the host and directory charts and the host's OpenAPI document through the
-  `Publish charts and OpenAPI document` workflow (`.github/workflows/publish-charts-and-openapi.yml`), at the release's
-  version, once the release records every image and only for a tag whose commit `main` or a release line holds
+- Each release publishes the host, management console and directory images to GHCR through the template's
+  `Publish container image` workflow (`.github/workflows/publish-image.yml`), for `linux/amd64` and `linux/arm64`,
+  checked, scanned, signed and attested, and then the host and directory charts and the host's OpenAPI document through
+  the `Publish charts and OpenAPI document` workflow (`.github/workflows/publish-charts-and-openapi.yml`), at the
+  release's version, once the release records every image and only for a tag whose commit `main` or a release line holds
   ([ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
 ## Definition of Done
