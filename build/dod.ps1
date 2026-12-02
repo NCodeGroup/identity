@@ -44,6 +44,9 @@
     Dockerfile.test.ps1 against stand-in inspections, and checks that each Dockerfile sets the settings, port and
     labels its check requires (ADR-1248).
 
+    The chart versions stage runs the fixture tests of ./build/chart-versions.ps1, which end with the repository's own
+    charts: each chart's version and appVersion are the version version.json holds (ADR-1505).
+
 .PARAMETER Configuration
     The build configuration. Defaults to Release.
 
@@ -287,6 +290,14 @@ try {
     Invoke-Step 'image checks' {
         & (Join-Path $PSScriptRoot 'tests\image-contract.tests.ps1')
         & (Join-Path $PSScriptRoot 'tests\dockerfile-checks.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # Chart versions gate: each chart's version and appVersion are the release version version.json holds, so a release's
+    # charts name its images (ADR-1505). Build-free, so it runs before the slow stages. Its fixture tests end with the
+    # repository's own charts.
+    Invoke-Step 'chart versions' {
+        & (Join-Path $PSScriptRoot 'tests\chart-versions.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 

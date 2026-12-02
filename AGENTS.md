@@ -463,6 +463,12 @@ squash merge takes, so `pr-format` is `none`.
 - max-review-rounds: 3
 - prelude: none
 
+A plan with a `Release:` line also sets the `version` and `appVersion` of `charts/ncode-identity-host/Chart.yaml` and
+`charts/ncode-identity-directory/Chart.yaml` to its version, in the same last step that sets `version.json`'s: the
+Definition of Done's `chart versions` stage fails while they differ, and each release publishes the charts at the
+version its tag names
+([ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
+
 ## Build, test & contributing
 
 Run [`./build/dod.ps1`](build/dod.ps1) — the single Definition of Done (tool-restore, CSharpier check, restore,
