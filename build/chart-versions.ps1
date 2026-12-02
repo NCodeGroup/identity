@@ -11,7 +11,8 @@
     -Version with the tag's version.
 
     Outputs one string per problem, and nothing when clean:
-    - a version.json that can't be read or holds no version, when -Version is not given;
+    - a version.json that can't be read, with the reason, or holds no version, when -Version is not given;
+    - a charts folder with no chart folder that holds a Chart.yaml;
     - a chart's Chart.yaml with no version or appVersion line;
     - a chart's version or appVersion that isn't the release version.
 
@@ -50,7 +51,7 @@ function Get-RelativePath([string]$Path) {
 # Reads a top-level scalar line of a Chart.yaml and removes one pair of surrounding quotes; $null when it has no line.
 function Get-ChartValue([string[]]$Lines, [string]$Name) {
     foreach ($line in $Lines) {
-        if ($line -match "^${Name}:\s*(.+?)\s*$") {
+        if ($line -cmatch "^${Name}:\s*(.+?)\s*\z") {
             $value = $Matches[1]
             if ($value.Length -ge 2 -and (($value.StartsWith('"') -and $value.EndsWith('"')) -or ($value.StartsWith("'") -and $value.EndsWith("'")))) {
                 $value = $value.Substring(1, $value.Length - 2)
@@ -71,7 +72,8 @@ if (-not $expected) {
         }
     }
     catch {
-        $expected = ''
+        "$(Get-RelativePath $VersionFile): can't be read: $($_.Exception.Message)"
+        return
     }
 }
 
@@ -83,11 +85,13 @@ if (-not $expected) {
 $folderNames = @(Get-ChildItem -LiteralPath $Charts -Directory | ForEach-Object { $_.Name })
 [Array]::Sort($folderNames, [StringComparer]::Ordinal)
 
+$checked = 0
 foreach ($folderName in $folderNames) {
     $chartFile = Join-Path $Charts $folderName 'Chart.yaml'
     if (-not (Test-Path -LiteralPath $chartFile -PathType Leaf)) {
         continue
     }
+    $checked++
 
     $relative = Get-RelativePath $chartFile
     $lines = @(Get-Content -LiteralPath $chartFile)
@@ -100,6 +104,10 @@ foreach ($folderName in $folderNames) {
             $problems.Add("${relative}: $name is '$value', not $expected.")
         }
     }
+}
+
+if ($checked -eq 0) {
+    $problems.Add("$(Get-RelativePath $Charts): holds no chart folder with a Chart.yaml.")
 }
 
 $problems

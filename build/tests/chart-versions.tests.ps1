@@ -90,6 +90,19 @@ try {
         'charts/b/Chart.yaml: version is'
     )
 
+    $f = New-Fixture 'empty' '{ "version": "0.1.0" }' @{}
+    Assert-Problems 'a charts folder with no chart is reported' $f '' @(
+        'charts: holds no chart folder with a Chart.yaml'
+    )
+
+    $f = New-Fixture 'not-json' '{ "version": ' @{ 'a' = $good }
+    Assert-Problems 'a version.json that is not JSON is reported with the reason' $f '' @(
+        "version.json: can't be read: "
+    )
+
+    $f = New-Fixture 'capital-key' '{ "version": "0.1.0" }' @{ 'a' = "Version: 0.1.0`nappVersion: 0.1.0`n" }
+    Assert-Problems 'a key in other case is not the version line' $f '' @('has no version line')
+
     $repository = @{
         Charts  = Join-Path $PSScriptRoot '..' '..' 'charts'
         Version = Join-Path $PSScriptRoot '..' '..' 'version.json'
