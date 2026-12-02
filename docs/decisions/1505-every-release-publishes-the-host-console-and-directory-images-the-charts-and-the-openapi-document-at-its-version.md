@@ -41,20 +41,26 @@ the host's OpenAPI document at the release's version, signed and attested.**
    and record every image in the release's `image.json`.
 3. **The charts and the document publish once every image is recorded.** The `container_release_workflows` answer names
    `.github/workflows/publish-charts-and-openapi.yml`, which `publish-image.yml` starts on the tag with the tag as its
-   `tag` input. It refuses a run that isn't on the tag and charts that don't name the release's version, generates the
-   document with `build/openapi.ps1 -Version`, and pushes `oci://ghcr.io/ncodegroup/charts/ncode-identity-host`,
+   `tag` input. It publishes only a release whose tag names a commit `main` or a `release/v*` line holds, whose
+   `image.json` records every image at the version for both platforms (`build/image-record.ps1`) and whose charts name
+   the version, and pushes `oci://ghcr.io/ncodegroup/charts/ncode-identity-host`,
    `oci://ghcr.io/ncodegroup/charts/ncode-identity-directory` and `oci://ghcr.io/ncodegroup/openapi/ncode-identity-host`
-   at the version, never over a version GHCR holds. It signs each digest with cosign keyless under
+   at the version, never over a version GHCR holds (`build/registry-tag-digest.ps1`). It signs each digest with cosign
+   keyless under
    `https://github.com/NCodeGroup/identity/.github/workflows/publish-charts-and-openapi.yml@refs/tags/<tag>` and attests
    its provenance.
 4. **A verification job pulls every artifact anonymously.** It holds read permissions only (`contents` and
    `attestations`) and logs in to no registry, so a private or unreachable package fails the run. It checks both
    architectures and the signature of each image, the signature and provenance of each chart and of the document, the
    charts' `version` and `appVersion`, and the document's `info.version`.
-5. **The publishing jobs run only first-party code from a release's tag on `main`**, reviewed through the merge queue.
-   They are not split from the build the way
+5. **A read-only job checks the release and builds the document, and the publishing job runs no build.** The `build`
+   job holds `contents: read` alone: it refuses a run off the tag and every release decision 3 doesn't publish,
+   generates the document with `build/openapi.ps1 -Version`, and uploads it. The `publish` job, which holds
+   `packages`, `id-token` and `attestations` write, checks out the commit the `build` job checked, packages the
+   charts with Helm, checks the document's `info.version`, and pushes, signs and attests them, so no package restore
+   or third-party build code holds a publishing credential, as
    [ADR-1143](1143-ci-presents-test-results-and-hand-written-code-coverage-through-job-summaries-annotations-and-codecov.md)
-   splits the privileged upload from third-party build code.
+   splits the privileged upload from build code.
 6. **No approval gate guards the publish.** The merge is the decision to release
    ([project-template ADR-0063](project-template/0063-the-default-branch-is-always-deployable-and-the-merge-gate-is-the-only-gate.md)),
    and there is no environment approval.
@@ -63,7 +69,7 @@ the host's OpenAPI document at the release's version, signed and attested.**
    `artifacts/openapi/v1.json`, in the `Staging` environment with `LocalDevelopment:Enabled`
    ([ADR-1370](1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md)),
    an ephemeral root key, a static issuer and a control-plane cell, so the host starts without a database or a secret
-   store and maps every route. With `-Version` the script stamps the artifact version as the document's `info.version`.
+   store and maps every route. With `-Version` the script stamps the release's version as the document's `info.version`.
    The full Definition of Done generates the document, and CI uploads it as the `openapi` workflow artifact. Each
    release publishes it whatever the `ApiReference` switches of
    [ADR-1481](1481-the-composition-layer-serves-the-api-reference-only-where-a-host-enables-it-and-each-management-problem-says-when-it-occurs.md)
@@ -71,12 +77,12 @@ the host's OpenAPI document at the release's version, signed and attested.**
 
 ## Options considered
 
-- **Publishing every merge to `main` at a prerelease version with a commit count.** Rejected: project-template publishes
-  images from a release alone (project-template ADR-0071), and a release gives what a per-merge version doesn't: release
-  notes, a signed tag, and the `image.json` record that a story blocked by an image release waits on
+- **A prerelease version published from each merge to `main`.** Rejected: project-template publishes images from a
+  release alone (project-template ADR-0071), and only a release has release notes, a signed tag, and the `image.json`
+  record that a story blocked by an image release waits on
   ([project-template ADR-0072](project-template/0072-a-story-blocked-by-an-image-release-starts-once-the-registry-lists-its-digest.md)).
-- **A version build argument stamped over `version.json` in the image build.** Rejected: the tagged commit's
-  `version.json` holds the release's version, so the image needs no argument, and project-template's build passes none.
+- **A build argument that sets the image's version.** Rejected: the tagged commit's `version.json` holds the release's
+  version, so the build takes no argument, and project-template's build passes none.
 - **A `latest` tag on each image.** Rejected: a deployment follows a chart, whose `appVersion` pins the images.
 - **Publishing the charts through project-template.** Rejected: its `helm_chart` answer lints and renders one chart and
   publishes none ([NCodeGroup/project-template#719](https://github.com/NCodeGroup/project-template/issues/719)).
@@ -84,6 +90,8 @@ the host's OpenAPI document at the release's version, signed and attested.**
   document describes the product, not a deployment.
 - **A GitHub release asset for the document.** Rejected: the OCI artifact shares the images' registry, signing,
   provenance and version.
+- **Building the document in the publishing job.** Rejected: the build restores third-party packages and runs their
+  build code, which would then hold the job's `packages`, `id-token` and `attestations` write permissions.
 - **Every release publishes its images through project-template and its charts and document through a workflow it starts
   (chosen).**
 
@@ -97,6 +105,8 @@ the host's OpenAPI document at the release's version, signed and attested.**
   ([NCodeGroup/project-template#717](https://github.com/NCodeGroup/project-template/issues/717)).
 - A run of `publish-charts-and-openapi.yml` started again pushes nothing GHCR holds and adds a second provenance
   attestation to each digest, which verifies the same.
+- A run started before `publish-image.yml` records every image on the release, or on a tag whose commit neither `main`
+  nor a release line holds, publishes nothing.
 - A package created outside these workflows, including `openapi/ncode-identity-host`, needs this repository's write
   access under the package's "Manage Actions access" and public visibility. Both are GitHub settings that no workflow
   can change.
@@ -115,4 +125,4 @@ the host's OpenAPI document at the release's version, signed and attested.**
   [project-template ADR-0072](project-template/0072-a-story-blocked-by-an-image-release-starts-once-the-registry-lists-its-digest.md),
   [project-template ADR-0073](project-template/0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md)
 - `.github/workflows/publish-image.yml`, `.github/workflows/publish-charts-and-openapi.yml`, `build/chart-versions.ps1`,
-  `build/openapi.ps1`
+  `build/image-record.ps1`, `build/registry-tag-digest.ps1`, `build/openapi.ps1`

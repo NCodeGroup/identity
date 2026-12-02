@@ -4968,14 +4968,15 @@ Until the first stable release, the [Unreleased] section describes the product a
   GitHub release. project-template's `publish-image.yml` builds each image for `linux/amd64` and `linux/arm64` on
   runners of their own architecture, checks and scans it, pushes one index per image to GHCR under the version tag,
   attests its provenance and SPDX SBOM, signs the index and each platform's image with cosign keyless and records them
-  in the release's `image.json`; then `publish-charts-and-openapi.yml` pushes the host and directory charts and the
-  OpenAPI document at the same version, signed and attested, never over a version GHCR holds, and a verification job
-  pulls every artifact anonymously. The images' assemblies, the charts' `appVersion` and the document's `info.version`
-  report the release's version, which `version.json` and both charts hold at the tagged commit and the Definition of
-  Done's `chart versions` stage keeps equal. `build/openapi.ps1` generates the document (`v1.json`) at build time from a
-  host that runs as a control-plane cell, so it describes every route, the full Definition of Done runs it and CI
-  uploads it as the `openapi` artifact, so a client generator reads the management API description without a deployment
-  serving it ([#773](https://github.com/NCodeGroup/identity/issues/773),
+  in the release's `image.json`; then `publish-charts-and-openapi.yml`, for a tag whose commit `main` or a release line
+  holds and whose release records every image, builds the OpenAPI document in a job that holds no publishing permission
+  and pushes the host and directory charts and the document at the same version, signed and attested, never over a
+  version GHCR holds, and a verification job pulls every artifact anonymously. The images' assemblies, the charts'
+  `appVersion` and the document's `info.version` report the release's version, which `version.json` and both charts hold
+  at the tagged commit and the Definition of Done's `chart versions` stage keeps equal. `build/openapi.ps1` generates
+  the document (`v1.json`) at build time from a host that runs as a control-plane cell, so it describes every route, the
+  full Definition of Done runs it and CI uploads it as the `openapi` artifact, so a client generator reads the
+  management API description without a deployment serving it ([#773](https://github.com/NCodeGroup/identity/issues/773),
   [#809](https://github.com/NCodeGroup/identity/issues/809), [#992](https://github.com/NCodeGroup/identity/issues/992),
   [ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md),
   [ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
