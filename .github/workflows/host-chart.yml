@@ -1048,7 +1048,8 @@ jobs:
         with:
           version: v4.3.1
 
-      # The kind jobs keep build caches of their own, which main's runs write and every run reads.
+      # The kind jobs keep build caches of their own, which only pushes to main write and every run reads: a cache a
+      # pull request or the merge queue wrote would serve no other branch and evict main's.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -1061,7 +1062,7 @@ jobs:
           load: true
           tags: ncode-identity-host:kind
           cache-from: type=gha,scope=kind-host
-          cache-to: type=gha,mode=max,scope=kind-host
+          cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=kind-host' || '' }}
 
       - name: Build the console image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -1072,7 +1073,7 @@ jobs:
           load: true
           tags: ncode-identity-management-console:kind
           cache-from: type=gha,scope=kind-console
-          cache-to: type=gha,mode=max,scope=kind-console
+          cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=kind-console' || '' }}
 
       - name: Create the cluster
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
@@ -1407,7 +1408,8 @@ jobs:
         with:
           version: v4.3.1
 
-      # The kind jobs keep build caches of their own, which main's runs write and every run reads.
+      # The kind jobs keep build caches of their own, which only pushes to main write and every run reads: a cache a
+      # pull request or the merge queue wrote would serve no other branch and evict main's.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -1420,7 +1422,7 @@ jobs:
           load: true
           tags: ncode-identity-host:kind
           cache-from: type=gha,scope=kind-host
-          cache-to: type=gha,mode=max,scope=kind-host
+          cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=kind-host' || '' }}
 
       - name: Build the directory image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -1431,7 +1433,7 @@ jobs:
           load: true
           tags: ncode-identity-directory:kind
           cache-from: type=gha,scope=kind-directory
-          cache-to: type=gha,mode=max,scope=kind-directory
+          cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=kind-directory' || '' }}
 
       - name: Create the cluster
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
