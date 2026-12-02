@@ -1,6 +1,6 @@
 # 0071. A release publishes its container image to the GitHub container registry
 
-- **Status:** Accepted (amended by 0073)
+- **Status:** Accepted (amended by 0073 and 0074)
 - **Date:** 2026-12-01
 - **Amends:** 0016, 0028
 
@@ -26,7 +26,8 @@ registry and records them all on the release.
    input, only when it published the release, beside the package publishers, and fails naming the trigger when the
    workflow has none. The workflow also runs on `release: published` and by hand. Before it builds, it refuses a tag
    that is not a version, a commit that is not on the default branch, a missing GitHub release and an immutable one,
-   once for all the images.
+   once for all the images. A commit a protected release line holds publishes too, and a patch on one is tagged by hand
+   ([ADR-0074](0074-images-publish-from-protected-release-lines-and-only-where-releases-publish-and-their-check-caches-layers.md)).
 2. Several images: `container_dockerfile` names one Dockerfile for each image and `container_image` one name for
    each, as comma-separated lists in the same order, as `nuget_publisher` lists workflows. An existing answer of one
    Dockerfile and one name is a list of one, so no project's answers change. Each image builds with the repository
@@ -87,7 +88,9 @@ registry and records them all on the release.
    its releases mutable where `publish-image.yml` exists, as it does for a project that attaches other assets. Its
    `SECURITY.md` drops "Releases are immutable" and gains "Verify an Image".
 10. `release_policy` defaults to `tag+release` for a project with a `container_dockerfile` answer too, since the
-    images are published from that release.
+    images are published from that release. The workflow renders only where the release line isn't none, so a
+    project can take the check first
+    ([ADR-0074](0074-images-publish-from-protected-release-lines-and-only-where-releases-publish-and-their-check-caches-layers.md)).
 11. Private repositories: each package stays private, linked to the repository by the `org.opencontainers.image.source`
     label. A person pulls after logging in with a token that has the `read:packages` scope:
     `gh auth token | docker login ghcr.io --username <login> --password-stdin`. Another repository's workflow pulls once

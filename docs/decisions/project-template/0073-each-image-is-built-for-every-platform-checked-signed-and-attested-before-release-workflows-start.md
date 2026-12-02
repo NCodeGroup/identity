@@ -1,6 +1,6 @@
 # 0073. Each image is built for every platform, checked, signed and attested before release workflows start
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 0074 and 0076)
 - **Date:** 2026-12-02
 - **Amends:** 0064, 0071
 
@@ -46,7 +46,9 @@ release workflows.
    no other platform, since GitHub hosts native runners for these two only.
 3. Build: `docker buildx build --platform <platform> --file <Dockerfile> --tag <local tag> --load --provenance=false
    --sbom=false .` on the platform's runner with Buildx's docker driver. BuildKit's attestations are off, since the
-   build holds no registry credential.
+   build holds no registry credential. container-image.yml builds with Buildx's docker-container driver and reads the
+   GitHub Actions cache instead; publish-image.yml keeps this build and reads no cache
+   ([ADR-0074](0074-images-publish-from-protected-release-lines-and-only-where-releases-publish-and-their-check-caches-layers.md)).
 4. Push: `publish` installs crane v0.22.1 from its release archive, checked against a SHA-256 the workflow holds. For
    each platform it takes `crane digest --tarball` and runs `crane push <tar> <image>@<digest>`, with no tag, then
    `docker buildx imagetools create --tag <image>:<version> <refs>` makes the index. The version stays the image's only
@@ -87,6 +89,8 @@ release workflows.
     tag with `inputs[tag]` set to the tag. `check` refuses, before any push, a named workflow that is missing at the
     tag or has no `workflow_dispatch:` and `tag:` lines, and `dispatch` tries each, then fails naming those that didn't
     start. A full rerun starts them again, so each must push nothing over a version it published.
+    `publish-image.yml` also starts `publish-chart.yml` where `helm_chart` names charts
+    ([ADR-0076](0076-a-release-publishes-each-helm-chart-after-its-images.md)).
 
 This record amends ADR-0064, whose `Container image` check now also runs each image's own check on every platform, and
 ADR-0071's decisions 2, 5, 6, 7, 8 and 12.
