@@ -21,17 +21,18 @@ to every audited request.
 **Each replica queues the record of every audit event in memory and writes the queue to an indexed `AuditRecords` table in
 batches; the store keeps a record for 90 days by default.**
 
-1. **The store keeps the envelope and the whole record.** `IAuditRecordStore` (`NCode.Identity.OpenId.Persistence`)
-   persists `PersistedAuditRecord`: the envelope fields ADR-1283 names as indexed (event id and time, name, category,
-   outcome, severity, tenant, subject, client, actor type and id, trace id and source IP), the resources in the child
-   table `AuditRecordResources`, and the whole record as `AuditRecordWriter` writes it, kept as a `JsonElement` in a
-   `text` column like every other JSON column of the context. Each index leads with the field a lookup filters on and
-   then the event time. An envelope value longer than its column is not indexed: an optional field is `null` and a
-   required one keeps its leading characters, while the JSON keeps it whole. Records are not tenant-scoped data: they
-   outlive their tenant until their retention ends, as the usage ledger does
-   ([ADR-1199](1199-tenant-usage-is-a-daily-ledger-that-replicas-add-to-once-and-prune-in-batches.md)). Each record
-   also carries its cell, the `Cell:Name` of the host that wrote it, as an indexed envelope field. The store is the
-   cell's own database, so a record stays in the region of its cell and no other cell reads it
+1. **The store keeps the envelope and the whole record.** `IAuditRecordStore`
+   (`NCode.Identity.OpenId.Persistence.Abstractions`) persists `PersistedAuditRecord`: the envelope fields ADR-1283
+   names as indexed (event id and time, name, category, outcome, severity, tenant, subject, client, actor type and id,
+   trace id and source IP), the resources in the child table `AuditRecordResources`, and the whole record as
+   `AuditRecordWriter` writes it, kept as a `JsonElement` in a `text` column like every other JSON column of the
+   context. Each index leads with the field a lookup filters on and then the event time. An envelope value longer than
+   its column is not indexed: an optional field is `null` and a required one keeps its leading characters, while the
+   JSON keeps it whole. Records are not tenant-scoped data: they outlive their tenant until their retention ends, as the
+   usage ledger does
+   ([ADR-1199](1199-tenant-usage-is-a-daily-ledger-that-replicas-add-to-once-and-prune-in-batches.md)). Each record also
+   carries its cell, the `Cell:Name` of the host that wrote it, as an indexed envelope field. The store is the cell's
+   own database, so a record stays in the region of its cell and no other cell reads it
    ([ADR-1411](1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md)).
 2. **Queued inline, written in the background.** `AuditRecordHandler` maps each audit event and adds it to a bounded
    in-memory queue (`QueueCapacity`, 10,000 by default), so the audited operation never waits on the database. A record
