@@ -35,7 +35,12 @@ any package may reference.**
    `TenantIdentifierRules`, `CellLabelRules`, `AbsoluteUri`, `DatabaseRoleNameRules` with the Postgres identifier
    quoting and runtime-role grant statements built on it (`PostgresIdentifiers`, `RuntimeRoleGrants`), and the
    `ExpiringKeys` key shape, so every implementation of a contract applies one rule; it holds no service logic. The
-   implementation shares its namespace, so a pair is one namespace across two assemblies.
+   implementation shares its namespace, so a pair is one namespace across two assemblies. A capability whose
+   implementation is one technology's names that implementation for its technology:
+   `NCode.Identity.OpenId.Persistence.Abstractions` holds the OpenID provider's persisted models and store contracts,
+   and `NCode.Identity.OpenId.Persistence.EntityFramework` and its slices hold their stores, so no package carries the
+   capability's bare name without code
+   ([ADR-1501](1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md)).
 3. **Implementations depend on abstractions.** An implementation references `*.Abstractions`, foundation packages and
    the composition builders `NCode.Identity.Registration` and `NCode.Identity.Registration.AspNetCore`, and collaborates
    with other capabilities through abstractions resolved from DI. Apart from the composition roots and hosts below and
@@ -135,6 +140,8 @@ any package may reference.**
 - A consumer replaces settings, claims or cryptography by taking one pair, and the OpenID libraries compose on the three
   builders.
 - The package set is settled before the first nuget.org publish, so no package ID needs to change afterwards.
+- A capability's implementation package exists once it has code: the build refuses a package under `src/` that holds
+  none ([ADR-1501](1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md)).
 - A host that needs HSTS, forwarded headers or probes composes them from the public `NCode.Identity.AspNetCore`.
 - A smell that the rule was chosen wrong: a foundation package only one package consumes, a package named for its user,
   or an implementation `.csproj` that references another implementation without a layered reason in decision 4.
@@ -142,6 +149,7 @@ any package may reference.**
 ## References
 
 - Issue [#758](https://github.com/NCodeGroup/identity/issues/758).
+- Issue [#966](https://github.com/NCodeGroup/identity/issues/966).
 - [ADR-1001](1001-behavior-is-a-service-a-strategy-collection-or-a-mediator-seam-chosen-by-one-ladder.md),
   [ADR-1052](1052-entity-framework-persistence-is-a-reusable-framework-that-domain-slices-plug-into.md),
   [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md),

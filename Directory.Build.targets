@@ -134,13 +134,21 @@
     />
   </Target>
 
-  <!-- A project's top-level folder says whether it ships (ADR-1501): every project under src/ packs, with its own
-       README.md as its package readme, and none outside it does. -->
+  <!-- A project's top-level folder says whether it ships (ADR-1501): every project under src/ packs code of its own,
+       with its own README.md as its package readme, and none outside it does. -->
   <Target Name="RequirePackingFollowsFolder" AfterTargets="ResolveReferences">
     <PropertyGroup>
       <_ProjectFolderFromRoot>$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').Replace('\', '/'))</_ProjectFolderFromRoot>
       <_ProjectUnderSrc>$(_ProjectFolderFromRoot.StartsWith('src/'))</_ProjectUnderSrc>
+      <_IntermediateFolder Condition="'$(BaseIntermediateOutputPath)' != ''"
+        >$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)'))</_IntermediateFolder>
     </PropertyGroup>
+    <ItemGroup>
+      <_PackageOwnSource
+        Include="@(Compile)"
+        Condition="'$(_IntermediateFolder)' == '' Or !$([System.String]::Copy('%(Compile.FullPath)').StartsWith('$(_IntermediateFolder)'))"
+      />
+    </ItemGroup>
     <Error
       Condition="'$(_ProjectUnderSrc)' == 'true' And '$(IsPackable)' == 'false'"
       Text="$(MSBuildProjectName) is under src/, which holds only published packages, so it must pack: remove IsPackable=false, or put the project in the top-level folder of its role (ADR-1501)."
@@ -148,6 +156,10 @@
     <Error
       Condition="'$(_ProjectUnderSrc)' == 'true' And !Exists('$(MSBuildProjectDirectory)\README.md')"
       Text="$(MSBuildProjectName) is under src/, so it ships, and every package carries its own README.md, which nuget.org shows as its readme: add README.md beside the project file (ADR-1501)."
+    />
+    <Error
+      Condition="'$(_ProjectUnderSrc)' == 'true' And '@(_PackageOwnSource)' == ''"
+      Text="$(MSBuildProjectName) is under src/, so it ships, and every package carries code of its own: add the code it exists for, or delete the project and every reference to it (ADR-1501)."
     />
     <Error
       Condition="'$(_ProjectUnderSrc)' != 'true' And '$(IsPackable)' != 'false'"
