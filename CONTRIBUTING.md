@@ -184,9 +184,12 @@ marked tool-enforced or review-only. Every rule lives in one of them, once. The 
    that cover it. Keep the public surface deliberate; from the first stable release, a breaking change to the public API
    is a **major** version bump.
 3. Keep [`CHANGELOG.md`](CHANGELOG.md) matching the code. While `AGENTS.md`'s Landing section says
-   `pre-release: untracked` and no version tag of 1.0.0 or later exists, its `## [Unreleased]` section describes the
-   family as it is, under `### Added` and `### Security` only: edit the entry a change adds, reshapes or removes
-   ([project-template ADR-0015](docs/decisions/project-template/0015-a-pre-release-project-describes-the-product-as-it-is.md)).
+   `pre-release: untracked` and no version tag of 1.0.0 or later exists, its `## [Unreleased]` section and the entry
+   files in [`changelog.d/`](changelog.d/README.md) describe the family as it is, under `### Added` and `### Security`
+   only: write the entries a change adds to a file of its own in `changelog.d/`, as that folder's README says, and edit
+   an entry the change reshapes or removes where it is
+   ([project-template ADR-0015](docs/decisions/project-template/0015-a-pre-release-project-describes-the-product-as-it-is.md),
+   [project-template ADR-0081](docs/decisions/project-template/0081-changelog-entries-are-a-file-per-plan-and-the-merge-settles-the-version.md)).
 4. Ensure `./build/dod.ps1 -Fast -Affected` passes before pushing.
 5. Push the branch and open a pull request against `main`, as a draft while it is in progress. The pull request runs
    the fast gate: the `Definition of Done` check runs only the tests its change reaches. Once the required checks pass

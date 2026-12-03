@@ -62,10 +62,13 @@ package, type, setting, endpoint or behavior is and does, never how it differs f
 - **Fixes are not tracked.** A fix to unreleased behavior records nothing about what was wrong; the behavior it
   establishes is described as a capability or a protection, and needs no text when the text already describes it.
 - **The changelog is a catalog.** Until the first stable release, `## [Unreleased]` in
-  [`CHANGELOG.md`](../../CHANGELOG.md) is a present-tense catalog of what the family does, under `### Added`
-  (capabilities) and `### Security` (security posture and protections) only. A change edits it in place to match the
-  code: it adds an entry, rewrites the entry whose capability it reshapes, and deletes the entry whose capability it
-  removes, as the template's planning, review and landing commands do in a pre-release project.
+  [`CHANGELOG.md`](../../CHANGELOG.md) and the entry files in [`changelog.d/`](../../changelog.d/README.md) are a
+  present-tense catalog of what the family does, under `### Added` (capabilities) and `### Security` (security posture
+  and protections) only, and each release publishes all of it as its notes. A change keeps it matching the code: it
+  writes the entries it adds to a file of its own in `changelog.d/`, rewrites the entry whose capability it reshapes and
+  deletes the entry whose capability it removes where that entry is, as the template's planning, review and landing
+  commands do in a pre-release project
+  ([project-template ADR-0081](../../docs/decisions/project-template/0081-changelog-entries-are-a-file-per-plan-and-the-merge-settles-the-version.md)).
 - **No breaking marker.** Commit subjects and pull request titles never carry the conventional-commit `!` marker
   (`feat:`, never `feat!:`), and no commit message or pull request description carries a `BREAKING CHANGE:` footer.
 - **Decision records are rewritten, not superseded.** A changed decision rewrites its record in place, and the

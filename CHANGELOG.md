@@ -265,54 +265,56 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.162.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.162.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.165.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.165.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
-  describes the family as it is, each plan keeps `## [Unreleased]` a catalog under `### Added` and `### Security`,
-  `/review-plan-diff` checks that a plan's texts describe the product as it is, and no change keeps compatibility, so a
-  stored payload's shape changes in place at version 1 and a stored document that isn't a versioned envelope is refused
-  (project-template ADR-0108); `build/Get-TestRuntimes.ps1`, which names the runtime of each older .NET a test project
-  targets, and the `.github/actions/install-dotnet` composite action, through which CI, the end-to-end and frontend
-  checks, the package publish and the Copilot cloud agent's setup install the SDK `global.json` selects and those
-  runtimes; `build/Install-Dotnet.ps1`, which installs the same SDK and runtimes on a developer's machine, each download
-  checked against the SHA-512 in Microsoft's release metadata; the `/address-feedback` and `/run-feedback` commands, in
-  Claude Code and Copilot, which fix or answer every review thread, top-level comment and review summary on a pull
-  request and reply to each, `/run-feedback` repeating that every five minutes until the pull request merges or closes
-  and asking NCode Review to review each push with a `/review` comment, and each resuming a run that stopped, whichever
-  tool started it; `/run-issues`, which does the same for the pull requests it opens and turns a finding the issue
-  doesn't ask for into a follow-up; project-template ADR-0014, under which every such discussion is remediated and
-  replied to before the pull request merges, with the person who merges resolving each thread; the weekly
-  `template-update` workflow, which keeps an issue open while a newer template version is out; the template's
-  `Tag and publish release` workflow, `.github/workflows/tag-release.yml`, which runs `.template/Publish-Release.ps1` on
-  each push to `main` and, because the Landing section says `release: tag+release`, tags the merge commit of a pull
-  request whose description has a `Release:` line, signed with gitsign, publishes its GitHub release and starts
-  `publish-image.yml`; `/ship-plan`'s choice to act on a plan's follow-ups next, which files them as issues and has
-  `/finish-plan` end with a `/plan-issue` command for each; Claude Code settings that allow every Bash and PowerShell
-  command and deny reading `.env` files and `secrets/`, with a `SessionStart` hook, `.claude/hooks/session-start.sh`,
-  that runs each `.claude/hooks/ensure-*.sh` in a Claude Code cloud session, among them `ensure-pwsh.sh`, which installs
-  `pwsh` where it is missing; `code-review-auto-merge.yml` for NCode Review pin bumps, which turns on auto-merge with
-  the first merge method `main` allows; the template's C# test conventions in
-  `.github/instructions/csharp-tests.instructions.md`; and the template's general decision records in
-  `docs/decisions/project-template/`, the source of truth for the rules they cover. They also include `/best-practices`,
-  which checks the family's OpenSSF Best Practices answers against the repository and writes the prompt that registers
-  or updates them; `/run-issues-all-in`, which takes the issues it names into one plan and one draft pull request and
-  fixes every finding that holds; the OpenSSF Scorecard workflow, `.github/workflows/scorecard.yml`, which publishes the
-  score on each push to `main` and weekly and uploads its findings to code scanning; `CODE_OF_CONDUCT.md`, `ROADMAP.md`,
-  `docs/architecture.md`, `docs/assurance-case.md`, `docs/best-practices-badge.md` and
-  `docs/best-practices-criteria.md`, the documents the OpenSSF Best Practices silver level asks for, of which
-  `ROADMAP.md` gives the family's direction for the next twelve months, `docs/architecture.md` its components and design
-  rules, and `docs/assurance-case.md` its security requirements, threat model, the secure design principles it applies
-  and the weaknesses it counters, while `GOVERNANCE.md`'s Roles table names the maintainers and its Continuity section
-  the organization's owners; and a `Copyright` without the build year, so a rebuild in a later year produces the same
-  assemblies and packages. They also include the CodeQL workflow, `.github/workflows/codeql.yml`, which analyzes the
-  GitHub Actions workflows, the C# and the TypeScript of every pull request, a fork's too, of each merge queue entry, of
-  each push to `main` and weekly, so a fork's pull request can meet the ruleset's code-scanning rule (project-template
-  ADR-0044); the `Check .NET support` step of CI, `build/Test-DotnetSupport.ps1`, which fails an SDK or a target
-  framework that isn't an LTS release Microsoft supports (project-template ADR-0155); `/decompose-issue`, which splits
-  an epic into stories filed as its sub-issues; `/run-epic`, which takes an epic in this repository or another one, such
-  as a planning repository, from open to closed, one pass per run, across the repositories its Repositories callout
-  names, each story through `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story
-  until its blocker's release is published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated`
+  describes the family as it is, each plan keeps the catalog, `## [Unreleased]` and the entry files in `changelog.d/`,
+  under `### Added` and `### Security`, writing the entries it adds to a file of its own so plans that run at the same
+  time don't conflict on the changelog (project-template ADR-0081), `/review-plan-diff` checks that a plan's texts
+  describe the product as it is, and no change keeps compatibility, so a stored payload's shape changes in place at
+  version 1 and a stored document that isn't a versioned envelope is refused (project-template ADR-0108);
+  `build/Get-TestRuntimes.ps1`, which names the runtime of each older .NET a test project targets, and the
+  `.github/actions/install-dotnet` composite action, through which CI, the end-to-end and frontend checks, the package
+  publish and the Copilot cloud agent's setup install the SDK `global.json` selects and those runtimes;
+  `build/Install-Dotnet.ps1`, which installs the same SDK and runtimes on a developer's machine, each download checked
+  against the SHA-512 in Microsoft's release metadata; the `/address-feedback` and `/run-feedback` commands, in Claude
+  Code and Copilot, which fix or answer every review thread, top-level comment and review summary on a pull request and
+  reply to each, `/run-feedback` repeating that every five minutes until the pull request merges or closes and asking
+  NCode Review to review each push with a `/review` comment, and each resuming a run that stopped, whichever tool
+  started it; `/run-issues`, which does the same for the pull requests it opens and turns a finding the issue doesn't
+  ask for into a follow-up; project-template ADR-0014, under which every such discussion is remediated and replied to
+  before the pull request merges, with the person who merges resolving each thread; the weekly `template-update`
+  workflow, which keeps an issue open while a newer template version is out; the template's `Tag and publish release`
+  workflow, `.github/workflows/tag-release.yml`, which runs `.template/Publish-Release.ps1` on each push to `main` and,
+  because the Landing section says `release: tag+release`, tags the merge commit of a pull request whose description has
+  a `Release:` line, signed with gitsign, publishes its GitHub release and starts `publish-image.yml`; `/ship-plan`'s
+  choice to act on a plan's follow-ups next, which files them as issues and has `/finish-plan` end with a `/plan-issue`
+  command for each; Claude Code settings that allow every Bash and PowerShell command and deny reading `.env` files and
+  `secrets/`, with a `SessionStart` hook, `.claude/hooks/session-start.sh`, that runs each `.claude/hooks/ensure-*.sh`
+  in a Claude Code cloud session, among them `ensure-pwsh.sh`, which installs `pwsh` where it is missing;
+  `code-review-auto-merge.yml` for NCode Review pin bumps, which turns on auto-merge with the first merge method `main`
+  allows; the template's C# test conventions in `.github/instructions/csharp-tests.instructions.md`; and the template's
+  general decision records in `docs/decisions/project-template/`, the source of truth for the rules they cover. They
+  also include `/best-practices`, which checks the family's OpenSSF Best Practices answers against the repository and
+  writes the prompt that registers or updates them; `/run-issues-all-in`, which takes the issues it names into one plan
+  and one draft pull request and fixes every finding that holds; the OpenSSF Scorecard workflow,
+  `.github/workflows/scorecard.yml`, which publishes the score on each push to `main` and weekly and uploads its
+  findings to code scanning; `CODE_OF_CONDUCT.md`, `ROADMAP.md`, `docs/architecture.md`, `docs/assurance-case.md`,
+  `docs/best-practices-badge.md` and `docs/best-practices-criteria.md`, the documents the OpenSSF Best Practices silver
+  level asks for, of which `ROADMAP.md` gives the family's direction for the next twelve months, `docs/architecture.md`
+  its components and design rules, and `docs/assurance-case.md` its security requirements, threat model, the secure
+  design principles it applies and the weaknesses it counters, while `GOVERNANCE.md`'s Roles table names the maintainers
+  and its Continuity section the organization's owners; and a `Copyright` without the build year, so a rebuild in a
+  later year produces the same assemblies and packages. They also include the CodeQL workflow,
+  `.github/workflows/codeql.yml`, which analyzes the GitHub Actions workflows, the C# and the TypeScript of every pull
+  request, a fork's too, of each push to `main` and weekly, so a fork's pull request can meet the ruleset's
+  code-scanning rule, and skips its jobs in a merge queue, whose merge commit the push run analyzes (project-template
+  ADR-0044 and ADR-0084); the `Check .NET support` step of CI, `build/Test-DotnetSupport.ps1`, which fails an SDK or a
+  target framework that isn't an LTS release Microsoft supports (project-template ADR-0155); `/decompose-issue`, which
+  splits an epic into stories filed as its sub-issues; `/run-epic`, which takes an epic in this repository or another
+  one, such as a planning repository, from open to closed, one pass per run, across the repositories its Repositories
+  callout names, each story through `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a
+  story until its blocker's release is published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated`
   contribution policy that the `contributions` answer records, under which issues and discussion are welcome and code is
   by invitation, as `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people
   outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run

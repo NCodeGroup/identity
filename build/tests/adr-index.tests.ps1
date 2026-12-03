@@ -94,6 +94,10 @@ try {
     Add-FixtureFile $fixture 'notes.md' "See [the record](docs/decisions/1003-c.md).`n"
     Assert-Problems 'a link to a missing record is reported' $fixture @('notes.md(1) names 1003-c.md, which is in neither')
 
+    $fixture = New-Fixture 'dated-name' @('1001-a.md') @('1001|1001-a.md')
+    Add-FixtureFile $fixture 'notes.md' "Write changelog.d/20261202-issue-42.md, as (1001-a.md) says.`n"
+    Assert-Problems 'a dated file name is not a record' $fixture @()
+
     $fixture = New-Fixture 'link-template' @('1001-a.md') @('1001|1001-a.md')
     Add-FixtureFile $fixture 'docs/decisions/project-template/0001-t.md' "# 0001-t.md`n"
     Add-FixtureFile $fixture 'notes.md' "See [0001](docs/decisions/project-template/0001-t.md) and [the template](docs/decisions/0000-template.md).`n"
