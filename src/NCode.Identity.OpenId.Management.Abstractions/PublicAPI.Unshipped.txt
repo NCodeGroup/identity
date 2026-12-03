@@ -674,6 +674,18 @@ NCode.Identity.OpenId.Management.Contracts.Cells.CellScopeResource.Name.get -> s
 NCode.Identity.OpenId.Management.Contracts.Cells.CellScopeResource.Name.init -> void
 NCode.Identity.OpenId.Management.Contracts.Cells.CellScopeResource.Region.get -> string!
 NCode.Identity.OpenId.Management.Contracts.Cells.CellScopeResource.Region.init -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.CellTenantResource() -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.Issuer.get -> string?
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.Issuer.init -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.RetiredIssuers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.RetiredIssuers.init -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.State.get -> string!
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.State.init -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.TeamId.get -> string?
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.TeamId.init -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.TenantId.get -> string!
+NCode.Identity.OpenId.Management.Contracts.Cells.CellTenantResource.TenantId.init -> void
 NCode.Identity.OpenId.Management.Contracts.Cells.RegisterCellRequest
 NCode.Identity.OpenId.Management.Contracts.Cells.RegisterCellRequest.Jwks.get -> System.Text.Json.JsonElement
 NCode.Identity.OpenId.Management.Contracts.Cells.RegisterCellRequest.Jwks.init -> void
