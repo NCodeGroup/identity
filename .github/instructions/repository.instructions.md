@@ -65,9 +65,9 @@ package, type, setting, endpoint or behavior is and does, never how it differs f
   [`CHANGELOG.md`](../../CHANGELOG.md) and the entry files in [`changelog.d/`](../../changelog.d/README.md) are a
   present-tense catalog of what the family does, under `### Added` (capabilities) and `### Security` (security posture
   and protections) only, and each release publishes all of it as its notes. A change keeps it matching the code: it
-  writes the entries it adds to a file of its own in `changelog.d/`, rewrites the entry whose capability it reshapes
-  and deletes the entry whose capability it removes where that entry is, as the template's planning, review and
-  landing commands do in a pre-release project
+  writes the entries it adds to a file of its own in `changelog.d/`, rewrites the entry whose capability it reshapes and
+  deletes the entry whose capability it removes where that entry is, as the template's planning, review and landing
+  commands do in a pre-release project
   ([project-template ADR-0081](../../docs/decisions/project-template/0081-changelog-entries-are-a-file-per-plan-and-the-merge-settles-the-version.md)).
 - **No breaking marker.** Commit subjects and pull request titles never carry the conventional-commit `!` marker
   (`feat:`, never `feat!:`), and no commit message or pull request description carries a `BREAKING CHANGE:` footer.

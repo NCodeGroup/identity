@@ -118,8 +118,8 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
   `Tag and publish release` workflow (`.github/workflows/tag-release.yml`) tags the merge commit, signed with gitsign,
   and publishes the GitHub release with the catalog, the changelog's `## [Unreleased]` and the entry files in
   `changelog.d/`, as its notes, because the [Landing](AGENTS.md#landing) section of `AGENTS.md` says
-  `release: tag+release`; the merge is the decision to release.
-  A plan that changes nothing a release ships, such as one that changes only docs, CI or tests, is no release
+  `release: tag+release`; the merge is the decision to release. A plan that changes nothing a release ships, such as one
+  that changes only docs, CI or tests, is no release
   ([ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)).
 - **Release lines.** From the first stable release, each shipped `major.minor` is serviced from a long-lived
   `release/vX.Y` branch, cut from its `vX.Y.0` tag. These branches match `publicReleaseRefSpec`, so their builds carry a
