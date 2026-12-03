@@ -1133,6 +1133,93 @@ internal sealed class DefaultDirectoryStore(
     }
 
     /// <inheritdoc />
+    async ValueTask<DirectoryPage<CellTenant>?> ITenantDirectory.ListCellTenantsOrDefaultAsync(
+        string cell,
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(cell);
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var cellExists = await dbContext.Cells.AnyAsync(
+            entity => entity.Name == cell,
+            cancellationToken
+        );
+        if (!cellExists)
+        {
+            return null;
+        }
+
+        var query = dbContext
+            .Tenants.AsNoTracking()
+            .Where(entity =>
+                entity.Cell == cell
+                && (
+                    entity.State == TenantRecord.StateReserved
+                    || entity.State == TenantRecord.StatePlaced
+                )
+            );
+        if (continuation is not null)
+        {
+            var normalizedContinuation = Normalize(continuation);
+            query = query.Where(entity =>
+                entity.NormalizedTenantId.CompareTo(normalizedContinuation) > 0
+            );
+        }
+
+        var rows = await query
+            .OrderBy(entity => entity.NormalizedTenantId)
+            .Select(entity => new
+            {
+                entity.TenantId,
+                entity.NormalizedTenantId,
+                entity.Issuer,
+                entity.NormalizedTeamId,
+                entity.State,
+            })
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = rows.Count > limit;
+        var count = hasMore ? limit : rows.Count;
+        var pageRows = rows.Take(count).ToList();
+        var normalizedTenantIds = pageRows.Select(row => row.NormalizedTenantId).ToList();
+
+        var retiredIssuers = await dbContext
+            .RetiredIssuers.AsNoTracking()
+            .Where(entity => normalizedTenantIds.Contains(entity.NormalizedTenantId))
+            .OrderBy(entity => entity.NormalizedIssuer)
+            .Select(entity => new { entity.NormalizedTenantId, entity.Issuer })
+            .ToListAsync(cancellationToken);
+        var retiredIssuersByTenant = retiredIssuers.ToLookup(
+            entity => entity.NormalizedTenantId,
+            entity => entity.Issuer,
+            StringComparer.Ordinal
+        );
+
+        var items = new List<CellTenant>(count);
+        foreach (var row in pageRows)
+        {
+            var item = new CellTenant
+            {
+                TenantId = row.TenantId,
+                Issuer = row.Issuer,
+                TeamId = row.NormalizedTeamId,
+                State = row.State,
+                RetiredIssuers = [.. retiredIssuersByTenant[row.NormalizedTenantId]],
+            };
+            items.Add(item);
+        }
+
+        var next = hasMore ? pageRows[^1].NormalizedTenantId : null;
+        return new DirectoryPage<CellTenant> { Items = items, Continuation = next };
+    }
+
+    /// <inheritdoc />
     async ValueTask<bool> ITenantDirectory.IsTenantIdRetiredAsync(
         string tenantId,
         CancellationToken cancellationToken
@@ -1249,6 +1336,7 @@ internal sealed class DefaultDirectoryStore(
             Issuer = issuer,
             NormalizedIssuer = normalizedIssuer,
             TenantId = tenantId,
+            NormalizedTenantId = Normalize(tenantId),
         };
         dbContext.RetiredIssuers.Add(retiredIssuer);
     }
