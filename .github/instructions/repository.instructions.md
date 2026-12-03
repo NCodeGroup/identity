@@ -174,14 +174,14 @@ lines from the pull request title and description they write. See
 When the user authorizes a push (says "push"), it pushes the current **topic branch** — never `main`, which accepts
 changes only by pull request through the merge queue
 ([ADR-1261](../../docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md),
-[ADR-1263](../../docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md)) — and opens its
-pull request against `main` as a **draft** if none exists (a push to an open pull request's branch updates it). For a
-plan, `/ship-plan` does both, as the [Landing](../../AGENTS.md#landing) section of `AGENTS.md` says: its `draft: yes`
-opens the pull request as a draft, and its `gate` runs gate 4 below before each push. Without a plan, push the branch
-and run `gh pr create --draft`. The agent stops there: it never marks the pull request ready for review and never
-enables auto-merge, because the user self-reviews the draft and that step decides that it merges
-([ADR-1261](../../docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)). Run these gates
-**before** pushing:
+[ADR-1263](../../docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md))
+— and opens its pull request against `main` as a **draft** if none exists (a push to an open pull request's branch
+updates it). For a plan, `/ship-plan` does both, as the [Landing](../../AGENTS.md#landing) section of `AGENTS.md` says:
+its `draft: yes` opens the pull request as a draft, and its `gate` runs gate 4 below before each push. Without a plan,
+push the branch and run `gh pr create --draft`. The push stops there: a pull request lands through the landing described
+below, never through the push
+([ADR-1261](../../docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)).
+Run these gates **before** pushing:
 
 1. **Finish the plan.** If a `PLAN.md` exists, every step is `[x]`, its review (`/review-plan-diff`) has run with
    every queued fix step done, and its `Reviewed:` line matches the work. Gates 2 and 3 change files, so do them before
@@ -222,16 +222,26 @@ enables auto-merge, because the user self-reviews the draft and that step decide
       resolved files have (`.template/Test-AdrIndex.ps1` for `docs/decisions/README.md`), and push without
       `./build/dod.ps1`. A merge that conflicts in any other file runs the gate.
 
-The user then reviews the draft: a comment left as an unresolved thread requests changes. The ruleset requires one
-approval, of the last push, which the NCode Review Approver submits for a review that leaves no blocker or should-fix
-finding open; a push dismisses it, so a `/review` comment follows each push. Once that approval is in, resolving every
-thread, clicking **Ready for review** and enabling auto-merge (`gh pr merge <number> --auto --squash`) lets it merge
+The pull request lands once it is clean: every required check passes on the last push, NCode Review's approval of the
+last push is in, no blocker or should-fix finding is open, and every discussion is remediated and replied to. The
+ruleset requires one approval, of the last push, which the NCode Review Approver submits for a review that leaves no
+blocker or should-fix finding open; a push dismisses it, so a `/review` comment follows each push
 ([project-template ADR-0036](../../docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)).
-The pull request then merges through the merge queue, which runs the full gate on its merged result; to change a
-pull request that is already in the queue, remove it from the queue first. An
-item is done only when the merge queue merges the pull request and every GitHub Actions run for the resulting `main`
-commit succeeds. Remediate any failure in the same change, and name every issue it completes with `Closes #<number>`
-so the merge closes it. Once it merges, retire the plan's branch and worktree with `/finish-plan`
+The [Landing](../../AGENTS.md#landing) section says `merge: auto`, so `/run-issues`, `/run-issues-all-in` and
+`/run-feedback` land a clean pull request themselves once `.template/Test-MergeGate.ps1 -Landing` finds the merge gate
+complete: they resolve only the threads
+[project-template ADR-0066](../../docs/decisions/project-template/0066-under-merge-auto-an-agent-resolves-a-thread-once-its-remediation-is-confirmed.md)
+lets them, mark it ready and turn on auto-merge, and never press merge, change a ruleset, dismiss a review, merge
+through a bypass or force-push
+([project-template ADR-0065](../../docs/decisions/project-template/0065-under-merge-auto-an-agent-lands-a-clean-pull-request-through-auto-merge.md)).
+The author keeps every power: a comment left as an unresolved thread holds the pull request, and turning auto-merge off
+stops it. While the merge gate is incomplete, or for a pull request no landing command runs on, the author lands it by
+resolving every thread, clicking **Ready for review** and enabling auto-merge (`gh pr merge <number> --auto --squash`).
+The pull request then merges through the merge queue, which runs the full gate on its merged result; to change a pull
+request that is already in the queue, remove it from the queue first. An item is done only when the merge queue merges
+the pull request and every GitHub Actions run for the resulting `main` commit succeeds. Remediate any failure in the
+same change, and name every issue it completes with `Closes #<number>` so the merge closes it. Once it merges, retire
+the plan's branch and worktree with `/finish-plan`, which a landing command that turned on auto-merge runs itself
 ([`AGENTS.md`](../../AGENTS.md#plan-and-execute-workflow)).
 
 This upholds [project-template ADR-0001](../../docs/decisions/project-template/0001-conventions-and-lessons-live-in-the-repository.md): conventions, reasoning,
