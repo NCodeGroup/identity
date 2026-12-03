@@ -140,15 +140,17 @@ $known = @(foreach ($folder in $Directory, (Join-Path $Directory 'project-templa
         }
     })
 
-# A URL into another repository names that repository's record, which this repository cannot check.
+# A URL into another repository names that repository's record, which this repository cannot check. A name whose four
+# digits follow another digit, such as changelog.d/20261202-issue-42.md, is no record's.
 $ownUrlPrefix = "https://github.com/$Repository/"
-foreach ($match in Find-TrackedText '(https?://[^[:space:]()<>]*/)?[0-9]{4}-[a-z0-9][a-z0-9-]*\.md') {
+$reported = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+foreach ($match in Find-TrackedText '(https?://[^[:space:]()<>]*/|[^0-9]|^)[0-9]{4}-[a-z0-9][a-z0-9-]*\.md') {
     if ($match.Text.StartsWith('http', [StringComparison]::Ordinal) -and
         -not $match.Text.StartsWith($ownUrlPrefix, [StringComparison]::OrdinalIgnoreCase)) {
         continue
     }
-    $name = $match.Text.Substring($match.Text.LastIndexOf('/') + 1)
-    if ($name -notin $known) {
+    $name = [regex]::Match($match.Text, '[0-9]{4}-[a-z0-9][a-z0-9-]*\.md\z').Value
+    if ($name -notin $known -and $reported.Add("$($match.Path)|$($match.Line)|$name")) {
         $problems.Add("$($match.Path)($($match.Line)) names $name, which is in neither docs/decisions/ nor docs/decisions/project-template/.")
     }
 }
