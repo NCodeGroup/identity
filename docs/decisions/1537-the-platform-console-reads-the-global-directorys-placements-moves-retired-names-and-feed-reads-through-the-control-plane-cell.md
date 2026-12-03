@@ -103,3 +103,41 @@ names the cell or the cell answers.**
 
    The contracts live in `NCode.Identity.OpenId.Management.Contracts` and carry no `Guid` (`NCID0005`). The routes only
    read: starting, finishing or cancelling a move (ADR-1514) and reissuing a name (ADR-1160) have no route here.
+3. **The console lists a cell's tenants from the directory's placements.** The platform console opens each registered
+   cell at an address of its own
+   ([ADR-1255](1255-the-management-consoles-url-is-its-navigation-state-and-every-scopes-surface-has-its-own-address.md))
+   and lists its tenants from `GET /api/cells/{name}/tenants`, page by page: identifier, team, issuer, state and retired
+   issuers.
+
+   A row links into the tenant's pages only when `ManagementConsole:Cells` names the cell and the tenant is placed, as
+   the console opens a tenant's pages only in a cell its configuration names (ADR-1536 decision 11). A reserved tenant,
+   and a tenant of a cell the configuration does not name, has no link.
+
+   The list never calls the cell. Whether the cell answers comes from the console's own call to a configured cell, as
+   the Tenants page's `UnavailableCellsAlert` shows it; a cell the configuration does not name is shown as not
+   configured in this console. The tenant's display name and disabled flag are on its own pages, read from its cell.
+
+   The Tenants page keeps listing the configured cells' tenants from each cell (ADR-1437 decision 6). The directory's
+   move offers and retired names are a platform surface of their own, at an address of their own, shown only to a
+   platform administrator, as the Cells tab is.
+4. **The directory records each cell's feed reads, and the console shows them.** When a cell reads
+   `GET /directory/v1/teams/changes`, the directory records on that cell's record the `after` it sent and the time of
+   the read. The write is its own; a failure to record is logged and never fails the read.
+
+   `GET /directory/v1/cells/{name}/feed`, for the anchor cell alone (`403` otherwise, `404` for an unknown cell),
+   answers `{ sequence, readWhen, latestSequence }`: `sequence` and `readWhen` are null before the cell's first read,
+   and `latestSequence` is the newest sequence of the feed.
+
+   `GET /api/cells/{name}`, authorized at the platform node, carries that position as `feed` (`CellFeedResource`:
+   `sequence`, `readWhen`, `latestSequence`). `GET /api/cells`, which answers any authenticated management caller,
+   carries none.
+
+   The cell's page shows the cell as current when `sequence` equals `latestSequence`, otherwise as behind, with the time
+   of its last read, and as never read before its first read. It shows this the same way for every registered cell,
+   configured or not, answering or not; a retired cell shows its last read. When the directory does not answer, the page
+   shows the directory as unavailable and nothing read from it.
+
+   The position is the cell's applied sequence as of its last read, at most one `Directory:PollInterval` old while the
+   cell reaches the directory. A read time that ages shows a cell that has stopped reading; a fresh read time with an
+   unchanged `sequence` behind `latestSequence` shows a cell that reads and fails to apply. The console sets no
+   staleness threshold: alerting on a stalled cell belongs to the cell's metric (ADR-1536 decision 9).
