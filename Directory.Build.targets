@@ -140,7 +140,8 @@
     <PropertyGroup>
       <_ProjectFolderFromRoot>$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').Replace('\', '/'))</_ProjectFolderFromRoot>
       <_ProjectUnderSrc>$(_ProjectFolderFromRoot.StartsWith('src/'))</_ProjectUnderSrc>
-      <_IntermediateFolder Condition="'$(BaseIntermediateOutputPath)' != ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)'))</_IntermediateFolder>
+      <_IntermediateFolder Condition="'$(BaseIntermediateOutputPath)' != ''"
+        >$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)'))</_IntermediateFolder>
     </PropertyGroup>
     <ItemGroup>
       <_PackageOwnSource
