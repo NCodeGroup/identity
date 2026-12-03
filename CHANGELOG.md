@@ -325,10 +325,13 @@ Until the first stable release, the [Unreleased] section describes the product a
   of CI, which runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown
   file that points nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency
   with a known vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
-  `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: person` in the
-  Landing section leaves every merge to a person (project-template ADR-0006), the workflow commands open each merge
-  recommendation with `Autopilot: ready to merge at <head commit>.`, and they recommend no merge while an Actions run on
-  `main`'s newest commit, other than a Dependabot update job, has failed (project-template ADR-0067 and ADR-0069).
+  `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: auto` in the Landing
+  section has `/run-issues`, `/run-issues-all-in` and `/run-feedback` land a clean pull request through auto-merge once
+  `.template/Test-MergeGate.ps1 -Landing` finds the merge gate complete (project-template ADR-0065),
+  `- planning: NCodeGroup/planning` names the organization's private planning repository, which holds the epics that
+  span repositories (project-template ADR-0057), the workflow commands open each merge recommendation with
+  `Autopilot: ready to merge at <head commit>.`, and they recommend no merge while an Actions run on `main`'s newest
+  commit, other than a Dependabot update job, has failed (project-template ADR-0067 and ADR-0069).
   `.template/Update-Project.ps1` ends each update with the command that brings the repository's GitHub settings up to
   the new version, project-template's `tools/Set-RepositoryBaseline.ps1 -Repo NCodeGroup/identity`, which derives the
   checks `main` requires from `.copier-answers.yml`, the Landing section and `main`'s workflows (project-template
@@ -349,7 +352,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#516](https://github.com/NCodeGroup/identity/issues/516), [#536](https://github.com/NCodeGroup/identity/issues/536),
   [#542](https://github.com/NCodeGroup/identity/issues/542), [#855](https://github.com/NCodeGroup/identity/issues/855),
   [#899](https://github.com/NCodeGroup/identity/issues/899), [#900](https://github.com/NCodeGroup/identity/issues/900),
-  [#978](https://github.com/NCodeGroup/identity/issues/978), [#979](https://github.com/NCodeGroup/identity/issues/979)).
+  [#973](https://github.com/NCodeGroup/identity/issues/973), [#978](https://github.com/NCodeGroup/identity/issues/978),
+  [#979](https://github.com/NCodeGroup/identity/issues/979)).
 
 - **The reference host, its local-dev orchestrator and the shipped library carry distinct names.**
   `NCode.Identity.OpenId.Host` is the deployable reference host, with its companions
@@ -4252,10 +4256,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#179](https://github.com/NCodeGroup/identity/issues/179) and
   [ADR-1170](docs/decisions/1170-agent-work-is-planned-on-claude-opus-and-executed-step-by-step-on-claude-sonnet.md#dual-runtime-customization-contract).
 
-- **Pull requests into `main` squash-merge through the merge queue.**
-  [ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md) records the
-  decision, supersedes project-template ADR-0013 and refines project-template ADR-0005 and ADR-0006; ADR-1263 also
-  refines project-template ADR-0005.
+- **Pull requests into `main` squash-merge through the merge queue, and a clean one lands through auto-merge.**
+  [ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)
+  records the decision, supersedes project-template ADR-0013 and refines project-template ADR-0005, ADR-0006, ADR-0022,
+  ADR-0036, ADR-0064, ADR-0065 and ADR-0066; ADR-1263 also refines project-template ADR-0005
+  ([#973](https://github.com/NCodeGroup/identity/issues/973)).
 
 - **CI runs show their results on GitHub.** The run summary page opens with the Definition of Done verdict and a
   per-stage duration table, then the test results (one table across every test assembly or frontend package, plus each
@@ -4264,9 +4269,9 @@ Until the first stable release, the [Unreleased] section describes the product a
   per-line diff coverage on pull requests, and test analytics are on
   [Codecov](https://codecov.io/gh/NCodeGroup/identity), uploaded over OIDC by the `Codecov upload` workflow, which
   follows each CI run, so the gate jobs stay read-only and no upload secret is stored; Codecov's statuses are
-  informational, and "Definition of Done" is the only required check. The frontend tier has the same reports and
-  coverage (`pnpm run test:report`), and the `coverage` artifact holds a browsable HTML report. Locally,
-  `./build/dod.ps1` writes each run's results to `artifacts/test-results/` (cleared first) and the coverage report to
+  informational and never a required check. The frontend tier has the same reports and coverage
+  (`pnpm run test:report`), and the `coverage` artifact holds a browsable HTML report. Locally, `./build/dod.ps1` writes
+  each run's results to `artifacts/test-results/` (cleared first) and the coverage report to
   `artifacts/coverage/index.html`, so coverage reflects only the current run. See
   [ADR-1143](docs/decisions/1143-ci-presents-test-results-and-hand-written-code-coverage-through-job-summaries-annotations-and-codecov.md).
 
