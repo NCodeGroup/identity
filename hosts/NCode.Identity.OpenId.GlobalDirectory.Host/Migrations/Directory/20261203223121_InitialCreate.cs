@@ -79,7 +79,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Issuer = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
                     NormalizedIssuer = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
-                    TenantId = table.Column<string>(type: "character varying(63)", maxLength: 63, nullable: false)
+                    TenantId = table.Column<string>(type: "character varying(63)", maxLength: 63, nullable: false),
+                    NormalizedTenantId = table.Column<string>(type: "character varying(63)", maxLength: 63, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -171,6 +172,11 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_RetiredIssuers_NormalizedTenantId",
+                table: "RetiredIssuers",
+                column: "NormalizedTenantId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Teams_NormalizedParentTeamId",
                 table: "Teams",
                 column: "NormalizedParentTeamId");
@@ -191,6 +197,11 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                 table: "TenantMoveOffers",
                 column: "NormalizedTenantId",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tenants_Cell_NormalizedTenantId",
+                table: "Tenants",
+                columns: new[] { "Cell", "NormalizedTenantId" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Tenants_NormalizedIssuer",
