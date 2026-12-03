@@ -348,23 +348,24 @@ needs a decision comes back to Opus to be re-planned — in VS Code, Copilot CLI
   `Plan step N` checkpoints ride the pull request's branch, and the merge queue's squash merge keeps them off `main`.
   The push protocol in [`repository.instructions.md`](.github/instructions/repository.instructions.md) promotes the
   plan's Decisions before its final review.
-- **Landing a plan:** once `/review-plan-diff` finds nothing to fix and the push protocol's gates pass, run
-  `/ship-plan` (every tool has it): it runs the [Landing](#landing) section's `gate`, pushes the plan's branch and
-  opens a pull request against `main`, as a draft because that section sets `draft: yes`: a pull request stays a draft
-  until its author reviews it
-  ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)). The squash merge takes
-  its subject from the pull request title, which `/ship-plan` takes from the plan's title, so a plan's title is a
-  conventional commit subject, such as `# Plan: build: update project-template to v0.23.0`. `/continue-plan` shows
-  where every open plan stands and the command to run next. `/run-issues #<number> …` takes issues, or groups
-  of up to three, from plan to a draft pull request, landing them in queue order while it plans the next one, and
-  answers your review threads, top-level comments and review summaries; the `main` ruleset requires pull requests, so
-  it runs here.
+- **Landing a plan:** once `/review-plan-diff` finds nothing to fix and the push protocol's gates pass, run `/ship-plan`
+  (every tool has it): it runs the [Landing](#landing) section's `gate`, pushes the plan's branch and opens a pull
+  request against `main`, as a draft because that section sets `draft: yes`: a pull request stays a draft until it is
+  clean, and because the section says `merge: auto`, `/run-issues`, `/run-issues-all-in` and `/run-feedback` then mark
+  it ready and turn on auto-merge once the merge gate is complete
+  ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)).
+  The squash merge takes its subject from the pull request title, which `/ship-plan` takes from the plan's title, so a
+  plan's title is a conventional commit subject, such as `# Plan: build: update project-template to v0.23.0`.
+  `/continue-plan` shows where every open plan stands and the command to run next. `/run-issues #<number> …` takes
+  issues, or groups of up to three, from plan to a draft pull request, landing them in queue order while it plans the
+  next one, and answers your review threads, top-level comments and review summaries; the `main` ruleset requires pull
+  requests, so it runs here.
 - **Finishing a plan:** once the merge queue has merged the plan's pull request, run `/finish-plan` (from the plan's
-  session, or `/finish-plan <name>` from the main checkout). It deletes `PLAN.md`, fast-forwards `main`, deletes the
-  plan's branch and removes its worktree. The merge queue squash-merges, so the plan's own commits never reach `main`:
-  the command asks `gh` for the branch's merged pull request, accepts it when its merge commit is on `main` and its
-  head matches the branch, and deletes the branch with `git branch -D`. Without `gh`, or without such a pull request,
-  it stops to ask.
+  session, or `/finish-plan <name>` from the main checkout). A landing command that turned on auto-merge runs it itself.
+  It deletes `PLAN.md`, fast-forwards `main`, deletes the plan's branch and removes its worktree. The merge queue
+  squash-merges, so the plan's own commits never reach `main`: the command asks `gh` for the branch's merged pull
+  request, accepts it when its merge commit is on `main` and its head matches the branch, and deletes the branch with
+  `git branch -D`. Without `gh`, or without such a pull request, it stops to ask.
 - The agents, prompts and skills under `.github/`, the commands under `.claude/commands/`,
   `.claude/agents/plan-executor.md` and `CLAUDE.md` **come from the project template**
   ([`NCodeGroup/project-template`](https://github.com/NCodeGroup/project-template); the version is in
