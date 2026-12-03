@@ -32,12 +32,12 @@ DELETE api/cells/{name}
 */
 
 /// <summary>
-/// Provides the API endpoints that list, read, register and retire the cells of the platform, and list the tenants
-/// that the global directory reserves for or places in a cell. The directory owns the registry, so the routes are
-/// mapped only on the control-plane cell. The list answers any caller that the management caller gate authenticated
-/// from a management access token, which it reads from <see cref="IManagementCallerFeature"/>; reading, registering
-/// and retiring a cell, and listing its tenants, are authorized at the platform node. No route returns a cell's
-/// management URL.
+/// Provides the API endpoints that list, read, register and retire the cells of the platform, and list the tenants that
+/// the global directory reserves for or places in a cell. The directory owns the registry, so the routes are mapped
+/// only on the control-plane cell. The list answers any caller that the management caller gate authenticated from a
+/// management access token, which it reads from <see cref="IManagementCallerFeature"/>; reading, registering and
+/// retiring a cell, and listing its tenants, are authorized at the platform node. No route returns a cell's management
+/// URL.
 /// </summary>
 internal class CellApiEndpointHandler(
     ICellDirectory cellDirectory,

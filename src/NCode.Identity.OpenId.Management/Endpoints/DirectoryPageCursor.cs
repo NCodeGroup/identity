@@ -8,8 +8,8 @@ using NCode.Identity.Persistence.Stores;
 namespace NCode.Identity.OpenId.Management.Endpoints;
 
 /// <summary>
-/// Protects the continuation of a global directory listing into the opaque cursor that a management caller passes
-/// back, and reads the continuation again. The cursor is bound to the collection that it pages.
+/// Protects the continuation of a global directory listing into the opaque cursor that a management caller passes back,
+/// and reads the continuation again. The cursor is bound to the collection that it pages.
 /// </summary>
 // See ADR-1537.
 internal static class DirectoryPageCursor
