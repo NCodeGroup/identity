@@ -423,8 +423,9 @@ deprecation or migration path, as project-template ADR-0015 says. `draft`: `no`;
 draft, as `/ship-plan draft` does. `merge`: `person`, the default, leaves every merge to a person (project-template
 ADR-0006); `auto` has `/run-issues`, `/run-issues-all-in` and `/run-feedback` mark a clean pull request ready and turn
 on auto-merge once `.template/Test-MergeGate.ps1 -Landing` finds the merge gate complete (project-template ADR-0065);
-under either, they recommend no merge while an Actions run on the default branch's newest commit has failed
-(project-template ADR-0067). `follow-ups`: `issues` files a plan's follow-ups as issues in this repository,
+under either, they recommend no merge while an Actions run on the default branch's newest commit has failed, or a
+workflow whose `push` trigger takes that commit has no run on it two hours after it landed (project-template ADR-0067
+and ADR-0080). `follow-ups`: `issues` files a plan's follow-ups as issues in this repository,
 `<owner/repo>` in that repository, and `none` files none. `follow-up-label`: the label those issues get. `gate`: `none`;
 a command that `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedback` run from the repository root before
 each push, stopping when it exits non-zero or changes a file. `protect`: `none`; `hook` makes `.githooks/pre-push`
@@ -509,9 +510,10 @@ allowed and never tracked: every changelog entry, document, comment, XML doc, de
 message and pull request describes the product **as it is**, never as a delta from an earlier unreleased state — no
 `**Breaking:**` label, no "now", "no longer", "previously", "renamed", "moved" or "replaces", no name of a removed or
 renamed member, and no upgrade, migration or compatibility note. A fix to unreleased behavior is not tracked; what the
-fixed behavior is gets described as a capability. `CHANGELOG.md`'s `## [Unreleased]` is a present-tense catalog under
-`### Added` and `### Security` only, edited in place to match the code, and no commit subject or pull request title
-carries the conventional-commit `!` breaking marker
+fixed behavior is gets described as a capability. `CHANGELOG.md`'s `## [Unreleased]` and the entry files in
+`changelog.d/` are a present-tense catalog under `### Added` and `### Security` only: a plan writes the entries it adds
+to a file of its own in `changelog.d/` and edits an entry it reshapes or removes where it is (project-template
+ADR-0081), and no commit subject or pull request title carries the conventional-commit `!` breaking marker
 ([project-template ADR-0015](docs/decisions/project-template/0015-a-pre-release-project-describes-the-product-as-it-is.md),
 which the Landing section's `pre-release: untracked` selects). Full
 statement: the [design posture](.github/instructions/repository.instructions.md#design-posture-greenfield-pre-release).
