@@ -15,6 +15,7 @@ using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Management.Auditing;
 using NCode.Identity.OpenId.Management.Contracts.Cells;
+using NCode.Identity.OpenId.Persistence;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Secrets.Persistence;
 
@@ -24,6 +25,7 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
 {
     private MockRepository MockRepository { get; }
     private Mock<ICellDirectory> MockCellDirectory { get; }
+    private Mock<ITenantDirectory> MockTenantDirectory { get; }
     private Mock<IAuthorizationService> MockAuthorizationService { get; }
     private Mock<ICryptoService> MockCryptoService { get; }
     private Mock<IPublicJwksReader> MockPublicJwksReader { get; }
@@ -34,6 +36,7 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
     {
         MockRepository = new MockRepository(MockBehavior.Strict);
         MockCellDirectory = MockRepository.Create<ICellDirectory>();
+        MockTenantDirectory = MockRepository.Create<ITenantDirectory>();
         MockAuthorizationService = MockRepository.Create<IAuthorizationService>();
         MockCryptoService = MockRepository.Create<ICryptoService>();
         MockPublicJwksReader = MockRepository.Create<IPublicJwksReader>();
@@ -51,6 +54,8 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
     private CellApiEndpointHandler CreateHandler(bool isControlPlane) =>
         new(
             MockCellDirectory.Object,
+            MockTenantDirectory.Object,
+            TestPageCursorProtector.Instance,
             MockAuthorizationService.Object,
             MockCryptoService.Object,
             MockPublicJwksReader.Object,
@@ -474,6 +479,7 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
     [InlineData("GET", "/cells/{name}", new[] { 401, 403, 404, 503 })]
     [InlineData("PUT", "/cells/{name}", new[] { 400, 401, 403, 409, 415, 503 })]
     [InlineData("DELETE", "/cells/{name}", new[] { 401, 403, 409, 503 })]
+    [InlineData("GET", "/cells/{name}/tenants", new[] { 400, 401, 403, 404, 503 })]
     public async Task Map_Always_DeclaresAndDescribesEveryProblemARouteAnswers(
         string httpMethod,
         string routePattern,
@@ -504,7 +510,10 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
     {
         var routes = MapRoutes(CreateHandler(isControlPlane: true));
 
-        Assert.Equal(["/cells", "/cells/{name}", "/cells/{name}", "/cells/{name}"], routes);
+        Assert.Equal(
+            ["/cells", "/cells/{name}", "/cells/{name}", "/cells/{name}", "/cells/{name}/tenants"],
+            routes
+        );
     }
 
     [Fact]
