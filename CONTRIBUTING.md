@@ -188,16 +188,17 @@ marked tool-enforced or review-only. Every rule lives in one of them, once. The 
    family as it is, under `### Added` and `### Security` only: edit the entry a change adds, reshapes or removes
    ([project-template ADR-0015](docs/decisions/project-template/0015-a-pre-release-project-describes-the-product-as-it-is.md)).
 4. Ensure `./build/dod.ps1 -Fast -Affected` passes before pushing.
-5. Push the branch and open a pull request against `main`, as a draft while it is in progress. The pull request runs
-   the fast gate: the `Definition of Done` check runs only the tests its change reaches. Once the required checks pass
-   and every review thread is resolved, merging ("Merge when ready") adds it to the merge queue, which runs the full
-   gate on the merged result and squash-merges it, so the branch need not be up to date with `main`; no one pushes to
-   `main` directly. See
-   [ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md) and
-   [ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md). CI runs on a
-   pull request, in the merge queue, and on a push to `main` or a release line, not on a push to any other branch, so a
-   branch's commits are checked once. To check a branch that has no pull request, open a draft pull request or run the
-   workflows by hand (`workflow_dispatch`).
+5. Push the branch and open a pull request against `main`, as a draft while it is in progress. The pull request runs the
+   fast gate: the `build-and-test` check runs `./build/dod.ps1` with only the tests its change reaches. Once the
+   required checks pass and every review thread is resolved, merging ("Merge when ready") adds it to the merge queue,
+   which runs the full gate on the merged result and squash-merges it, so the branch need not be up to date with `main`;
+   no one pushes to `main` directly. See
+   [ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)
+   and
+   [ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md).
+   CI runs on a pull request, in the merge queue, and on a push to `main` or a release line, not on a push to any other
+   branch, so a branch's commits are checked once. To check a branch that has no pull request, open a draft pull request
+   or run the workflows by hand (`workflow_dispatch`).
 
 An agent-assisted change of more than a few steps runs as **plan-and-execute**: Claude Opus plans it into `PLAN.md`,
 Claude Sonnet 5.5 executes one verified step at a time, and Opus re-plans any step that comes back — in VS Code,

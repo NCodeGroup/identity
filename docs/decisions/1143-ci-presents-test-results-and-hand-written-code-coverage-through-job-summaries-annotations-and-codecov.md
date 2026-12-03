@@ -75,8 +75,9 @@ summary and in Codecov alike.**
    could read it. The exceptions are the checkouts of jobs that push with that token: `backport.yml` and the template's
    `tag-release.yml` tagging job.
 7. **Codecov reports and never gates.** Its project and patch statuses are informational in
-   [`codecov.yml`](../../codecov.yml), and an upload failure never fails a run, so the required check stays "Definition
-   of Done". The path-filtered frontend flag carries forward across commits that do not touch it.
+   [`codecov.yml`](../../codecov.yml), and an upload failure never fails a run, so no Codecov status is a required check
+   ([ADR-1261](1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)).
+   The path-filtered frontend flag carries forward across commits that do not touch it.
 
 ### Coverage scope
 
