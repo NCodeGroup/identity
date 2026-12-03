@@ -2628,7 +2628,9 @@ internal sealed class DefaultDirectoryStore(
     }
 
     /// <inheritdoc />
-    async ValueTask<ReplicatedRevisionPage> IReplicatedDocumentDirectory.ListRevisionsAsync(
+    async ValueTask<
+        DirectoryPage<ReplicatedDocument>
+    > IReplicatedDocumentDirectory.ListRevisionsAsync(
         string? continuation,
         int limit,
         CancellationToken cancellationToken
@@ -2686,7 +2688,7 @@ internal sealed class DefaultDirectoryStore(
 
         var last = hasMore ? revisions[^1] : null;
         var next = last is null ? null : ReplicatedRevisionContinuation.Create(last.Kind, last.Key);
-        return new ReplicatedRevisionPage { Revisions = revisions, Continuation = next };
+        return new DirectoryPage<ReplicatedDocument> { Items = revisions, Continuation = next };
     }
 
     #endregion
