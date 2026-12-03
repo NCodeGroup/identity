@@ -4148,15 +4148,16 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#477](https://github.com/NCodeGroup/identity/issues/477), [#490](https://github.com/NCodeGroup/identity/issues/490)).
 
 - **A project's top-level folder says whether it ships, and the build holds every project to its folder.** `src/` holds
-  only the published NuGet packages, and every project there packs, carrying its own `README.md` that says what it is
-  for, which call registers it and the package it pairs with, which nuget.org shows as its readme. `hosts/` holds the
-  deployables (`NCode.Identity.OpenId.Host`, `NCode.Identity.OpenId.Host.Database`,
+  only the published NuGet packages, and every project there packs code of its own, carrying its own `README.md` that
+  says what it is for, which call registers it and the package it pairs with, which nuget.org shows as its readme.
+  `hosts/` holds the deployables (`NCode.Identity.OpenId.Host`, `NCode.Identity.OpenId.Host.Database`,
   `NCode.Identity.OpenId.Host.MigrationService`, `NCode.Identity.OpenId.LocalDev` and
   `NCode.Identity.ManagementConsole.Host`), `analyzers/` the repository's own Roslyn analyzers, and `frontend/` the pnpm
   workspace of the web apps; `tests/` and `benchmarks/` hold the tests and benchmarks. Each folder outside `src/` turns
-  packing off in its `Directory.Build.props`, and the build fails a project under `src/` that does not pack or has no
-  `README.md` and a project outside it that does pack ([#759](https://github.com/NCodeGroup/identity/issues/759),
-  [#849](https://github.com/NCodeGroup/identity/issues/849),
+  packing off in its `Directory.Build.props`, and the build fails a project under `src/` that does not pack, holds no
+  code of its own or has no `README.md` and a project outside it that does pack
+  ([#759](https://github.com/NCodeGroup/identity/issues/759), [#849](https://github.com/NCodeGroup/identity/issues/849),
+  [#966](https://github.com/NCodeGroup/identity/issues/966),
   [ADR-1501](docs/decisions/1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md)).
 
 - **Code a self-hoster could use is public, and the product's repositories and artifacts follow one naming scheme.**
