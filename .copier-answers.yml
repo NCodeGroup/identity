@@ -1,5 +1,5 @@
 # Written by Copier; never edit by hand. Change an answer with .template\Update-Project.ps1 -Data.
-_commit: v0.160.0
+_commit: v0.162.0
 _src_path: https://github.com/NCodeGroup/project-template.git
 author_name: NCode Group
 build_command: ./build/dod.ps1 -Fast -SkipTests
@@ -9,10 +9,11 @@ container_dockerfile: hosts/NCode.Identity.OpenId.Host/Dockerfile, hosts/NCode.I
     hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile
 container_image: ncode-identity-host, ncode-identity-management-console, ncode-identity-directory
 container_platforms: linux/amd64, linux/arm64
-container_release_workflows: .github/workflows/publish-charts-and-openapi.yml
+container_release_workflows: .github/workflows/publish-openapi.yml
 contributions: curated
 coverage_gate: false
 csharp_format: false
+helm_chart: charts/ncode-identity-host, charts/ncode-identity-directory
 license: Apache-2.0
 nuget_package: false
 project_description: ''
@@ -24,6 +25,7 @@ project_owned_files:
 - global.json
 - build/dod.ps1
 - .vscode/settings.json
+- .github/workflows/helm-chart.yml
 stack: dotnet
 test_command: ./build/dod.ps1 -Fast
 uses_node: false

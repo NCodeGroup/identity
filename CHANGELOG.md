@@ -265,8 +265,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.160.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.160.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.162.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.162.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps `## [Unreleased]` a catalog under `### Added` and `### Security`,
   `/review-plan-diff` checks that a plan's texts describe the product as it is, and no change keeps compatibility, so a
@@ -332,14 +332,24 @@ Until the first stable release, the [Unreleased] section describes the product a
   `.template/Update-Project.ps1` ends each update with the command that brings the repository's GitHub settings up to
   the new version, project-template's `tools/Set-RepositoryBaseline.ps1 -Repo NCodeGroup/identity`, which derives the
   checks `main` requires from `.copier-answers.yml`, the Landing section and `main`'s workflows (project-template
-  ADR-0068). The template's `file_header_template` is the two-line SPDX header
-  [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
-  `build/dod.ps1` and `.vscode/settings.json` are this repository's own: the `project_owned_files` answer names them, so
-  template updates leave them alone ([#516](https://github.com/NCodeGroup/identity/issues/516),
-  [#536](https://github.com/NCodeGroup/identity/issues/536), [#542](https://github.com/NCodeGroup/identity/issues/542),
-  [#855](https://github.com/NCodeGroup/identity/issues/855), [#899](https://github.com/NCodeGroup/identity/issues/899),
-  [#900](https://github.com/NCodeGroup/identity/issues/900), [#978](https://github.com/NCodeGroup/identity/issues/978),
-  [#979](https://github.com/NCodeGroup/identity/issues/979)).
+  ADR-0068). They also include Stop the Line counting a workflow whose `push` trigger takes a merge commit and that
+  never ran on it within two hours as a failed run (project-template ADR-0080); `tag-release.yml`'s hourly run, which
+  finds a release whose push event GitHub dropped and tags and publishes it; release notes longer than GitHub's 125,000
+  characters attached to the release as `release-notes-<tag>.md`; a release version that carries no prerelease label
+  (project-template ADR-0075); `/run-epic`'s bounded reconcile pass, whose child sessions act once a person confirms the
+  run in them (project-template ADR-0078 and ADR-0079); dependent issues that start once their blocker's release is
+  published and whose plan takes that release in a `Take <repository> <version>` step; the `Container image` check's
+  reuse of layers from the GitHub Actions cache that pushes to `main` write, and image and chart publication from a
+  protected release line (project-template ADR-0074); and project-template's `Helm chart` check,
+  `.github/workflows/helm-chart.yml`, which lints both charts and applies each, with its CI values, to a kind cluster
+  that runs cert-manager as a server-side dry run (project-template ADR-0076). The template's `file_header_template` is
+  the two-line SPDX header [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md)
+  enforces, and `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's
+  own: the `project_owned_files` answer names them, so template updates leave them alone
+  ([#516](https://github.com/NCodeGroup/identity/issues/516), [#536](https://github.com/NCodeGroup/identity/issues/536),
+  [#542](https://github.com/NCodeGroup/identity/issues/542), [#855](https://github.com/NCodeGroup/identity/issues/855),
+  [#899](https://github.com/NCodeGroup/identity/issues/899), [#900](https://github.com/NCodeGroup/identity/issues/900),
+  [#978](https://github.com/NCodeGroup/identity/issues/978), [#979](https://github.com/NCodeGroup/identity/issues/979)).
 
 - **The reference host, its local-dev orchestrator and the shipped library carry distinct names.**
   `NCode.Identity.OpenId.Host` is the deployable reference host, with its companions
@@ -4968,15 +4978,16 @@ Until the first stable release, the [Unreleased] section describes the product a
   GitHub release. project-template's `publish-image.yml` builds each image for `linux/amd64` and `linux/arm64` on
   runners of their own architecture, checks and scans it, pushes one index per image to GHCR under the version tag,
   attests its provenance and SPDX SBOM, signs the index and each platform's image with cosign keyless and records them
-  in the release's `image.json`; then `publish-charts-and-openapi.yml`, for a tag whose commit `main` or a release line
-  holds and whose release records every image, builds the OpenAPI document in a job that holds no publishing permission
-  and pushes the host and directory charts and the document at the same version, signed and attested, never over a
-  version GHCR holds, and a verification job pulls every artifact anonymously. The images' assemblies, the charts'
-  `appVersion` and the document's `info.version` report the release's version, which `version.json` and both charts hold
-  at the tagged commit and the Definition of Done's `chart versions` stage keeps equal. `build/openapi.ps1` generates
-  the document (`v1.json`) at build time from a host that runs as a control-plane cell, so it describes every route, the
-  full Definition of Done runs it and CI uploads it as the `openapi` artifact, so a client generator reads the
-  management API description without a deployment serving it ([#773](https://github.com/NCodeGroup/identity/issues/773),
+  in the release's `image.json`; then project-template's `publish-chart.yml` packages the host and directory charts at
+  the release's version, pushes, attests and signs them and records them in the release's `chart.json`, and
+  `publish-openapi.yml`, for a tag whose commit `main` or a release line holds, builds the OpenAPI document in a job
+  that holds no publishing permission, pushes it at the same version, signed and attested, never over a version GHCR
+  holds, and pulls it anonymously. The images' assemblies, the charts' `appVersion` and the document's `info.version`
+  report the release's version, which `version.json` and both charts hold at the tagged commit and the Definition of
+  Done's `chart versions` stage keeps equal. `build/openapi.ps1` generates the document (`v1.json`) at build time from a
+  host that runs as a control-plane cell, so it describes every route, the full Definition of Done runs it and CI
+  uploads it as the `openapi` artifact, so a client generator reads the management API description without a deployment
+  serving it ([#773](https://github.com/NCodeGroup/identity/issues/773),
   [#809](https://github.com/NCodeGroup/identity/issues/809), [#992](https://github.com/NCodeGroup/identity/issues/992),
   [ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md),
   [ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).

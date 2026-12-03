@@ -1,6 +1,6 @@
 # 0064. The merge gate keeps defects off the default branch, and is held to that all the time
 
-- **Status:** Accepted (amended by 0073)
+- **Status:** Accepted (amended by 0073 and 0076)
 - **Date:** 2026-11-29
 - **Amends:** 0005
 
@@ -21,6 +21,8 @@ removed. A gate that drifts is found only by the defect it lets through.
      images, one of them is `Container image`, which builds each image for every platform the `container_platforms`
      answer names and runs the Dockerfile's own `<Dockerfile>.test.ps1` before its scan
      ([ADR-0073](0073-each-image-is-built-for-every-platform-checked-signed-and-attested-before-release-workflows-start.md)).
+     For a project with Helm charts, one is `Helm chart`, which lints and dry-runs each chart the `helm_chart` answer
+     names ([ADR-0076](0076-a-release-publishes-each-helm-chart-after-its-images.md)).
    - The review bot's approval of the last push
      ([ADR-0022](0022-ncode-reviews-approval-gates-the-merge.md),
      [ADR-0036](0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)).

@@ -1,0 +1,101 @@
+# Lints each Helm chart the helm_chart answer names and applies it, with its CI values, to a real API server as a
+# server-side dry run, helm install --dry-run=server on a kind cluster that lives only for its job and runs cert-manager,
+# in a run of its own for each chart, on each push to the default branch, every pull request, the merge queue and by
+# hand. One Helm chart check passes only once every chart did, so the merge gate's required check holds back a chart the
+# API server refuses and stays the same whatever the number of charts (the template's ADR-0064 and ADR-0076). It holds
+# only contents: read. The template renders this file where the helm_chart answer names a chart; this repository owns
+# it, through the project_owned_files answer, because both charts' schemas refuse their default values and the host
+# chart renders cert-manager's Certificate and Issuer resources, which a cluster without cert-manager refuses
+# (NCodeGroup/project-template#750). The Host chart and Directory chart workflows render, install and test the charts
+# in full (ADR-1458). Actions are pinned to a full commit SHA with the tag in a comment, and Helm, kind, kubectl and
+# cert-manager to one release each.
+name: Helm chart
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  # A required check must also report in a merge queue.
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The same groups as ci.yml: a newer push to a pull request or a topic branch cancels the run it supersedes, and a run
+# for a default-branch commit or a merge queue entry is never cancelled.
+concurrency:
+  group: helm-chart-${{ github.ref }}-${{ (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.event_name == 'merge_group') && github.sha || 'latest' }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'merge_group' }}
+
+jobs:
+  # One run for each chart, so each chart's lint and dry run report on their own, and a failure in one doesn't stop the
+  # others.
+  chart:
+    name: Check ${{ matrix.chart }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each chart with the CI values its dry run takes: values its schema accepts, which render no resource of a
+        # CRD the cluster lacks other than cert-manager's.
+        include:
+          - chart: 'charts/ncode-identity-host'
+            values: 'ci/single-replica-values.yaml'
+          - chart: 'charts/ncode-identity-directory'
+            values: 'ci/default-values.yaml'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.2
+          checksum-policy: required
+      - name: Start a kind cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: v0.33.0
+          kubectl_version: v1.37.1
+          cluster_name: helm-chart
+      # The host chart renders cert-manager's Certificate and Issuer, which the server-side dry run sends to
+      # cert-manager's webhook, so cert-manager runs before it, as the Host chart workflow installs it.
+      - name: Install cert-manager
+        run: |
+          helm install cert-manager oci://quay.io/jetstack/charts/cert-manager --version v1.21.3 \
+            --namespace cert-manager --create-namespace --set crds.enabled=true --wait --timeout 5m
+      - name: Lint the chart
+        env:
+          CHART: ${{ matrix.chart }}
+          VALUES: ${{ matrix.values }}
+        run: helm lint "$CHART" --values "$CHART/$VALUES"
+      - name: Apply the chart to the cluster as a server-side dry run
+        env:
+          CHART: ${{ matrix.chart }}
+          VALUES: ${{ matrix.values }}
+        run: |
+          kubectl create namespace helm-chart
+          helm install helm-chart "$CHART" --namespace helm-chart --values "$CHART/$VALUES" --dry-run=server
+
+  # The check the merge gate requires: one name, which passes only once every chart passed its lint and its dry run, so
+  # the ruleset requires the same check whatever the number of charts (the template's ADR-0064 and ADR-0076). It runs
+  # even when a chart failed or the run was cancelled, since a required check that is skipped counts as passed.
+  check:
+    name: Helm chart
+    needs: chart
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check every chart passed its lint and its dry run
+        shell: pwsh
+        env:
+          RESULT: ${{ needs.chart.result }}
+        run: |
+          if ($env:RESULT -ne 'success') { throw "A chart didn't pass its lint or its dry run: the Check jobs ended with ${env:RESULT}, and each names its chart." }
+          'Every chart passed its lint and its dry run.'

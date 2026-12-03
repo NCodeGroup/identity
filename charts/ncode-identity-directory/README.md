@@ -183,7 +183,7 @@ hostnames are `allowedHosts`, attached to the Gateways in `httpRoute.parentRefs`
 ## Published artifacts
 
 Every release publishes the directory image and this chart at the release's version, through project-template's
-`Publish container image` workflow and then `Publish charts and OpenAPI document`
+`Publish container image` workflow and then its `Publish Helm charts` workflow
 ([ADR-1505](../../docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)):
 
 - `ghcr.io/ncodegroup/ncode-identity-directory:<version>`, the directory image.

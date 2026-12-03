@@ -378,6 +378,9 @@ needs a decision comes back to Opus to be re-planned — in VS Code, Copilot CLI
   `project_owned_files` answer in [`.copier-answers.yml`](.copier-answers.yml) names it, so an update leaves it alone
   and only shows the template's changes to it. `.vscode/settings.json` is the project's own too: it routes VS Code's
   Plan and implement agents to the models above and sets the editor's formatters, so the same answer names it.
+  `.github/workflows/helm-chart.yml` is the project's own as well: both charts' schemas refuse their default values and
+  the host chart renders cert-manager resources, so it dry-runs each chart with its CI values on a cluster that runs
+  cert-manager ([NCodeGroup/project-template#750](https://github.com/NCodeGroup/project-template/issues/750)).
 
 ### Local and Copilot customizations
 

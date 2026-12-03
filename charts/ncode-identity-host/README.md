@@ -89,8 +89,9 @@ Secrets `ExternalSecret` that writes the same Secret with the same keys works th
 
 Every release publishes six artifacts to GHCR at the release's version, such as `0.1.0` for the tag `v0.1.0`
 ([ADR-1505](../../docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)):
-project-template's `Publish container image` workflow publishes the images, then `Publish charts and OpenAPI document`
-publishes the charts and the document:
+project-template's `Publish container image` workflow publishes the images and records them in the release's
+`image.json`, then its `Publish Helm charts` workflow publishes the charts and records them in the release's
+`chart.json`, and `Publish OpenAPI document` publishes the document:
 
 - `ghcr.io/ncodegroup/ncode-identity-host:<version>`, the host image.
 - `ghcr.io/ncodegroup/ncode-identity-management-console:<version>`, the management console image.
@@ -106,7 +107,7 @@ semver range, such as `>=0.1.0`, to follow every release.
 Verify the chart signature, then an image's signature, provenance and software bill of materials:
 
 ```bash
-cosign verify ghcr.io/ncodegroup/charts/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-charts-and-openapi\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/ncodegroup/charts/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-chart\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ```bash
@@ -133,8 +134,10 @@ the organization's **Packages** tab and:
 3. In **Package settings**, under **Danger Zone**, use **Change visibility** to make the package **Public**, so a
    cluster pulls it without credentials.
 
-The `Verify the release's artifacts anonymously` job of `Publish charts and OpenAPI document` pulls every artifact
-anonymously, so a package that is still private fails the run with a hint that points here.
+The `Verify the OpenAPI document anonymously` job of `Publish OpenAPI document` pulls the document anonymously, so a
+package that is still private fails the run with a hint that points here. `Publish container image` warns when an
+image's package is private, and nothing pulls a chart anonymously
+([NCodeGroup/project-template#751](https://github.com/NCodeGroup/project-template/issues/751)).
 
 ## Install
 

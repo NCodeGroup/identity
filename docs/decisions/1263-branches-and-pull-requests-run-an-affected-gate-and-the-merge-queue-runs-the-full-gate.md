@@ -61,11 +61,11 @@ merged result passed the full gate.
    Compile warnings are errors in every tier.
 5. **Every workflow that reports a required check runs in the merge queue and on the release lines.** `.NET CI`,
    `Frontend CI`, `Host chart` and `End-to-end` trigger on `merge_group` and on pushes to and pull requests into
-   `release/**`; project-template's `Container image` triggers on `merge_group`, every pull request and pushes to
-   `main`, so a release line's pull requests run it too. Frontend CI's `Detect frontend changes` job runs the frontend
-   job for every event other than `pull_request`, so the queue runs it in full. A required check added later must do the
-   same, or the queue and the release-line pull requests wait for it. The Codecov uploads are skipped on `merge_group`:
-   the queue's run duplicates the coverage that `main`'s push uploads.
+   `release/**`; project-template's `Container image` and `Helm chart` trigger on `merge_group`, every pull request and
+   pushes to `main`, so a release line's pull requests run them too. Frontend CI's `Detect frontend changes` job runs
+   the frontend job for every event other than `pull_request`, so the queue runs it in full. A required check added
+   later must do the same, or the queue and the release-line pull requests wait for it. The Codecov uploads are skipped
+   on `merge_group`: the queue's run duplicates the coverage that `main`'s push uploads.
 6. **Codecov's pull-request comment hides project coverage** (`comment.hide_project_coverage: true` in
    [`codecov.yml`](../../codecov.yml)). A pull request's run covers only the affected tests, so only its patch coverage
    is meaningful; `main`'s full runs keep reporting project coverage.
@@ -115,8 +115,9 @@ merged result passed the full gate.
 - [`build/dod.ps1`](../../build/dod.ps1) and [`build/affected-tests.ps1`](../../build/affected-tests.ps1) — the gate and
   the selector; [`build/tests/affected-tests.tests.ps1`](../../build/tests/affected-tests.tests.ps1) — its tests.
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`frontend.yml`](../../.github/workflows/frontend.yml),
-  [`host-chart.yml`](../../.github/workflows/host-chart.yml) and
-  [`container-image.yml`](../../.github/workflows/container-image.yml) — the workflows that report the required checks.
+  [`host-chart.yml`](../../.github/workflows/host-chart.yml),
+  [`container-image.yml`](../../.github/workflows/container-image.yml) and
+  [`helm-chart.yml`](../../.github/workflows/helm-chart.yml) — the workflows that report the required checks.
 - [`codecov.yml`](../../codecov.yml) — the pull-request comment setting.
 - [`GOVERNANCE.md`](../../GOVERNANCE.md) — change control, release lines, tags and servicing.
 - [`CONTRIBUTING.md`](../../CONTRIBUTING.md) — the day-to-day contributor workflow.

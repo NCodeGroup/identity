@@ -4,11 +4,13 @@
 # with Grype, on each push to the default branch, every pull request, the merge queue and by hand, so the merge gate's
 # required Container image check holds back an image that doesn't build, fails its check or has a vulnerability of high
 # severity or above that has a fix (the template's ADR-0064, ADR-0071 and ADR-0073). It pushes nothing and holds only
-# contents: read. .github/workflows/publish-image.yml builds, checks, scans and pushes each release's images the same
-# way. The template renders this file only where the container_dockerfile answer names a Dockerfile,
-# and owns it, so a template update replaces it: a project whose image needs build arguments, secrets or another
-# context makes it project-owned with the project_owned_files answer and keeps the Container image job's name, which
-# the gate requires. Actions are pinned to a full commit SHA with the tag in a comment, and Grype to one release.
+# contents: read. It builds with Buildx and the GitHub Actions cache, scoped <Dockerfile>@<platform>, written only on a
+# push to the default branch (the template's ADR-0074). .github/workflows/publish-image.yml builds, checks, scans and
+# pushes each release's images the same way. The template renders this file only where the container_dockerfile answer
+# names a Dockerfile, and owns it, so a template update replaces it: a project whose image needs build arguments,
+# secrets or another context makes it project-owned with the project_owned_files answer and keeps the Container image
+# job's name, which the gate requires. Actions are pinned to a full commit SHA with the tag in a comment, and Grype to
+# one release.
 name: Container image
 
 on:
@@ -56,11 +58,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # Each image and platform reads the cache scope <Dockerfile>@<platform>, such as src/api/Dockerfile@linux/amd64,
+      # which a project's own workflow can read too. Only a push to the default branch writes it, so a pull request or
+      # merge group never changes what later runs read (the template's ADR-0074).
       - name: Build the image
-        env:
-          DOCKERFILE: ${{ matrix.dockerfile }}
-          PLATFORM: ${{ matrix.platform }}
-        run: docker buildx build --platform "$PLATFORM" --file "$DOCKERFILE" --tag container-image:ci --load --provenance=false --sbom=false .
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: ${{ matrix.platform }}
+          tags: container-image:ci
+          load: true
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=${{ matrix.dockerfile }}@${{ matrix.platform }}
+          cache-to: ${{ github.event_name == 'push' && format('type=gha,scope={0}@{1},mode=max,ignore-error=true', matrix.dockerfile, matrix.platform) || '' }}
       # A Dockerfile's own check, <Dockerfile>.test.ps1 beside it, runs against the built image with -Image and
       # -Platform, such as docker image inspect of its environment, ports and files; an image without one is built and
       # scanned only (the template's ADR-0073).

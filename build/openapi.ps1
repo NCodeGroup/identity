@@ -9,8 +9,8 @@
     Microsoft.Extensions.ApiDescription.Server in the Staging environment with LocalDevelopment:Enabled, an ephemeral
     root key, a static issuer and a control-plane cell, so the host starts without a database or a secret store and maps
     every route. The document describes the product whatever the ApiReference switches say (ADR-1481). Each release's
-    publish-charts-and-openapi.yml stamps the release's version into it with build/openapi-version.ps1 (ADR-1505). The
-    script prints the document's path.
+    publish-openapi.yml stamps the release's version into it with build/openapi-version.ps1 (ADR-1505). The script
+    prints the document's path.
 .PARAMETER Configuration
     The build configuration. Defaults to Release.
 .PARAMETER NoBuild

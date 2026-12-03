@@ -55,9 +55,6 @@
     The release tag stage runs the fixture tests of ./build/release-tag.ps1, which the publishing workflows run: a run
     publishes only on a release tag whose commit main or a release line holds (ADR-1302, ADR-1505).
 
-    The image record stage runs the fixture tests of ./build/image-record.ps1, which checks that a release's image.json
-    records every image at the release's version for both platforms (ADR-1505).
-
 .PARAMETER Configuration
     The build configuration. Defaults to Release.
 
@@ -338,17 +335,10 @@ try {
         $global:LASTEXITCODE = 0
     }
 
-    # The registry tag lookup of the Publish charts and OpenAPI document workflow is checked against a local listener
+    # The registry tag lookup of the Publish OpenAPI document workflow is checked against a local listener
     # that stands in for GHCR, so the stage is build-free and offline.
     Invoke-Step 'registry tag digest' {
         & (Join-Path $PSScriptRoot 'tests\registry-tag-digest.tests.ps1')
-        $global:LASTEXITCODE = 0
-    }
-
-    # The image record check of the Publish charts and OpenAPI document workflow is build-free, so it runs before the
-    # slow stages.
-    Invoke-Step 'image record' {
-        & (Join-Path $PSScriptRoot 'tests\image-record.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 
