@@ -141,3 +141,85 @@ names the cell or the cell answers.**
    cell reaches the directory. A read time that ages shows a cell that has stopped reading; a fresh read time with an
    unchanged `sequence` behind `latestSequence` shows a cell that reads and fails to apply. The console sets no
    staleness threshold: alerting on a stalled cell belongs to the cell's metric (ADR-1536 decision 9).
+
+## Options considered
+
+- **Lookups by identifier only** (the directory's `tenants/retired-ids/{tenantId}` and `teams/{teamId}/retired`).
+  Rejected: a caller sees only names it already knows, so a reserved tenant, an open move or a retired name stays
+  unseen.
+- **A read-only copy of the directory's tables in the control-plane cell.** Rejected: a second replica of the
+  directory's state with its own replication and lag, stale exactly when the directory is down, while the listings
+  answer `503` then and are never stale.
+- **Listings that every cell may call.** Rejected: a workload cell, which trusts no other cell, would enumerate the
+  tenants of every cell.
+- **Listings under `/directory/v1/tenants/`.** Rejected: the last segment binds to `{tenantId}`, and a tenant may be
+  named `move-offers`.
+- **Retired issuers as a listing of their own.** Rejected: a tenant's names would sit in two lists; each issuer is
+  listed with the tenant that gave it up, live or retired.
+- **Paged directory listings for the anchor cell, served by the control-plane cell (chosen).**
+- **A cell's tenants from the cell's own `GET /api/cell/tenants`.** Rejected: only the cells the configuration names
+  answer, so a reserved tenant and every tenant of a cell that does not answer or is not configured vanish, and the
+  console's configuration decides what the platform's view holds.
+- **The directory's placements enriched from the cell's answer.** Rejected: the two lists page in different keyset
+  orders, so enriching a page needs a lookup per row at the cell or a batch route on every cell, and a row's shape would
+  depend on the cell's availability. A tenant's identifier is chosen by its creator and readable (ADR-1160), and its own
+  pages show the rest.
+- **The directory's placements (chosen).**
+- **Each cell's `GET /api/cell` reports its applied sequence and the age of its last page.** Rejected: it reaches only
+  the cells the configuration names and that answer, so a cell that does not answer shows nothing exactly when its
+  position matters, and the control-plane cell would call workload cells.
+- **Both the cell's report and the directory's record.** Rejected: two reports of one position, and the cell's own
+  report already exists as its metric and readiness detail.
+- **The position on `GET /api/cells`.** Rejected: that list answers any authenticated management caller, and a cell's
+  feed position is platform operations data, read at the platform node.
+- **A staleness threshold in the console.** Rejected: the poll interval is each cell's setting, which the directory does
+  not know; thresholds and alerts live with the cell's metric.
+- **The directory records each cell's feed reads (chosen).**
+
+## Consequences
+
+- A platform administrator sees every registered cell's tenants and feed position whichever cells are down or
+  unconfigured; only a directory outage hides them, with `503`.
+- The directory writes one row per feed read, so each cell causes one write every `Directory:PollInterval`; its cell
+  record holds the last read's sequence and time, its team record the retirement time, and its retired issuers an index
+  by tenant.
+- No workload cell gains a route, a call or a dependency, and the control-plane cell calls no workload cell for any of
+  it.
+- The routes only read; a move and a name keep the flows of ADR-1514 and ADR-1160.
+- The work is [#1003](https://github.com/NCodeGroup/identity/issues/1003),
+  [#1004](https://github.com/NCodeGroup/identity/issues/1004) and
+  [#1005](https://github.com/NCodeGroup/identity/issues/1005) for the server, and
+  [#1006](https://github.com/NCodeGroup/identity/issues/1006) and
+  [#1007](https://github.com/NCodeGroup/identity/issues/1007) for the console.
+- Smell: a listing a workload cell may call, a route that returns a management URL, or a platform view of a cell built
+  from the configured cells only.
+
+## References
+
+- [ADR-1536](1536-a-platforms-global-plane-is-a-standalone-directory-and-a-dedicated-control-plane-cell-and-every-other-cell-runs-and-is-managed-on-its-own.md)
+  — the global plane, the anchor-only revisions listing, the feed and the consoles
+- [ADR-1437](1437-the-management-console-is-a-confidential-client-whose-own-bff-host-serves-only-the-console.md) — the
+  console's cell forwarders and its Tenants page
+- [ADR-1424](1424-a-management-route-authorizes-at-the-node-it-names-before-it-reads-through-replaceable-validators.md)
+  — authorization before a read
+- [ADR-1014](1014-management-resources-carry-opaque-server-identifiers-and-list-one-keyset-page-at-a-time.md) — keyset
+  pages and protected cursors
+- [ADR-1517](1517-internal-surrogate-keys-are-uuidv7-minted-in-process-behind-one-seam-and-never-reach-a-caller.md) — no
+  surrogate key on the wire
+- [ADR-1514](1514-a-tenant-moves-between-cells-of-one-region-through-an-encrypted-export-and-import.md) — tenant moves
+- [ADR-1160](1160-a-tenant-is-named-by-its-creator-validated-by-its-strategy-and-never-reissued.md) — names never
+  reissued
+- [ADR-1134](1134-the-platform-and-the-host-follow-written-cloud-native-operating-principles.md) — a cell fails alone
+- [ADR-1255](1255-the-management-consoles-url-is-its-navigation-state-and-every-scopes-surface-has-its-own-address.md) —
+  a surface's own address
+- [`DirectoryEndpoints`](../../src/NCode.Identity.OpenId.GlobalDirectory.Server/DirectoryEndpoints.cs) — the directory's
+  routes
+- [`DefaultDirectoryStore`](../../src/NCode.Identity.OpenId.GlobalDirectory.Server/Stores/DefaultDirectoryStore.cs) —
+  the directory's store
+- [`DirectoryChangeFeedService`](../../src/NCode.Identity.OpenId.GlobalDirectory/DirectoryChangeFeedService.cs) — a
+  cell's reads of the feed
+- [`CellApiEndpointHandler`](../../src/NCode.Identity.OpenId.Management/Endpoints/Cells/CellApiEndpointHandler.cs) — the
+  control-plane cell's `GET /api/cells`
+- [`CellScopeApiEndpointHandler`](../../src/NCode.Identity.OpenId.Management/Endpoints/Cell/CellScopeApiEndpointHandler.cs)
+  — a cell's own `GET /api/cell`
+- [#922](https://github.com/NCodeGroup/identity/issues/922) (the console's view of cells)
