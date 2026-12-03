@@ -434,19 +434,25 @@ refuse any push to the default branch, for a host that can't require pull reques
 `/run-issues` and `/run-feedback` judge every NCode Review finding, whatever its severity, and fix each that holds.
 `max-review-rounds`: after that many rounds of review feedback, `/run-issues` and `/run-feedback` ask NCode Review for
 no further review and still fix and answer every finding; a push that only merges the default branch in counts as no
-round, and they and `/ship-plan` follow it with `/review`. `prelude`: `none`; one PowerShell command that sets up the
-shell the workflow's commands run in, which `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedback`
-dot-source before the gate. Here the `main` ruleset already requires pull requests through the merge queue
+round, and they and `/ship-plan` follow it with `/review`. `planning`: `none`; `<owner/repo>` names the organization's
+private planning repository, which holds the epics that span repositories and the planning that isn't public, while this
+repository's stories are filed here as sub-issues of those epics, and `/decompose-issue <owner/repo>#<number>` splits an
+epic there (project-template ADR-0057). `prelude`: `none`; one PowerShell command that sets up the shell the workflow's
+commands run in, which `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedback` dot-source before the gate.
+Here the `main` ruleset already requires pull requests through the merge queue
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
 so `protect` is `none`; every plan that ships is a release tagged on `main`, whose merge publishes the GitHub release
 and the release's images, charts and OpenAPI document at its version
 ([GOVERNANCE.md](GOVERNANCE.md#releases-branches--tags)), so `release` is `tag+release`; the family has no stable
 release and stores nothing a reader must keep
 ([ADR-1025](docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)),
-so `pre-release` is `untracked`; a pull request stays a draft until its author reviews it
+so `pre-release` is `untracked`; a pull request stays a draft until it is clean
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
-so `draft` is `yes`; its author, never an agent, then turns on auto-merge, so `merge` is `person`; `gate` is the push
-protocol's local pre-push gate
+so `draft` is `yes`; the merge gate (the `main` ruleset, its required checks on an up-to-date branch, NCode Review's
+approver and the merge queue, project-template ADR-0064) is complete, so a clean pull request lands through auto-merge
+and `merge` is `auto` (project-template ADR-0065); the epics that span the family's repositories live in the
+organization's private planning repository, so `planning` is `NCodeGroup/planning` (project-template ADR-0057); `gate`
+is the push protocol's local pre-push gate
 ([ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md));
 NCode Review reviews every pull request (`.github/workflows/code-review.yml`), so `review-bots` is `ncode-review`;
 nothing needs a shell set up, so `prelude` is `none`; and a plan's title is already the conventional commit subject the
@@ -457,7 +463,7 @@ squash merge takes, so `pr-format` is `none`.
 - changelog: CHANGELOG.md
 - pre-release: untracked
 - draft: yes
-- merge: person
+- merge: auto
 - follow-ups: issues
 - follow-up-label: follow-up
 - gate: ./build/dod.ps1 -Fast -Affected
@@ -465,6 +471,7 @@ squash merge takes, so `pr-format` is `none`.
 - pr-format: none
 - review-bots: ncode-review
 - max-review-rounds: 3
+- planning: NCodeGroup/planning
 - prelude: none
 
 A plan with a `Release:` line also sets the `version` and `appVersion` of `charts/ncode-identity-host/Chart.yaml` and
