@@ -9,9 +9,10 @@ namespace NCode.Identity.OpenId.GlobalDirectory;
 /// <c>POST tenants/{tenantId}/release</c>, <c>POST tenants/{tenantId}/move-offers</c>,
 /// <c>POST tenants/{tenantId}/move?fromCell=&amp;toCell=</c>, <c>POST tenants/retire</c>,
 /// <c>POST tenants/change-issuer</c>, <c>GET tenants/{tenantId}</c>, <c>GET tenants/retired-ids/{tenantId}</c> and
-/// <c>GET retired-issuers?issuer=</c>. A <c>409</c> answer to a reservation, a move offer, a move or an issuer change
-/// is a conflict result, and a <c>404</c> answer to a lookup means the tenant is not placed or the identifier is not
-/// retired. Every failure of the directory is a <see cref="DirectoryUnavailableException"/>, so a cell never creates a
+/// <c>GET retired-issuers?issuer=</c> and <c>GET cells/{name}/tenants</c>. A <c>409</c> answer to a reservation, a
+/// move offer, a move or an issuer change is a conflict result, and a <c>404</c> answer to a lookup means the tenant
+/// is not placed or the identifier is not retired, and a <c>404</c> answer to a cell's tenant listing means the
+/// directory holds no record of the cell. Every failure of the directory is a <see cref="DirectoryUnavailableException"/>, so a cell never creates a
 /// tenant while the directory is out of reach.
 /// </summary>
 // See ADR-1411.
@@ -203,6 +204,38 @@ internal sealed class RemoteTenantDirectory(DirectoryHttpClient client) : ITenan
 
         response.EnsureSuccess("get the placement of a tenant");
         return response.Read<TenantPlacement>();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<DirectoryPage<CellTenant>?> ListCellTenantsOrDefaultAsync(
+        string cell,
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(cell);
+
+        var segment = DirectoryHttpClient.Segment(cell);
+        var path = $"cells/{segment}/tenants?limit={limit}";
+        if (continuation is not null)
+        {
+            var escaped = Uri.EscapeDataString(continuation);
+            path = $"{path}&after={escaped}";
+        }
+
+        using var response = await Client.SendAsync(
+            HttpMethod.Get,
+            path,
+            body: null,
+            cancellationToken
+        );
+
+        if (response.IsNotFound)
+            return null;
+
+        response.EnsureSuccess("list the tenants of a cell");
+        return response.Read<DirectoryPage<CellTenant>>();
     }
 
     /// <inheritdoc />
