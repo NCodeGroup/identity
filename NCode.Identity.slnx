@@ -83,7 +83,6 @@
         <Project Path="src/NCode.Identity.OpenId.Persistence.EntityFramework.Accounts/NCode.Identity.OpenId.Persistence.EntityFramework.Accounts.csproj" />
         <Project Path="src/NCode.Identity.OpenId.Persistence.EntityFramework.Core/NCode.Identity.OpenId.Persistence.EntityFramework.Core.csproj" />
         <Project Path="src/NCode.Identity.OpenId.Persistence.EntityFramework/NCode.Identity.OpenId.Persistence.EntityFramework.csproj" />
-        <Project Path="src/NCode.Identity.OpenId.Persistence/NCode.Identity.OpenId.Persistence.csproj" />
         <Project Path="src/NCode.Identity.OpenId.Protocol.Abstractions/NCode.Identity.OpenId.Protocol.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.OpenId.Setup.Abstractions/NCode.Identity.OpenId.Setup.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.OpenId.Setup/NCode.Identity.OpenId.Setup.csproj" />
