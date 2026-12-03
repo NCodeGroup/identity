@@ -9,7 +9,8 @@
 # stores no upload secret.
 #
 # Codecov reports; it does not gate. An upload failure never fails the run, and the statuses Codecov posts are
-# informational (codecov.yml), so the required check stays the tier's own gate ("Definition of Done").
+# informational (codecov.yml), so the required checks stay the tiers' own gate jobs ("build-and-test" and "Lint,
+# typecheck, test, build").
 name: Codecov upload
 
 on:

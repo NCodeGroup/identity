@@ -348,23 +348,24 @@ needs a decision comes back to Opus to be re-planned — in VS Code, Copilot CLI
   `Plan step N` checkpoints ride the pull request's branch, and the merge queue's squash merge keeps them off `main`.
   The push protocol in [`repository.instructions.md`](.github/instructions/repository.instructions.md) promotes the
   plan's Decisions before its final review.
-- **Landing a plan:** once `/review-plan-diff` finds nothing to fix and the push protocol's gates pass, run
-  `/ship-plan` (every tool has it): it runs the [Landing](#landing) section's `gate`, pushes the plan's branch and
-  opens a pull request against `main`, as a draft because that section sets `draft: yes`: a pull request stays a draft
-  until its author reviews it
-  ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)). The squash merge takes
-  its subject from the pull request title, which `/ship-plan` takes from the plan's title, so a plan's title is a
-  conventional commit subject, such as `# Plan: build: update project-template to v0.23.0`. `/continue-plan` shows
-  where every open plan stands and the command to run next. `/run-issues #<number> …` takes issues, or groups
-  of up to three, from plan to a draft pull request, landing them in queue order while it plans the next one, and
-  answers your review threads, top-level comments and review summaries; the `main` ruleset requires pull requests, so
-  it runs here.
+- **Landing a plan:** once `/review-plan-diff` finds nothing to fix and the push protocol's gates pass, run `/ship-plan`
+  (every tool has it): it runs the [Landing](#landing) section's `gate`, pushes the plan's branch and opens a pull
+  request against `main`, as a draft because that section sets `draft: yes`: a pull request stays a draft until it is
+  clean, and because the section says `merge: auto`, `/run-issues`, `/run-issues-all-in` and `/run-feedback` then mark
+  it ready and turn on auto-merge once the merge gate is complete
+  ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)).
+  The squash merge takes its subject from the pull request title, which `/ship-plan` takes from the plan's title, so a
+  plan's title is a conventional commit subject, such as `# Plan: build: update project-template to v0.23.0`.
+  `/continue-plan` shows where every open plan stands and the command to run next. `/run-issues #<number> …` takes
+  issues, or groups of up to three, from plan to a draft pull request, landing them in queue order while it plans the
+  next one, and answers your review threads, top-level comments and review summaries; the `main` ruleset requires pull
+  requests, so it runs here.
 - **Finishing a plan:** once the merge queue has merged the plan's pull request, run `/finish-plan` (from the plan's
-  session, or `/finish-plan <name>` from the main checkout). It deletes `PLAN.md`, fast-forwards `main`, deletes the
-  plan's branch and removes its worktree. The merge queue squash-merges, so the plan's own commits never reach `main`:
-  the command asks `gh` for the branch's merged pull request, accepts it when its merge commit is on `main` and its
-  head matches the branch, and deletes the branch with `git branch -D`. Without `gh`, or without such a pull request,
-  it stops to ask.
+  session, or `/finish-plan <name>` from the main checkout). A landing command that turned on auto-merge runs it itself.
+  It deletes `PLAN.md`, fast-forwards `main`, deletes the plan's branch and removes its worktree. The merge queue
+  squash-merges, so the plan's own commits never reach `main`: the command asks `gh` for the branch's merged pull
+  request, accepts it when its merge commit is on `main` and its head matches the branch, and deletes the branch with
+  `git branch -D`. Without `gh`, or without such a pull request, it stops to ask.
 - The agents, prompts and skills under `.github/`, the commands under `.claude/commands/`,
   `.claude/agents/plan-executor.md` and `CLAUDE.md` **come from the project template**
   ([`NCodeGroup/project-template`](https://github.com/NCodeGroup/project-template); the version is in
@@ -435,19 +436,25 @@ whose findings `/run-issues`, `/address-feedback` and `/run-feedback` may fix, o
 `/run-feedback` judge every NCode Review finding, whatever its severity, and fix each that holds. `max-review-rounds`:
 after that many rounds of review feedback, `/run-issues` and `/run-feedback` ask NCode Review for no further review and
 still fix and answer every finding; a push that only merges the default branch in counts as no round, and they and
-`/ship-plan` follow it with `/review`. `prelude`: `none`; one PowerShell command that sets up the shell the workflow's
-commands run in, which `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedback` dot-source before the gate.
-Here the `main` ruleset already requires pull requests through the merge queue
+`/ship-plan` follow it with `/review`. `planning`: `none`; `<owner/repo>` names the organization's private planning
+repository, which holds the epics that span repositories and the planning that isn't public, while this repository's
+stories are filed here as sub-issues of those epics, and `/decompose-issue <owner/repo>#<number>` splits an epic there
+(project-template ADR-0057). `prelude`: `none`; one PowerShell command that sets up the shell the workflow's commands
+run in, which `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedback` dot-source before the gate. Here the
+`main` ruleset already requires pull requests through the merge queue
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
 so `protect` is `none`; every plan that ships is a release tagged on `main`, whose merge publishes the GitHub release
 and the release's images, charts and OpenAPI document at its version
 ([GOVERNANCE.md](GOVERNANCE.md#releases-branches--tags)), so `release` is `tag+release`; the family has no stable
 release and stores nothing a reader must keep
 ([ADR-1025](docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)),
-so `pre-release` is `untracked`; a pull request stays a draft until its author reviews it
+so `pre-release` is `untracked`; a pull request stays a draft until it is clean
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
-so `draft` is `yes`; its author, never an agent, then turns on auto-merge, so `merge` is `person`; `gate` is the push
-protocol's local pre-push gate
+so `draft` is `yes`; the merge gate (the `main` ruleset, its required checks on an up-to-date branch, NCode Review's
+approver and the merge queue, project-template ADR-0064) is complete, so a clean pull request lands through auto-merge
+and `merge` is `auto` (project-template ADR-0065); the epics that span the family's repositories live in the
+organization's private planning repository, so `planning` is `NCodeGroup/planning` (project-template ADR-0057); `gate`
+is the push protocol's local pre-push gate
 ([ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md));
 NCode Review reviews every pull request (`.github/workflows/code-review.yml`), so `review-bots` is `ncode-review`;
 nothing needs a shell set up, so `prelude` is `none`; and a plan's title is already the conventional commit subject the
@@ -458,7 +465,7 @@ squash merge takes, so `pr-format` is `none`.
 - changelog: CHANGELOG.md
 - pre-release: untracked
 - draft: yes
-- merge: person
+- merge: auto
 - follow-ups: issues
 - follow-up-label: follow-up
 - gate: ./build/dod.ps1 -Fast -Affected
@@ -466,6 +473,7 @@ squash merge takes, so `pr-format` is `none`.
 - pr-format: none
 - review-bots: ncode-review
 - max-review-rounds: 3
+- planning: NCodeGroup/planning
 - prelude: none
 
 A plan with a `Release:` line also sets the `version` and `appVersion` of `charts/ncode-identity-host/Chart.yaml` and

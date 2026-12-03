@@ -10,8 +10,9 @@
 # The repository is public, so standard-runner minutes are unmetered — the gate runs on every branch, via push for
 # human branches and via the pull request for bot branches.
 #
-# Named for the tier it gates, pairing with "Frontend CI"; the JOB below keeps the repository's own term, so the
-# required status check reads "Definition of Done".
+# Named for the tier it gates, pairing with "Frontend CI". Its gate job's id, build-and-test, is the required status
+# check the merge gate names for a project's build job (project-template ADR-0064, ADR-1261); the job's Definition of
+# Done step runs the gate.
 name: .NET CI
 
 on:
@@ -50,8 +51,7 @@ concurrency:
   cancel-in-progress: ${{ !(github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) }}
 
 jobs:
-  definition-of-done:
-    name: Definition of Done
+  build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 

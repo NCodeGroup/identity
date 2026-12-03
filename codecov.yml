@@ -4,9 +4,9 @@
 
 coverage:
   status:
-    # Codecov reports; it does not gate. Both statuses are informational, so the only required check stays
-    # "Definition of Done". A coverage threshold, if one is ever wanted, is a deliberate policy decision of its own,
-    # not a side effect of turning reporting on.
+    # Codecov reports; it does not gate. Both statuses are informational and never a required check (ADR-1261). A
+    # coverage threshold, if one is ever wanted, is a deliberate policy decision of its own, not a side effect of
+    # turning reporting on.
     project:
       default:
         informational: true
