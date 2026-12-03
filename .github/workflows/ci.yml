@@ -11,8 +11,8 @@
 # human branches and via the pull request for bot branches.
 #
 # Named for the tier it gates, pairing with "Frontend CI". Its gate job's id, build-and-test, is the required status
-# check the merge gate names for a project's build job (project-template ADR-0064, ADR-1261); the job's Definition
-# of Done step runs the gate.
+# check the merge gate names for a project's build job (project-template ADR-0064, ADR-1261); the job's Definition of
+# Done step runs the gate.
 name: .NET CI
 
 on:
