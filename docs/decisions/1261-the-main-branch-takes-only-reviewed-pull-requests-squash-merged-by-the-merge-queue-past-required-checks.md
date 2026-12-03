@@ -27,12 +27,16 @@ agent opens it as a draft that its author reviews before it can merge.
 
 1. **The ruleset.** The repository ruleset `main` targets the default branch, is active and has no bypass actors. Its
    rules are `deletion`, `non_fast_forward`, `required_linear_history`, `pull_request` (one required approval, of the
-   last push, stale reviews dismissed on push, every review thread resolved), `required_status_checks` without the
-   strict up-to-date policy, `merge_queue` and `code_scanning` (CodeQL).
+   last push, stale reviews dismissed on push, every review thread resolved), `required_status_checks` with the strict
+   up-to-date policy, `merge_queue` and `code_scanning` (CodeQL). These are the parts of the merge gate that
+   [project-template ADR-0064](project-template/0064-the-merge-gate-keeps-defects-off-the-default-branch-and-is-held-to-that-all-the-time.md)
+   defines, and `.template/Test-MergeGate.ps1` finds each of them present.
 2. **The merge queue.** It squash-merges, groups only all-green entries (`ALLGREEN`), builds and merges at most 5
    entries at a time and times out a check after 60 minutes. Its run on the merged result stands for a branch that is
    up to date with `main`.
-3. **The required checks** are the jobs that build, test, lint and package the family: `Definition of Done`,
+3. **The required checks** are the jobs that build, test, lint and package the family, each reported by GitHub Actions:
+   `build-and-test` (the gate job of `.NET CI`, whose Definition of Done step runs `./build/dod.ps1`, under the name the
+   merge gate requires for a project's build job), `Markdown checks`, `Dependency review`,
    `Lint, typecheck, test, build`, `Lint and render the host chart`, `Container image` (project-template's, which
    builds, checks and scans every image), `Helm chart` (project-template's, which lints both charts and applies each to
    a kind cluster as a server-side dry run) and `End-to-end`. Codecov's statuses are not required, because a third
