@@ -2780,7 +2780,8 @@ public class DirectoryEndpointsTests : IAsyncLifetime
         var response = await Client.GetAsync("/directory/v1/cells/unregistered");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Equal("The directory holds no such cell.", await ReadProblemDetailAsync(response));
+        var detail = await ReadProblemDetailAsync(response);
+        Assert.Equal("The directory holds no such cell.", detail);
     }
 
     #endregion

@@ -319,10 +319,8 @@ public sealed class DirectoryCellTenantsEndpointsTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>(WebOptions);
-        Assert.Equal(
-            "The directory holds no such cell.",
-            problem.GetProperty("detail").GetString()
-        );
+        var detail = problem.GetProperty("detail").GetString();
+        Assert.Equal("The directory holds no such cell.", detail);
     }
 
     [Fact]
@@ -346,7 +344,8 @@ public sealed class DirectoryCellTenantsEndpointsTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>(WebOptions);
-        Assert.Equal("The continuation is not valid.", problem.GetProperty("detail").GetString());
+        var detail = problem.GetProperty("detail").GetString();
+        Assert.Equal("The continuation is not valid.", detail);
     }
 
     #endregion
