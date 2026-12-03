@@ -156,7 +156,10 @@ names the cell or the cell answers.**
   named `move-offers`.
 - **Retired issuers as a listing of their own.** Rejected: a tenant's names would sit in two lists; each issuer is
   listed with the tenant that gave it up, live or retired.
-- **Paged directory listings for the anchor cell, served by the control-plane cell (chosen).**
+- **Paged directory listings for the anchor cell, served by the control-plane cell (chosen).** Every reserved tenant,
+  open move and retired name is visible, read from the directory when asked and never stale; only the anchor cell
+  enumerates every cell's tenants, and a platform administrator reads them through the management API's own
+  authorization and paging.
 - **A cell's tenants from the cell's own `GET /api/cell/tenants`.** Rejected: only the cells the configuration names
   answer, so a reserved tenant and every tenant of a cell that does not answer or is not configured vanish, and the
   console's configuration decides what the platform's view holds.
@@ -164,7 +167,9 @@ names the cell or the cell answers.**
   orders, so enriching a page needs a lookup per row at the cell or a batch route on every cell, and a row's shape would
   depend on the cell's availability. A tenant's identifier is chosen by its creator and readable (ADR-1160), and its own
   pages show the rest.
-- **The directory's placements (chosen).**
+- **The directory's placements (chosen).** The directory names every tenant of every cell, a reserved one and one in a
+  cell that does not answer or that the configuration does not name included, so one cell's failure hides no tenant and
+  the list pages in one order; the tenant's own pages, read from its cell, show the rest.
 - **Each cell's `GET /api/cell` reports its applied sequence and the age of its last page.** Rejected: it reaches only
   the cells the configuration names and that answer, so a cell that does not answer shows nothing exactly when its
   position matters, and the control-plane cell would call workload cells.
@@ -174,7 +179,8 @@ names the cell or the cell answers.**
   feed position is platform operations data, read at the platform node.
 - **A staleness threshold in the console.** Rejected: the poll interval is each cell's setting, which the directory does
   not know; thresholds and alerts live with the cell's metric.
-- **The directory records each cell's feed reads (chosen).**
+- **The directory records each cell's feed reads (chosen).** The directory sees every cell's read, so the console shows
+  a position for every registered cell, answering or not, and no cell calls the control-plane cell or is called by it.
 
 ## Consequences
 
