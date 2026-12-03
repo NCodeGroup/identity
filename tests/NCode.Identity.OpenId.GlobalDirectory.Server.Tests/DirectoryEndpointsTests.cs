@@ -2860,6 +2860,30 @@ public class DirectoryEndpointsTests : IAsyncLifetime
     }
 
     [Fact]
+    public void MapDirectoryEndpoints_CellTenantsRoute_DeclaresBadRequestForbiddenAndNotFound()
+    {
+        var app = App ?? throw new InvalidOperationException();
+        var dataSource = app.Services.GetRequiredService<EndpointDataSource>();
+
+        var endpoint = Assert.Single(
+            dataSource.Endpoints.OfType<RouteEndpoint>(),
+            candidate =>
+                candidate.RoutePattern.RawText?.EndsWith(
+                    "/cells/{name}/tenants",
+                    StringComparison.Ordinal
+                ) == true
+        );
+        var statusCodes = endpoint
+            .Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>()
+            .Select(metadata => metadata.StatusCode)
+            .ToHashSet();
+
+        Assert.Contains(StatusCodes.Status400BadRequest, statusCodes);
+        Assert.Contains(StatusCodes.Status403Forbidden, statusCodes);
+        Assert.Contains(StatusCodes.Status404NotFound, statusCodes);
+    }
+
+    [Fact]
     public void MapDirectoryEndpoints_TokenRoute_LimitsTheRequestBody()
     {
         var app = App ?? throw new InvalidOperationException();
