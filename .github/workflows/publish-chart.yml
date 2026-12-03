@@ -19,8 +19,9 @@
 #   - publish pushes each chart under the version, and holds packages: write only. It reads the version in the registry
 #     first and never pushes over one the registry holds, so a rerun takes the chart already there;
 #   - sign, for each chart, attests the chart's provenance and signs it with cosign, keyless, then verifies the
-#     attestation and the signature, in a public repository only. It holds attestations, id-token and packages write
-#     with contents read;
+#     attestation and the signature, in a public repository only, and where the public_packages answer is set pulls
+#     the chart and verifies its signature without a registry login (the template's ADR-0083). It holds attestations,
+#     id-token and packages write with contents read;
 #   - record uploads chart.json to the release once every chart is pushed and signed, and holds contents: write only.
 #     Each entry is {"chart", "version", "digest"}.
 #
@@ -29,6 +30,9 @@
 # the chart's version and its appVersion: one version names the release. A private repository's packages stay private,
 # unattested and unsigned, as its release tags stay unsigned. Releases stay mutable, as the record is uploaded after
 # they are published.
+#
+# The attest step passes create-storage-record: false, so it attests and pushes as before but writes no artifact
+# metadata storage record, which would need artifact-metadata: write in the sign job (the template's ADR-0085).
 #
 # The template owns this file and renders it only where the helm_chart answer names a chart and AGENTS.md's release line
 # isn't none, so a template update replaces it. Actions are pinned to a full commit SHA with the tag in a comment, and
@@ -51,9 +55,11 @@ concurrency:
   group: publish-chart-${{ github.event.release.tag_name || inputs.tag }}
   cancel-in-progress: false
 
-# The helm_chart answer's chart folders, separated by commas.
+# The helm_chart answer's chart folders, separated by commas, and PUBLIC_PACKAGES, true where the public_packages
+# answer holds each release to anonymous pulls (the template's ADR-0083).
 env:
   CHARTS: 'charts/ncode-identity-host, charts/ncode-identity-directory'
+  PUBLIC_PACKAGES: 'false'
 
 jobs:
   check:
@@ -87,9 +93,8 @@ jobs:
       # Only reviewed code publishes: the run's own commit, which the checkout holds, must be the tag's, so the tag
       # hasn't moved since the run started, and the default branch or a protected release line must already hold it
       # (ADR-0074). The build jobs build it.
-      # The same lines check the commit in publish.yml and publish-image.yml: change all three together.
-      # tests/Test-PublishChart.ps1 and tests/Test-Template.ps1 keep them equal, and
-      # tests/Test-PublishImage.ps1 runs them.
+      # The template's publish.yml and publish-image.yml check the commit with the same lines, and the template's own
+      # tests keep the three equal and run them, so a change here starts in the template.
       - name: Check the tagged commit is on the default branch or a protected release line
         id: commit
         shell: pwsh
@@ -334,6 +339,7 @@ jobs:
           subject-name: ${{ matrix.chart }}
           subject-digest: ${{ env.DIGEST }}
           push-to-registry: true
+          create-storage-record: false
       - name: Verify the attestation
         shell: pwsh
         run: |
@@ -355,14 +361,37 @@ jobs:
           if (-not $LASTEXITCODE) { "$($env:CHART)@$($env:DIGEST) is signed already: nothing to sign."; exit 0 }
           cosign sign --yes "$($env:CHART)@$($env:DIGEST)"
           if ($LASTEXITCODE) { throw "cosign sign failed with exit code $LASTEXITCODE for $($env:CHART)@$($env:DIGEST); cosign verify said: $($verify -join ' ')" }
-      # The verify with the job's registry login fails the job: a signature that doesn't verify even there is wrong. No
-      # anonymous verify follows, as it does for an image: a chart package is private until its owner makes it public,
-      # and no consumer without a login can verify it before then (the template's ADR-0076).
+      # The verify with the job's registry login fails the job: a signature that doesn't verify even there is wrong.
       - name: Verify the signature
         shell: pwsh
         run: |
           cosign verify "$($env:CHART)@$($env:DIGEST)" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com
           if ($LASTEXITCODE) { throw "cosign verify failed with exit code $LASTEXITCODE for $($env:CHART)@$($env:DIGEST)." }
+      # Where the public_packages answer says the project's packages are public from their first release, a consumer
+      # without a registry login must pull the chart and verify its signature, or the job fails (the template's
+      # ADR-0083). Without it nothing is checked anonymously: a chart package is private until its owner makes it
+      # public (the template's ADR-0076).
+      - name: Install Helm
+        if: env.PUBLIC_PACKAGES == 'true'
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.2
+          checksum-policy: required
+      - name: Pull the chart and verify its signature anonymously
+        if: env.PUBLIC_PACKAGES == 'true'
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          $anonymous = Join-Path $env:RUNNER_TEMP "anonymous-$([guid]::NewGuid())"
+          New-Item -ItemType Directory -Path $anonymous | Out-Null
+          $env:DOCKER_CONFIG = $anonymous
+          $env:HELM_REGISTRY_CONFIG = Join-Path $anonymous 'registry.json'
+          helm pull "oci://$($env:CHART)" --version $env:VERSION --destination $anonymous
+          if ($LASTEXITCODE) { throw "A consumer without a registry login can't pull $($env:CHART):$($env:VERSION): helm pull exited with code $LASTEXITCODE. The public_packages answer says this project's packages are public from their first release: make the package public on its page, Package settings > Danger Zone > Change visibility > Public, then re-run the failed jobs (the template's ADR-0083)." }
+          cosign verify "$($env:CHART)@$($env:DIGEST)" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          if ($LASTEXITCODE) { throw "A consumer without a registry login can't verify the signature of $($env:CHART)@$($env:DIGEST): cosign verify exited with code $LASTEXITCODE (the template's ADR-0083)." }
+          "$($env:CHART):$($env:VERSION) pulled and its signature verified anonymously."
 
   record:
     name: Record the charts on the release

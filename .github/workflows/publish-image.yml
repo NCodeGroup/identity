@@ -27,8 +27,9 @@
 #     Syft and attests the SBOM on its digest and on the index's, then verifies them, in a public repository only. It
 #     holds attestations, id-token and packages write with contents read;
 #   - sign, for each image, attests the index's provenance, signs the index and each platform's image with cosign,
-#     keyless, then verifies the attestation and the signatures, in a public repository only. It holds attestations,
-#     id-token and packages write with contents read;
+#     keyless, then verifies the attestation and the signatures, in a public repository only, and fails where the
+#     public_packages answer is set and a signature doesn't verify without a registry login (the template's ADR-0083).
+#     It holds attestations, id-token and packages write with contents read;
 #   - record uploads image.json to the release once every image is pushed, attested and signed, and holds contents:
 #     write only. Each entry is {"image", "tag", "digest", "platforms": [{"platform", "digest"}]}, the digest being the
 #     index's, and the platforms in the answer's order;
@@ -45,6 +46,10 @@
 # This workflow reads no layer cache, so a release builds every layer from the tagged commit (the template's ADR-0074).
 # A patch on a protected release line is tagged and its release published by hand, which starts this workflow (the
 # template's ADR-0074).
+#
+# Each attest step passes create-storage-record: false, so it attests and pushes as before but writes no artifact
+# metadata storage record, which would need artifact-metadata: write in the attest and sign jobs (the template's
+# ADR-0085).
 #
 # The template owns this file and renders it only where the container_dockerfile answer names a Dockerfile and
 # AGENTS.md's release line isn't none, so a template update replaces it. Actions are pinned to a full commit SHA with
@@ -73,12 +78,14 @@ concurrency:
 # the same order; the names are blank for one image named after the repository. The container_platforms answer's
 # platforms, separated by commas, are blank for linux/amd64. The container_release_workflows answer's workflows,
 # separated by commas, then .github/workflows/publish-chart.yml where the helm_chart answer names charts (the template's
-# ADR-0076), are blank for none.
+# ADR-0076), are blank for none. PUBLIC_PACKAGES is true where the public_packages answer holds each release to
+# anonymous pulls, and false elsewhere (the template's ADR-0083).
 env:
   DOCKERFILES: 'hosts/NCode.Identity.OpenId.Host/Dockerfile, hosts/NCode.Identity.ManagementConsole.Host/Dockerfile, hosts/NCode.Identity.OpenId.GlobalDirectory.Host/Dockerfile'
   IMAGE_NAMES: 'ncode-identity-host, ncode-identity-management-console, ncode-identity-directory'
   PLATFORMS: 'linux/amd64, linux/arm64'
   RELEASE_WORKFLOWS: '.github/workflows/publish-openapi.yml, .github/workflows/publish-chart.yml'
+  PUBLIC_PACKAGES: 'false'
 
 jobs:
   check:
@@ -115,9 +122,8 @@ jobs:
       # Only reviewed code publishes: the run's own commit, which the checkout holds, must be the tag's, so the tag
       # hasn't moved since the run started, and the default branch or a protected release line must already hold it
       # (ADR-0074). The build jobs build it.
-      # The same lines check the commit in publish.yml and publish-chart.yml: change all three together.
-      # tests/Test-PublishChart.ps1 and tests/Test-Template.ps1 keep them equal, and
-      # tests/Test-PublishImage.ps1 runs them.
+      # The template's publish.yml and publish-chart.yml check the commit with the same lines, and the template's own
+      # tests keep the three equal and run them, so a change here starts in the template.
       - name: Check the tagged commit is on the default branch or a protected release line
         id: commit
         shell: pwsh
@@ -466,6 +472,7 @@ jobs:
           subject-name: ${{ matrix.image }}
           subject-digest: ${{ env.DIGEST }}
           push-to-registry: true
+          create-storage-record: false
       - name: Verify the attestation
         shell: pwsh
         run: |
@@ -497,6 +504,7 @@ jobs:
           subject-digest: ${{ env.DIGEST }}
           sbom-path: sbom.spdx.json
           push-to-registry: true
+          create-storage-record: false
       # The index gets each platform's SBOM, so a consumer verifies the version's tag; a rerun may add a duplicate,
       # which verifies the same.
       - uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
@@ -505,6 +513,7 @@ jobs:
           subject-digest: ${{ env.INDEX_DIGEST }}
           sbom-path: sbom.spdx.json
           push-to-registry: true
+          create-storage-record: false
       - name: Verify the SBOM attestations
         shell: pwsh
         run: |
@@ -570,6 +579,7 @@ jobs:
           subject-name: ${{ matrix.image }}
           subject-digest: ${{ env.DIGEST }}
           push-to-registry: true
+          create-storage-record: false
       - name: Verify the attestation
         shell: pwsh
         run: |
@@ -594,8 +604,10 @@ jobs:
             if ($LASTEXITCODE) { throw "cosign sign failed with exit code $LASTEXITCODE for $($env:IMAGE)@$subject; cosign verify said: $($verify -join ' ')" }
           }
       # The verify with the job's registry login fails the job: a signature that doesn't verify even there is wrong. The
-      # anonymous verify only warns: a first package is private (ADR-0071 decision 11) until its owner makes it public,
-      # and no consumer without a login can verify it before then (the template's ADR-0073).
+      # anonymous verify fails the job too where the public_packages answer says the packages are public from their
+      # first release (the template's ADR-0083); elsewhere it only warns: a first package is private (ADR-0071 decision
+      # 11) until its owner makes it public, and no consumer without a login can verify it before then (the template's
+      # ADR-0073).
       - name: Verify the signatures
         shell: pwsh
         run: |
@@ -608,11 +620,13 @@ jobs:
           $dockerConfig = $env:DOCKER_CONFIG
           $env:DOCKER_CONFIG = $anonymous
           $unverified = @()
+          $said = @()
           foreach ($subject in @($env:DIGEST) + @($env:PLATFORM_DIGESTS.Split(' '))) {
-            cosign verify "$($env:IMAGE)@$subject" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com *> $null
-            if ($LASTEXITCODE) { $unverified += "$($env:IMAGE)@$subject" }
+            $out = cosign verify "$($env:IMAGE)@$subject" --certificate-identity $env:IDENTITY --certificate-oidc-issuer https://token.actions.githubusercontent.com 2>&1
+            if ($LASTEXITCODE) { $unverified += "$($env:IMAGE)@$subject"; $said += "$($env:IMAGE)@${subject}: $($out -join ' ')" }
           }
           $env:DOCKER_CONFIG = $dockerConfig
+          if ($unverified.Count -and $env:PUBLIC_PACKAGES -eq 'true') { throw "A consumer without a registry login can't verify the signature of $($unverified -join ', '), and the public_packages answer says this project's packages are public from their first release: make each package public on its page, Package settings > Danger Zone > Change visibility > Public, then re-run the failed jobs (the template's ADR-0083). cosign verify said: $($said -join '; ')." }
           if ($unverified.Count) { "::warning::A consumer without a registry login can't verify the signature of $($unverified -join ', ') yet, most likely because the package is still private, as the publish job's visibility step says (ADR-0071 decision 11, the template's ADR-0073)." } else { "Every signature of $($env:IMAGE) verified anonymously too." }
 
   record:
