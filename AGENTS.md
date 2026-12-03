@@ -35,13 +35,13 @@ infrastructure, and the private `NCodeGroup/identity-cloud` only the managed off
 
 A project's top-level folder says whether it ships
 ([ADR-1501](docs/decisions/1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md)): `src/`
-holds only the published NuGet packages, and every project there packs with its own `README.md`, the readme nuget.org
-shows; `hosts/` holds the deployables; `analyzers/` holds the repository's own Roslyn analyzers; `frontend/` holds the
-pnpm workspace of the web apps; and test projects (the `*Tests` projects) live under `tests/`. Each folder outside
-`src/` turns packing off in its `Directory.Build.props`, and the build fails a project under `src/` that does not pack
-or has no `README.md` and a project outside it that does pack. This overrides the project template's rule that
-production projects live under `src/`. Benchmark projects (the `*.Benchmarks` projects) live under `benchmarks/`; the
-build compiles them and nothing runs them
+holds only the published NuGet packages, and every project there packs, with code of its own and its own `README.md`,
+the readme nuget.org shows; `hosts/` holds the deployables; `analyzers/` holds the repository's own Roslyn analyzers;
+`frontend/` holds the pnpm workspace of the web apps; and test projects (the `*Tests` projects) live under `tests/`.
+Each folder outside `src/` turns packing off in its `Directory.Build.props`, and the build fails a project under `src/`
+that does not pack, holds no code of its own or has no `README.md` and a project outside it that does pack. This
+overrides the project template's rule that production projects live under `src/`. Benchmark projects (the `*.Benchmarks`
+projects) live under `benchmarks/`; the build compiles them and nothing runs them
 ([ADR-1386](docs/decisions/1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)).
 End-to-end suites (the `*.EndToEnd.Tests` projects) live under `tests/`; `./build/dod.ps1` never runs them, and
 `./build/e2e.ps1` and the `End-to-end` CI check do
@@ -75,14 +75,14 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   [ADR-1478](docs/decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
   [ADR-1479](docs/decisions/1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md))
 - **OpenID** — `NCode.Identity.OpenId.Abstractions` + `.Core` (environments, errors, messages, serialization),
-  `.Authentication(.Abstractions)` (endpoints, grant handlers, token/claims services), `.Management(.Abstractions)`
-  (the `.Abstractions` package holds the wire contracts under the `NCode.Identity.OpenId.Management.Contracts` namespace),
-  `.Messages.Abstractions`, `.Persistence(.Abstractions)`, `.Persistence.EntityFramework` with its slices
-  `NCode.Identity.OpenId.Persistence.EntityFramework.Core` and
-  `NCode.Identity.OpenId.Persistence.EntityFramework.Accounts`
-  ([ADR-1052](docs/decisions/1052-entity-framework-persistence-is-a-reusable-framework-that-domain-slices-plug-into.md)), and
-  `NCode.Identity.OpenId.Protocol.Abstractions` (the dependency-free OAuth/OIDC wire vocabulary `OpenIdProtocol`, shared
-  by the OP and the protocol client —
+  `.Authentication(.Abstractions)` (endpoints, grant handlers, token/claims services), `.Management(.Abstractions)` (the
+  `.Abstractions` package holds the wire contracts under the `NCode.Identity.OpenId.Management.Contracts` namespace),
+  `.Messages.Abstractions`, `.Persistence.Abstractions` (the persisted models and store contracts),
+  `.Persistence.EntityFramework` (their stores) with its slices `NCode.Identity.OpenId.Persistence.EntityFramework.Core`
+  and `NCode.Identity.OpenId.Persistence.EntityFramework.Accounts`
+  ([ADR-1052](docs/decisions/1052-entity-framework-persistence-is-a-reusable-framework-that-domain-slices-plug-into.md)),
+  and `NCode.Identity.OpenId.Protocol.Abstractions` (the dependency-free OAuth/OIDC wire vocabulary `OpenIdProtocol`,
+  shared by the OP and the protocol client —
   [ADR-1276](docs/decisions/1276-the-oauth-and-openid-connect-wire-vocabulary-lives-in-a-dependency-free-package.md))
 - **Accounts** — `NCode.Identity.OpenId.Accounts(.Abstractions)` (local accounts behind one store seam),
   `NCode.Identity.OpenId.Accounts.AspNetIdentity` (the local-account store over ASP.NET Core Identity),
