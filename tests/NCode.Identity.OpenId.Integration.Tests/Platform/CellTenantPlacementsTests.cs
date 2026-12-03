@@ -3,6 +3,7 @@
 
 using System.Net;
 using System.Text.Json;
+using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using Xunit;
 
@@ -99,7 +100,7 @@ public class CellTenantPlacementsTests
             PlatformHarness.CellATenantId,
             timeout.Token
         );
-        Assert.Equal("placed", cellAState);
+        Assert.Equal(CellTenantStates.Placed, cellAState);
 
         platform.Router.Stop(PlatformHarness.CellBName);
 
@@ -116,7 +117,7 @@ public class CellTenantPlacementsTests
             PlatformHarness.CellBTenantId,
             timeout.Token
         );
-        Assert.Equal("placed", cellBState);
+        Assert.Equal(CellTenantStates.Placed, cellBState);
 
         platform.Router.Start(PlatformHarness.CellBName);
 

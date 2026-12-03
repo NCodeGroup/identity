@@ -512,70 +512,46 @@ public class RemoteDirectoryRoundTripTests : IAsyncLifetime
     public async Task ListCellTenantsOrDefaultAsync_WhenTenantsArePlacedInTwoCells_ListsOnlyTheNamedCellsTenants()
     {
         await ActAsAsync(OtherCellName);
-        await ReportCellAsync(
-            new CellDescriptor
-            {
-                Name = OtherCellName,
-                Region = Region,
-                Kind = CellKinds.Shared,
-                ManagementUrl = "https://b.example/",
-            },
-            CancellationToken.None
-        );
-        Assert.True(
-            (
-                await Tenants.ReserveAsync(
-                    CreateReservation(TenantId, TenantIssuer, OtherCellName),
-                    CancellationToken.None
-                )
-            ).IsReserved
-        );
-        Assert.True(
-            (
-                await Tenants.PlaceAsync(
-                    new TenantPlacementRequest
-                    {
-                        TenantId = TenantId,
-                        Issuer = TenantIssuer,
-                        Cell = OtherCellName,
-                    },
-                    CancellationToken.None
-                )
-            ).IsReserved
-        );
+        var otherCell = new CellDescriptor
+        {
+            Name = OtherCellName,
+            Region = Region,
+            Kind = CellKinds.Shared,
+            ManagementUrl = "https://b.example/",
+        };
+        await ReportCellAsync(otherCell, CancellationToken.None);
+        var otherReservation = CreateReservation(TenantId, TenantIssuer, OtherCellName);
+        var otherReserved = await Tenants.ReserveAsync(otherReservation, CancellationToken.None);
+        Assert.True(otherReserved.IsReserved);
+        var otherPlacement = new TenantPlacementRequest
+        {
+            TenantId = TenantId,
+            Issuer = TenantIssuer,
+            Cell = OtherCellName,
+        };
+        var otherPlaced = await Tenants.PlaceAsync(otherPlacement, CancellationToken.None);
+        Assert.True(otherPlaced.IsReserved);
 
         await ActAsAsync(ThirdCellName);
-        await ReportCellAsync(
-            new CellDescriptor
-            {
-                Name = ThirdCellName,
-                Region = Region,
-                Kind = CellKinds.Shared,
-                ManagementUrl = "https://c.example/",
-            },
-            CancellationToken.None
-        );
-        Assert.True(
-            (
-                await Tenants.ReserveAsync(
-                    CreateReservation(OtherTenantId, OtherTenantIssuer, ThirdCellName),
-                    CancellationToken.None
-                )
-            ).IsReserved
-        );
-        Assert.True(
-            (
-                await Tenants.PlaceAsync(
-                    new TenantPlacementRequest
-                    {
-                        TenantId = OtherTenantId,
-                        Issuer = OtherTenantIssuer,
-                        Cell = ThirdCellName,
-                    },
-                    CancellationToken.None
-                )
-            ).IsReserved
-        );
+        var thirdCell = new CellDescriptor
+        {
+            Name = ThirdCellName,
+            Region = Region,
+            Kind = CellKinds.Shared,
+            ManagementUrl = "https://c.example/",
+        };
+        await ReportCellAsync(thirdCell, CancellationToken.None);
+        var thirdReservation = CreateReservation(OtherTenantId, OtherTenantIssuer, ThirdCellName);
+        var thirdReserved = await Tenants.ReserveAsync(thirdReservation, CancellationToken.None);
+        Assert.True(thirdReserved.IsReserved);
+        var thirdPlacement = new TenantPlacementRequest
+        {
+            TenantId = OtherTenantId,
+            Issuer = OtherTenantIssuer,
+            Cell = ThirdCellName,
+        };
+        var thirdPlaced = await Tenants.PlaceAsync(thirdPlacement, CancellationToken.None);
+        Assert.True(thirdPlaced.IsReserved);
 
         await ActAsAsync(CellName);
         var otherCellPage = await Tenants.ListCellTenantsOrDefaultAsync(
@@ -586,12 +562,6 @@ public class RemoteDirectoryRoundTripTests : IAsyncLifetime
         );
         var thirdCellPage = await Tenants.ListCellTenantsOrDefaultAsync(
             ThirdCellName,
-            continuation: null,
-            limit: 10,
-            CancellationToken.None
-        );
-        var unknownCellPage = await Tenants.ListCellTenantsOrDefaultAsync(
-            "unknown",
             continuation: null,
             limit: 10,
             CancellationToken.None
@@ -611,7 +581,19 @@ public class RemoteDirectoryRoundTripTests : IAsyncLifetime
         Assert.Equal(CellTenantStates.Placed, thirdCellTenant.State);
         Assert.Empty(thirdCellTenant.RetiredIssuers);
         Assert.Null(thirdCellPage.Continuation);
-        Assert.Null(unknownCellPage);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_WhenTheCellIsUnknown_ReturnsNull()
+    {
+        var page = await Tenants.ListCellTenantsOrDefaultAsync(
+            "unknown",
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+
+        Assert.Null(page);
     }
 
     #endregion

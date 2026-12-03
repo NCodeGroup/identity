@@ -379,10 +379,8 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
 
         var problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(StatusCodes.Status503ServiceUnavailable, problem.StatusCode);
-        Assert.Equal(
-            $"{GlobalDirectoryProtocol.UnavailableRetryAfterSeconds}",
-            httpContext.Response.Headers.RetryAfter.ToString()
-        );
+        var retryAfter = httpContext.Response.Headers.RetryAfter.ToString();
+        Assert.Equal($"{GlobalDirectoryProtocol.UnavailableRetryAfterSeconds}", retryAfter);
     }
 
     [Fact]
@@ -440,14 +438,12 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
         );
         var token = Assert.IsType<string>(collection.ContinuationToken);
         Assert.NotEqual("tenant-2", token);
-        Assert.Equal(
-            "tenant-2",
-            DirectoryPageCursor.UnprotectOrDefault(
-                TestPageCursorProtector.Instance,
-                CellTenantsCollection,
-                token
-            )
+        var continuation = DirectoryPageCursor.UnprotectOrDefault(
+            TestPageCursorProtector.Instance,
+            CellTenantsCollection,
+            token
         );
+        Assert.Equal("tenant-2", continuation);
     }
 
     [Fact]
