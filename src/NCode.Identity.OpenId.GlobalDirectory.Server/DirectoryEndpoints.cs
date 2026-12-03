@@ -70,6 +70,16 @@ public static class DirectoryEndpoints
     /// </summary>
     private const int MaxListingLimit = 1000;
 
+    /// <summary>
+    /// The problem detail that a listing route answers with when its continuation is not one the listing issues.
+    /// </summary>
+    private const string InvalidContinuationDetail = "The continuation is not valid.";
+
+    /// <summary>
+    /// The problem detail that a cell route answers with when the directory holds no record of the cell.
+    /// </summary>
+    private const string UnknownCellDetail = "The directory holds no such cell.";
+
     private const string TenantWriteForbiddenDetail =
         "Only the cell that holds a tenant, or the control-plane cell, writes it.";
 
@@ -1366,7 +1376,7 @@ public static class DirectoryEndpoints
             return forbidden;
 
         if (after is not null && !ReplicatedRevisionContinuation.TryParse(after, out _, out _))
-            return BadRequest("The continuation is not valid.");
+            return BadRequest(InvalidContinuationDetail);
 
         var boundedLimit = Math.Clamp(limit ?? DefaultRevisionsLimit, 1, MaxRevisionsLimit);
         var page = await directory.ListRevisionsAsync(after, boundedLimit, cancellationToken);
@@ -1574,9 +1584,7 @@ public static class DirectoryEndpoints
     )
     {
         var cell = await directory.GetOrDefaultAsync(name, cancellationToken);
-        return cell is null
-            ? NotFound($"The directory holds no cell '{name}'.")
-            : TypedResults.Ok(cell);
+        return cell is null ? NotFound(UnknownCellDetail) : TypedResults.Ok(cell);
     }
 
     /// <summary>
@@ -1611,7 +1619,7 @@ public static class DirectoryEndpoints
             return forbidden;
 
         if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
-            return BadRequest("The continuation is not valid.");
+            return BadRequest(InvalidContinuationDetail);
 
         var boundedLimit = Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
         var page = await directory.ListCellTenantsOrDefaultAsync(
@@ -1620,9 +1628,7 @@ public static class DirectoryEndpoints
             boundedLimit,
             cancellationToken
         );
-        return page is null
-            ? NotFound($"The directory holds no cell '{name}'.")
-            : TypedResults.Ok(page);
+        return page is null ? NotFound(UnknownCellDetail) : TypedResults.Ok(page);
     }
 
     #endregion

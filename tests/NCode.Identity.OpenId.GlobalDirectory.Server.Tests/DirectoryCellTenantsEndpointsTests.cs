@@ -258,6 +258,11 @@ public sealed class DirectoryCellTenantsEndpointsTests : IAsyncLifetime
         var response = await Client.GetAsync(TenantsPath("unknown"));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(WebOptions);
+        Assert.Equal(
+            "The directory holds no such cell.",
+            problem.GetProperty("detail").GetString()
+        );
     }
 
     [Fact]
@@ -280,6 +285,8 @@ public sealed class DirectoryCellTenantsEndpointsTests : IAsyncLifetime
         var response = await Client.GetAsync($"{TenantsPath(CellName)}?after=Not_A_Tenant");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(WebOptions);
+        Assert.Equal("The continuation is not valid.", problem.GetProperty("detail").GetString());
     }
 
     #endregion
