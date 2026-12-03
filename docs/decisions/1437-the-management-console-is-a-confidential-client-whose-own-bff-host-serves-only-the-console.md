@@ -100,6 +100,10 @@ management API at `/api` on the origin of its authority.**
      bootstrap document lists the cell names and says `"console": "platform"`.
    - The control plane's `GET api/cells` supplies each cell's region and kind for display. It never returns a
      management URL: the console's own configuration holds those.
+   - A cell's page lists the tenants the directory reserves for or places in that cell, and the cell's last read of the
+     directory's feed, from the control-plane cell, for every registered cell, whether or not `ManagementConsole:Cells`
+     names it; a tenant links into its pages only in a cell the configuration names
+     ([ADR-1537](1537-the-platform-console-reads-the-global-directorys-placements-moves-retired-names-and-feed-reads-through-the-control-plane-cell.md)).
    - The Tenants page queries every cell, merges the lists and shows each tenant's cell and region. A cell that does not
      answer is marked unavailable and the others still list. A tenant's routes carry its cell, so every call for the
      tenant reaches the cell that holds it.
