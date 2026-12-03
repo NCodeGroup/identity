@@ -48,8 +48,10 @@ the first stable release, and a maintainer publishes a release's packages throug
    ([project-template ADR-0032](project-template/0032-a-plan-is-released-only-when-it-changes-what-a-release-ships.md)),
    and its last step sets `version.json`'s version and both charts' `version` and `appVersion` to it. When its pull
    request merges, the `Tag and publish release` workflow tags the merge commit `v<version>`, signed with gitsign, and
-   publishes the GitHub release with the changelog's `## [Unreleased]` catalog as its notes. The merge is the decision
-   to release
+   publishes the GitHub release with the catalog, the changelog's `## [Unreleased]` and the entry files in
+   `changelog.d/`, as its notes
+   ([project-template ADR-0081](project-template/0081-changelog-entries-are-a-file-per-plan-and-the-merge-settles-the-version.md)).
+   The merge is the decision to release
    ([project-template ADR-0063](project-template/0063-the-default-branch-is-always-deployable-and-the-merge-gate-is-the-only-gate.md)).
 4. **Until the first stable release every release is `v0.x.y`.** A plan raises the minor version, or the patch version
    for a fix, docs, tests or refactor plan. A release carries no prerelease label: `Publish-Release.ps1` tags `vX.Y.Z`
@@ -125,7 +127,8 @@ the first stable release, and a maintainer publishes a release's packages throug
 - `main` is always the newest verified state, and its newest tag is the newest release; a release line takes only the
   fixes backported to it.
 - Each fix a release line needs costs one backport pull request.
-- A release's notes are the changelog's `## [Unreleased]` catalog as it stands when the release merges.
+- A release's notes are the catalog as it stands when the release merges: the changelog's `## [Unreleased]` and the
+  entry files in `changelog.d/`.
 - Release publishing ([#184](https://github.com/NCodeGroup/identity/issues/184)) reuses the trusted publishing policy,
   the `nuget` environment and the two-job shape, adding signing, timestamping and `dotnet nuget verify`.
 - The `nuget` environment, the trusted publishing policy for `NCodeGroup/identity` and `publish-packages.yml`, and the
