@@ -4671,6 +4671,17 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1536](docs/decisions/1536-a-platforms-global-plane-is-a-standalone-directory-and-a-dedicated-control-plane-cell-and-every-other-cell-runs-and-is-managed-on-its-own.md),
   [#940](https://github.com/NCodeGroup/identity/issues/940)).
 
+- **A platform administrator lists a cell's tenants from the global directory.** `GET /api/cells/{name}/tenants` on
+  the control-plane cell lists, page by page under an opaque cursor, every tenant the directory reserves for or places
+  in a cell, with its identifier, issuer, team, state (`reserved` or `placed`) and the issuers it gave up by a change of
+  issuer, whether or not the cell answers or a console names it. The route authorizes `List` at the platform node before
+  it reads, answers `404` for a cell the directory holds no record of and `503` with `Retry-After` while the directory
+  is unreachable. The directory serves the list at `GET /directory/v1/cells/{name}/tenants` to the control-plane cell
+  alone, ordered by tenant identifier in pages of at most 1000, and answers any other cell `403`; a cell that runs on
+  its own lists its own tenants
+  ([ADR-1537](docs/decisions/1537-the-platform-console-reads-the-global-directorys-placements-moves-retired-names-and-feed-reads-through-the-control-plane-cell.md),
+  [#1003](https://github.com/NCodeGroup/identity/issues/1003)).
+
 - **A tenant moves between cells of one region.** A platform administrator disables the tenant, takes a one-hour,
   take-once `ECDH-ES+A256KW` transfer key from the target cell (`POST /api/tenant-imports/transfer-keys`), exports the
   tenant from the source cell, naming the target cell (`POST /api/tenants/{tenantId}/export` with `jwk` and
