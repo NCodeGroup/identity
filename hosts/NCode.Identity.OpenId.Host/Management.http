@@ -260,6 +260,10 @@ Accept: application/json
 GET {{host}}/api/cells/REPLACE_WITH_cellName
 Accept: application/json
 
+### List the tenants the global directory reserves for or places in a cell (control-plane cell, GlobalAdmin)
+GET {{host}}/api/cells/REPLACE_WITH_cellName/tenants?limit=50
+Accept: application/json
+
 ### Register a cell (control-plane cell, GlobalAdmin) — its region, its kind and the public JWK Set of its directory client
 PUT {{host}}/api/cells/REPLACE_WITH_cellName
 Content-Type: application/json

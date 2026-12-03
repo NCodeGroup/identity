@@ -7,8 +7,9 @@ namespace NCode.Identity.OpenId.GlobalDirectory;
 
 /// <summary>
 /// Reserves tenant identifiers and issuers platform-wide, places each tenant in a cell, and remembers the identifiers
-/// and issuers of deleted tenants. An implementation that cannot reach the directory throws
-/// <see cref="DirectoryUnavailableException"/>. Register a custom implementation to replace the default behavior.
+/// and issuers of deleted tenants. It also lists the tenants each cell holds. An implementation that cannot reach the
+/// directory throws <see cref="DirectoryUnavailableException"/>. Register a custom implementation to replace the
+/// default behavior.
 /// </summary>
 [PublicAPI]
 public interface ITenantDirectory
@@ -126,6 +127,25 @@ public interface ITenantDirectory
     /// </returns>
     ValueTask<TenantPlacement?> GetPlacementOrDefaultAsync(
         string tenantId,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>
+    /// Lists a page of the tenants the directory reserves for or places in a cell, ordered by tenant identifier.
+    /// </summary>
+    /// <param name="cell">The name of the cell.</param>
+    /// <param name="continuation">The <see cref="DirectoryPage{TItem}.Continuation"/> of the previous page, or
+    /// <c>null</c> for the first page.</param>
+    /// <param name="limit">The largest number of tenants the page holds.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> that may be used to cancel the asynchronous operation.</param>
+    /// <returns>
+    /// The <see cref="DirectoryPage{TItem}"/> of the cell's <see cref="CellTenant"/> records, or <c>null</c> when the
+    /// directory holds no record of the cell.
+    /// </returns>
+    ValueTask<DirectoryPage<CellTenant>?> ListCellTenantsOrDefaultAsync(
+        string cell,
+        string? continuation,
+        int limit,
         CancellationToken cancellationToken
     );
 

@@ -14,7 +14,9 @@ using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Management.Auditing;
+using NCode.Identity.OpenId.Management.Contracts;
 using NCode.Identity.OpenId.Management.Contracts.Cells;
+using NCode.Identity.OpenId.Persistence;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Secrets.Persistence;
 
@@ -24,6 +26,7 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
 {
     private MockRepository MockRepository { get; }
     private Mock<ICellDirectory> MockCellDirectory { get; }
+    private Mock<ITenantDirectory> MockTenantDirectory { get; }
     private Mock<IAuthorizationService> MockAuthorizationService { get; }
     private Mock<ICryptoService> MockCryptoService { get; }
     private Mock<IPublicJwksReader> MockPublicJwksReader { get; }
@@ -34,6 +37,7 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
     {
         MockRepository = new MockRepository(MockBehavior.Strict);
         MockCellDirectory = MockRepository.Create<ICellDirectory>();
+        MockTenantDirectory = MockRepository.Create<ITenantDirectory>();
         MockAuthorizationService = MockRepository.Create<IAuthorizationService>();
         MockCryptoService = MockRepository.Create<ICryptoService>();
         MockPublicJwksReader = MockRepository.Create<IPublicJwksReader>();
@@ -51,6 +55,8 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
     private CellApiEndpointHandler CreateHandler(bool isControlPlane) =>
         new(
             MockCellDirectory.Object,
+            MockTenantDirectory.Object,
+            TestPageCursorProtector.Instance,
             MockAuthorizationService.Object,
             MockCryptoService.Object,
             MockPublicJwksReader.Object,
@@ -60,14 +66,17 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
 
     private static DefaultHttpContext CreateHttpContext(bool authenticated)
     {
-        if (!authenticated)
-            return new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity()) };
-
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(authenticationType: "test"));
+        var principal = authenticated
+            ? new ClaimsPrincipal(new ClaimsIdentity(authenticationType: "test"))
+            : new ClaimsPrincipal(new ClaimsIdentity());
         var httpContext = new DefaultHttpContext { User = principal };
-        httpContext.Features.Set<IManagementCallerFeature>(
-            new DefaultManagementCallerFeature(principal)
-        );
+        if (authenticated)
+        {
+            httpContext.Features.Set<IManagementCallerFeature>(
+                new DefaultManagementCallerFeature(principal)
+            );
+        }
+
         httpContext.Features.Set<IOpenIdContextFeature>(
             Mock.Of<IOpenIdContextFeature>(feature =>
                 feature.OpenIdContext
@@ -138,6 +147,35 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
             ManagementUrl = $"https://{name}.example.com/api",
             IsControlPlane = isControlPlane,
         };
+
+    private static CellTenant CreateCellTenant(string tenantId, string state) =>
+        new()
+        {
+            TenantId = tenantId,
+            Issuer = $"https://{tenantId}.example.com",
+            TeamId = "team-a",
+            State = state,
+            RetiredIssuers = [],
+        };
+
+    private void SetupListCellTenants(
+        string? continuation,
+        int limit,
+        DirectoryPage<CellTenant>? page
+    ) =>
+        MockTenantDirectory
+            .Setup(x =>
+                x.ListCellTenantsOrDefaultAsync(
+                    "cell-b",
+                    continuation,
+                    limit,
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync(page)
+            .Verifiable();
+
+    private static DirectoryPage<CellTenant> CreateEmptyPage() => new() { Items = [] };
 
     #endregion
 
@@ -275,6 +313,289 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
 
         var problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(StatusCodes.Status404NotFound, problem.StatusCode);
+    }
+
+    #endregion
+
+    #region ListCellTenantsAsync Tests
+
+    private const string CellTenantsCollection = "directory/cells/cell-b/tenants";
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheCallerIsAnonymous_Returns401WithoutReadingTheDirectory()
+    {
+        SetupAuthorization(succeeds: false);
+        var httpContext = CreateHttpContext(authenticated: false);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor: null,
+            limit: null,
+            CancellationToken.None
+        );
+
+        var problem = Assert.IsType<ProblemHttpResult>(result);
+        Assert.Equal(StatusCodes.Status401Unauthorized, problem.StatusCode);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheCallerIsNotAuthorized_Returns403WithoutReadingTheDirectory()
+    {
+        SetupAuthorization(succeeds: false);
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor: null,
+            limit: null,
+            CancellationToken.None
+        );
+
+        var problem = Assert.IsType<ProblemHttpResult>(result);
+        Assert.Equal(StatusCodes.Status403Forbidden, problem.StatusCode);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheDirectoryIsUnavailable_Returns503WithRetryAfter()
+    {
+        SetupAuthorization(succeeds: true);
+        MockTenantDirectory
+            .Setup(x =>
+                x.ListCellTenantsOrDefaultAsync("cell-b", null, 50, It.IsAny<CancellationToken>())
+            )
+            .ThrowsAsync(new DirectoryUnavailableException("The directory is down."))
+            .Verifiable();
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor: null,
+            limit: null,
+            CancellationToken.None
+        );
+
+        var problem = Assert.IsType<ProblemHttpResult>(result);
+        Assert.Equal(StatusCodes.Status503ServiceUnavailable, problem.StatusCode);
+        var retryAfter = httpContext.Response.Headers.RetryAfter.ToString();
+        Assert.Equal($"{GlobalDirectoryProtocol.UnavailableRetryAfterSeconds}", retryAfter);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheDirectoryHoldsNoRecordOfTheCell_Returns404()
+    {
+        SetupAuthorization(succeeds: true);
+        SetupListCellTenants(continuation: null, limit: 50, page: null);
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor: null,
+            limit: null,
+            CancellationToken.None
+        );
+
+        var problem = Assert.IsType<ProblemHttpResult>(result);
+        Assert.Equal(StatusCodes.Status404NotFound, problem.StatusCode);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheDirectoryListsAPage_ReturnsTheItemsAndAProtectedContinuationToken()
+    {
+        SetupAuthorization(succeeds: true);
+        SetupListCellTenants(
+            continuation: null,
+            limit: 50,
+            page: new DirectoryPage<CellTenant>
+            {
+                Items =
+                [
+                    CreateCellTenant("tenant-1", CellTenantStates.Placed),
+                    CreateCellTenant("tenant-2", CellTenantStates.Reserved),
+                ],
+                Continuation = "tenant-2",
+            }
+        );
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor: null,
+            limit: null,
+            CancellationToken.None
+        );
+
+        var json = Assert.IsType<JsonHttpResult<CollectionResource<CellTenantResource>>>(result);
+        var collection = Assert.IsType<CollectionResource<CellTenantResource>>(json.Value);
+        Assert.Equal(["tenant-1", "tenant-2"], collection.Items.Select(x => x.TenantId));
+        Assert.Equal(
+            [CellTenantStates.Placed, CellTenantStates.Reserved],
+            collection.Items.Select(x => x.State)
+        );
+        var token = Assert.IsType<string>(collection.ContinuationToken);
+        Assert.NotEqual("tenant-2", token);
+        var continuation = DirectoryPageCursor.UnprotectOrDefault(
+            TestPageCursorProtector.Instance,
+            CellTenantsCollection,
+            token
+        );
+        Assert.Equal("tenant-2", continuation);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheLastPageIsListed_ReturnsNoContinuationToken()
+    {
+        SetupAuthorization(succeeds: true);
+        SetupListCellTenants(continuation: null, limit: 50, page: CreateEmptyPage());
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor: null,
+            limit: null,
+            CancellationToken.None
+        );
+
+        var json = Assert.IsType<JsonHttpResult<CollectionResource<CellTenantResource>>>(result);
+        var collection = Assert.IsType<CollectionResource<CellTenantResource>>(json.Value);
+        Assert.Empty(collection.Items);
+        Assert.Null(collection.ContinuationToken);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheCursorReads_PassesTheDirectoryContinuation()
+    {
+        SetupAuthorization(succeeds: true);
+        SetupListCellTenants(continuation: "tenant-1", limit: 50, page: CreateEmptyPage());
+        var cursor = DirectoryPageCursor.Protect(
+            TestPageCursorProtector.Instance,
+            CellTenantsCollection,
+            "tenant-1"
+        );
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor,
+            limit: null,
+            CancellationToken.None
+        );
+
+        Assert.IsType<JsonHttpResult<CollectionResource<CellTenantResource>>>(result);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheCursorDoesNotRead_StartsTheList()
+    {
+        SetupAuthorization(succeeds: true);
+        SetupListCellTenants(continuation: null, limit: 50, page: CreateEmptyPage());
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            "not-a-cursor",
+            limit: null,
+            CancellationToken.None
+        );
+
+        Assert.IsType<JsonHttpResult<CollectionResource<CellTenantResource>>>(result);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheCursorWasIssuedForAnotherCell_StartsTheList()
+    {
+        SetupAuthorization(succeeds: true);
+        SetupListCellTenants(continuation: null, limit: 50, page: CreateEmptyPage());
+        var cursor = DirectoryPageCursor.Protect(
+            TestPageCursorProtector.Instance,
+            "directory/cells/cell-c/tenants",
+            "tenant-1"
+        );
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor,
+            limit: null,
+            CancellationToken.None
+        );
+
+        Assert.IsType<JsonHttpResult<CollectionResource<CellTenantResource>>>(result);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsAsync_WhenTheLimitIsAboveTheMaximum_AsksTheDirectoryForAHundred()
+    {
+        SetupAuthorization(succeeds: true);
+        SetupListCellTenants(continuation: null, limit: 100, page: CreateEmptyPage());
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor: null,
+            limit: 500,
+            CancellationToken.None
+        );
+
+        Assert.IsType<JsonHttpResult<CollectionResource<CellTenantResource>>>(result);
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(100, 100)]
+    [InlineData(101, 100)]
+    public async Task ListCellTenantsAsync_WhenTheLimitIsAtAnEdge_AsksTheDirectoryForTheClampedLimit(
+        int limit,
+        int expectedLimit
+    )
+    {
+        SetupAuthorization(succeeds: true);
+        SetupListCellTenants(continuation: null, limit: expectedLimit, page: CreateEmptyPage());
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor: null,
+            limit,
+            CancellationToken.None
+        );
+
+        Assert.IsType<JsonHttpResult<CollectionResource<CellTenantResource>>>(result);
+    }
+
+    #endregion
+
+    #region ToCellTenantResource Tests
+
+    [Fact]
+    public void ToCellTenantResource_Always_CopiesTheTenant()
+    {
+        var tenant = new CellTenant
+        {
+            TenantId = "tenant-1",
+            Issuer = "https://tenant-1.example.com",
+            TeamId = "team-a",
+            State = CellTenantStates.Placed,
+            RetiredIssuers = ["https://old.example.com"],
+        };
+
+        var resource = Handler.ToCellTenantResource(tenant);
+
+        Assert.Equal("tenant-1", resource.TenantId);
+        Assert.Equal("https://tenant-1.example.com", resource.Issuer);
+        Assert.Equal("team-a", resource.TeamId);
+        Assert.Equal(CellTenantStates.Placed, resource.State);
+        Assert.Equal(["https://old.example.com"], resource.RetiredIssuers);
     }
 
     #endregion
@@ -474,6 +795,7 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
     [InlineData("GET", "/cells/{name}", new[] { 401, 403, 404, 503 })]
     [InlineData("PUT", "/cells/{name}", new[] { 400, 401, 403, 409, 415, 503 })]
     [InlineData("DELETE", "/cells/{name}", new[] { 401, 403, 409, 503 })]
+    [InlineData("GET", "/cells/{name}/tenants", new[] { 400, 401, 403, 404, 503 })]
     public async Task Map_Always_DeclaresAndDescribesEveryProblemARouteAnswers(
         string httpMethod,
         string routePattern,
@@ -504,7 +826,10 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
     {
         var routes = MapRoutes(CreateHandler(isControlPlane: true));
 
-        Assert.Equal(["/cells", "/cells/{name}", "/cells/{name}", "/cells/{name}"], routes);
+        Assert.Equal(
+            ["/cells", "/cells/{name}", "/cells/{name}", "/cells/{name}", "/cells/{name}/tenants"],
+            routes
+        );
     }
 
     [Fact]

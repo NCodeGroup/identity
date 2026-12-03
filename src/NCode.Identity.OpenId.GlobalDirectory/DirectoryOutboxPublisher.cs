@@ -121,7 +121,7 @@ internal sealed class DirectoryOutboxPublisher(
                 PageSize,
                 cancellationToken
             );
-            foreach (var revision in page.Revisions)
+            foreach (var revision in page.Items)
                 remote[(revision.Kind, revision.Key)] = revision.Revision;
 
             continuation = page.Continuation;

@@ -246,9 +246,9 @@ public class DirectoryOutboxPublisherTests : BaseTests
                 )
             )
             .ReturnsAsync(
-                new ReplicatedRevisionPage
+                new DirectoryPage<ReplicatedDocument>
                 {
-                    Revisions = [Revision(platform, "", 9)],
+                    Items = [Revision(platform, "", 9)],
                     Continuation = "next",
                 }
             )
@@ -261,7 +261,7 @@ public class DirectoryOutboxPublisherTests : BaseTests
                     It.IsAny<CancellationToken>()
                 )
             )
-            .ReturnsAsync(new ReplicatedRevisionPage { Revisions = [Revision(keys, "", 2)] })
+            .ReturnsAsync(new DirectoryPage<ReplicatedDocument> { Items = [Revision(keys, "", 2)] })
             .Verifiable(Times.Once);
         OutboxMock
             .Setup(x => x.ListLocalRevisionsAsync(It.IsAny<CancellationToken>()))
@@ -289,7 +289,9 @@ public class DirectoryOutboxPublisherTests : BaseTests
                     It.IsAny<CancellationToken>()
                 )
             )
-            .ReturnsAsync(new ReplicatedRevisionPage { Revisions = [Revision(team, "acme", 3)] })
+            .ReturnsAsync(
+                new DirectoryPage<ReplicatedDocument> { Items = [Revision(team, "acme", 3)] }
+            )
             .Verifiable(Times.Once);
         // The setup of a control-plane cell that did not publish wrote the platform's rows without a source revision,
         // and a restored directory lost the management keys it had published.
@@ -328,9 +330,9 @@ public class DirectoryOutboxPublisherTests : BaseTests
                 )
             )
             .ReturnsAsync(
-                new ReplicatedRevisionPage
+                new DirectoryPage<ReplicatedDocument>
                 {
-                    Revisions = [Revision(platform, "", 9), Revision(keys, "", 5)],
+                    Items = [Revision(platform, "", 9), Revision(keys, "", 5)],
                 }
             )
             .Verifiable(Times.Once);
@@ -369,7 +371,7 @@ public class DirectoryOutboxPublisherTests : BaseTests
                     It.IsAny<CancellationToken>()
                 )
             )
-            .ReturnsAsync(new ReplicatedRevisionPage { Revisions = [] })
+            .ReturnsAsync(new DirectoryPage<ReplicatedDocument> { Items = [] })
             .Verifiable(Times.Once);
         OutboxMock
             .Setup(x => x.ListLocalRevisionsAsync(It.IsAny<CancellationToken>()))

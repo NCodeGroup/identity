@@ -12,7 +12,9 @@ namespace NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 /// only the tenant that gave up an issuer takes it back, a reservation that runs again for the cell that holds the
 /// tenant, reserved or placed, and a move that runs again after it took effect succeed, <see cref="OfferMoveAsync"/>
 /// records the offer of a placed tenant to another registered cell of its region, and <see cref="MoveAsync"/> moves the
-/// tenant only on that unexpired offer. A tenant without an issuer is reserved and placed by its identifier alone.
+/// tenant only on that unexpired offer, and <see cref="ListCellTenantsOrDefaultAsync"/> lists the tenants that the
+/// directory reserves for or places in a registered cell. A tenant without an issuer is reserved and placed by its
+/// identifier alone.
 /// </summary>
 public sealed class InMemoryTenantDirectory : ITenantDirectory
 {
@@ -114,6 +116,7 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
                 TenantId = reservation.TenantId,
                 Issuer = reservation.Issuer,
                 Cell = reservation.Cell,
+                TeamId = reservation.TeamId,
             };
             return ValueTask.FromResult(ReservationResult.Reserved());
         }
@@ -466,6 +469,65 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
         }
     }
 
+    /// <inheritdoc />
+    public ValueTask<DirectoryPage<CellTenant>?> ListCellTenantsOrDefaultAsync(
+        string cell,
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        lock (Gate)
+        {
+            if (!CellRegions.ContainsKey(cell))
+            {
+                return ValueTask.FromResult<DirectoryPage<CellTenant>?>(null);
+            }
+
+            var after = continuation?.ToLowerInvariant();
+            var entries = Tenants
+                .Values.Where(entry => string.Equals(entry.Cell, cell, StringComparison.Ordinal))
+                .Select(entry => (Key: entry.TenantId.ToLowerInvariant(), Entry: entry))
+                .Where(pair => after is null || string.CompareOrdinal(pair.Key, after) > 0)
+                .OrderBy(pair => pair.Key, StringComparer.Ordinal)
+                .Take(limit + 1)
+                .ToList();
+
+            var hasMore = entries.Count > limit;
+            var page = entries
+                .Take(limit)
+                .Select(pair => new CellTenant
+                {
+                    TenantId = pair.Entry.TenantId,
+                    Issuer = pair.Entry.Issuer,
+                    TeamId = pair.Entry.TeamId,
+                    State = pair.Entry.IsPlaced
+                        ? CellTenantStates.Placed
+                        : CellTenantStates.Reserved,
+                    RetiredIssuers = RetiredIssuers
+                        .Where(retired =>
+                            string.Equals(
+                                retired.Value,
+                                pair.Entry.TenantId,
+                                StringComparison.OrdinalIgnoreCase
+                            )
+                        )
+                        .Select(retired => retired.Key)
+                        .Order(StringComparer.Ordinal)
+                        .ToList(),
+                })
+                .ToList();
+
+            return ValueTask.FromResult<DirectoryPage<CellTenant>?>(
+                new DirectoryPage<CellTenant>
+                {
+                    Items = page,
+                    Continuation = hasMore ? page[^1].TenantId.ToLowerInvariant() : null,
+                }
+            );
+        }
+    }
+
     private bool HoldsIssuer(string issuer, string? except = null) =>
         Tenants.Values.Any(entry =>
             string.Equals(entry.Issuer, issuer, StringComparison.OrdinalIgnoreCase)
@@ -479,6 +541,8 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
         public string? Issuer { get; set; }
 
         public string? Cell { get; set; }
+
+        public string? TeamId { get; init; }
 
         public bool IsPlaced { get; set; }
     }

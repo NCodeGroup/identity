@@ -160,6 +160,11 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<string>("NormalizedTenantId")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
                     b.Property<string>("TenantId")
                         .IsRequired()
                         .HasMaxLength(63)
@@ -169,6 +174,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
 
                     b.HasIndex("NormalizedIssuer")
                         .IsUnique();
+
+                    b.HasIndex("NormalizedTenantId");
 
                     b.ToTable("RetiredIssuers");
                 });
@@ -306,6 +313,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
 
                     b.HasIndex("NormalizedTenantId")
                         .IsUnique();
+
+                    b.HasIndex("Cell", "NormalizedTenantId");
 
                     b.ToTable("Tenants");
                 });
