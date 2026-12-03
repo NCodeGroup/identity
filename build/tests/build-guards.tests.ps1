@@ -97,14 +97,20 @@ try {
     Assert-Passes 'a project that is not .NETCoreApp passes' $target 'src' @('<PropertyGroup><TargetFrameworkIdentifier>.NETStandard</TargetFrameworkIdentifier><TargetFrameworkVersion>v2.0</TargetFrameworkVersion></PropertyGroup>', $diAbstractions11)
 
     $notPackable = '<PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>'
+    $source = '<ItemGroup><Compile Include="Guard.cs" /></ItemGroup>'
+    $intermediate = '<PropertyGroup><BaseIntermediateOutputPath>obj\</BaseIntermediateOutputPath></PropertyGroup>'
+    $generated = '<ItemGroup><Compile Include="obj\Generated.cs" /></ItemGroup>'
     $target = 'RequirePackingFollowsFolder'
     # Every src project of the cases below has a readme, apart from the one in its own folder that has none.
     $null = [System.IO.Directory]::CreateDirectory((Join-Path $fixtureRoot 'src' 'Guard'))
     [System.IO.File]::WriteAllText((Join-Path $fixtureRoot 'src' 'Guard' 'README.md'), "# Guard`n")
-    Assert-Refuses 'a src project that does not pack is refused' $target 'src' @($notPackable) 'ADR-1501'
+    Assert-Refuses 'a src project that does not pack is refused' $target 'src' @($notPackable, $source) 'ADR-1501'
     Assert-Refuses 'a tests project that leaves packing unset is refused' $target 'tests' @() 'ADR-1501'
-    Assert-Refuses 'a src project without a README.md is refused' $target 'src' @() 'add README.md beside the project file (ADR-1501)' 'NoReadme'
-    Assert-Passes 'a src project that leaves packing unset passes' $target 'src' @()
+    Assert-Refuses 'a src project without a README.md is refused' $target 'src' @($source) 'add README.md beside the project file (ADR-1501)' 'NoReadme'
+    Assert-Refuses 'a src project without code of its own is refused' $target 'src' @() 'every package carries code of its own: add the code'
+    Assert-Refuses 'a src project whose only code is generated under obj is refused' $target 'src' @($intermediate, $generated) 'every package carries code of its own: add the code'
+    Assert-Passes 'a src project that leaves packing unset passes' $target 'src' @($source)
+    Assert-Passes 'a src project with code beside generated code passes' $target 'src' @($intermediate, $generated, $source)
     Assert-Passes 'a tests project that does not pack passes' $target 'tests' @($notPackable)
 }
 finally {
