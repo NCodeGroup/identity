@@ -553,6 +553,30 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
         Assert.IsType<JsonHttpResult<CollectionResource<CellTenantResource>>>(result);
     }
 
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(100, 100)]
+    [InlineData(101, 100)]
+    public async Task ListCellTenantsAsync_WhenTheLimitIsAtAnEdge_AsksTheDirectoryForTheClampedLimit(
+        int limit,
+        int expectedLimit
+    )
+    {
+        SetupAuthorization(succeeds: true);
+        SetupListCellTenants(continuation: null, limit: expectedLimit, page: CreateEmptyPage());
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.ListCellTenantsAsync(
+            httpContext,
+            "cell-b",
+            cursor: null,
+            limit,
+            CancellationToken.None
+        );
+
+        Assert.IsType<JsonHttpResult<CollectionResource<CellTenantResource>>>(result);
+    }
+
     #endregion
 
     #region ToCellTenantResource Tests

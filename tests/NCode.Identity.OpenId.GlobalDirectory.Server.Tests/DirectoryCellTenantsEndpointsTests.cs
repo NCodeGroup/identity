@@ -166,6 +166,38 @@ public sealed class DirectoryCellTenantsEndpointsTests : IAsyncLifetime
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    private async ValueTask AddTenantsAsync(
+        string cell,
+        int count,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var services = (App ?? throw new InvalidOperationException()).Services;
+        var factory = services.GetRequiredService<IDbContextFactory<DirectoryDbContext>>();
+        await using var dbContext = await factory.CreateDbContextAsync(cancellationToken);
+        for (var index = 0; index < count; index++)
+        {
+            var tenantId = $"tenant-{index:D4}";
+            var issuer = $"https://{tenantId}.example/";
+            dbContext
+                .Set<TenantRecord>()
+                .Add(
+                    new TenantRecord
+                    {
+                        Id = Guid.CreateVersion7(),
+                        TenantId = tenantId,
+                        NormalizedTenantId = tenantId,
+                        Issuer = issuer,
+                        NormalizedIssuer = issuer,
+                        Cell = cell,
+                        State = TenantRecord.StatePlaced,
+                    }
+                );
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
     private async ValueTask<DirectoryPage<CellTenant>> GetPageAsync(
         string path,
         CancellationToken cancellationToken = default
@@ -235,6 +267,34 @@ public sealed class DirectoryCellTenantsEndpointsTests : IAsyncLifetime
         var last = Assert.Single(second.Items);
         Assert.Equal("tenant-c", last.TenantId);
         Assert.Null(second.Continuation);
+    }
+
+    [Fact]
+    public async Task ListCellTenants_WhenTheLimitIsBelowOne_ListsOneTenant()
+    {
+        await AddCellsAsync();
+        await AddTenantAsync("tenant-a", CellName, TenantRecord.StatePlaced);
+        await AddTenantAsync("tenant-b", CellName, TenantRecord.StatePlaced);
+        await AuthenticateAsync(ControlPlaneCell);
+
+        var page = await GetPageAsync($"{TenantsPath(CellName)}?limit=0");
+
+        var item = Assert.Single(page.Items);
+        Assert.Equal("tenant-a", item.TenantId);
+        Assert.NotNull(page.Continuation);
+    }
+
+    [Fact]
+    public async Task ListCellTenants_WhenTheLimitIsAboveTheMaximum_ListsTheMaximum()
+    {
+        await AddCellsAsync();
+        await AddTenantsAsync(CellName, 1001);
+        await AuthenticateAsync(ControlPlaneCell);
+
+        var page = await GetPageAsync($"{TenantsPath(CellName)}?limit=1001");
+
+        Assert.Equal(1000, page.Items.Count);
+        Assert.NotNull(page.Continuation);
     }
 
     [Fact]
