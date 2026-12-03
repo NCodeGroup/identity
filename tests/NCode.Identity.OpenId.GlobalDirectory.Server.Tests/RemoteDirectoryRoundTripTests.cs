@@ -26,6 +26,7 @@ public class RemoteDirectoryRoundTripTests : IAsyncLifetime
     private const string Audience = GlobalDirectoryProtocol.DirectoryAudience;
     private const string CellName = "a";
     private const string OtherCellName = "b";
+    private const string ThirdCellName = "c";
     private const string ControlPlaneTenantId = "root";
     private const string Region = "region-a";
     private const string TenantId = "tenant-1";
@@ -501,6 +502,116 @@ public class RemoteDirectoryRoundTripTests : IAsyncLifetime
             $"Another tenant already has the issuer '{OtherTenantIssuer}'.",
             result.ConflictDetail
         );
+    }
+
+    #endregion
+
+    #region Cell Tenant Tests
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_WhenTenantsArePlacedInTwoCells_ListsOnlyTheNamedCellsTenants()
+    {
+        await ActAsAsync(OtherCellName);
+        await ReportCellAsync(
+            new CellDescriptor
+            {
+                Name = OtherCellName,
+                Region = Region,
+                Kind = CellKinds.Shared,
+                ManagementUrl = "https://b.example/",
+            },
+            CancellationToken.None
+        );
+        Assert.True(
+            (
+                await Tenants.ReserveAsync(
+                    CreateReservation(TenantId, TenantIssuer, OtherCellName),
+                    CancellationToken.None
+                )
+            ).IsReserved
+        );
+        Assert.True(
+            (
+                await Tenants.PlaceAsync(
+                    new TenantPlacementRequest
+                    {
+                        TenantId = TenantId,
+                        Issuer = TenantIssuer,
+                        Cell = OtherCellName,
+                    },
+                    CancellationToken.None
+                )
+            ).IsReserved
+        );
+
+        await ActAsAsync(ThirdCellName);
+        await ReportCellAsync(
+            new CellDescriptor
+            {
+                Name = ThirdCellName,
+                Region = Region,
+                Kind = CellKinds.Shared,
+                ManagementUrl = "https://c.example/",
+            },
+            CancellationToken.None
+        );
+        Assert.True(
+            (
+                await Tenants.ReserveAsync(
+                    CreateReservation(OtherTenantId, OtherTenantIssuer, ThirdCellName),
+                    CancellationToken.None
+                )
+            ).IsReserved
+        );
+        Assert.True(
+            (
+                await Tenants.PlaceAsync(
+                    new TenantPlacementRequest
+                    {
+                        TenantId = OtherTenantId,
+                        Issuer = OtherTenantIssuer,
+                        Cell = ThirdCellName,
+                    },
+                    CancellationToken.None
+                )
+            ).IsReserved
+        );
+
+        await ActAsAsync(CellName);
+        var otherCellPage = await Tenants.ListCellTenantsOrDefaultAsync(
+            OtherCellName,
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+        var thirdCellPage = await Tenants.ListCellTenantsOrDefaultAsync(
+            ThirdCellName,
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+        var unknownCellPage = await Tenants.ListCellTenantsOrDefaultAsync(
+            "unknown",
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+
+        Assert.NotNull(otherCellPage);
+        var otherCellTenant = Assert.Single(otherCellPage.Items);
+        Assert.Equal(TenantId, otherCellTenant.TenantId);
+        Assert.Equal(TenantIssuer, otherCellTenant.Issuer);
+        Assert.Equal(CellTenantStates.Placed, otherCellTenant.State);
+        Assert.Empty(otherCellTenant.RetiredIssuers);
+        Assert.Null(otherCellPage.Continuation);
+        Assert.NotNull(thirdCellPage);
+        var thirdCellTenant = Assert.Single(thirdCellPage.Items);
+        Assert.Equal(OtherTenantId, thirdCellTenant.TenantId);
+        Assert.Equal(OtherTenantIssuer, thirdCellTenant.Issuer);
+        Assert.Equal(CellTenantStates.Placed, thirdCellTenant.State);
+        Assert.Empty(thirdCellTenant.RetiredIssuers);
+        Assert.Null(thirdCellPage.Continuation);
+        Assert.Null(unknownCellPage);
     }
 
     #endregion
