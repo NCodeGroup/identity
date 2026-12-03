@@ -254,7 +254,9 @@ tokens with keys and authority replicated through the directory's change feed.**
    control-plane tenant is the emergency revocation of a principal: it obtains no new token, so its access ends in every
    cell within the management token's lifetime (`access_token_lifetime`, five minutes by default), whatever the state of
    the outbox or the feed. Each cell reports the age of its last applied feed page as a metric and in its readiness
-   detail, so an operator sees a replica that has stopped advancing.
+   detail, so an operator sees a replica that has stopped advancing, and the directory records each cell's last read of
+   the feed, which the platform console shows for every registered cell
+   ([ADR-1537](1537-the-platform-console-reads-the-global-directorys-placements-moves-retired-names-and-feed-reads-through-the-control-plane-cell.md)).
 
    **Key custody is local.** A tenant's key custody, whether this cell may roll over and delete the secrets of its keys,
    is a fence the cell keeps on the tenant's own row, never a read of the directory.
@@ -324,7 +326,10 @@ tokens with keys and authority replicated through the directory's change feed.**
     `"console": "cell"` and `"cell": "<name>"` (a platform console's says `"console": "platform"`) and whose frontend
     hides the platform and team surfaces. Its home page lists the cell's tenants from `GET /api/cell/tenants` and, for a
     `CellAdmin` or a `GlobalAdmin`, creates a tenant of a team that `GET /api/cell/teams` lists. The platform console
-    has a Cells page that lists the cells, registers one with its JWKS, retires one and shows whether it answers.
+    has a Cells page that lists the cells, registers one with its JWKS, retires one and shows whether it answers, and a
+    page for each registered cell with its tenants and feed position, read from the directory through the control-plane
+    cell
+    ([ADR-1537](1537-the-platform-console-reads-the-global-directorys-placements-moves-retired-names-and-feed-reads-through-the-control-plane-cell.md)).
 12. **Bootstrap, break-glass and the revocation of a key.** A platform starts in this order, and no step waits on a
     later one:
     1. **Keys first.** Before either release, the operator, or the infrastructure code that provisions the platform,
