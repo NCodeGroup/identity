@@ -119,7 +119,7 @@ names the cell or the cell answers.**
 
    The Tenants page keeps listing the configured cells' tenants from each cell (ADR-1437 decision 6). The directory's
    move offers and retired names are a platform surface of their own, at an address of their own, shown only to a
-   platform administrator, as the Cells tab is.
+   platform administrator, as the Cells page is.
 4. **The directory records each cell's feed reads, and the console shows them.** When a cell reads
    `GET /directory/v1/teams/changes`, the directory records on that cell's record the `after` it sent and the time of
    the read. The write is its own; a failure to record is logged and never fails the read.
