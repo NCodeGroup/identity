@@ -60,6 +60,16 @@ public static class DirectoryEndpoints
     /// </summary>
     private const int MaxRevisionsLimit = 1000;
 
+    /// <summary>
+    /// The page size of the anchor's listings, such as a cell's tenants, when the caller names none.
+    /// </summary>
+    private const int DefaultListingLimit = 100;
+
+    /// <summary>
+    /// The largest page size of the anchor's listings, such as a cell's tenants.
+    /// </summary>
+    private const int MaxListingLimit = 1000;
+
     private const string TenantWriteForbiddenDetail =
         "Only the cell that holds a tenant, or the control-plane cell, writes it.";
 
@@ -294,7 +304,8 @@ public static class DirectoryEndpoints
 
     /// <summary>
     /// Maps the cell routes: registering a cell's client keys, retiring a cell, a cell's own descriptor report, listing
-    /// the cells and reading one cell. Each route declares the problem documents that it can answer.
+    /// the cells, reading one cell and listing a cell's tenants. Each route declares the problem documents that it can
+    /// answer.
     /// </summary>
     /// <param name="group">The <see cref="RouteGroupBuilder"/> of <c>/directory/v1/cells</c>.</param>
     private static void MapCells(RouteGroupBuilder group)
@@ -318,6 +329,11 @@ public static class DirectoryEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict);
         group.MapGet("", ListCellsAsync);
         group.MapGet("{name}", GetCellAsync).ProducesProblem(StatusCodes.Status404NotFound);
+        group
+            .MapGet("{name}/tenants", ListCellTenantsAsync)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     #region Token
@@ -1346,7 +1362,7 @@ public static class DirectoryEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (ForbidUnlessControlPlane(httpContext, options.Value) is { } forbidden)
+        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
             return forbidden;
 
         if (after is not null && !ReplicatedRevisionContinuation.TryParse(after, out _, out _))
@@ -1563,6 +1579,52 @@ public static class DirectoryEndpoints
             : TypedResults.Ok(cell);
     }
 
+    /// <summary>
+    /// Lists a page of the tenants that the directory reserves for or places in a cell, ordered by tenant identifier,
+    /// which the control-plane cell reads to show what a cell holds. The page size is clamped to a range of one to the
+    /// maximum page size, so an out-of-range query value is bounded and never rejected.
+    /// </summary>
+    /// <param name="name">The cell name from the route.</param>
+    /// <param name="httpContext">The <see cref="HttpContext"/> that carries the authenticated calling cell.</param>
+    /// <param name="options">The <see cref="DirectoryServerOptions"/> that name the control-plane cell.</param>
+    /// <param name="directory">The <see cref="ITenantDirectory"/> that holds the tenants.</param>
+    /// <param name="after">The continuation of the previous page, or <c>null</c> for the first page.</param>
+    /// <param name="limit">The requested page size.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns>
+    /// <c>200 OK</c> with a page of the cell's tenants; <c>400 Bad Request</c> when the continuation is not valid;
+    /// <c>403 Forbidden</c> when the caller is not the control-plane cell; or <c>404 Not Found</c> when the directory
+    /// holds no record of the cell.
+    /// </returns>
+    // See ADR-1537.
+    private static async ValueTask<IResult> ListCellTenantsAsync(
+        string name,
+        HttpContext httpContext,
+        IOptions<DirectoryServerOptions> options,
+        ITenantDirectory directory,
+        [FromQuery] string? after,
+        [FromQuery] int? limit,
+        CancellationToken cancellationToken
+    )
+    {
+        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
+            return forbidden;
+
+        if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
+            return BadRequest("The continuation is not valid.");
+
+        var boundedLimit = Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
+        var page = await directory.ListCellTenantsOrDefaultAsync(
+            name,
+            after,
+            boundedLimit,
+            cancellationToken
+        );
+        return page is null
+            ? NotFound($"The directory holds no cell '{name}'.")
+            : TypedResults.Ok(page);
+    }
+
     #endregion
 
     /// <summary>
@@ -1626,6 +1688,23 @@ public static class DirectoryEndpoints
         DirectoryCaller.IsControlPlane(httpContext.User, options)
             ? null
             : Forbidden("Only the control-plane cell writes the directory's global state.");
+
+    /// <summary>
+    /// Refuses a listing that only the control-plane cell reads, such as the replicated revisions or a cell's tenants.
+    /// </summary>
+    /// <param name="httpContext">The <see cref="HttpContext"/> that carries the authenticated caller.</param>
+    /// <param name="options">The <see cref="DirectoryServerOptions"/> that name the control-plane cell.</param>
+    /// <returns>
+    /// <c>null</c> when the caller is the control-plane cell and the listing proceeds; otherwise the
+    /// <c>403 Forbidden</c> problem.
+    /// </returns>
+    private static ProblemHttpResult? ForbidListingUnlessControlPlane(
+        HttpContext httpContext,
+        DirectoryServerOptions options
+    ) =>
+        DirectoryCaller.IsControlPlane(httpContext.User, options)
+            ? null
+            : Forbidden("Only the control-plane cell lists the directory's records.");
 
     /// <summary>
     /// Refuses a team identifier from a route that is blank or is not a <see cref="TenantIdentifierRules"/> identifier.
