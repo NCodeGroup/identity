@@ -265,10 +265,12 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.162.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.162.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.165.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.165.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
-  describes the family as it is, each plan keeps `## [Unreleased]` a catalog under `### Added` and `### Security`,
+  describes the family as it is, each plan keeps the catalog, `## [Unreleased]` and the entry files in `changelog.d/`,
+  under `### Added` and `### Security`, writing the entries it adds to a file of its own so plans that run at the same
+  time don't conflict on the changelog (project-template ADR-0081),
   `/review-plan-diff` checks that a plan's texts describe the product as it is, and no change keeps compatibility, so a
   stored payload's shape changes in place at version 1 and a stored document that isn't a versioned envelope is refused
   (project-template ADR-0108); `build/Get-TestRuntimes.ps1`, which names the runtime of each older .NET a test project
@@ -305,9 +307,10 @@ Until the first stable release, the [Unreleased] section describes the product a
   and the weaknesses it counters, while `GOVERNANCE.md`'s Roles table names the maintainers and its Continuity section
   the organization's owners; and a `Copyright` without the build year, so a rebuild in a later year produces the same
   assemblies and packages. They also include the CodeQL workflow, `.github/workflows/codeql.yml`, which analyzes the
-  GitHub Actions workflows, the C# and the TypeScript of every pull request, a fork's too, of each merge queue entry, of
-  each push to `main` and weekly, so a fork's pull request can meet the ruleset's code-scanning rule (project-template
-  ADR-0044); the `Check .NET support` step of CI, `build/Test-DotnetSupport.ps1`, which fails an SDK or a target
+  GitHub Actions workflows, the C# and the TypeScript of every pull request, a fork's too, of each push to `main` and
+  weekly, so a fork's pull request can meet the ruleset's code-scanning rule, and skips its jobs in a merge queue, whose
+  merge commit the push run analyzes (project-template ADR-0044 and ADR-0084); the `Check .NET support` step of CI,
+  `build/Test-DotnetSupport.ps1`, which fails an SDK or a target
   framework that isn't an LTS release Microsoft supports (project-template ADR-0155); `/decompose-issue`, which splits
   an epic into stories filed as its sub-issues; `/run-epic`, which takes an epic in this repository or another one, such
   as a planning repository, from open to closed, one pass per run, across the repositories its Repositories callout
