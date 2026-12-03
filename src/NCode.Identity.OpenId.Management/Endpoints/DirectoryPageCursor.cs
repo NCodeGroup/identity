@@ -14,6 +14,10 @@ namespace NCode.Identity.OpenId.Management.Endpoints;
 // See ADR-1537.
 internal static class DirectoryPageCursor
 {
+    /// <summary>
+    /// The size in bytes of the buffer that an unprotected continuation is read into. A cursor whose continuation is
+    /// longer does not unprotect, so the list starts; a directory continuation is a normalized identifier, far shorter.
+    /// </summary>
     private const int ContinuationBufferSize = 1024;
 
     /// <summary>
