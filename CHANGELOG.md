@@ -1298,7 +1298,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   not enabled, and mounts the vendor's workload identity. `IRemoteKeyProvider`,
   `IRemoteKeyProviderCatalog`, `IRemoteKeyDescriptorCatalog`, `RemoteKeyAlgorithm`, `IRemoteSecretKey` and
   `IRemoteSecretKeyTypeDescriptor` are open, so a package adds a provider or a key type. The providers live in
-  `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, beside each service's key wrapper
+  `NCode.Jose.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, and each service's key wrapper builds on its
+  provider package
   ([#165](https://github.com/NCodeGroup/identity/issues/165),
   [#648](https://github.com/NCodeGroup/identity/issues/648), [#649](https://github.com/NCodeGroup/identity/issues/649),
   [#650](https://github.com/NCodeGroup/identity/issues/650), [#652](https://github.com/NCodeGroup/identity/issues/652),
@@ -1307,6 +1308,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#690](https://github.com/NCodeGroup/identity/issues/690), [#691](https://github.com/NCodeGroup/identity/issues/691),
   [#721](https://github.com/NCodeGroup/identity/issues/721),
   [#725](https://github.com/NCodeGroup/identity/issues/725),
+  [#1015](https://github.com/NCodeGroup/identity/issues/1015),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
   [ADR-1260](docs/decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md),
   [ADR-1474](docs/decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
@@ -6887,8 +6889,8 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **KMS keys are refused outside the cell's cloud regions.** The server's `AddConfiguration` names `Cell:CloudRegions`
   as the `KeyResidencyOptions` of the secrets library, and the AWS KMS adapter replaces its `AllowedRegions` and the
-  Google Cloud KMS adapter its `AllowedLocations` with them, so whichever host composes the server with either adapter
-  refuses a key ARN or location outside them, also when it wraps under a key reference that an owner or a moved tenant
+  Google Cloud KMS adapter its `AllowedLocations` with them, and the server's `AddConfiguration` registers both
+  adapters' key wrappers, so the server refuses a key ARN or location outside them, also when it wraps under a key reference that an owner or a moved tenant
   names, as the Azure Key Vault wrapper refuses a key outside its allowed hosts, and a cell's keys stay in the cloud
   regions of its infrastructure.
 
