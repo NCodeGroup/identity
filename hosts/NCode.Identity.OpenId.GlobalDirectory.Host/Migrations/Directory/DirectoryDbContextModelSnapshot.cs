@@ -31,6 +31,12 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                     b.Property<string>("ClientJwksJson")
                         .HasColumnType("text");
 
+                    b.Property<DateTimeOffset?>("FeedReadWhen")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("FeedSequence")
+                        .HasColumnType("bigint");
+
                     b.Property<bool>("IsControlPlane")
                         .HasColumnType("boolean");
 

@@ -49,4 +49,15 @@ public sealed class CellRecord
     /// Gets or sets a value indicating whether the cell is the control-plane cell.
     /// </summary>
     public bool IsControlPlane { get; set; }
+
+    /// <summary>
+    /// Gets or sets the sequence that the cell sent, as the position it had applied, in its last read of the change
+    /// feed, or <c>null</c> before its first read.
+    /// </summary>
+    public long? FeedSequence { get; set; }
+
+    /// <summary>
+    /// Gets or sets the time of the cell's last read of the change feed, or <c>null</c> before its first read.
+    /// </summary>
+    public DateTimeOffset? FeedReadWhen { get; set; }
 }

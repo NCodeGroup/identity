@@ -22,7 +22,9 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                     NormalizedManagementUrl = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
                     ClientJwksJson = table.Column<string>(type: "text", nullable: true),
                     IsRetired = table.Column<bool>(type: "boolean", nullable: false),
-                    IsControlPlane = table.Column<bool>(type: "boolean", nullable: false)
+                    IsControlPlane = table.Column<bool>(type: "boolean", nullable: false),
+                    FeedSequence = table.Column<long>(type: "bigint", nullable: true),
+                    FeedReadWhen = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {

@@ -55,6 +55,10 @@ NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.CellRecord() -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.ClientJwksJson.get -> string?
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.ClientJwksJson.set -> void
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.FeedReadWhen.get -> System.DateTimeOffset?
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.FeedReadWhen.set -> void
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.FeedSequence.get -> long?
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.FeedSequence.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.IsControlPlane.get -> bool
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.IsControlPlane.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.CellRecord.IsRetired.get -> bool
