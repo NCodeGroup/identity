@@ -25,4 +25,10 @@ internal static class EventIds
     /// answers.
     /// </summary>
     public const int CellFeedReadNotRecorded = Base + 2;
+
+    /// <summary>
+    /// Identifies the warning that the directory could not prune the expired tenant move offers; it prunes again at the
+    /// next interval.
+    /// </summary>
+    public const int MoveOfferPruneFailed = Base + 3;
 }
