@@ -531,4 +531,59 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
     }
 
     #endregion
+
+    #region RetireAsync Tests
+
+    [Fact]
+    public async Task RetireAsync_WhenTheTenantHasAMoveOffer_DeletesTheOffer()
+    {
+        await RegisterCellAsync(CellName, CellRegion);
+        await RegisterCellAsync(TargetCellName, CellRegion);
+        await ReserveAndPlaceAsync(TenantId, Issuer);
+        await OfferMoveAsync(CellName, TargetCellName);
+
+        await Tenants.RetireAsync(
+            new TenantRetirement { TenantId = TenantId, Issuer = Issuer },
+            CancellationToken.None
+        );
+
+        var offer = await ReadMoveOfferAsync(TenantId);
+        Assert.Null(offer);
+    }
+
+    #endregion
+
+    #region RetireCellAsync Tests
+
+    [Fact]
+    public async Task RetireCellAsync_WhenATenantIsOfferedToTheCell_DeletesTheOffer()
+    {
+        await RegisterCellAsync(CellName, CellRegion);
+        await RegisterCellAsync(TargetCellName, CellRegion);
+        await ReserveAndPlaceAsync(TenantId, Issuer);
+        await OfferMoveAsync(CellName, TargetCellName);
+
+        await CellRegistry.RetireAsync(TargetCellName, CancellationToken.None);
+
+        var offer = await ReadMoveOfferAsync(TenantId);
+        Assert.Null(offer);
+    }
+
+    [Fact]
+    public async Task RetireCellAsync_WhenATenantIsOfferedToAnotherCell_KeepsTheOffer()
+    {
+        await RegisterCellAsync(CellName, CellRegion);
+        await RegisterCellAsync(TargetCellName, CellRegion);
+        await RegisterCellAsync("cell-c", CellRegion);
+        await ReserveAndPlaceAsync(TenantId, Issuer);
+        await OfferMoveAsync(CellName, TargetCellName);
+
+        await CellRegistry.RetireAsync("cell-c", CancellationToken.None);
+
+        var offer = await ReadMoveOfferAsync(TenantId);
+        Assert.NotNull(offer);
+        Assert.Equal(TargetCellName, offer.ToCell);
+    }
+
+    #endregion
 }
