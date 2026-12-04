@@ -196,19 +196,19 @@ A deployment that registers Azure Key Vault or Google Cloud KMS provisions `RSA-
 ## Configuration
 
 A deployment registers a provider with `AddAwsKmsRemoteKeyProvider`, `AddAzureKeyVaultRemoteKeyProvider` or
-`AddGoogleCloudKmsRemoteKeyProvider`, which bind their options strictly from a configuration section, validate them
-when the host starts and run their calls through the service's client, which each provider package holds and the
-service's key wrapper also uses. A provider whose region,
-vault URI or key ring is set creates and lists keys (`RemoteKeyProviderDescriptor.CreatesKeys`), and the host does not
-start unless every such provider holds every provisioned signature and encryption key. A provider registered without
-one reads, signs with, decrypts with and destroys keys by their identifiers and binds a key a KMS already holds, but
-creates and lists none: `tenant_key_provider` cannot name it, the management API refuses to create a key in it, and the
-sweep skips it. Each package's `AddAwsKmsRemoteKeyProviderIfConfigured`,
-`AddAzureKeyVaultRemoteKeyProviderIfConfigured` and `AddGoogleCloudKmsRemoteKeyProviderIfConfigured` method registers
-its provider only when its section exists, and the identity server's `AddConfiguration` calls them. The providers register on the secrets
-library's builder (`IServiceBuilder<SecretsLibrary>`), so a BFF host registers them too. A BFF host, which creates no
-keys, registers the providers with `Add<Vendor>RemoteKeyProvider` and no section. A host without secret persistence,
-such as a BFF, needs no `SecretProtection:RemoteKeys`.
+`AddGoogleCloudKmsRemoteKeyProvider`, which bind their options strictly from a configuration section, validate them when
+the host starts and run their calls through the service's client, which each provider package holds and the service's
+key wrapper also uses. A provider whose region, vault URI or key ring is set creates and lists keys
+(`RemoteKeyProviderDescriptor.CreatesKeys`), and the host does not start unless every such provider holds every
+provisioned signature and encryption key. A provider registered without one reads, signs with, decrypts with and
+destroys keys by their identifiers and binds a key a KMS already holds, but creates and lists none:
+`tenant_key_provider` cannot name it, the management API refuses to create a key in it, and the sweep skips it. Each
+package's `AddAwsKmsRemoteKeyProviderIfConfigured`, `AddAzureKeyVaultRemoteKeyProviderIfConfigured` and
+`AddGoogleCloudKmsRemoteKeyProviderIfConfigured` method registers its provider only when its section exists, and the
+identity server's `AddConfiguration` calls them. The providers register on the secrets library's builder
+(`IServiceBuilder<SecretsLibrary>`), so a BFF host registers them too. A BFF host, which creates no keys, registers the
+providers with `Add<Vendor>RemoteKeyProvider` and no section. A host without secret persistence, such as a BFF, needs no
+`SecretProtection:RemoteKeys`.
 
 | Provider                    | Section                                                  | Settings                                                                                 |
 | --------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |

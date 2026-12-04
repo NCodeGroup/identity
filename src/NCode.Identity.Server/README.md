@@ -10,8 +10,9 @@ is built on this package and isn't published.
 `services.AddIdentityServer()` registers events, background jobs, mail, shared state with its in-process adapters, Data
 Protection, secrets and their persistence, JOSE, JWT, the protocol client, settings, claims, cryptography, and the
 OpenID core, authentication and management libraries, and returns `IIdentityServerBuilder`, which exposes the builder of
-each library for the opt-in capabilities. On it, `AddConfiguration(configuration)` binds the server's options and registers the KMS key wrappers and each configured remote key provider, and
-`AddFrontendBootstrap(…)` publishes the frontend runtime bootstrap document.
+each library for the opt-in capabilities. On it, `AddConfiguration(configuration)` binds the server's options and
+registers the KMS key wrappers and each configured remote key provider, and `AddFrontendBootstrap(…)` publishes the
+frontend runtime bootstrap document.
 
 ```csharp
 var server = builder.Services.AddIdentityServer();

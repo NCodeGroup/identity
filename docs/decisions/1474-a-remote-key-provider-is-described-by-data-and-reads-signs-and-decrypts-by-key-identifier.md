@@ -91,7 +91,8 @@ keep.**
     response that names a key, a key version or an algorithm other than the one requested. A `CryptographicException` is
     thrown for a key or ciphertext the provider refuses: its usage, spec, algorithms or key type, a missing or malformed
     public key or identifier. An unreadable key identifier is an `ArgumentException`. This is the rule the key wrappers
-    follow ([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)).
+    follow
+    ([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)).
 11. **Signing writes into the caller's buffer.** `RemoteKeySigning` hashes the signing input into a rented buffer
     (`BufferFactory.Rent` with `isSensitive: false`,
     [ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)),
