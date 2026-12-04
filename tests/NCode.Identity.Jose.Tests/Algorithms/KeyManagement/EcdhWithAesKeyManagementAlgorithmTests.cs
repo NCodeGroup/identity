@@ -6,13 +6,13 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Jose;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Algorithms.KeyManagement;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.RemoteKeys;
-using Base64Url = System.Buffers.Text.Base64Url;
 using JoseException = NCode.Identity.Jose.Exceptions.JoseException;
 using JoseInvalidAlgorithmException = NCode.Identity.Jose.Exceptions.JoseInvalidAlgorithmException;
 
@@ -133,8 +133,8 @@ public class EcdhWithAesKeyManagementAlgorithmTests : BaseTests
         var header = new Dictionary<string, object>
         {
             ["alg"] = alg,
-            ["apu"] = Base64Url.EncodeToString(apu),
-            ["apv"] = Base64Url.EncodeToString(apv),
+            ["apu"] = BinaryTextEncoding.EncodeToString(apu, BinaryTextFormat.Base64UrlStrict),
+            ["apv"] = BinaryTextEncoding.EncodeToString(apv, BinaryTextFormat.Base64UrlStrict),
         };
 
         algorithm.WrapKey(secretKey, header, cek, encryptedCekWriter);
@@ -307,8 +307,14 @@ public class EcdhWithAesKeyManagementAlgorithmTests : BaseTests
         var header = new Dictionary<string, object>
         {
             ["alg"] = RemoteAlgorithmCode,
-            ["apu"] = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16)),
-            ["apv"] = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16)),
+            ["apu"] = BinaryTextEncoding.EncodeToString(
+                RandomNumberGenerator.GetBytes(16),
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["apv"] = BinaryTextEncoding.EncodeToString(
+                RandomNumberGenerator.GetBytes(16),
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         var contentKey = new byte[cekSizeBytes];
         var encryptedContentKeyWriter = new ArrayBufferWriter<byte>();

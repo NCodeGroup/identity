@@ -8,6 +8,7 @@ using System.Text.Json.Nodes;
 using Jose;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Algorithms.KeyManagement;
 using NCode.Identity.Jwk;
@@ -16,7 +17,6 @@ using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.RemoteKeys;
-using Base64Url = System.Buffers.Text.Base64Url;
 using JoseException = NCode.Identity.Jose.Exceptions.JoseException;
 using JoseInvalidAlgorithmException = NCode.Identity.Jose.Exceptions.JoseInvalidAlgorithmException;
 
@@ -83,12 +83,21 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
         {
             ["kty"] = "EC",
             ["crv"] = $"P-{curveSizeBits}",
-            ["x"] = Base64Url.EncodeToString(parameters.Q.X),
-            ["y"] = Base64Url.EncodeToString(parameters.Q.Y),
+            ["x"] = BinaryTextEncoding.EncodeToString(
+                parameters.Q.X,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["y"] = BinaryTextEncoding.EncodeToString(
+                parameters.Q.Y,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         if (includePrivateKey)
         {
-            epk["d"] = Base64Url.EncodeToString(parameters.D);
+            epk["d"] = BinaryTextEncoding.EncodeToString(
+                parameters.D,
+                BinaryTextFormat.Base64UrlStrict
+            );
         }
 
         return epk;
@@ -326,11 +335,15 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
         var coordinateSizeBytes = (curveSizeBits + 7) >> 3;
         Assert.Equal(
             coordinateSizeBytes,
-            Base64Url.DecodeFromChars(Assert.IsType<string>(epk["x"])).Length
+            BinaryTextEncoding
+                .DecodeToArray(Assert.IsType<string>(epk["x"]), BinaryTextFormat.Base64UrlStrict)
+                .Length
         );
         Assert.Equal(
             coordinateSizeBytes,
-            Base64Url.DecodeFromChars(Assert.IsType<string>(epk["y"])).Length
+            BinaryTextEncoding
+                .DecodeToArray(Assert.IsType<string>(epk["y"]), BinaryTextFormat.Base64UrlStrict)
+                .Length
         );
     }
 
@@ -360,7 +373,10 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
     )
     {
         var epk = CreateEpk(256);
-        epk[privateMember] = Base64Url.EncodeToString(new byte[32]);
+        epk[privateMember] = BinaryTextEncoding.EncodeToString(
+            new byte[32],
+            BinaryTextFormat.Base64UrlStrict
+        );
         var header = new JsonObject { ["enc"] = Enc, ["epk"] = epk };
 
         var exception = ValidateHeaderForUnwrapThrows(CreateRecipientKey(256), header);
@@ -375,8 +391,14 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
     public void ValidateHeaderForUnwrap_WhenValidHeader_ReturnsTheEphemeralPublicKey()
     {
         var epk = CreateEpk(256);
-        var apu = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        var apv = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
+        var apu = BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(32),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var apv = BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(32),
+            BinaryTextFormat.Base64UrlStrict
+        );
         var header = new JsonObject
         {
             ["enc"] = Enc,
@@ -402,8 +424,14 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
         var parameters = ecdh.ExportParameters(includePrivateParameters: false);
         var x = Assert.IsType<JsonValue>(epk["x"], exactMatch: false);
         var y = Assert.IsType<JsonValue>(epk["y"], exactMatch: false);
-        Assert.Equal(x.GetValue<string>(), Base64Url.EncodeToString(parameters.Q.X));
-        Assert.Equal(y.GetValue<string>(), Base64Url.EncodeToString(parameters.Q.Y));
+        Assert.Equal(
+            x.GetValue<string>(),
+            BinaryTextEncoding.EncodeToString(parameters.Q.X, BinaryTextFormat.Base64UrlStrict)
+        );
+        Assert.Equal(
+            y.GetValue<string>(),
+            BinaryTextEncoding.EncodeToString(parameters.Q.Y, BinaryTextFormat.Base64UrlStrict)
+        );
     }
 
     [Fact]
@@ -503,9 +531,12 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
     {
         var epk = CreateEpk(256);
         var yMember = Assert.IsType<JsonValue>(epk["y"], exactMatch: false);
-        var y = Base64Url.DecodeFromChars(yMember.GetValue<string>());
+        var y = BinaryTextEncoding.DecodeToArray(
+            yMember.GetValue<string>(),
+            BinaryTextFormat.Base64UrlStrict
+        );
         y[^1] ^= 0x01;
-        epk["y"] = Base64Url.EncodeToString(y);
+        epk["y"] = BinaryTextEncoding.EncodeToString(y, BinaryTextFormat.Base64UrlStrict);
 
         var exception = ValidateHeaderForUnwrapThrows(
             CreateRecipientKey(256),
@@ -595,10 +626,19 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
             Curve = ECCurve.NamedCurves.nistP256,
             Q = new ECPoint
             {
-                X = Base64Url.DecodeFromChars("weNJy2HscCSM6AEDTDg04biOvhFhyyWvOHQfeF_PxMQ"),
-                Y = Base64Url.DecodeFromChars("e8lnCO-AlStT-NJVX-crhB7QRYhiix03illJOVAOyck"),
+                X = BinaryTextEncoding.DecodeToArray(
+                    "weNJy2HscCSM6AEDTDg04biOvhFhyyWvOHQfeF_PxMQ",
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+                Y = BinaryTextEncoding.DecodeToArray(
+                    "e8lnCO-AlStT-NJVX-crhB7QRYhiix03illJOVAOyck",
+                    BinaryTextFormat.Base64UrlStrict
+                ),
             },
-            D = Base64Url.DecodeFromChars("VEmDZpDXXK8p8N0Cndsxs924q6nS1RXFASRl6BfUqdw"),
+            D = BinaryTextEncoding.DecodeToArray(
+                "VEmDZpDXXK8p8N0Cndsxs924q6nS1RXFASRl6BfUqdw",
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         using var bob = ECDiffieHellman.Create(bobParameters);
         var bobKey = SecretKeyFactory.CreateEcc(new KeyMetadata { KeyId = "bob" }, bob);
@@ -629,7 +669,10 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
 
         Assert.True(result);
         Assert.Equal(16, bytesWritten);
-        Assert.Equal("VqqN6vgjbSBcIijNcacQGg", Base64Url.EncodeToString(cek));
+        Assert.Equal(
+            "VqqN6vgjbSBcIijNcacQGg",
+            BinaryTextEncoding.EncodeToString(cek, BinaryTextFormat.Base64UrlStrict)
+        );
     }
 
     [Fact]
@@ -699,8 +742,8 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
         var header = new Dictionary<string, object>
         {
             ["enc"] = enc,
-            ["apu"] = Base64Url.EncodeToString(apu),
-            ["apv"] = Base64Url.EncodeToString(apv),
+            ["apu"] = BinaryTextEncoding.EncodeToString(apu, BinaryTextFormat.Base64UrlStrict),
+            ["apv"] = BinaryTextEncoding.EncodeToString(apv, BinaryTextFormat.Base64UrlStrict),
         };
 
         var cek1 = new byte[keySizeBytes];
@@ -1040,8 +1083,14 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
         var header = new Dictionary<string, object>
         {
             ["enc"] = "A256GCM",
-            ["apu"] = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16)),
-            ["apv"] = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16)),
+            ["apu"] = BinaryTextEncoding.EncodeToString(
+                RandomNumberGenerator.GetBytes(16),
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["apv"] = BinaryTextEncoding.EncodeToString(
+                RandomNumberGenerator.GetBytes(16),
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         var contentKey = new byte[32];
         Algorithm.NewKey(secretKey, header, contentKey);
