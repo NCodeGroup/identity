@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.Cose;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cwt.Issuance;
@@ -14,7 +15,8 @@ public class DefaultCwtValidatorTests
     private const string Issuer = "coap://as.example.com";
     private const string Audience = "coap://light.example.com";
 
-    private static byte[] Hex(string hex) => Convert.FromHexString(hex);
+    private static byte[] Hex(string hex) =>
+        BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper);
 
     private static CwtValidationParameters Parameters(
         CwtTestHost host,

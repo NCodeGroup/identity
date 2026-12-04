@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.Cose;
 using NCode.Identity.Cwt.Claims;
 using NCode.Identity.Cwt.Validation;
@@ -11,7 +12,9 @@ public class CwtClaimsReaderTests
 {
     private static CwtClaimsSet Read(CwtTestHost host, string hex) =>
         CwtClaimsReader.Read(
-            host.Serializer.DecodeMap(Convert.FromHexString(hex)),
+            host.Serializer.DecodeMap(
+                BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper)
+            ),
             host.Serializer
         );
 
@@ -30,7 +33,10 @@ public class CwtClaimsReaderTests
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1444064944), claims.ExpiresAt);
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1443944944), claims.NotBefore);
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1443944944), claims.IssuedAt);
-        Assert.Equal(Convert.FromHexString("0B71"), claims.CwtId?.ToArray());
+        Assert.Equal(
+            BinaryTextEncoding.DecodeToArray("0B71", BinaryTextFormat.HexUpper),
+            claims.CwtId?.ToArray()
+        );
         Assert.Null(claims.ConfirmationKey);
         Assert.Equal(7, claims.Claims.Count);
     }
@@ -62,7 +68,10 @@ public class CwtClaimsReaderTests
 
         var claims = Read(host, "A108A101A10102");
 
-        Assert.Equal(Convert.FromHexString("A10102"), claims.ConfirmationKey?.ToArray());
+        Assert.Equal(
+            BinaryTextEncoding.DecodeToArray("A10102", BinaryTextFormat.HexUpper),
+            claims.ConfirmationKey?.ToArray()
+        );
     }
 
     [Fact]

@@ -4,6 +4,7 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using NCode.Buffers;
 using NCode.Identity.Cose;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cwt.Issuance;
@@ -61,7 +62,8 @@ public sealed class CwtTestHost : IAsyncDisposable
 
     public ISecretKeyFactory KeyFactory => Services.GetRequiredService<ISecretKeyFactory>();
 
-    public static byte[] Hex(string hex) => Convert.FromHexString(hex);
+    public static byte[] Hex(string hex) =>
+        BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper);
 
     public SecretKey EcPrivateKey(string? keyId = null) => EcKey(EcD, keyId);
 
