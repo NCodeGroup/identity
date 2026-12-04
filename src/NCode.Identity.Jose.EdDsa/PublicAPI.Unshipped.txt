@@ -15,7 +15,7 @@ NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.IsAsymmetric.get -
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Identity.Jwk.JsonWebKeyTypeDescriptor!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.KeyClrType.get -> System.Type!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.KeyType.get -> string!
-NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.OkpSecretKeyTypeDescriptor(NCode.Extensions.DataProtection.IDataProtectorFactory<NCode.Identity.Secrets.Keys.SecretKey!>! dataProtectorFactory) -> void
+NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.OkpSecretKeyTypeDescriptor(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector! secretKeyMaterialProtector) -> void
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.SupportsPublicKeyExport.get -> bool
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.ValidateGeneration(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters) -> string?

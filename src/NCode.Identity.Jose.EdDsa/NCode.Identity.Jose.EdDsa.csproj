@@ -21,6 +21,5 @@
         <PackageReference Include="NCode.Buffers" />
         <PackageReference Include="NCode.Collections.Providers" />
         <PackageReference Include="NCode.Collections.Providers.Abstractions" />
-        <PackageReference Include="NCode.Extensions.DataProtection" />
     </ItemGroup>
 </Project>

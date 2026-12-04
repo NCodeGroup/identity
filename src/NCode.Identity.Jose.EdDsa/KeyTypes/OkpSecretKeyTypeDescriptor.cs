@@ -7,9 +7,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using JetBrains.Annotations;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Jose.EdDsa.Keys;
 using NCode.Identity.Json;
 using NCode.Identity.Jwk;
@@ -22,19 +20,17 @@ namespace NCode.Identity.Jose.EdDsa.KeyTypes;
 
 /// <summary>
 /// The <see cref="ISecretKeyTypeDescriptor"/> for <c>OKP</c> (Octet Key Pair) keys (RFC 8037): the <c>EdDSA</c> signing
-/// curves Ed25519 and Ed448 and the <c>ECDH-ES</c> key-agreement curves X25519 and X448. Generates private keys, imports
-/// public <c>JWK</c>/<c>PEM</c> material, and deserializes stored <c>PKCS#8</c>/<c>SPKI</c> DER into
-/// <see cref="OkpSecretKey"/> instances, data-protecting the private key in memory.
+/// curves Ed25519 and Ed448 and the <c>ECDH-ES</c> key-agreement curves X25519 and X448. Generates private keys,
+/// imports public <c>JWK</c>/<c>PEM</c> material, and deserializes stored <c>PKCS#8</c>/<c>SPKI</c> DER into
+/// <see cref="OkpSecretKey"/> instances, which hold the private key protected in memory.
 /// </summary>
-/// <param name="dataProtectorFactory">
-/// The <see cref="IDataProtectorFactory{T}"/> used to protect and unprotect private keys at rest in memory.
-/// </param>
+/// <param name="secretKeyMaterialProtector">Protects the private key each key holds in memory.</param>
 [PublicAPI]
 public sealed class OkpSecretKeyTypeDescriptor(
-    IDataProtectorFactory<SecretKey> dataProtectorFactory
+    ISecretKeyMaterialProtector secretKeyMaterialProtector
 ) : ISecretKeyTypeDescriptor
 {
-    private IDataProtector DataProtector { get; } = dataProtectorFactory.CreateDataProtector();
+    private ISecretKeyMaterialProtector Protector { get; } = secretKeyMaterialProtector;
 
     /// <inheritdoc />
     public string KeyType => OkpSecretKey.TypeName;
@@ -160,9 +156,9 @@ public sealed class OkpSecretKeyTypeDescriptor(
                 {
                     var publicKey = new byte[curve.PublicKeySize];
                     curve.GeneratePublicKey(seed, publicKey);
-                    var protectedSeed = ProtectSeed(seed);
+                    var protectedSeed = Protector.Protect(seed);
                     return new DefaultOkpSecretKey(
-                        DataProtector,
+                        Protector,
                         metadata,
                         curve,
                         protectedSeed,
@@ -272,13 +268,6 @@ public sealed class OkpSecretKeyTypeDescriptor(
 
         error = null;
         return true;
-    }
-
-    private ReadOnlyMemory<byte> ProtectSeed(ReadOnlySpan<byte> seed)
-    {
-        var buffer = BufferFactory.CreateArrayBufferWriter();
-        DataProtector.ProtectSpan(seed, ref buffer);
-        return buffer.WrittenMemory;
     }
 
     private static (OkpCurve Curve, byte[] PublicKey) ParseJwkPublicKey(string keyMaterial)
