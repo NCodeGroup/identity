@@ -4,32 +4,24 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 
 namespace NCode.Identity.Secrets.Persistence;
 
-public class DefaultSecretImporterTests
+public class DefaultSecretImporterTests : IDisposable
 {
+    private ServiceProvider Services { get; }
     private DefaultSecretImporter Importer { get; }
 
     public DefaultSecretImporterTests()
     {
-        var provider = new EphemeralDataProtectionProvider();
-        var secretKeyFactory = new DefaultSecretKeyFactory(
-            new TestDataProtectorFactory<SecretKey>(provider.CreateProtector("factory")),
-            new DefaultEccCurveCatalog([])
-        );
-
-        var catalog = new DefaultSecretKeyTypeCatalog([
-            new SymmetricSecretKeyTypeDescriptor(secretKeyFactory),
-            new RsaSecretKeyTypeDescriptor(secretKeyFactory),
-        ]);
-
-        Importer = new DefaultSecretImporter(catalog);
+        Services = KeyModelServices.Create();
+        Importer = new DefaultSecretImporter(Services.GetRequiredService<ISecretKeyTypeCatalog>());
     }
+
+    public void Dispose() => Services.Dispose();
 
     private static SecretKeyImportRequest CreateRequest(
         string secretType,

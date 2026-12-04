@@ -5,7 +5,7 @@ using System.Buffers;
 using System.Buffers.Text;
 using System.Collections.Frozen;
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using NCode.Buffers;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -75,32 +75,17 @@ public class DefaultSecretGeneratorTests : BaseTests
             EncryptionAlgorithm = "RSAES_OAEP_SHA_256",
         };
 
-    private DefaultSecretKeyTypeCatalog Catalog { get; }
+    private ServiceProvider Services { get; }
+    private ISecretKeyTypeCatalog Catalog { get; }
     private DefaultSecretVerifierSchemeCatalog VerifierCatalog { get; }
     private Mock<IRemoteKeyProvider> RemoteProvider { get; }
-    private DefaultRemoteKeyProviderCatalog RemoteCatalog { get; }
-    private DefaultRemoteKeyDescriptorCatalog RemoteDescriptorCatalog { get; }
+    private IRemoteKeyDescriptorCatalog RemoteDescriptorCatalog { get; }
     private Mock<IRemoteSecretDestroyer> RemoteDestroyer { get; }
     private DefaultSecretGenerator Generator { get; }
     private DefaultSecretSerializer Serializer { get; }
 
     public DefaultSecretGeneratorTests()
     {
-        var provider = new EphemeralDataProtectionProvider();
-        var factoryProtector = provider.CreateProtector("factory");
-
-        var secretKeyFactory = new DefaultSecretKeyFactory(
-            new TestDataProtectorFactory<SecretKey>(factoryProtector),
-            new DefaultEccCurveCatalog([])
-        );
-
-        var catalog = new DefaultSecretKeyTypeCatalog([
-            new SymmetricSecretKeyTypeDescriptor(secretKeyFactory),
-            new RsaSecretKeyTypeDescriptor(secretKeyFactory),
-            new EccSecretKeyTypeDescriptor(secretKeyFactory, new DefaultEccCurveCatalog([])),
-        ]);
-
-        Catalog = catalog;
         VerifierCatalog = TestSecretVerifierSchemes.CreateCatalog();
 
         RemoteProvider = CreateStrictMock<IRemoteKeyProvider>();
@@ -115,24 +100,26 @@ public class DefaultSecretGeneratorTests : BaseTests
             .SetupGet(x => x.Algorithms)
             .Returns([RsaRow, LargeRsaRow, EccRow, OtherCurveEccRow, OaepRow])
             .Verifiable();
-        RemoteDescriptorCatalog = new DefaultRemoteKeyDescriptorCatalog([source.Object]);
-        RemoteCatalog = new DefaultRemoteKeyProviderCatalog(
-            [RemoteProvider.Object],
-            RemoteDescriptorCatalog
-        );
+        Services = KeyModelServices.Create([source.Object], [RemoteProvider.Object]);
+        Catalog = Services.GetRequiredService<ISecretKeyTypeCatalog>();
+        RemoteDescriptorCatalog = Services.GetRequiredService<IRemoteKeyDescriptorCatalog>();
 
         RemoteDestroyer = CreateStrictMock<IRemoteSecretDestroyer>();
 
         Generator = CreateGenerator(new SharedSecretVerifierOptions());
         Serializer = new DefaultSecretSerializer(
-            catalog,
+            Catalog,
             VerifierCatalog,
-            new DefaultRemoteKeyResolver(
-                catalog,
-                new DefaultRemoteKeyProviderCatalog([], new DefaultRemoteKeyDescriptorCatalog([])),
-                new DefaultRemoteKeyDescriptorCatalog([])
-            )
+            Services.GetRequiredService<IRemoteKeyResolver>()
         );
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            Services.Dispose();
+
+        base.Dispose(disposing);
     }
 
     private DefaultSecretGenerator CreateGenerator(
@@ -144,7 +131,7 @@ public class DefaultSecretGeneratorTests : BaseTests
             Catalog,
             VerifierCatalog,
             Microsoft.Extensions.Options.Options.Create(options),
-            new DefaultRemoteKeyResolver(Catalog, RemoteCatalog, RemoteDescriptorCatalog),
+            Services.GetRequiredService<IRemoteKeyResolver>(),
             descriptorCatalog ?? RemoteDescriptorCatalog,
             RemoteDestroyer.Object,
             Microsoft.Extensions.Options.Options.Create(
@@ -1260,7 +1247,8 @@ public class DefaultSecretGeneratorTests : BaseTests
             .SetupGet(x => x.Algorithms)
             .Returns([RsaRow, LargeRsaRow, EccRow, OtherCurveEccRow, OaepRow])
             .Verifiable();
-        var descriptorCatalog = new DefaultRemoteKeyDescriptorCatalog([source.Object]);
+        using var noKeysServices = KeyModelServices.Create([source.Object]);
+        var descriptorCatalog = noKeysServices.GetRequiredService<IRemoteKeyDescriptorCatalog>();
         var generator = CreateGenerator(
             new SharedSecretVerifierOptions(),
             descriptorCatalog: descriptorCatalog
