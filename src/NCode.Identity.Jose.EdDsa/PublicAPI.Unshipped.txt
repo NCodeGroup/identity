@@ -9,8 +9,8 @@ NCode.Identity.Jose.EdDsa.Keys.OkpSecretKey.OkpSecretKey(NCode.Identity.Secrets.
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Identity.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Identity.Secrets.Keys.SecretKey!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.ExportPublicKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> NCode.Identity.Secrets.KeyMaterial.ExportedPublicKey?
-NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.GenerateKeyMaterial(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtector! protect) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
-NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.ImportPublicKeyMaterial(NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtector! protect) -> NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
+NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.GenerateKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
+NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.IsAsymmetric.get -> bool
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Identity.Jwk.JsonWebKeyTypeDescriptor!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.KeyClrType.get -> System.Type!

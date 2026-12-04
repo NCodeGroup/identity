@@ -56,10 +56,11 @@ public sealed class OkpSecretKeyTypeDescriptor(
         TryResolveCurve(parameters, out _, out var error) ? null : error;
 
     /// <inheritdoc />
-    public GeneratedSecretKeyMaterial GenerateKeyMaterial(
+    public GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
         SecretKeyGenerationParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         if (!TryResolveCurve(parameters, out var curve, out var error))
         {
@@ -71,6 +72,10 @@ public sealed class OkpSecretKeyTypeDescriptor(
         var pkcs8 = OkpKeyEncoder.BuildPkcs8(curve, seed);
         try
         {
+            var pkcs8Span = keyMaterial.GetSpan(pkcs8.Length);
+            pkcs8.CopyTo(pkcs8Span);
+            keyMaterial.Advance(pkcs8.Length);
+
             Span<byte> publicKey = stackalloc byte[curve.PublicKeySize];
             curve.GeneratePublicKey(seed, publicKey);
 
@@ -86,7 +91,6 @@ public sealed class OkpSecretKeyTypeDescriptor(
 
             return new GeneratedSecretKeyMaterial
             {
-                ProtectedKeyMaterial = protect(pkcs8),
                 KeySizeBits = curve.KeySizeBits,
                 SecretEncoding = SecretEncodings.Pkcs8,
                 SecretMaterial = null,
@@ -104,10 +108,11 @@ public sealed class OkpSecretKeyTypeDescriptor(
     }
 
     /// <inheritdoc />
-    public ImportedSecretKeyMaterial ImportPublicKeyMaterial(
+    public ImportedSecretKeyMaterial ImportPublicKeyMaterial<TWriter>(
         SecretKeyImportParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         var (curve, publicKey) = parameters.Format switch
         {
@@ -119,12 +124,9 @@ public sealed class OkpSecretKeyTypeDescriptor(
             ),
         };
 
-        using var buffer = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
-        IBufferWriter<byte> writer = buffer;
-        OkpKeyEncoder.WriteSubjectPublicKeyInfo(curve, publicKey, ref writer);
+        OkpKeyEncoder.WriteSubjectPublicKeyInfo(curve, publicKey, ref keyMaterial);
         return new ImportedSecretKeyMaterial
         {
-            ProtectedKeyMaterial = protect(buffer.WrittenSpan),
             KeySizeBits = curve.KeySizeBits,
             SecretEncoding = SecretEncodings.Spki,
         };
