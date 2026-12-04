@@ -218,6 +218,7 @@ public sealed class DistinguishedNameTests
     [InlineData("CN=\"Doe, John\"", "Doe, John")]
     [InlineData(@"CN=caf\C3\A9", "caf\u00E9")]
     [InlineData("CN=#0C06636C69656E74", "client")]
+    [InlineData("CN=#0c06636c69656e74", "client")]
     public void TryParse_WhenTheValueIsEscapedQuotedOrHex_ReturnsTheName(
         string value,
         string expectedValue
