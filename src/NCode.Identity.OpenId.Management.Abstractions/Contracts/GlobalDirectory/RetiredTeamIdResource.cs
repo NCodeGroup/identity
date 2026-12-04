@@ -7,8 +7,8 @@ using JetBrains.Annotations;
 namespace NCode.Identity.OpenId.Management.Contracts.GlobalDirectory;
 
 /// <summary>
-/// Represents one team identifier that the global directory retired, as the control-plane cell lists it. It carries
-/// no surrogate key.
+/// Represents one team identifier that the global directory retired, as the control-plane cell lists it. It carries no
+/// surrogate key.
 /// </summary>
 [PublicAPI]
 [ExcludeFromCodeCoverage]

@@ -1388,9 +1388,9 @@ public static class DirectoryEndpoints
     #region Listings
 
     /// <summary>
-    /// Lists a page of the unexpired offers to move a tenant, ordered by tenant identifier, which the control-plane cell
-    /// reads to show what no cell holds. The page size is clamped to a range of one to the maximum page size, so an
-    /// out-of-range query value is bounded and never rejected.
+    /// Lists a page of the unexpired offers to move a tenant, ordered by tenant identifier, which the control-plane
+    /// cell reads to show what no cell holds. The page size is clamped to a range of one to the maximum page size, so
+    /// an out-of-range query value is bounded and never rejected.
     /// </summary>
     /// <param name="httpContext">The <see cref="HttpContext"/> that carries the authenticated calling cell.</param>
     /// <param name="options">The <see cref="DirectoryServerOptions"/> that name the control-plane cell.</param>
