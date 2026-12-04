@@ -66,9 +66,14 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   `NCode.Identity.Cwt(.Abstractions)`, CBOR Web Tokens (RFC 8392) over it
   ([ADR-1409](docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
   [ADR-1410](docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md))
-- **Secrets** — `NCode.Identity.Secrets(.Abstractions)`, `NCode.Identity.Secrets.Persistence(.Abstractions)` and its
-  opt-in KMS adapters `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, which wrap
-  root keys and hold the remote keys of tenants, protocol clients and BFFs
+- **Key model** — `NCode.Jose.Secrets(.Abstractions)`, a package pair of the NCode.Jose product: keys, key types, key
+  material, key collections and the remote-key contracts, registered by `AddSecretsLibrary()`, and the only secrets
+  packages the JOSE, JWT, COSE and CWT packages reference
+  ([ADR-1539](docs/decisions/1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md))
+- **Secrets** — `NCode.Identity.Secrets.Abstractions` (key wrapping, the client-secret verifiers and key residency, over
+  the key model), `NCode.Identity.Secrets.Persistence(.Abstractions)` and its opt-in KMS adapters
+  `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, which wrap root keys and hold the remote keys
+  of tenants, protocol clients and BFFs
   ([ADR-1235](docs/decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md),
   [ADR-1260](docs/decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
