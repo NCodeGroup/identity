@@ -38,6 +38,18 @@ public class SecretKeyMaterialProtectorExtensionsTests : BaseTests
         Assert.Equal(plaintext, actual);
     }
 
+    [Fact]
+    public void Protect_WhenTheProtectorIsNull_Throws()
+    {
+        ISecretKeyMaterialProtector? protector = null;
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            protector!.Protect(CreatePlaintext())
+        );
+
+        Assert.Equal("protector", exception.ParamName);
+    }
+
     #endregion
 
     #region RentUnprotected Tests

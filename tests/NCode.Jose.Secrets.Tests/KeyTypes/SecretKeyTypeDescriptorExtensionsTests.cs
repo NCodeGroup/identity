@@ -77,5 +77,22 @@ public class SecretKeyTypeDescriptorExtensionsTests : BaseTests
         );
     }
 
+    [Fact]
+    public void ImportPublicKey_WhenTheDescriptorIsNull_Throws()
+    {
+        ISecretKeyTypeDescriptor? descriptor = null;
+        var importParameters = new SecretKeyImportParameters
+        {
+            Format = SecretKeyImportFormats.Jwk,
+            KeyMaterial = "{}",
+        };
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            descriptor!.ImportPublicKey(new KeyMetadata { KeyId = "null" }, importParameters)
+        );
+
+        Assert.Equal("descriptor", exception.ParamName);
+    }
+
     #endregion
 }

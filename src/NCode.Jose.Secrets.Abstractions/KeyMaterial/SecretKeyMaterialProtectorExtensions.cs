@@ -25,8 +25,11 @@ public static class SecretKeyMaterialProtectorExtensions
         /// </summary>
         /// <param name="plaintext">The plaintext to protect.</param>
         /// <returns>The protected form of the plaintext.</returns>
+        /// <exception cref="ArgumentNullException">The protector is <c>null</c>.</exception>
         public ReadOnlyMemory<byte> Protect(ReadOnlySpan<byte> plaintext)
         {
+            ArgumentNullException.ThrowIfNull(protector);
+
             var protectedLength = protector.GetProtectedLength(plaintext.Length);
             var writer = BufferFactory.CreateArrayBufferWriter(protectedLength);
             var destination = writer.GetSpan(protectedLength);
@@ -42,12 +45,15 @@ public static class SecretKeyMaterialProtectorExtensions
         /// <param name="protectedData">The protected data to unprotect.</param>
         /// <param name="plaintext">The plaintext, valid until the returned lease is disposed.</param>
         /// <returns>The lease that owns the plaintext.</returns>
+        /// <exception cref="ArgumentNullException">The protector is <c>null</c>.</exception>
         /// <exception cref="CryptographicException">The protected data does not authenticate.</exception>
         public IDisposable RentUnprotected(
             ReadOnlySpan<byte> protectedData,
             out ReadOnlySpan<byte> plaintext
         )
         {
+            ArgumentNullException.ThrowIfNull(protector);
+
             var plaintextLength = protector.GetPlaintextLength(protectedData.Length);
             var lease = BufferFactory.Rent(
                 plaintextLength,
@@ -73,10 +79,13 @@ public static class SecretKeyMaterialProtectorExtensions
         /// <param name="protectedData">The protected data to unprotect.</param>
         /// <param name="destination">The writer that receives the plaintext.</param>
         /// <typeparam name="TWriter">The type of the writer.</typeparam>
+        /// <exception cref="ArgumentNullException">The protector is <c>null</c>.</exception>
         /// <exception cref="CryptographicException">The protected data does not authenticate.</exception>
         public void Unprotect<TWriter>(ReadOnlySpan<byte> protectedData, ref TWriter destination)
             where TWriter : IBufferWriter<byte>, allows ref struct
         {
+            ArgumentNullException.ThrowIfNull(protector);
+
             var plaintextLength = protector.GetPlaintextLength(protectedData.Length);
             var span = destination.GetSpan(plaintextLength);
             var bytesWritten = protector.Unprotect(protectedData, span);
@@ -93,6 +102,7 @@ public static class SecretKeyMaterialProtectorExtensions
         /// instances.</param>
         /// <typeparam name="T">The type of the <see cref="AsymmetricAlgorithm"/>.</typeparam>
         /// <returns>The newly created asymmetric key initialized with its corresponding key material.</returns>
+        /// <exception cref="ArgumentNullException">The protector is <c>null</c>.</exception>
         /// <exception cref="CryptographicException">The protected data does not authenticate.</exception>
         public T UnprotectPkcs8PrivateKey<T>(
             ReadOnlySpan<byte> protectedPkcs8PrivateKey,
@@ -100,6 +110,8 @@ public static class SecretKeyMaterialProtectorExtensions
         )
             where T : AsymmetricAlgorithm
         {
+            ArgumentNullException.ThrowIfNull(protector);
+
             using var lease = protector.RentUnprotected(
                 protectedPkcs8PrivateKey,
                 out var pkcs8PrivateKey

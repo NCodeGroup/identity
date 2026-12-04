@@ -25,6 +25,7 @@ public static class SecretKeyTypeDescriptorExtensions
         /// <param name="metadata">The <see cref="KeyMetadata"/> for the secret key.</param>
         /// <param name="parameters">The caller-supplied material to import.</param>
         /// <returns>The deserialized public <see cref="SecretKey"/>.</returns>
+        /// <exception cref="ArgumentNullException">The descriptor is <c>null</c>.</exception>
         /// <exception cref="ArgumentException">
         /// The material is malformed, carries a private key, does not match the key type, or is in a format outside
         /// <see cref="ISecretKeyTypeDescriptor.PublicKeyImportFormats"/>.
@@ -35,6 +36,8 @@ public static class SecretKeyTypeDescriptorExtensions
         // See ADR-1104.
         public SecretKey ImportPublicKey(KeyMetadata metadata, SecretKeyImportParameters parameters)
         {
+            ArgumentNullException.ThrowIfNull(descriptor);
+
             using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
             IBufferWriter<byte> keyMaterialWriter = keyMaterial;
             var imported = descriptor.ImportPublicKeyMaterial(parameters, ref keyMaterialWriter);
