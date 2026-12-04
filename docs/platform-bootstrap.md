@@ -385,6 +385,12 @@ As a `GlobalAdmin`, `GET /api/directory/tenant-move-offers`, `GET /api/directory
 unexpired move offers, the retired tenant identifiers with the issuers each gave up, and the retired team identifiers —
 page by page, and answer `503` while the directory is unreachable.
 
+`GET /api/cells/{name}` on the control-plane cell carries how far the cell has read the directory's change feed as
+`feed`: the sequence the cell sent in its last read, the time of that read and the feed's newest sequence, null before
+its first read, whether or not the cell answers. A read time that ages shows a cell that has stopped reading, and a
+fresh read behind the newest sequence a cell that fails to apply. The control-plane cell, which writes the feed, carries
+none.
+
 **Verify:** the directory reports ready and the control-plane cell starts and reports ready. A cell's token request
 signed with its key ring, at the directory's token endpoint, returns a token for the directory. Creating a tenant in a
 cell reserves its identifier in the directory and places it in the cell, and fails with `503` while the directory is

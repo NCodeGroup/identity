@@ -132,8 +132,8 @@ names the cell or the cell answers.**
    and `latestSequence` is the newest sequence of the feed.
 
    `GET /api/cells/{name}`, authorized at the platform node, carries that position as `feed` (`CellFeedResource`:
-   `sequence`, `readWhen`, `latestSequence`). `GET /api/cells`, which answers any authenticated management caller,
-   carries none.
+   `sequence`, `readWhen`, `latestSequence`) for every cell but the control-plane cell, which writes the feed and reads
+   none. `GET /api/cells`, which answers any authenticated management caller, carries none.
 
    The cell's page shows the cell as current when `sequence` equals `latestSequence`, otherwise as behind, with the time
    of its last read, and as never read before its first read. It shows this the same way for every registered cell,
