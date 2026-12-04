@@ -5,7 +5,6 @@ using System.Buffers;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
@@ -252,7 +251,11 @@ internal class DefaultSecretSerializer(
                 ?? throw new InvalidOperationException(
                     $"The secret '{persistedSecret.SecretId}' has no stored public key."
                 );
-            StrictBase64Url.Decode(storedPublicKey, keyMaterialWriter);
+            BinaryTextEncoding.WriteDecoded(
+                storedPublicKey,
+                BinaryTextFormat.Base64UrlStrict,
+                keyMaterialWriter
+            );
         }
         else if (SecretEncodings.IsPublic(persistedSecret.SecretEncoding))
         {
@@ -318,7 +321,11 @@ internal class DefaultSecretSerializer(
             persistedSecret.KeySizeBits >> 3
         );
         IBufferWriter<byte> publicKeyWriter = publicKeyBuffer;
-        StrictBase64Url.Decode(storedPublicKey, publicKeyWriter);
+        BinaryTextEncoding.WriteDecoded(
+            storedPublicKey,
+            BinaryTextFormat.Base64UrlStrict,
+            publicKeyWriter
+        );
 
         // The stored public key decides the size and curve that the mapping row must match.
         RemoteKeyAlgorithmSelector selector;
@@ -389,7 +396,12 @@ internal class DefaultSecretSerializer(
     private static void ReadPublicKeyMaterial(
         PersistedSecret persistedSecret,
         IBufferWriter<byte> destination
-    ) => StrictBase64Url.Decode(persistedSecret.EncodedValue, destination);
+    ) =>
+        BinaryTextEncoding.WriteDecoded(
+            persistedSecret.EncodedValue,
+            BinaryTextFormat.Base64UrlStrict,
+            destination
+        );
 
     // Private and symmetric key material is stored as an envelope that is protected by the master key of its owner.
     private static void ReadPrivateKeyMaterial(

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
 using NCode.Identity.Secrets.Keys;
@@ -316,7 +315,10 @@ internal class DefaultSecretGenerator(
         IBufferWriter<byte> writer = buffer;
         key.ExportSubjectPublicKeyInfo(ref writer);
 
-        return Base64Url.EncodeToString(buffer.WrittenSpan);
+        return BinaryTextEncoding.EncodeToString(
+            buffer.WrittenSpan,
+            BinaryTextFormat.Base64UrlStrict
+        );
     }
 
     /// <inheritdoc />
@@ -465,7 +467,7 @@ internal class DefaultSecretGenerator(
             out Span<byte> entropy
         );
 
-        return Base64Url.EncodeToString(entropy);
+        return BinaryTextEncoding.EncodeToString(entropy, BinaryTextFormat.Base64UrlStrict);
     }
 
     /// <summary>

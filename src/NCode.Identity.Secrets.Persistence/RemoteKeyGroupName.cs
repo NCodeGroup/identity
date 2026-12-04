@@ -40,6 +40,7 @@ internal static class RemoteKeyGroupName
         Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(bytes, hash);
 
-        return RemoteKeyGroupNames.Prefix + Convert.ToHexStringLower(hash[..HashBytes]);
+        return RemoteKeyGroupNames.Prefix
+            + BinaryTextEncoding.EncodeToString(hash[..HashBytes], BinaryTextFormat.HexLower);
     }
 }
