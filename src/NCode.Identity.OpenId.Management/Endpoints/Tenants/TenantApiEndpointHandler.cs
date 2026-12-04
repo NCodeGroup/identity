@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NCode.Identity.AspNetCore;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.Json;
@@ -925,7 +924,7 @@ internal class TenantApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         var creatorAssignment = await ResourceOwnershipService.AssignCreatorAsync(
@@ -1025,23 +1024,6 @@ internal class TenantApiEndpointHandler(
     }
 
     /// <summary>
-    /// Answers <c>503 Service Unavailable</c> with a <c>Retry-After</c> for a request that needs the directory while it
-    /// cannot be reached.
-    /// </summary>
-    /// <param name="httpContext">The <see cref="HttpContext"/> for the current request.</param>
-    /// <returns>The <see cref="ProblemHttpResult"/> that asks the caller to retry.</returns>
-    private static ProblemHttpResult DirectoryUnavailableProblem(HttpContext httpContext)
-    {
-        var retryAfter = TimeSpan.FromSeconds(GlobalDirectoryProtocol.UnavailableRetryAfterSeconds);
-        var problem = new ProblemDetails
-        {
-            Status = StatusCodes.Status503ServiceUnavailable,
-            Detail = "The global directory is unavailable. Retry the request.",
-        };
-        return RetryAfterProblem.Create(httpContext, retryAfter, problem);
-    }
-
-    /// <summary>
     /// Answers the problem that stops a delete in this cell while the global directory places the tenant in another
     /// cell: a move took the tenant there, and this cell's copy is released with <c>release-moved</c>, which destroys
     /// no remote key that the moved tenant uses. A directory that cannot be reached answers
@@ -1069,7 +1051,7 @@ internal class TenantApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         if (placement is null || placement.Cell == CellOptions.Name)
@@ -1356,7 +1338,7 @@ internal class TenantApiEndpointHandler(
             }
             catch (DirectoryUnavailableException)
             {
-                return DirectoryUnavailableProblem(httpContext);
+                return DirectoryUnavailableProblem.Create(httpContext);
             }
 
             if (placement is null || placement.Cell != CellOptions.Name)
@@ -1411,7 +1393,7 @@ internal class TenantApiEndpointHandler(
             }
             catch (DirectoryUnavailableException)
             {
-                return DirectoryUnavailableProblem(httpContext);
+                return DirectoryUnavailableProblem.Create(httpContext);
             }
         }
 
@@ -1625,7 +1607,7 @@ internal class TenantApiEndpointHandler(
 
         if (retireFailure is not null)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         return TypedResults.NoContent();

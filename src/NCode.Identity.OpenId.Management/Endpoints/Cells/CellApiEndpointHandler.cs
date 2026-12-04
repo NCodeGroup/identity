@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
-using NCode.Identity.AspNetCore;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.GlobalDirectory;
@@ -160,7 +159,7 @@ internal class CellApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
     }
 
@@ -201,7 +200,7 @@ internal class CellApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
     }
 
@@ -284,7 +283,7 @@ internal class CellApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
     }
 
@@ -372,7 +371,7 @@ internal class CellApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
     }
 
@@ -421,7 +420,7 @@ internal class CellApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
     }
 
@@ -432,21 +431,4 @@ internal class CellApiEndpointHandler(
     /// <returns>The <see cref="ProblemHttpResult"/> that names the reason.</returns>
     private static ProblemHttpResult ConflictProblem(CellDirectoryConflictException exception) =>
         TypedResults.Problem(detail: exception.Message, statusCode: StatusCodes.Status409Conflict);
-
-    /// <summary>
-    /// Answers <c>503 Service Unavailable</c> with a <c>Retry-After</c> for a request that needs the directory while it
-    /// cannot be reached.
-    /// </summary>
-    /// <param name="httpContext">The <see cref="HttpContext"/> for the current request.</param>
-    /// <returns>The <see cref="ProblemHttpResult"/> that asks the caller to retry.</returns>
-    private static ProblemHttpResult DirectoryUnavailableProblem(HttpContext httpContext)
-    {
-        var retryAfter = TimeSpan.FromSeconds(GlobalDirectoryProtocol.UnavailableRetryAfterSeconds);
-        var problemDetails = new ProblemDetails
-        {
-            Status = StatusCodes.Status503ServiceUnavailable,
-            Detail = "The global directory is unavailable. Retry the request.",
-        };
-        return RetryAfterProblem.Create(httpContext, retryAfter, problemDetails);
-    }
 }
