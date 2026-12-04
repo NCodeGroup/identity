@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -12,6 +11,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.Jose;
@@ -712,7 +712,10 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
     private static string CreateRsaSubjectPublicKeyInfo()
     {
         using var rsa = RSA.Create(2048);
-        return Base64Url.EncodeToString(rsa.ExportSubjectPublicKeyInfo());
+        return BinaryTextEncoding.EncodeToString(
+            rsa.ExportSubjectPublicKeyInfo(),
+            BinaryTextFormat.Base64UrlStrict
+        );
     }
 
     private static PersistedSecret CreatePublicKeySecret(string secretId, string? keyId) =>

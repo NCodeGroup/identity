@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -15,6 +14,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Jose;
 using NCode.Identity.Jose.Algorithms;
@@ -914,8 +914,9 @@ public sealed class TenantImportApiEndpointHandlerTests : IDisposable
 
         // The protected header is the first segment of a compact JWE.
         var segments = package.Split('.');
-        segments[0] = Base64Url.EncodeToString(
-            JsonSerializer.SerializeToUtf8Bytes(new { alg = "RSA-OAEP", enc = "A256GCM" })
+        segments[0] = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(new { alg = "RSA-OAEP", enc = "A256GCM" }),
+            BinaryTextFormat.Base64UrlStrict
         );
 
         SetupAuthorization(AuthorizationResult.Success());

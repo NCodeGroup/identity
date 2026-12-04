@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
+using NCode.Buffers;
 using NCode.Identity.AspNetCore;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
@@ -134,7 +135,7 @@ public sealed class AuditStreamApiEndpointHandlerTests : IDisposable
             where TWriter : IBufferWriter<char>, allows ref struct
         {
             Contexts.Add(context);
-            var hex = Convert.ToHexString(plaintext);
+            var hex = BinaryTextEncoding.EncodeToString(plaintext, BinaryTextFormat.HexUpper);
             hex.CopyTo(destination.GetSpan(hex.Length));
             destination.Advance(hex.Length);
         }
@@ -770,7 +771,8 @@ public sealed class AuditStreamApiEndpointHandlerTests : IDisposable
         );
 
         var secretBytes = Enumerable.Repeat(SecretByte, 32).ToArray();
-        var expectedSecret = "whsec_" + Convert.ToBase64String(secretBytes);
+        var expectedSecret =
+            "whsec_" + BinaryTextEncoding.EncodeToString(secretBytes, BinaryTextFormat.Base64);
         var created = Assert.IsType<Created<CreatedAuditStreamResource>>(result);
         Assert.NotNull(created.Value);
         Assert.Equal(NewStreamId, created.Value.AuditStream.StreamId);
@@ -786,7 +788,10 @@ public sealed class AuditStreamApiEndpointHandlerTests : IDisposable
         Assert.True(stored.IsEnabled);
         var storedSecret = Assert.Single(stored.SigningSecrets);
         Assert.Equal(NewSecretId, storedSecret.SecretId);
-        Assert.Equal(Convert.ToHexString(secretBytes), storedSecret.ProtectedValue);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(secretBytes, BinaryTextFormat.HexUpper),
+            storedSecret.ProtectedValue
+        );
         Assert.Null(storedSecret.ExpiryTime);
         Assert.Equal(
             [SecretProtectionContext.ForAuditStreamSigningSecret(NewSecretId)],

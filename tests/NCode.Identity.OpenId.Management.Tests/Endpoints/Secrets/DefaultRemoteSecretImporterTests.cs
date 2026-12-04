@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyTypes;
@@ -53,7 +53,10 @@ public sealed class DefaultRemoteSecretImporterTests : IAsyncLifetime
     }
 
     private static string EncodeSubjectPublicKeyInfo(ECDsa key) =>
-        Base64Url.EncodeToString(key.ExportSubjectPublicKeyInfo());
+        BinaryTextEncoding.EncodeToString(
+            key.ExportSubjectPublicKeyInfo(),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     private static PersistedSecret CreateRemoteSecret(
         ECDsa publicKey,
@@ -78,7 +81,10 @@ public sealed class DefaultRemoteSecretImporterTests : IAsyncLifetime
             SecretType = SecretTypes.Rsa,
             SecretEncoding = SecretEncodings.Remote,
             EncodedValue = $"{StubKmsProvider.ProviderName}:{DecryptionKeyId}",
-            PublicKey = Base64Url.EncodeToString(publicKey.ExportSubjectPublicKeyInfo()),
+            PublicKey = BinaryTextEncoding.EncodeToString(
+                publicKey.ExportSubjectPublicKeyInfo(),
+                BinaryTextFormat.Base64UrlStrict
+            ),
             KeySizeBits = 2048,
             Algorithm = "RSA-OAEP-256",
             Use = "enc",
@@ -140,7 +146,10 @@ public sealed class DefaultRemoteSecretImporterTests : IAsyncLifetime
         var secret = result.Secret;
         Assert.Equal("enc", secret.Use);
         Assert.Equal(
-            Base64Url.EncodeToString(Provider.DecryptionKey.ExportSubjectPublicKeyInfo()),
+            BinaryTextEncoding.EncodeToString(
+                Provider.DecryptionKey.ExportSubjectPublicKeyInfo(),
+                BinaryTextFormat.Base64UrlStrict
+            ),
             secret.PublicKey
         );
     }
