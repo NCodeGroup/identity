@@ -21,10 +21,7 @@ namespace NCode.Identity.Secrets.GoogleCloudKms.Facades;
 /// create the client is not cached. The cache keeps a client for a service account once a call through it succeeds.
 /// </remarks>
 // See ADR-1414 and ADR-1542.
-[ExcludeFromCodeCoverage(
-    Justification = "Creates the Google Cloud SDK client; a passthrough to Google.Cloud.Kms.V1."
-)]
-internal sealed class DefaultGoogleCloudKmsKeyAccessClientFactory(
+internal class DefaultGoogleCloudKmsKeyAccessClientFactory(
     IGoogleCloudKmsClientFactory clientFactory,
     TimeProvider timeProvider
 ) : IGoogleCloudKmsKeyAccessClientFactory, IDisposable
@@ -56,7 +53,16 @@ internal sealed class DefaultGoogleCloudKmsKeyAccessClientFactory(
         );
     }
 
-    private static async ValueTask<KeyManagementServiceClient> CreateImpersonatedClientAsync(
+    /// <summary>
+    /// Creates the client that impersonates the service account an access names.
+    /// </summary>
+    /// <param name="access">The access whose identity is the service account to impersonate.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns>The client with the impersonated credential.</returns>
+    [ExcludeFromCodeCoverage(
+        Justification = "Creates the Google Cloud SDK client and its impersonated credential; a passthrough to Google.Cloud.Kms.V1."
+    )]
+    internal virtual async ValueTask<KeyManagementServiceClient> CreateImpersonatedClientAsync(
         KeyAccess access,
         CancellationToken cancellationToken
     )
