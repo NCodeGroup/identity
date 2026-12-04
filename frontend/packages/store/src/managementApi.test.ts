@@ -2665,6 +2665,48 @@ describe('managementApi cell endpoints', () => {
     expect(pagedItems(next.data)).toHaveLength(1);
   });
 
+  type DirectoryListCase = readonly [
+    name: string,
+    path: string,
+    initiate: (store: AppStore) => { unsubscribe: () => void } & PromiseLike<unknown>,
+  ];
+  const directoryListCases: readonly DirectoryListCase[] = [
+    [
+      'listTenantMoveOffers',
+      'tenant-move-offers',
+      (store) => store.dispatch(managementApi.endpoints.listTenantMoveOffers.initiate()),
+    ],
+    [
+      'listRetiredTenantIds',
+      'retired-tenant-ids',
+      (store) => store.dispatch(managementApi.endpoints.listRetiredTenantIds.initiate()),
+    ],
+    [
+      'listRetiredTeamIds',
+      'retired-team-ids',
+      (store) => store.dispatch(managementApi.endpoints.listRetiredTeamIds.initiate()),
+    ],
+  ];
+
+  it.each(directoryListCases)(
+    '%s reads the directory again once its last subscriber leaves',
+    async (_name, path, initiate) => {
+      const captured = mockFetch(jsonResponse({ items: [] }));
+      const store = createStore();
+
+      const first = initiate(store);
+      await first;
+      first.unsubscribe();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      await initiate(store);
+
+      expect(captured.map((request) => request.url)).toEqual([
+        `https://api.test/api/directory/${path}`,
+        `https://api.test/api/directory/${path}`,
+      ]);
+    },
+  );
+
   it('listRetiredTenantIds GETs the retired tenant identifiers', async () => {
     const captured = mockFetch(jsonResponse({ items: [] }));
     const store = createStore();
