@@ -109,13 +109,21 @@ internal class GlobalDirectoryApiEndpointHandler(
     /// </summary>
     /// <param name="id">The <see cref="RetiredTenantId"/> to map.</param>
     /// <returns>The mapped <see cref="RetiredTenantIdResource"/>.</returns>
-    internal virtual RetiredTenantIdResource ToRetiredTenantIdResource(RetiredTenantId id) =>
-        new()
+    internal virtual RetiredTenantIdResource ToRetiredTenantIdResource(RetiredTenantId id)
+    {
+        var retiredIssuers = new List<string>(id.RetiredIssuers.Count);
+        foreach (var retiredIssuer in id.RetiredIssuers)
+        {
+            retiredIssuers.Add(retiredIssuer);
+        }
+
+        return new RetiredTenantIdResource
         {
             TenantId = id.TenantId,
             RetiredWhen = id.RetiredWhen,
-            RetiredIssuers = [.. id.RetiredIssuers],
+            RetiredIssuers = retiredIssuers,
         };
+    }
 
     /// <summary>
     /// Maps a <see cref="RetiredTeamId"/> to its <see cref="RetiredTeamIdResource"/> representation.

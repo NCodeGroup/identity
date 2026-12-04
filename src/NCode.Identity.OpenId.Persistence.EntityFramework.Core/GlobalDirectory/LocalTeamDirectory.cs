@@ -247,8 +247,9 @@ internal sealed class LocalTeamDirectory(
         var hasMore = rows.Count > limit;
         var count = hasMore ? limit : rows.Count;
         var items = new List<RetiredTeamId>(count);
-        foreach (var row in rows.Take(count))
+        for (var index = 0; index < count; index++)
         {
+            var row = rows[index];
             var item = new RetiredTeamId { TeamId = row.TeamId, RetiredWhen = row.RetiredWhen };
             items.Add(item);
         }

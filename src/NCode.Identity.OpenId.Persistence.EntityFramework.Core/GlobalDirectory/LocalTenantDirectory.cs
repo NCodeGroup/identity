@@ -611,8 +611,11 @@ internal sealed class LocalTenantDirectory(
 
         var hasMore = rows.Count > limit;
         var count = hasMore ? limit : rows.Count;
-        var pageRows = rows.Take(count).ToList();
-        var tenantIds = pageRows.Select(row => row.TenantId).ToList();
+        var tenantIds = new List<string>(count);
+        for (var index = 0; index < count; index++)
+        {
+            tenantIds.Add(rows[index].TenantId);
+        }
 
         var retiredIssuers = await dbContext
             .RetiredIssuers.AsNoTracking()
@@ -620,25 +623,41 @@ internal sealed class LocalTenantDirectory(
             .OrderBy(entity => entity.NormalizedIssuer)
             .Select(entity => new { entity.TenantId, entity.Issuer })
             .ToListAsync(cancellationToken);
-        var retiredIssuersByTenant = retiredIssuers.ToLookup(
-            entity => entity.TenantId,
-            entity => entity.Issuer,
+
+        var retiredIssuersByTenant = new Dictionary<string, List<string>>(
+            count,
             StringComparer.Ordinal
         );
+        foreach (var retiredIssuer in retiredIssuers)
+        {
+            if (!retiredIssuersByTenant.TryGetValue(retiredIssuer.TenantId, out var issuers))
+            {
+                issuers = [];
+                retiredIssuersByTenant.Add(retiredIssuer.TenantId, issuers);
+            }
+
+            issuers.Add(retiredIssuer.Issuer);
+        }
 
         var items = new List<RetiredTenantId>(count);
-        foreach (var row in pageRows)
+        for (var index = 0; index < count; index++)
         {
+            var row = rows[index];
+            if (!retiredIssuersByTenant.TryGetValue(row.TenantId, out var issuers))
+            {
+                issuers = [];
+            }
+
             var item = new RetiredTenantId
             {
                 TenantId = row.TenantId,
                 RetiredWhen = row.RetiredWhen,
-                RetiredIssuers = [.. retiredIssuersByTenant[row.TenantId]],
+                RetiredIssuers = issuers,
             };
             items.Add(item);
         }
 
-        var next = hasMore ? pageRows[^1].NormalizedTenantId : null;
+        var next = hasMore ? rows[count - 1].NormalizedTenantId : null;
         return new DirectoryPage<RetiredTenantId> { Items = items, Continuation = next };
     }
 }

@@ -1346,8 +1346,11 @@ internal sealed class DefaultDirectoryStore(
 
         var hasMore = rows.Count > limit;
         var count = hasMore ? limit : rows.Count;
-        var pageRows = rows.Take(count).ToList();
-        var normalizedTenantIds = pageRows.Select(row => row.NormalizedTenantId).ToList();
+        var normalizedTenantIds = new List<string>(count);
+        for (var index = 0; index < count; index++)
+        {
+            normalizedTenantIds.Add(rows[index].NormalizedTenantId);
+        }
 
         var retiredIssuers = await dbContext
             .RetiredIssuers.AsNoTracking()
@@ -1355,25 +1358,46 @@ internal sealed class DefaultDirectoryStore(
             .OrderBy(entity => entity.NormalizedIssuer)
             .Select(entity => new { entity.NormalizedTenantId, entity.Issuer })
             .ToListAsync(cancellationToken);
-        var retiredIssuersByTenant = retiredIssuers.ToLookup(
-            entity => entity.NormalizedTenantId,
-            entity => entity.Issuer,
+
+        var retiredIssuersByTenant = new Dictionary<string, List<string>>(
+            count,
             StringComparer.Ordinal
         );
+        foreach (var retiredIssuer in retiredIssuers)
+        {
+            if (
+                !retiredIssuersByTenant.TryGetValue(
+                    retiredIssuer.NormalizedTenantId,
+                    out var issuers
+                )
+            )
+            {
+                issuers = [];
+                retiredIssuersByTenant.Add(retiredIssuer.NormalizedTenantId, issuers);
+            }
+
+            issuers.Add(retiredIssuer.Issuer);
+        }
 
         var items = new List<RetiredTenantId>(count);
-        foreach (var row in pageRows)
+        for (var index = 0; index < count; index++)
         {
+            var row = rows[index];
+            if (!retiredIssuersByTenant.TryGetValue(row.NormalizedTenantId, out var issuers))
+            {
+                issuers = [];
+            }
+
             var item = new RetiredTenantId
             {
                 TenantId = row.TenantId,
                 RetiredWhen = row.ModifiedWhen,
-                RetiredIssuers = [.. retiredIssuersByTenant[row.NormalizedTenantId]],
+                RetiredIssuers = issuers,
             };
             items.Add(item);
         }
 
-        var next = hasMore ? pageRows[^1].NormalizedTenantId : null;
+        var next = hasMore ? rows[count - 1].NormalizedTenantId : null;
         return new DirectoryPage<RetiredTenantId> { Items = items, Continuation = next };
     }
 
@@ -2162,8 +2186,9 @@ internal sealed class DefaultDirectoryStore(
         var hasMore = rows.Count > limit;
         var count = hasMore ? limit : rows.Count;
         var items = new List<RetiredTeamId>(count);
-        foreach (var row in rows.Take(count))
+        for (var index = 0; index < count; index++)
         {
+            var row = rows[index];
             var item = new RetiredTeamId
             {
                 TeamId = row.TeamId,
