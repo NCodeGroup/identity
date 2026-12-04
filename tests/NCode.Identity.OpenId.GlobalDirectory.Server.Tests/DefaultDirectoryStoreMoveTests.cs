@@ -1,8 +1,14 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using NCode.Identity.Json;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Entities;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Stores;
+using NCode.Identity.Persistence;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Server;
@@ -666,6 +672,73 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
         Assert.Equal(1, removed);
         var count = await CountMoveOffersAsync(CancellationToken.None);
         Assert.Equal(DefaultDirectoryStore.MoveOfferPruneBatchSize, count);
+    }
+
+    [Fact]
+    public async Task PruneExpiredAsync_WhenAnotherDeleteRemovesAnOfferOfTheBatch_ContinuesWithTheNextBatch()
+    {
+        var now = TimeProvider.GetUtcNow();
+        await using var connection = new SqliteConnection("DataSource=:memory:");
+        await connection.OpenAsync();
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddDbContextFactory<DirectoryDbContext>(options =>
+            options.UseSqlite(connection)
+        );
+        serviceCollection.AddPersistedPayloadSerializer();
+        serviceCollection.AddSurrogateKeyGenerator();
+        await using var provider = serviceCollection.BuildServiceProvider();
+        var dbContextFactory = provider.GetRequiredService<IDbContextFactory<DirectoryDbContext>>();
+
+        var expiredCount = DefaultDirectoryStore.MoveOfferPruneBatchSize + 1;
+        var records = new List<TenantMoveOfferRecord>();
+        for (var index = 0; index < expiredCount; index++)
+        {
+            records.Add(CreateOfferRecord($"tenant-{index:D3}", now.AddMinutes(-1)));
+        }
+        await using (var dbContext = await dbContextFactory.CreateDbContextAsync())
+        {
+            await dbContext.Database.EnsureCreatedAsync();
+            dbContext.TenantMoveOffers.AddRange(records);
+            await dbContext.SaveChangesAsync();
+        }
+
+        // The batch reads the clock after it reads the offers and before it deletes them, so another delete that
+        // runs at the first read of the clock removes an offer of the first batch before that batch's delete.
+        var timeProviderMock = new Mock<TimeProvider>(MockBehavior.Strict);
+        var reads = 0;
+        timeProviderMock
+            .Setup(x => x.GetUtcNow())
+            .Returns(() =>
+            {
+                if (reads++ == 0)
+                {
+                    using var otherContext = dbContextFactory.CreateDbContext();
+                    var deleted = otherContext
+                        .TenantMoveOffers.Where(x => x.NormalizedTenantId == "tenant-000")
+                        .ExecuteDelete();
+                    Assert.Equal(1, deleted);
+                }
+
+                return now;
+            })
+            .Verifiable(Times.Exactly(2));
+        var store = new DefaultDirectoryStore(
+            dbContextFactory,
+            Microsoft.Extensions.Options.Options.Create(new DirectoryServerOptions()),
+            provider.GetRequiredService<IPersistedPayloadSerializer>(),
+            provider.GetRequiredService<ISurrogateKeyGenerator>(),
+            timeProviderMock.Object
+        );
+        ITenantMoveOfferPruner pruner = store;
+
+        var removed = await pruner.PruneExpiredAsync(CancellationToken.None);
+
+        Assert.Equal(1, removed);
+        await using var assertContext = await dbContextFactory.CreateDbContextAsync();
+        var remaining = await assertContext.TenantMoveOffers.CountAsync();
+        // The other delete runs in the batch's transaction on the shared connection, so it rolls back with the batch.
+        Assert.Equal(DefaultDirectoryStore.MoveOfferPruneBatchSize, remaining);
+        timeProviderMock.Verify();
     }
 
     [Fact]

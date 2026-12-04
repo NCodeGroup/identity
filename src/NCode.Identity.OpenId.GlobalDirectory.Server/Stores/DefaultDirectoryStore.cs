@@ -1349,7 +1349,9 @@ internal sealed class DefaultDirectoryStore(
     /// Deletes the expired move offers among one batch of <see cref="MoveOfferPruneBatchSize"/> offers that follow the
     /// given tenant in <see cref="TenantMoveOfferRecord.NormalizedTenantId"/> order. The batch is read and deleted in a
     /// serializable transaction of its own that the execution strategy retries, so an offer that its source cell renews
-    /// meanwhile is kept.
+    /// meanwhile is kept. A batch that loses an offer to another delete, such as another replica's prune, a move or a
+    /// retirement, deletes nothing and counts as a full batch that read up to its last offer, so the prune continues
+    /// with the next batch.
     /// </summary>
     /// <param name="after">The normalized tenant identifier that the batch follows, or <c>null</c> to start at the
     /// first offer.</param>
@@ -1365,43 +1367,57 @@ internal sealed class DefaultDirectoryStore(
     {
         await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
         var executionStrategy = dbContext.Database.CreateExecutionStrategy();
-        return await executionStrategy.ExecuteAsync(
-            async _ =>
-            {
-                // A retried attempt starts from the database, not from the failed attempt's tracked entities.
-                dbContext.ChangeTracker.Clear();
-                await using var transaction = await dbContext.Database.BeginTransactionAsync(
-                    IsolationLevel.Serializable,
-                    cancellationToken
-                );
-
-                var query = dbContext.TenantMoveOffers.AsQueryable();
-                if (after is not null)
+        string? last = null;
+        try
+        {
+            return await executionStrategy.ExecuteAsync(
+                async _ =>
                 {
-                    var cursor = after;
-                    query = query.Where(entity => entity.NormalizedTenantId.CompareTo(cursor) > 0);
-                }
+                    // A retried attempt starts from the database, not from the failed attempt's tracked entities.
+                    dbContext.ChangeTracker.Clear();
+                    await using var transaction = await dbContext.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable,
+                        cancellationToken
+                    );
 
-                var batch = await query
-                    .OrderBy(entity => entity.NormalizedTenantId)
-                    .Take(MoveOfferPruneBatchSize)
-                    .ToListAsync(cancellationToken);
+                    var query = dbContext.TenantMoveOffers.AsQueryable();
+                    if (after is not null)
+                    {
+                        var cursor = after;
+                        query = query.Where(entity =>
+                            entity.NormalizedTenantId.CompareTo(cursor) > 0
+                        );
+                    }
 
-                // The expiry is compared after the read because the directory's model runs on SQLite in its tests,
-                // whose provider cannot compare DateTimeOffset in SQL. The comparison matches the expiry check of a
-                // move, which refuses an offer at or after its expiry.
-                var now = TimeProvider.GetUtcNow();
-                var expired = batch.Where(entity => entity.ExpiresWhen <= now).ToList();
-                dbContext.TenantMoveOffers.RemoveRange(expired);
+                    var batch = await query
+                        .OrderBy(entity => entity.NormalizedTenantId)
+                        .Take(MoveOfferPruneBatchSize)
+                        .ToListAsync(cancellationToken);
 
-                await dbContext.SaveChangesAsync(cancellationToken);
-                await transaction.CommitAsync(cancellationToken);
+                    // The cursor advances past the batch even when its delete loses a race, so it is kept before the
+                    // save.
+                    last = batch.Count == 0 ? null : batch[^1].NormalizedTenantId;
 
-                var last = batch.Count == 0 ? null : batch[^1].NormalizedTenantId;
-                return (batch.Count, expired.Count, last);
-            },
-            cancellationToken
-        );
+                    // The expiry is compared after the read because the directory's model runs on SQLite in its
+                    // tests, whose provider cannot compare DateTimeOffset in SQL. The comparison matches the expiry
+                    // check of a move, which refuses an offer at or after its expiry.
+                    var now = TimeProvider.GetUtcNow();
+                    var expired = batch.Where(entity => entity.ExpiresWhen <= now).ToList();
+                    dbContext.TenantMoveOffers.RemoveRange(expired);
+
+                    await dbContext.SaveChangesAsync(cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+
+                    return (batch.Count, expired.Count, last);
+                },
+                cancellationToken
+            );
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another delete removed an offer of this batch first, which is progress, so read the next batch.
+            return (MoveOfferPruneBatchSize, 0, last);
+        }
     }
 
     /// <inheritdoc />
