@@ -1,9 +1,11 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
+using NCode.Buffers;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -94,7 +96,10 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
             SecretKey secretKey;
             try
             {
-                byte[] keyMaterial = [];
+                using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(
+                    isSensitive: false
+                );
+                IBufferWriter<byte> keyMaterialWriter = keyMaterial;
                 var importParameters = new SecretKeyImportParameters
                 {
                     Format = SecretKeyImportFormats.Jwk,
@@ -102,11 +107,7 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
                 };
                 var importedMaterial = descriptor.ImportPublicKeyMaterial(
                     importParameters,
-                    bytes =>
-                    {
-                        keyMaterial = bytes.ToArray();
-                        return string.Empty;
-                    }
+                    ref keyMaterialWriter
                 );
                 var keyMetadata = new KeyMetadata
                 {
@@ -117,7 +118,7 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
                 secretKey = descriptor.DeserializeKeyMaterial(
                     keyMetadata,
                     importedMaterial.SecretEncoding,
-                    keyMaterial
+                    keyMaterial.WrittenSpan
                 );
             }
             catch (Exception exception)

@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Formats.Cbor;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -408,16 +409,14 @@ internal class DefaultCoseKeyConverter(
                 "No registered secret key type imports a public COSE_Key of this key type."
             );
 
-        IDisposable? lease = null;
         try
         {
             var jwk = new JsonWebKey(members, jwkKeyType);
             if (jwk.ContainsPrivateKeyMaterial)
                 throw InvalidKey("The COSE_Key carries private key material.");
 
-            // The import hands the public key bytes to a callback and reports their encoding only once it returns, so
-            // the bytes are held in a rented buffer until the key is deserialized.
-            Memory<byte> keyMaterial = default;
+            using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
+            IBufferWriter<byte> keyMaterialWriter = keyMaterial;
             var importParameters = new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
@@ -425,13 +424,7 @@ internal class DefaultCoseKeyConverter(
             };
             var imported = secretKeyDescriptor.ImportPublicKeyMaterial(
                 importParameters,
-                bytes =>
-                {
-                    lease?.Dispose();
-                    lease = BufferFactory.Rent(bytes.Length, isSensitive: false, out keyMaterial);
-                    bytes.CopyTo(keyMaterial.Span);
-                    return string.Empty;
-                }
+                ref keyMaterialWriter
             );
 
             var keyMetadata = new KeyMetadata
@@ -443,7 +436,7 @@ internal class DefaultCoseKeyConverter(
             return secretKeyDescriptor.DeserializeKeyMaterial(
                 keyMetadata,
                 imported.SecretEncoding,
-                keyMaterial.Span
+                keyMaterial.WrittenSpan
             );
         }
         catch (Exception exception)
@@ -456,10 +449,6 @@ internal class DefaultCoseKeyConverter(
             )
         {
             throw InvalidKey("The COSE_Key cannot be imported as a public key.", exception);
-        }
-        finally
-        {
-            lease?.Dispose();
         }
     }
 

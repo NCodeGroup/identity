@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
@@ -65,12 +66,10 @@ internal class JwkConfirmationKeyResolver(ISecretKeyTypeCatalog secretKeyTypeCat
         if (jwk.ContainsPrivateKeyMaterial)
             return ValueTask.FromResult<SecretKey?>(null);
 
-        // The import hands the public key bytes to a callback and reports their encoding only once it returns, so
-        // the bytes are held in a rented buffer until the key is deserialized.
-        IDisposable? lease = null;
         try
         {
-            Memory<byte> keyMaterial = default;
+            using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
+            IBufferWriter<byte> keyMaterialWriter = keyMaterial;
             var importParameters = new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
@@ -78,19 +77,13 @@ internal class JwkConfirmationKeyResolver(ISecretKeyTypeCatalog secretKeyTypeCat
             };
             var imported = descriptor.ImportPublicKeyMaterial(
                 importParameters,
-                bytes =>
-                {
-                    lease?.Dispose();
-                    lease = BufferFactory.Rent(bytes.Length, isSensitive: false, out keyMaterial);
-                    bytes.CopyTo(keyMaterial.Span);
-                    return string.Empty;
-                }
+                ref keyMaterialWriter
             );
             var keyMetadata = new KeyMetadata { KeyId = jwk.KeyId };
             var secretKey = descriptor.DeserializeKeyMaterial(
                 keyMetadata,
                 imported.SecretEncoding,
-                keyMaterial.Span
+                keyMaterial.WrittenSpan
             );
             return ValueTask.FromResult<SecretKey?>(secretKey);
         }
@@ -104,10 +97,6 @@ internal class JwkConfirmationKeyResolver(ISecretKeyTypeCatalog secretKeyTypeCat
             )
         {
             return ValueTask.FromResult<SecretKey?>(null);
-        }
-        finally
-        {
-            lease?.Dispose();
         }
     }
 }

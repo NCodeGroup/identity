@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
@@ -291,7 +292,8 @@ internal class DefaultDPoPProofService(
 
         try
         {
-            byte[] keyMaterial = [];
+            using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
+            IBufferWriter<byte> keyMaterialWriter = keyMaterial;
             var importParameters = new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
@@ -299,17 +301,13 @@ internal class DefaultDPoPProofService(
             };
             var imported = descriptor.ImportPublicKeyMaterial(
                 importParameters,
-                bytes =>
-                {
-                    keyMaterial = bytes.ToArray();
-                    return string.Empty;
-                }
+                ref keyMaterialWriter
             );
             var keyMetadata = new KeyMetadata();
             secretKey = descriptor.DeserializeKeyMaterial(
                 keyMetadata,
                 imported.SecretEncoding,
-                keyMaterial
+                keyMaterial.WrittenSpan
             );
         }
         catch (Exception exception)
