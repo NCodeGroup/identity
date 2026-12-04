@@ -40,6 +40,8 @@ public class SecretsLibraryRegistrationTests : BaseTests
         return serviceCollection;
     }
 
+    #region AddAwsKmsRemoteKeyProvider Tests
+
     [Fact]
     public async Task AddAwsKmsRemoteKeyProvider_RegistersProviderAndAlgorithmsWithoutCreatingClient()
     {
@@ -159,6 +161,25 @@ public class SecretsLibraryRegistrationTests : BaseTests
     }
 
     [Fact]
+    public void AddAwsKmsRemoteKeyProvider_RegistersNoPostConfiguration()
+    {
+        var clientFactory = CreateStrictMock<IAwsKmsClientFactory>();
+        var serviceCollection = AddAwsKmsRemote(
+            CreateConfiguration(("SecretProtection:RemoteKeyProviders:AwsKms:Region", "us-west-2")),
+            clientFactory.Object
+        );
+
+        Assert.DoesNotContain(
+            serviceCollection,
+            d => d.ServiceType == typeof(IPostConfigureOptions<AwsKmsRemoteKeyProviderOptions>)
+        );
+    }
+
+    #endregion
+
+    #region AddAwsKmsRemoteKeyProviderIfConfigured Tests
+
+    [Fact]
     public async Task AddAwsKmsRemoteKeyProviderIfConfigured_SectionExists_RegistersProviderAndAlgorithms()
     {
         var clientFactory = CreateStrictMock<IAwsKmsClientFactory>();
@@ -224,18 +245,5 @@ public class SecretsLibraryRegistrationTests : BaseTests
         );
     }
 
-    [Fact]
-    public void AddAwsKmsRemoteKeyProvider_RegistersNoPostConfiguration()
-    {
-        var clientFactory = CreateStrictMock<IAwsKmsClientFactory>();
-        var serviceCollection = AddAwsKmsRemote(
-            CreateConfiguration(("SecretProtection:RemoteKeyProviders:AwsKms:Region", "us-west-2")),
-            clientFactory.Object
-        );
-
-        Assert.DoesNotContain(
-            serviceCollection,
-            d => d.ServiceType == typeof(IPostConfigureOptions<AwsKmsRemoteKeyProviderOptions>)
-        );
-    }
+    #endregion
 }

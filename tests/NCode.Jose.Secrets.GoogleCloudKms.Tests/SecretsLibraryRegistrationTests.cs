@@ -43,6 +43,8 @@ public class SecretsLibraryRegistrationTests : BaseTests
         return serviceCollection;
     }
 
+    #region AddGoogleCloudKmsRemoteKeyProvider Tests
+
     [Fact]
     public async Task AddGoogleCloudKmsRemoteKeyProvider_RegistersProviderAndAlgorithmsWithoutCreatingClient()
     {
@@ -185,6 +187,29 @@ public class SecretsLibraryRegistrationTests : BaseTests
     }
 
     [Fact]
+    public void AddGoogleCloudKmsRemoteKeyProvider_RegistersNoPostConfiguration()
+    {
+        var clientFactory = CreateStrictMock<IGoogleCloudKmsClientFactory>();
+        var serviceCollection = AddGoogleCloudKmsRemote(
+            CreateConfiguration(
+                ("SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing", KeyRing)
+            ),
+            clientFactory.Object
+        );
+
+        Assert.DoesNotContain(
+            serviceCollection,
+            d =>
+                d.ServiceType
+                == typeof(IPostConfigureOptions<GoogleCloudKmsRemoteKeyProviderOptions>)
+        );
+    }
+
+    #endregion
+
+    #region AddGoogleCloudKmsRemoteKeyProviderIfConfigured Tests
+
+    [Fact]
     public async Task AddGoogleCloudKmsRemoteKeyProviderIfConfigured_SectionExists_RegistersProviderAndAlgorithms()
     {
         var clientFactory = CreateStrictMock<IGoogleCloudKmsClientFactory>();
@@ -250,22 +275,5 @@ public class SecretsLibraryRegistrationTests : BaseTests
         );
     }
 
-    [Fact]
-    public void AddGoogleCloudKmsRemoteKeyProvider_RegistersNoPostConfiguration()
-    {
-        var clientFactory = CreateStrictMock<IGoogleCloudKmsClientFactory>();
-        var serviceCollection = AddGoogleCloudKmsRemote(
-            CreateConfiguration(
-                ("SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing", KeyRing)
-            ),
-            clientFactory.Object
-        );
-
-        Assert.DoesNotContain(
-            serviceCollection,
-            d =>
-                d.ServiceType
-                == typeof(IPostConfigureOptions<GoogleCloudKmsRemoteKeyProviderOptions>)
-        );
-    }
+    #endregion
 }

@@ -42,6 +42,8 @@ public class SecretsLibraryRegistrationTests : BaseTests
         return serviceCollection;
     }
 
+    #region AddAzureKeyVaultRemoteKeyProvider Tests
+
     [Fact]
     public async Task AddAzureKeyVaultRemoteKeyProvider_RegistersProviderAndAlgorithmsWithoutCreatingClient()
     {
@@ -177,6 +179,10 @@ public class SecretsLibraryRegistrationTests : BaseTests
         );
     }
 
+    #endregion
+
+    #region AddAzureKeyVaultRemoteKeyProviderIfConfigured Tests
+
     [Fact]
     public async Task AddAzureKeyVaultRemoteKeyProviderIfConfigured_SectionExists_RegistersProviderAndAlgorithms()
     {
@@ -242,4 +248,6 @@ public class SecretsLibraryRegistrationTests : BaseTests
             builder.AddAzureKeyVaultRemoteKeyProviderIfConfigured(null!)
         );
     }
+
+    #endregion
 }
