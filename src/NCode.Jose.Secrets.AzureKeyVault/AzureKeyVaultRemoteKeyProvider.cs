@@ -262,7 +262,6 @@ internal class AzureKeyVaultRemoteKeyProvider(
 
         var result = await ClientFactory.ExecuteAsync(
             keyId,
-            access: null,
             (client, token) =>
             {
                 var signTask = client.SignAsync(algorithm, digest, token);
@@ -338,7 +337,6 @@ internal class AzureKeyVaultRemoteKeyProvider(
         {
             result = await ClientFactory.ExecuteAsync(
                 keyId,
-                access: null,
                 (client, token) =>
                 {
                     var unwrapTask = client.UnwrapKeyAsync(algorithm, encryptedKey, token);

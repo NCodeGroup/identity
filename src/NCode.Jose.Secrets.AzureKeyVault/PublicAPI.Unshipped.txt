@@ -1,1 +1,32 @@
 #nullable enable
+NCode.Identity.Secrets.AzureKeyVault.AzureKeyVaultKeyId
+static NCode.Identity.Secrets.AzureKeyVault.AzureKeyVaultKeyId.GetKeyIdWithoutVersion(string! keyId) -> string!
+static NCode.Identity.Secrets.AzureKeyVault.AzureKeyVaultKeyId.IsKeyId(string? value) -> bool
+static NCode.Identity.Secrets.AzureKeyVault.AzureKeyVaultKeyId.IsKeyVersionId(string? value) -> bool
+static NCode.Identity.Secrets.AzureKeyVault.AzureKeyVaultKeyId.IsOnHostEndingWith(string! keyId, System.Collections.Generic.IEnumerable<string!>! hostSuffixes) -> bool
+static NCode.Identity.Secrets.AzureKeyVault.AzureKeyVaultKeyId.IsVersionOf(string! keyVersionId, string! keyReference) -> bool
+NCode.Identity.Secrets.AzureKeyVault.Facades.AzureDirectoryClients
+static NCode.Identity.Secrets.AzureKeyVault.Facades.AzureDirectoryClients.Create(string? directory) -> NCode.Identity.Secrets.AzureKeyVault.Facades.AzureDirectoryClients!
+NCode.Identity.Secrets.AzureKeyVault.Facades.AzureDirectoryClients.GetClient(string! keyId) -> Azure.Security.KeyVault.Keys.Cryptography.CryptographyClient!
+NCode.Identity.Secrets.AzureKeyVault.Facades.AzureDirectoryClients.GetKeyClient(System.Uri! vaultUri) -> Azure.Security.KeyVault.Keys.KeyClient!
+NCode.Identity.Secrets.AzureKeyVault.Facades.AzureDirectoryClients.GetKeyClientWithoutRetry(System.Uri! vaultUri) -> Azure.Security.KeyVault.Keys.KeyClient!
+NCode.Identity.Secrets.AzureKeyVault.Facades.DefaultAzureKeyVaultClientFactory
+NCode.Identity.Secrets.AzureKeyVault.Facades.DefaultAzureKeyVaultClientFactory.DefaultAzureKeyVaultClientFactory() -> void
+NCode.Identity.Secrets.AzureKeyVault.Facades.DefaultAzureKeyVaultClientFactory.ExecuteAsync<TResult>(string! keyId, System.Func<Azure.Security.KeyVault.Keys.Cryptography.CryptographyClient!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<TResult>>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<TResult>
+NCode.Identity.Secrets.AzureKeyVault.Facades.DefaultAzureKeyVaultClientFactory.ExecuteKeyClientAsync<TResult>(System.Uri! vaultUri, System.Func<Azure.Security.KeyVault.Keys.KeyClient!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<TResult>>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<TResult>
+NCode.Identity.Secrets.AzureKeyVault.Facades.DefaultAzureKeyVaultClientFactory.ExecuteKeyClientWithoutRetryAsync<TResult>(System.Uri! vaultUri, System.Func<Azure.Security.KeyVault.Keys.KeyClient!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<TResult>>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<TResult>
+NCode.Identity.Secrets.AzureKeyVault.Facades.IAzureKeyVaultClientFactory
+NCode.Identity.Secrets.AzureKeyVault.Facades.IAzureKeyVaultClientFactory.ExecuteAsync<TResult>(string! keyId, System.Func<Azure.Security.KeyVault.Keys.Cryptography.CryptographyClient!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<TResult>>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<TResult>
+NCode.Identity.Secrets.AzureKeyVault.Facades.IAzureKeyVaultClientFactory.ExecuteKeyClientAsync<TResult>(System.Uri! vaultUri, System.Func<Azure.Security.KeyVault.Keys.KeyClient!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<TResult>>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<TResult>
+NCode.Identity.Secrets.AzureKeyVault.Facades.IAzureKeyVaultClientFactory.ExecuteKeyClientWithoutRetryAsync<TResult>(System.Uri! vaultUri, System.Func<Azure.Security.KeyVault.Keys.KeyClient!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<TResult>>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<TResult>
+NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions
+NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.AzureKeyVaultRemoteKeyProviderOptions() -> void
+const NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.DefaultSectionName = "SecretProtection:RemoteKeyProviders:AzureKeyVault" -> string!
+NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.HardwareProtected.get -> bool
+NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.HardwareProtected.set -> void
+NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.VaultUri.get -> string?
+NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.VaultUri.set -> void
+NCode.Identity.Secrets.AzureKeyVault.SecretsLibraryRegistration
+NCode.Identity.Secrets.AzureKeyVault.SecretsLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!)
+NCode.Identity.Secrets.AzureKeyVault.SecretsLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!).AddAzureKeyVaultRemoteKeyProvider(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!
+NCode.Identity.Secrets.AzureKeyVault.SecretsLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!).AddAzureKeyVaultRemoteKeyProviderIfConfigured(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!

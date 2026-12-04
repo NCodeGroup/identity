@@ -15,7 +15,7 @@ namespace NCode.Identity.Secrets.AzureKeyVault;
 
 /// <summary>
 /// Provides opt-in extension methods that register the Azure Key Vault remote key provider on the secrets-library
-/// builder, beside the key wrapper <c>DefaultRegistration</c> registers on the secret-persistence-library builder.
+/// builder.
 /// </summary>
 // See ADR-1069.
 [PublicAPI]
@@ -64,7 +64,6 @@ public static class SecretsLibraryRegistration
             >();
             serviceCollection.TryAddEnumerable(optionsValidatorDescriptor);
 
-            serviceCollection.TryAddSingleton(TimeProvider.System);
             serviceCollection.TryAddSingleton<
                 IAzureKeyVaultClientFactory,
                 DefaultAzureKeyVaultClientFactory

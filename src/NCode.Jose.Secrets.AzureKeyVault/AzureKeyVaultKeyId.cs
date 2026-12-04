@@ -3,6 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using JetBrains.Annotations;
 
 namespace NCode.Identity.Secrets.AzureKeyVault;
 
@@ -10,8 +11,9 @@ namespace NCode.Identity.Secrets.AzureKeyVault;
 /// Contains the rules for the identifier of a key in Azure Key Vault or Managed HSM: whether a value is one, and whether
 /// it names a key version.
 /// </summary>
-// See ADR-1260.
-internal static partial class AzureKeyVaultKeyId
+// See ADR-1542.
+[PublicAPI]
+public static partial class AzureKeyVaultKeyId
 {
     // '\z' rather than '$', which also matches before a trailing newline; the patterns accept ASCII letters and digits
     // only.
