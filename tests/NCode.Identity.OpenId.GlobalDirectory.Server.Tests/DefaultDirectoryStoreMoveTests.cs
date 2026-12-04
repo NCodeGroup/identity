@@ -3,8 +3,9 @@
 
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
-using Moq;
+using Microsoft.Extensions.Time.Testing;
 using NCode.Identity.Json;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Entities;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Stores;
@@ -678,11 +679,13 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
     public async Task PruneExpiredAsync_WhenAnotherDeleteRemovesAnOfferOfTheBatch_ContinuesWithTheNextBatch()
     {
         var now = TimeProvider.GetUtcNow();
+        var timeProvider = new FakeTimeProvider(now);
+        var interceptor = new DeleteFirstOfferInterceptor();
         await using var connection = new SqliteConnection("DataSource=:memory:");
         await connection.OpenAsync();
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddDbContextFactory<DirectoryDbContext>(options =>
-            options.UseSqlite(connection)
+            options.UseSqlite(connection).AddInterceptors(interceptor)
         );
         serviceCollection.AddPersistedPayloadSerializer();
         serviceCollection.AddSurrogateKeyGenerator();
@@ -702,32 +705,15 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
             await dbContext.SaveChangesAsync();
         }
 
-        // The batch reads the clock after it reads the offers and before it deletes them, so another delete that
-        // runs at the first read of the clock removes an offer of the first batch before that batch's delete.
-        var timeProviderMock = new Mock<TimeProvider>(MockBehavior.Strict);
-        var reads = 0;
-        timeProviderMock
-            .Setup(x => x.GetUtcNow())
-            .Returns(() =>
-            {
-                if (reads++ == 0)
-                {
-                    using var otherContext = dbContextFactory.CreateDbContext();
-                    var deleted = otherContext
-                        .TenantMoveOffers.Where(x => x.NormalizedTenantId == "tenant-000")
-                        .ExecuteDelete();
-                    Assert.Equal(1, deleted);
-                }
-
-                return now;
-            })
-            .Verifiable(Times.Exactly(2));
+        // The interceptor deletes an offer of the first batch before that batch's own delete runs.
+        interceptor.DbContextFactory = dbContextFactory;
+        interceptor.IsArmed = true;
         var store = new DefaultDirectoryStore(
             dbContextFactory,
             Microsoft.Extensions.Options.Options.Create(new DirectoryServerOptions()),
             provider.GetRequiredService<IPersistedPayloadSerializer>(),
             provider.GetRequiredService<ISurrogateKeyGenerator>(),
-            timeProviderMock.Object
+            timeProvider
         );
         ITenantMoveOfferPruner pruner = store;
 
@@ -738,7 +724,6 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
         var remaining = await assertContext.TenantMoveOffers.CountAsync();
         // The other delete runs in the batch's transaction on the shared connection, so it rolls back with the batch.
         Assert.Equal(DefaultDirectoryStore.MoveOfferPruneBatchSize, remaining);
-        timeProviderMock.Verify();
     }
 
     [Fact]
@@ -758,4 +743,34 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
     }
 
     #endregion
+
+    private sealed class DeleteFirstOfferInterceptor : SaveChangesInterceptor
+    {
+        public IDbContextFactory<DirectoryDbContext>? DbContextFactory { get; set; }
+
+        public bool IsArmed { get; set; }
+
+        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData,
+            InterceptionResult<int> result,
+            CancellationToken cancellationToken = default
+        )
+        {
+            if (!IsArmed)
+            {
+                return result;
+            }
+
+            IsArmed = false;
+            Assert.NotNull(DbContextFactory);
+            await using var otherContext = await DbContextFactory.CreateDbContextAsync(
+                cancellationToken
+            );
+            var deleted = await otherContext
+                .TenantMoveOffers.Where(x => x.NormalizedTenantId == "tenant-000")
+                .ExecuteDeleteAsync(cancellationToken);
+            Assert.Equal(1, deleted);
+            return result;
+        }
+    }
 }
