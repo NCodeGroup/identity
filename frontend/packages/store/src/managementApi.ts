@@ -61,6 +61,8 @@ import {
   type PublicKeyResource,
   type ResourceServerResource,
   type RegisterCellRequest,
+  type RetiredTeamIdResource,
+  type RetiredTenantIdResource,
   type RoleList,
   type RoleListResource,
   type ScopeResource,
@@ -79,6 +81,7 @@ import {
   type TenantExportResource,
   type TenantImportRequest,
   type TenantImportResource,
+  type TenantMoveOfferResource,
   type TenantPromotionResource,
   type TenantResource,
   type TenantTransferKeyResource,
@@ -477,6 +480,39 @@ export const managementApi = createApi({
         { type: 'Cell', id: LIST_TAG },
         { type: 'Cell', id: name },
       ],
+    }),
+    // The global directory's open tenant move offers and retired tenant and team identifiers, a page at a time, served
+    // by the control-plane cell (ADR-1537); a page of offers can hold none and still name the next; nothing is cached
+    // once unused, so every visit reads the directory as it is.
+    listTenantMoveOffers: build.infiniteQuery<
+      CollectionResource<TenantMoveOfferResource>,
+      void,
+      string
+    >({
+      infiniteQueryOptions: collectionPages,
+      query: ({ pageParam }) =>
+        withParams('api/directory/tenant-move-offers', cursorParams(pageParam)),
+      keepUnusedDataFor: 0,
+    }),
+    listRetiredTenantIds: build.infiniteQuery<
+      CollectionResource<RetiredTenantIdResource>,
+      void,
+      string
+    >({
+      infiniteQueryOptions: collectionPages,
+      query: ({ pageParam }) =>
+        withParams('api/directory/retired-tenant-ids', cursorParams(pageParam)),
+      keepUnusedDataFor: 0,
+    }),
+    listRetiredTeamIds: build.infiniteQuery<
+      CollectionResource<RetiredTeamIdResource>,
+      void,
+      string
+    >({
+      infiniteQueryOptions: collectionPages,
+      query: ({ pageParam }) =>
+        withParams('api/directory/retired-team-ids', cursorParams(pageParam)),
+      keepUnusedDataFor: 0,
     }),
     listTeams: build.infiniteQuery<CollectionResource<TeamResource>, void, string>({
       infiniteQueryOptions: collectionPages,
@@ -1674,6 +1710,9 @@ export const {
   useListCellPlacementsInfiniteQuery,
   useRegisterCellMutation,
   useRetireCellMutation,
+  useListTenantMoveOffersInfiniteQuery,
+  useListRetiredTenantIdsInfiniteQuery,
+  useListRetiredTeamIdsInfiniteQuery,
   useListTeamsInfiniteQuery,
   useGetTeamQuery,
   useGetTeamUsageQuery,

@@ -2628,6 +2628,63 @@ describe('managementApi cell endpoints', () => {
     expect(invalidatedBy(store, [{ type: 'Tenant', id: 'platform:other' }])).toEqual([]);
   });
 
+  it('listTenantMoveOffers GETs the open tenant move offers', async () => {
+    const captured = mockFetch(jsonResponse({ items: [] }));
+    const store = createStore();
+
+    await store.dispatch(managementApi.endpoints.listTenantMoveOffers.initiate());
+
+    expect(captured[0]?.url).toBe('https://api.test/api/directory/tenant-move-offers');
+    expect(captured[0]?.method).toBe('GET');
+  });
+
+  it('listTenantMoveOffers reads past a page that holds no offer', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = (input as Request).url;
+        calls.push(url);
+        return url.includes('cursor=o1')
+          ? jsonResponse({ items: [{ tenantId: 'acme' }] })
+          : jsonResponse({ items: [], continuationToken: 'o1' });
+      }),
+    );
+    const store = createStore();
+
+    const first = await store.dispatch(managementApi.endpoints.listTenantMoveOffers.initiate());
+    expect(first.hasNextPage).toBe(true);
+    const next = await store.dispatch(
+      managementApi.endpoints.listTenantMoveOffers.initiate(undefined, { direction: 'forward' }),
+    );
+
+    expect(calls).toEqual([
+      'https://api.test/api/directory/tenant-move-offers',
+      'https://api.test/api/directory/tenant-move-offers?cursor=o1',
+    ]);
+    expect(pagedItems(next.data)).toHaveLength(1);
+  });
+
+  it('listRetiredTenantIds GETs the retired tenant identifiers', async () => {
+    const captured = mockFetch(jsonResponse({ items: [] }));
+    const store = createStore();
+
+    await store.dispatch(managementApi.endpoints.listRetiredTenantIds.initiate());
+
+    expect(captured[0]?.url).toBe('https://api.test/api/directory/retired-tenant-ids');
+    expect(captured[0]?.method).toBe('GET');
+  });
+
+  it('listRetiredTeamIds GETs the retired team identifiers', async () => {
+    const captured = mockFetch(jsonResponse({ items: [] }));
+    const store = createStore();
+
+    await store.dispatch(managementApi.endpoints.listRetiredTeamIds.initiate());
+
+    expect(captured[0]?.url).toBe('https://api.test/api/directory/retired-team-ids');
+    expect(captured[0]?.method).toBe('GET');
+  });
+
   it('registerCell PUTs the registration', async () => {
     const captured = mockFetch(jsonResponse({ name: 'eu-1' }));
     const store = createStore();
