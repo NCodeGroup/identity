@@ -12,7 +12,8 @@ namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
 /// <summary>
 /// Owns the <see cref="DefaultAzureCredential"/> that requests tokens for a Microsoft Entra directory, or for the
 /// deployment's own identity, together with the <see cref="CryptographyClient"/> and <see cref="KeyClient"/> instances
-/// that use it, each configured by <see cref="AzureKeyVaultClientOptions"/>.
+/// that use it, each of which retries a transient failure up to three times with an exponential back-off, except the
+/// key client that creates keys, which never retries.
 /// </summary>
 /// <remarks>
 /// A client downloads its key on first use and then wraps locally with that key version for its whole lifetime, so a
@@ -20,6 +21,7 @@ namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
 /// A client first requests a token on its first call, so creating a client never fails for lack of credentials; the
 /// first call that uses one does.
 /// </remarks>
+// Each client's retry comes from AzureKeyVaultClientOptions.
 // See ADR-1260 and ADR-1542.
 [PublicAPI]
 public sealed class AzureDirectoryClients
