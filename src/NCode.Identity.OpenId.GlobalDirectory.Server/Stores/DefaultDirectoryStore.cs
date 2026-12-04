@@ -49,10 +49,16 @@ internal sealed class DefaultDirectoryStore(
     private const string WriteForbiddenDetail =
         "Only the cell that holds a tenant, or the control-plane cell, writes it.";
 
-    // The lifetime of a move offer in hours. It equals the lifetime of the one-time transfer key that the target cell
-    // issues for the move (DefaultTenantTransferKeyService.Lifetime), so an offer does not outlive the key that its
-    // export is sealed under.
-    private const int MoveOfferLifetimeHours = 1;
+    /// <summary>
+    /// Gets how long a tenant move offer lasts before it expires, which is also how often the directory deletes the
+    /// expired offers.
+    /// </summary>
+    /// <remarks>
+    /// It equals the lifetime of the one-time transfer key that the target cell issues for the move,
+    /// <c>DefaultTenantTransferKeyService.Lifetime</c>, so an offer does not outlive the key that its export is sealed
+    /// under.
+    /// </remarks>
+    internal static TimeSpan MoveOfferLifetime { get; } = TimeSpan.FromHours(1);
 
     /// <summary>
     /// The number of move offers that one batch of a prune reads.
@@ -821,7 +827,7 @@ internal sealed class DefaultDirectoryStore(
                         FromCell = fromCell,
                         ToCell = toCell,
                         CreatedWhen = now,
-                        ExpiresWhen = now.AddHours(MoveOfferLifetimeHours),
+                        ExpiresWhen = now.Add(MoveOfferLifetime),
                     };
                     dbContext.TenantMoveOffers.Add(newOffer);
                 }
@@ -831,7 +837,7 @@ internal sealed class DefaultDirectoryStore(
                     offer.FromCell = fromCell;
                     offer.ToCell = toCell;
                     offer.CreatedWhen = now;
-                    offer.ExpiresWhen = now.AddHours(MoveOfferLifetimeHours);
+                    offer.ExpiresWhen = now.Add(MoveOfferLifetime);
                 }
 
                 await dbContext.SaveChangesAsync(cancellationToken);

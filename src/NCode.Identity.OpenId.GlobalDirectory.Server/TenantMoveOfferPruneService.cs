@@ -22,7 +22,7 @@ internal sealed class TenantMoveOfferPruneService(
     /// <summary>
     /// Gets the time between two prunes of the expired tenant move offers.
     /// </summary>
-    internal static TimeSpan PruneInterval { get; } = TimeSpan.FromHours(1);
+    internal static TimeSpan PruneInterval { get; } = DefaultDirectoryStore.MoveOfferLifetime;
 
     private ITenantMoveOfferPruner Pruner { get; } = pruner;
 

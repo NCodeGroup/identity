@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-13
 - **Deciders:** NCode Group
+- **Refines:** [project-template ADR-0142](project-template/0142-data-that-grows-with-use-is-pruned-in-bounded-batches.md)
 
 ## Context
 
@@ -119,12 +120,12 @@ tenant is created there instead.**
      cell has no other cell.
    - **An offer lasts only while a move can use it.** The move consumes it. Retiring the tenant deletes its offer, and
      retiring a cell deletes every offer to that cell, each in the transaction of the retirement.
-     `TenantMoveOfferPruneService` deletes the expired offers every hour, the lifetime of an offer: it reads the offers
-     256 at a time in the order of their tenant identifiers, each batch in a serializable transaction that deletes the
-     offers whose expiry has passed, so an offer that its source cell renews meanwhile stays. It compares each expiry
-     after the read, as the listing of the offers does, and a prune that fails logs `MoveOfferPruneFailed` (event 37003,
-     Warning) and runs again an hour later. An offer that no import uses ends this way, so the directory holds no offer
-     for much more than two hours.
+     `TenantMoveOfferPruneService` deletes the expired offers every hour, the lifetime of an offer, an interval that is
+     no setting because it is the offer's own fixed lifetime: it reads the offers 256 at a time in the order of their
+     tenant identifiers, each batch in a serializable transaction that deletes the offers whose expiry has passed, so an
+     offer that its source cell renews meanwhile stays. It compares each expiry after the read, as the listing of the
+     offers does, and a prune that fails logs `MoveOfferPruneFailed` (event 37003, Warning) and runs again an hour
+     later. An offer that no import uses ends this way, so the directory holds no offer for much more than two hours.
    - The remote keys the import found carry the target cell's tag through `IRemoteKeyProvider.RetagKeyAsync`, so the
      target's sweep keeps them and the source's sweep, which lists only keys of its own name, never destroys them. The
      cells of a region that move tenants between them share the location that their providers use, one AWS account and
