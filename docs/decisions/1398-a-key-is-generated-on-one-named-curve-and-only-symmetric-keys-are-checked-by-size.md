@@ -130,7 +130,7 @@ bits and X448 at 448, and the polymorphic `EdDSA` gives Ed25519 at 256 and Ed448
   [ADR-1389](1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
   [ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)
 - `AlgorithmKeyType.GetCurves`, `AlgorithmCollectionExtensions.TryResolveKeyGeneration` and `ValidateKeySize` in
-  `NCode.Identity.Jose.Abstractions`; `IEccCurveCatalog.GetByCurveSizeBits` in `NCode.Identity.Secrets.Abstractions`;
-  `EccSecretKeyTypeDescriptor` and `AkpSecretKeyTypeDescriptor` in `NCode.Identity.Secrets`;
-  `OkpSecretKeyTypeDescriptor` in `NCode.Identity.Jose.EdDsa`; `DefaultTenantKeyPolicy` in
-  `NCode.Identity.OpenId.Core`; `DefaultSecretValidator` in `NCode.Identity.OpenId.Management`
+  `NCode.Identity.Jose.Abstractions`; `IEccCurveCatalog.GetByCurveSizeBits` in `NCode.Jose.Secrets.Abstractions`;
+  `EccSecretKeyTypeDescriptor` and `AkpSecretKeyTypeDescriptor` in `NCode.Jose.Secrets`; `OkpSecretKeyTypeDescriptor` in
+  `NCode.Identity.Jose.EdDsa`; `DefaultTenantKeyPolicy` in `NCode.Identity.OpenId.Core`; `DefaultSecretValidator` in
+  `NCode.Identity.OpenId.Management`

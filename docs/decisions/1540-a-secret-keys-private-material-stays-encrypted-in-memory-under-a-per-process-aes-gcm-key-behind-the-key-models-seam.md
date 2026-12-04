@@ -88,9 +88,9 @@ random key made once per process, and no package of the product references ASP.N
   — the key model's packages
 - [project-template ADR-0155](project-template/0155-dotnet-code-targets-only-lts-releases-and-prose-names-no-dotnet-version.md)
   — LTS targets only
-- [`DefaultSecretKeyDataProtectorFactory`](../../src/NCode.Identity.Secrets/KeyMaterial/DefaultSecretKeyDataProtectorFactory.cs)
+- [`DefaultSecretKeyDataProtectorFactory`](../../src/NCode.Jose.Secrets/KeyMaterial/DefaultSecretKeyDataProtectorFactory.cs)
   — the Data Protection default
-- [`DataProtectorExtensions`](../../src/NCode.Identity.Secrets/KeyMaterial/DataProtectorExtensions.cs) — the protector's
+- [`DataProtectorExtensions`](../../src/NCode.Jose.Secrets/KeyMaterial/DataProtectorExtensions.cs) — the protector's
   span helpers
 - [`DefaultOkpSecretKey`](../../src/NCode.Identity.Jose.EdDsa/Keys/DefaultOkpSecretKey.cs) — an OKP key's protected
   material

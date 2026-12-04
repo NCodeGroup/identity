@@ -20,7 +20,7 @@ implement, and these forces shape it:
   key the provider refuses is not.
 - **Signatures are returned as arrays.** Each signature would allocate an array that the caller then copies into its own
   buffer.
-- **A hash does not belong in an abstractions type.** `NCode.Identity.Secrets.Abstractions` holds contracts and data.
+- **A hash does not belong in an abstractions type.** `NCode.Jose.Secrets.Abstractions` holds contracts and data.
 - **A location serves creation only.** Each vendor has a key-creation location: `Region` for AWS KMS, `VaultUri` for
   Azure Key Vault and `KeyRing` for Google Cloud KMS. A provider uses it only to create and list keys; it reads, signs
   with, decrypts with and destroys a key where the key's own identifier names it. A BFF host only reads the keys its key
