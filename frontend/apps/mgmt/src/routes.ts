@@ -11,13 +11,13 @@ import {
  *
  * - `/home` — the caller's home: the places it holds authority (ADR-1465);
  * - `/teams`, `/clients`, `/users`, `/settings`, `/encryption-keys`, `/cells` — the platform scope's surfaces;
+ * - `/cells/{cell}` — a registered cell of the platform, with its tenants and its position on the global directory's
+ *   change feed, the cell percent-encoded as one segment;
  * - `/teams/{teamId}/{surface}` — a team scope's surfaces (`tenants`, `teams`, `clients`, `settings`, `access`,
  *   `encryption-keys` and `usage`), the team id percent-encoded as one segment;
  * - `/tenants/{tenantId}/{surface}` — a tenant scope's surfaces (`clients`, `resource-servers`, `connections`,
  *   `grants`, `users`, `secrets`, `encryption-keys`, `settings`, `access` and `usage`), the tenant id percent-encoded
  *   as one segment (ADR-1255);
- * - `/cells/{cell}` — a registered cell of the platform, with its tenants and its position on the global directory's
- *   change feed, the cell percent-encoded as one segment;
  * - `/cell/admins` — the surfaces of a cell console's own cell, shown only when the console manages one cell;
  * - `/cells/{cell}/tenants/{tenantId}/{surface}` — the same tenant surfaces of a tenant that lives in a named cell, the
  *   cell percent-encoded as one segment; a tenant path without a cell addresses the control plane.
