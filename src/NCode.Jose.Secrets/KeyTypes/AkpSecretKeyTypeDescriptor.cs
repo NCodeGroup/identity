@@ -6,9 +6,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using JetBrains.Annotations;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Json;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -23,18 +21,16 @@ namespace NCode.Identity.Secrets.KeyTypes;
 /// The built-in <see cref="ISecretKeyTypeDescriptor"/> for <c>AKP</c> (Algorithm Key Pair) keys backing post-quantum
 /// <c>ML-DSA</c> (FIPS 204 / RFC 9964) signatures. Generates key pairs, imports public <c>JWK</c>
 /// (<c>kty</c>=<c>AKP</c>) / <c>PEM</c> material, and deserializes stored <c>PKCS#8</c> / <c>SPKI</c> DER into
-/// <see cref="AkpSecretKey"/> instances, data-protecting the private key in memory.
+/// <see cref="AkpSecretKey"/> instances, which hold the private key protected in memory.
 /// </summary>
-/// <param name="dataProtectorFactory">
-/// The <see cref="IDataProtectorFactory{T}"/> used to protect and unprotect private keys at rest in memory.
-/// </param>
+/// <param name="secretKeyMaterialProtector">Protects the private key each key holds in memory.</param>
 // See ADR-1118.
 [PublicAPI]
 public sealed class AkpSecretKeyTypeDescriptor(
-    IDataProtectorFactory<SecretKey> dataProtectorFactory
+    ISecretKeyMaterialProtector secretKeyMaterialProtector
 ) : ISecretKeyTypeDescriptor
 {
-    private IDataProtector DataProtector { get; } = dataProtectorFactory.CreateDataProtector();
+    private ISecretKeyMaterialProtector Protector { get; } = secretKeyMaterialProtector;
 
     /// <inheritdoc />
     public string KeyType => AkpSecretKey.TypeName;
@@ -149,9 +145,9 @@ public sealed class AkpSecretKeyTypeDescriptor(
             {
                 using var key = MLDsa.ImportPkcs8PrivateKey(keyMaterial);
                 var publicKey = ExportPublicKey(key);
-                var protectedKeyMaterial = Protect(keyMaterial);
+                var protectedKeyMaterial = Protector.Protect(keyMaterial);
                 return new DefaultAkpSecretKey(
-                    DataProtector,
+                    Protector,
                     metadata,
                     key.Algorithm,
                     protectedKeyMaterial,
@@ -208,13 +204,6 @@ public sealed class AkpSecretKeyTypeDescriptor(
             Jwk = new JsonWebKey(jwk, JsonWebKeyTypeDescriptors.Akp),
             Pem = akp.ExportSubjectPublicKeyInfoPem(),
         };
-    }
-
-    private ReadOnlyMemory<byte> Protect(ReadOnlySpan<byte> material)
-    {
-        var buffer = BufferFactory.CreateArrayBufferWriter();
-        DataProtector.ProtectSpan(material, ref buffer);
-        return buffer.WrittenMemory;
     }
 
     private static byte[] ExportPublicKey(MLDsa key)

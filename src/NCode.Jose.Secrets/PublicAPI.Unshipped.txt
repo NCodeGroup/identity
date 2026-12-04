@@ -3,7 +3,7 @@ NCode.Identity.Secrets.DefaultRegistration
 NCode.Identity.Secrets.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
 NCode.Identity.Secrets.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddSecretsLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!
 NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.AkpSecretKeyTypeDescriptor(NCode.Extensions.DataProtection.IDataProtectorFactory<NCode.Identity.Secrets.Keys.SecretKey!>! dataProtectorFactory) -> void
+NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.AkpSecretKeyTypeDescriptor(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector! secretKeyMaterialProtector) -> void
 NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Identity.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Identity.Secrets.Keys.SecretKey!
 NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.ExportPublicKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> NCode.Identity.Secrets.KeyMaterial.ExportedPublicKey?
 NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.GenerateKeyMaterial(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtector! protect) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
@@ -15,9 +15,6 @@ NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.KeyType.get -> string
 NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.SupportsPublicKeyExport.get -> bool
 NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.ValidateGeneration(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters) -> string?
-NCode.Identity.Secrets.KeyMaterial.DataProtectorExtensions
-NCode.Identity.Secrets.KeyMaterial.DataProtectorExtensions.extension(Microsoft.AspNetCore.DataProtection.IDataProtector!)
-NCode.Identity.Secrets.KeyMaterial.DataProtectorExtensions.extension(Microsoft.AspNetCore.DataProtection.IDataProtector!).ExportAsymmetricAlgorithm<T>(System.ReadOnlySpan<byte> protectedPkcs8PrivateKey, System.Func<T!>! algorithmFactory) -> T!
 NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor
 NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.SecretKeyTypeDescriptor() -> void
 NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.SecretKeyFactory.get -> NCode.Identity.Secrets.KeyMaterial.ISecretKeyFactory!
