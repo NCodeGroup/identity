@@ -155,7 +155,10 @@ public class AuthorizationCodePkceTests
     )
     {
         var credentials = $"{Uri.EscapeDataString(clientId)}:{Uri.EscapeDataString(clientSecret)}";
-        var encoded = Convert.ToBase64String(SecureEncoding.UTF8.GetBytes(credentials));
+        var encoded = BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes(credentials),
+            BinaryTextFormat.Base64
+        );
         return new AuthenticationHeaderValue("Basic", encoded);
     }
 

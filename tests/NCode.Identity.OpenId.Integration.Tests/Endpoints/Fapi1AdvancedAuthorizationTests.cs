@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -91,8 +90,14 @@ public sealed class Fapi1AdvancedAuthorizationTests : IDisposable
         IReadOnlyDictionary<string, object> payload
     )
     {
-        var encodedHeader = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(header));
-        var encodedPayload = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(payload));
+        var encodedHeader = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(header),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var encodedPayload = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(payload),
+            BinaryTextFormat.Base64UrlStrict
+        );
         var signingInput = $"{encodedHeader}.{encodedPayload}";
 
         var signature = ClientRsa.SignData(
@@ -101,7 +106,7 @@ public sealed class Fapi1AdvancedAuthorizationTests : IDisposable
             RSASignaturePadding.Pss
         );
 
-        return $"{signingInput}.{Base64Url.EncodeToString(signature)}";
+        return $"{signingInput}.{BinaryTextEncoding.EncodeToString(signature, BinaryTextFormat.Base64UrlStrict)}";
     }
 
     private string CreateClientAssertion(string clientId, string issuer)
@@ -201,7 +206,9 @@ public sealed class Fapi1AdvancedAuthorizationTests : IDisposable
     {
         var segments = jwt.Split('.');
         Assert.Equal(3, segments.Length);
-        return JsonElement.Parse(Base64Url.DecodeFromChars(segments[index]));
+        return JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(segments[index], BinaryTextFormat.Base64UrlStrict)
+        );
     }
 
     #endregion
