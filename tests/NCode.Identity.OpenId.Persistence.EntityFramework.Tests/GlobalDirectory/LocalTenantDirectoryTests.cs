@@ -1030,4 +1030,92 @@ public sealed class LocalTenantDirectoryTests : IDisposable
     }
 
     #endregion
+
+    #region ListMoveOffersAsync Tests
+
+    [Fact]
+    public async Task ListMoveOffersAsync_Always_ReturnsAnEmptyLastPage()
+    {
+        var page = await Directory.ListMoveOffersAsync(
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+
+        Assert.Empty(page.Items);
+        Assert.Null(page.Continuation);
+    }
+
+    #endregion
+
+    #region ListRetiredTenantIdsAsync Tests
+
+    [Fact]
+    public async Task ListRetiredTenantIdsAsync_ListsTheRetiredTenantsWithTheirTimeAndRetiredIssuers()
+    {
+        SetupUnscoped();
+        var firstRetiredWhen = TimeProvider.GetUtcNow();
+        await Directory.RetireAsync(
+            CreateRetirement(OtherTenantId, OtherIssuer),
+            CancellationToken.None
+        );
+        TimeProvider.Advance(TimeSpan.FromHours(1));
+        var secondRetiredWhen = TimeProvider.GetUtcNow();
+        await Directory.RetireAsync(CreateRetirement(TenantId, Issuer), CancellationToken.None);
+        SeedRetiredIssuer(FreeIssuer, TenantId);
+
+        var page = await Directory.ListRetiredTenantIdsAsync(
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+
+        Assert.Null(page.Continuation);
+        Assert.Equal(2, page.Items.Count);
+
+        var first = page.Items[0];
+        Assert.Equal(TenantId, first.TenantId);
+        Assert.Equal(secondRetiredWhen, first.RetiredWhen);
+        Assert.Equal([Issuer, FreeIssuer], first.RetiredIssuers);
+
+        var second = page.Items[1];
+        Assert.Equal(OtherTenantId, second.TenantId);
+        Assert.Equal(firstRetiredWhen, second.RetiredWhen);
+        Assert.Equal([OtherIssuer], second.RetiredIssuers);
+    }
+
+    [Fact]
+    public async Task ListRetiredTenantIdsAsync_WhenTheTenantsSpanPages_ListsEachOnceInIdentifierOrder()
+    {
+        SetupUnscoped();
+        await Directory.RetireAsync(
+            CreateRetirement(OtherTenantId, OtherIssuer),
+            CancellationToken.None
+        );
+        await Directory.RetireAsync(CreateRetirement(TenantId, Issuer), CancellationToken.None);
+        await Directory.RetireAsync(
+            CreateRetirement("tenant-3", FreeIssuer),
+            CancellationToken.None
+        );
+
+        var firstPage = await Directory.ListRetiredTenantIdsAsync(
+            continuation: null,
+            limit: 2,
+            CancellationToken.None
+        );
+
+        Assert.Equal([TenantId, OtherTenantId], firstPage.Items.Select(x => x.TenantId));
+        Assert.Equal(OtherTenantId, firstPage.Continuation);
+
+        var secondPage = await Directory.ListRetiredTenantIdsAsync(
+            firstPage.Continuation,
+            limit: 2,
+            CancellationToken.None
+        );
+
+        Assert.Equal(["tenant-3"], secondPage.Items.Select(x => x.TenantId));
+        Assert.Null(secondPage.Continuation);
+    }
+
+    #endregion
 }

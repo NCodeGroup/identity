@@ -389,4 +389,63 @@ public sealed class LocalTeamDirectoryTests : IDisposable
     }
 
     #endregion
+
+    #region ListRetiredTeamIdsAsync Tests
+
+    [Fact]
+    public async Task ListRetiredTeamIdsAsync_ListsTheRetiredTeamsWithTheirTime()
+    {
+        SetupUnscoped();
+        var firstRetiredWhen = TimeProvider.GetUtcNow();
+        await Directory.RetireAsync(TeamId, CancellationToken.None);
+        TimeProvider.Advance(TimeSpan.FromHours(1));
+        var secondRetiredWhen = TimeProvider.GetUtcNow();
+        await Directory.RetireAsync(OtherTeamId, CancellationToken.None);
+
+        var page = await Directory.ListRetiredTeamIdsAsync(
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+
+        Assert.Null(page.Continuation);
+        Assert.Equal(2, page.Items.Count);
+
+        var first = page.Items[0];
+        Assert.Equal(OtherTeamId, first.TeamId);
+        Assert.Equal(secondRetiredWhen, first.RetiredWhen);
+
+        var second = page.Items[1];
+        Assert.Equal(TeamId, second.TeamId);
+        Assert.Equal(firstRetiredWhen, second.RetiredWhen);
+    }
+
+    [Fact]
+    public async Task ListRetiredTeamIdsAsync_WhenTheTeamsSpanPages_ListsEachOnceInIdentifierOrder()
+    {
+        SetupUnscoped();
+        await Directory.RetireAsync(TeamId, CancellationToken.None);
+        await Directory.RetireAsync(OtherTeamId, CancellationToken.None);
+        await Directory.RetireAsync("zeta", CancellationToken.None);
+
+        var firstPage = await Directory.ListRetiredTeamIdsAsync(
+            continuation: null,
+            limit: 2,
+            CancellationToken.None
+        );
+
+        Assert.Equal([OtherTeamId, TeamId], firstPage.Items.Select(x => x.TeamId));
+        Assert.Equal(TeamId, firstPage.Continuation);
+
+        var secondPage = await Directory.ListRetiredTeamIdsAsync(
+            firstPage.Continuation,
+            limit: 2,
+            CancellationToken.None
+        );
+
+        Assert.Equal(["zeta"], secondPage.Items.Select(x => x.TeamId));
+        Assert.Null(secondPage.Continuation);
+    }
+
+    #endregion
 }
