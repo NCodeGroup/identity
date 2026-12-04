@@ -3,6 +3,7 @@
 
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose.SdJwt.Digests;
 using NCode.Identity.Jose.SdJwt.Issuance;
 using NCode.Identity.Jose.SdJwt.Profiles;
@@ -384,7 +385,12 @@ public sealed class DefaultSdJwtIssuerTests : IAsyncLifetime
             x =>
             {
                 Assert.Equal(43, x.Salt.Length);
-                Assert.Equal(32, System.Buffers.Text.Base64Url.DecodeFromChars(x.Salt).Length);
+                Assert.Equal(
+                    32,
+                    BinaryTextEncoding
+                        .DecodeToArray(x.Salt, BinaryTextFormat.Base64UrlStrict)
+                        .Length
+                );
             }
         );
         Assert.Equal(

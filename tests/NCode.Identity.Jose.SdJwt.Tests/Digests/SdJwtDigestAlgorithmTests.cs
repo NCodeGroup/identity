@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.Jose.SdJwt.Digests;
@@ -24,8 +23,9 @@ public class SdJwtDigestAlgorithmTests
     public void ComputeDigest_WithValueOverTheStackLimit_HashesWholeValue()
     {
         var value = new string('a', 1000);
-        var expected = Base64Url.EncodeToString(
-            SHA512.HashData(SecureEncoding.ASCII.GetBytes(value))
+        var expected = BinaryTextEncoding.EncodeToString(
+            SHA512.HashData(SecureEncoding.ASCII.GetBytes(value)),
+            BinaryTextFormat.Base64UrlStrict
         );
 
         var digest = SdJwtDigestAlgorithms.Sha512.ComputeDigest(value);
