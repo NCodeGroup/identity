@@ -37,4 +37,9 @@ public sealed class RetiredTeamEntity
     [Unicode(false)]
     [MaxLength(MaxLengths.ResourceId)]
     public required string NormalizedTeamId { get; init; }
+
+    /// <summary>
+    /// Gets when the cell retired the team.
+    /// </summary>
+    public DateTimeOffset RetiredWhen { get; init; }
 }

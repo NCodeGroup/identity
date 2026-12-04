@@ -826,3 +826,7 @@ NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.TenantEntity.Key
 NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.TenantEntity.KeyCustody.set -> void
 NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.TenantEntity.KeyCustodyCell.get -> string?
 NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.TenantEntity.KeyCustodyCell.set -> void
+NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.RetiredTenantEntity.RetiredWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.RetiredTenantEntity.RetiredWhen.init -> void
+NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.RetiredTeamEntity.RetiredWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.RetiredTeamEntity.RetiredWhen.init -> void
