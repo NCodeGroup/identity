@@ -360,8 +360,9 @@ service.
 
    The body names the cell's region, its kind and its JWKS. The control-plane cell writes the registration to the
    directory. `DELETE /api/cells/{name}` retires a cell: the directory answers `409` while the cell holds tenants and
-   never reissues a retired name.
-   `GET /api/cells` lists the cells and whether each answers.
+   never reissues a retired name. `GET /api/cells` lists the cells and whether each answers, and
+   `GET /api/cells/{name}/tenants` lists the tenants the directory reserves for or places in a cell, whether or not the
+   cell answers.
 6. **Install each workload cell.** Install the host chart with the cell's own `cell.name`, its directory client
    (`directory.url`, `directory.clientId` set to the registered `{name}`, `directory.keyRing` and `directory.keys`),
    `cell.controlPlaneIssuer` set to the control-plane cell's issuer and `cell.managementUrl` set to the origin of the

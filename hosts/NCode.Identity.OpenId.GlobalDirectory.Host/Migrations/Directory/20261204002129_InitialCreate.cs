@@ -206,6 +206,11 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Tenants_Cell_NormalizedTenantId",
+                table: "Tenants",
+                columns: new[] { "Cell", "NormalizedTenantId" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Tenants_NormalizedIssuer",
                 table: "Tenants",
                 column: "NormalizedIssuer",

@@ -339,10 +339,12 @@ public class DirectoryReplicatedDocumentEndpointsTests : IAsyncLifetime
         var response = await Client.GetAsync(GlobalDirectoryProtocol.ReplicatedRevisionsPath);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var page = await response.Content.ReadFromJsonAsync<ReplicatedRevisionPage>(WebOptions);
+        var page = await response.Content.ReadFromJsonAsync<DirectoryPage<ReplicatedDocument>>(
+            WebOptions
+        );
         Assert.NotNull(page);
         Assert.Null(page.Continuation);
-        var revision = Assert.Single(page.Revisions);
+        var revision = Assert.Single(page.Items);
         Assert.Equal(7, revision.Revision);
         Assert.Null(revision.Content);
     }
@@ -363,11 +365,11 @@ public class DirectoryReplicatedDocumentEndpointsTests : IAsyncLifetime
             $"{path}&after={Uri.EscapeDataString(first.Continuation!)}"
         );
 
-        Assert.Equal(2, first.Revisions.Count);
-        Assert.Equal(ReplicatedDocumentKinds.ManagementKeys, first.Revisions[0].Kind);
-        Assert.Equal(ReplicatedDocumentKinds.PlatformAuthority, first.Revisions[1].Kind);
+        Assert.Equal(2, first.Items.Count);
+        Assert.Equal(ReplicatedDocumentKinds.ManagementKeys, first.Items[0].Kind);
+        Assert.Equal(ReplicatedDocumentKinds.PlatformAuthority, first.Items[1].Kind);
         Assert.NotNull(first.Continuation);
-        var last = Assert.Single(second.Revisions);
+        var last = Assert.Single(second.Items);
         Assert.Equal(ReplicatedDocumentKinds.TeamAuthority, last.Kind);
         Assert.Null(second.Continuation);
     }
@@ -385,7 +387,7 @@ public class DirectoryReplicatedDocumentEndpointsTests : IAsyncLifetime
             $"{GlobalDirectoryProtocol.ReplicatedRevisionsPath}?limit={limit}"
         );
 
-        Assert.Single(page.Revisions);
+        Assert.Single(page.Items);
         Assert.NotNull(page.Continuation);
     }
 
@@ -399,7 +401,7 @@ public class DirectoryReplicatedDocumentEndpointsTests : IAsyncLifetime
             $"{GlobalDirectoryProtocol.ReplicatedRevisionsPath}?limit=1000000"
         );
 
-        Assert.Single(page.Revisions);
+        Assert.Single(page.Items);
         Assert.Null(page.Continuation);
     }
 
@@ -417,7 +419,7 @@ public class DirectoryReplicatedDocumentEndpointsTests : IAsyncLifetime
             $"{GlobalDirectoryProtocol.ReplicatedRevisionsPath}?limit=1000000"
         );
 
-        Assert.Equal(1000, page.Revisions.Count);
+        Assert.Equal(1000, page.Items.Count);
         Assert.NotNull(page.Continuation);
     }
 
@@ -443,7 +445,7 @@ public class DirectoryReplicatedDocumentEndpointsTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
-    private async ValueTask<ReplicatedRevisionPage> GetPageAsync(
+    private async ValueTask<DirectoryPage<ReplicatedDocument>> GetPageAsync(
         string path,
         CancellationToken cancellationToken = default
     )
@@ -451,11 +453,11 @@ public class DirectoryReplicatedDocumentEndpointsTests : IAsyncLifetime
         var response = await Client.GetAsync(path, cancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var page = await response.Content.ReadFromJsonAsync<ReplicatedRevisionPage>(
+        var page = await response.Content.ReadFromJsonAsync<DirectoryPage<ReplicatedDocument>>(
             WebOptions,
             cancellationToken
         );
-        return Assert.IsType<ReplicatedRevisionPage>(page);
+        return Assert.IsType<DirectoryPage<ReplicatedDocument>>(page);
     }
 
     private async ValueTask StoreDirectlyAsync(

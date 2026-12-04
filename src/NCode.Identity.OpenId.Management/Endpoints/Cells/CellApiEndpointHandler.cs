@@ -13,7 +13,9 @@ using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Management.Auditing;
+using NCode.Identity.OpenId.Management.Contracts;
 using NCode.Identity.OpenId.Management.Contracts.Cells;
+using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Registration.AspNetCore;
 using NCode.Identity.Secrets.Persistence;
 
@@ -23,20 +25,24 @@ namespace NCode.Identity.OpenId.Management.Endpoints.Cells;
 
 GET    api/cells (control-plane cell only)
 GET    api/cells/{name}
+GET    api/cells/{name}/tenants
 PUT    api/cells/{name}
 DELETE api/cells/{name}
 
 */
 
 /// <summary>
-/// Provides the API endpoints that list, read, register and retire the cells of the platform. The directory owns the
-/// registry, so the routes are mapped only on the control-plane cell. The list answers any caller that the management
-/// caller gate authenticated from a management access token, which it reads from
-/// <see cref="IManagementCallerFeature"/>; reading, registering and retiring a cell are authorized at the platform
-/// node. No route returns a cell's management URL.
+/// Provides the API endpoints that list, read, register and retire the cells of the platform, and list the tenants that
+/// the global directory reserves for or places in a cell. The directory owns the registry, so the routes are mapped
+/// only on the control-plane cell. The list answers any caller that the management caller gate authenticated from a
+/// management access token, which it reads from <see cref="IManagementCallerFeature"/>; reading, registering and
+/// retiring a cell, and listing its tenants, are authorized at the platform node. No route returns a cell's management
+/// URL.
 /// </summary>
 internal class CellApiEndpointHandler(
     ICellDirectory cellDirectory,
+    ITenantDirectory tenantDirectory,
+    IPageCursorProtector pageCursorProtector,
     IAuthorizationService authorizationService,
     ICryptoService cryptoService,
     IPublicJwksReader publicJwksReader,
@@ -45,6 +51,8 @@ internal class CellApiEndpointHandler(
 ) : BaseApiEndpointHandler, IEndpointProvider
 {
     private ICellDirectory CellDirectory { get; } = cellDirectory;
+    private ITenantDirectory TenantDirectory { get; } = tenantDirectory;
+    private IPageCursorProtector PageCursorProtector { get; } = pageCursorProtector;
     private IPublicJwksReader PublicJwksReader { get; } = publicJwksReader;
     private IManagementAuditRecorder ManagementAuditRecorder { get; } = managementAuditRecorder;
     private CellOptions CellOptions { get; } = cellOptions.Value;
@@ -98,6 +106,16 @@ internal class CellApiEndpointHandler(
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        endpoints
+            .MapGet("/cells/{name}/tenants", ListCellTenantsAsync)
+            .WithTags(OpenIdConstants.EndpointTags.Platform)
+            .AddEndpointFilter<ControlPlaneScopeEndpointFilter>()
+            .Produces<CollectionResource<CellTenantResource>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
     }
 
@@ -180,6 +198,89 @@ internal class CellApiEndpointHandler(
 
             var resource = ToCellResource(descriptor);
             return TypedResults.Json(resource);
+        }
+        catch (DirectoryUnavailableException)
+        {
+            return DirectoryUnavailableProblem(httpContext);
+        }
+    }
+
+    /// <summary>
+    /// Maps a <see cref="CellTenant"/> to its <see cref="CellTenantResource"/> representation.
+    /// </summary>
+    /// <param name="tenant">The <see cref="CellTenant"/> to map.</param>
+    /// <returns>The mapped <see cref="CellTenantResource"/>.</returns>
+    internal virtual CellTenantResource ToCellTenantResource(CellTenant tenant) =>
+        new()
+        {
+            TenantId = tenant.TenantId,
+            Issuer = tenant.Issuer,
+            TeamId = tenant.TeamId,
+            State = tenant.State,
+            RetiredIssuers = [.. tenant.RetiredIssuers],
+        };
+
+    /// <summary>
+    /// Lists the tenants that the global directory reserves for or places in a cell, whether or not the cell answers.
+    /// </summary>
+    /// <param name="httpContext">The <see cref="HttpContext"/> for the current request.</param>
+    /// <param name="name">The name of the cell.</param>
+    /// <param name="cursor">The opaque continuation token from a previous page, or <c>null</c> for the first
+    /// page.</param>
+    /// <param name="limit">The maximum number of tenants to return on the page.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> that may be used to cancel the asynchronous operation.</param>
+    /// <response code="200">A page of the tenants that the directory reserves for or places in the cell.</response>
+    /// <response code="404">The global directory holds no record of the cell.</response>
+    /// <response code="503">The global directory cannot be reached; the response carries Retry-After.</response>
+    [EndpointName("api/cells/tenants/list")]
+    internal virtual async ValueTask<IResult> ListCellTenantsAsync(
+        HttpContext httpContext,
+        [FromRoute] string name,
+        [FromQuery] string? cursor,
+        [FromQuery] int? limit,
+        CancellationToken cancellationToken
+    )
+    {
+        var effectiveLimit = NormalizeLimit(limit);
+        var collection = $"directory/cells/{name}/tenants";
+        var platformNode = GetPlatformNode(httpContext);
+
+        async ValueTask<PagedResult<CellTenant>?> FetchAsync()
+        {
+            var continuation = DirectoryPageCursor.UnprotectOrDefault(
+                PageCursorProtector,
+                collection,
+                cursor
+            );
+            var page = await TenantDirectory.ListCellTenantsOrDefaultAsync(
+                name,
+                continuation,
+                effectiveLimit,
+                cancellationToken
+            );
+            if (page is null)
+                return null;
+
+            string? nextCursor = null;
+            if (page.Continuation is not null)
+                nextCursor = DirectoryPageCursor.Protect(
+                    PageCursorProtector,
+                    collection,
+                    page.Continuation
+                );
+
+            return new PagedResult<CellTenant> { Items = page.Items, NextCursor = nextCursor };
+        }
+
+        try
+        {
+            return await ProcessListOrNotFoundAsync(
+                httpContext,
+                platformNode,
+                FetchAsync,
+                ToCellTenantResource,
+                cancellationToken
+            );
         }
         catch (DirectoryUnavailableException)
         {

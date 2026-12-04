@@ -93,6 +93,7 @@ public sealed class DirectoryDbContext(DbContextOptions<DirectoryDbContext> opti
             builder.HasIndex(entity => entity.NormalizedTenantId).IsUnique();
             builder.HasIndex(entity => entity.NormalizedIssuer).IsUnique();
             builder.HasIndex(entity => entity.NormalizedTeamId);
+            builder.HasIndex(entity => new { entity.Cell, entity.NormalizedTenantId });
             builder
                 .Property(entity => entity.TenantId)
                 .HasMaxLength(DirectoryLimits.MaxIdentifierLength);

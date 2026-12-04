@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
 {
     [DbContext(typeof(DirectoryDbContext))]
-    [Migration("20261204001135_InitialCreate")]
+    [Migration("20261204002129_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -326,6 +326,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
 
                     b.HasIndex("NormalizedTenantId")
                         .IsUnique();
+
+                    b.HasIndex("Cell", "NormalizedTenantId");
 
                     b.HasIndex("State", "NormalizedTenantId");
 

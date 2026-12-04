@@ -867,6 +867,109 @@ public sealed class LocalTenantDirectoryTests : IDisposable
 
     #endregion
 
+    #region ListCellTenantsOrDefaultAsync Tests
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_WhenTheCellIsAnotherCell_ReturnsNull()
+    {
+        SeedTenantWithIssuer(SeedTeamWithLimit(TeamId, maxTenants: null), TenantId, Issuer);
+
+        var page = await Directory.ListCellTenantsOrDefaultAsync(
+            "cell-b",
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+
+        Assert.Null(page);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_WhenTheCellHoldsNoTenants_ReturnsAnEmptyLastPage()
+    {
+        SetupUnscoped();
+
+        var page = await Directory.ListCellTenantsOrDefaultAsync(
+            CellName.ToUpperInvariant(),
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+
+        Assert.NotNull(page);
+        Assert.Empty(page.Items);
+        Assert.Null(page.Continuation);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_ListsTheCellsTenantsAsPlacedWithTheirTeamsAndRetiredIssuers()
+    {
+        SetupUnscoped();
+        var team = SeedTeamWithLimit(TeamId, maxTenants: null);
+        SeedTenantWithIssuer(team, TenantId, FreeIssuer);
+        SeedTenantWithIssuer(team, OtherTenantId, OtherIssuer);
+        SeedRetiredIssuer(Issuer, TenantId);
+
+        var page = await Directory.ListCellTenantsOrDefaultAsync(
+            CellName,
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+
+        Assert.NotNull(page);
+        Assert.Null(page.Continuation);
+        Assert.Equal(2, page.Items.Count);
+
+        var first = page.Items[0];
+        Assert.Equal(TenantId, first.TenantId);
+        Assert.Equal(FreeIssuer, first.Issuer);
+        Assert.Equal(TeamId, first.TeamId);
+        Assert.Equal(CellTenantStates.Placed, first.State);
+        Assert.Equal([Issuer], first.RetiredIssuers);
+
+        var second = page.Items[1];
+        Assert.Equal(OtherTenantId, second.TenantId);
+        Assert.Equal(OtherIssuer, second.Issuer);
+        Assert.Equal(TeamId, second.TeamId);
+        Assert.Equal(CellTenantStates.Placed, second.State);
+        Assert.Empty(second.RetiredIssuers);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_WhenTheTenantsSpanPages_ListsEachOnceInIdentifierOrder()
+    {
+        SetupUnscoped();
+        var team = SeedTeamWithLimit(TeamId, maxTenants: null);
+        SeedTenantWithIssuer(team, OtherTenantId, OtherIssuer);
+        SeedTenantWithIssuer(team, TenantId, Issuer);
+        SeedTenantWithIssuer(team, "tenant-3", FreeIssuer);
+
+        var firstPage = await Directory.ListCellTenantsOrDefaultAsync(
+            CellName,
+            continuation: null,
+            limit: 2,
+            CancellationToken.None
+        );
+
+        Assert.NotNull(firstPage);
+        Assert.Equal([TenantId, OtherTenantId], firstPage.Items.Select(x => x.TenantId));
+        Assert.Equal(OtherTenantId, firstPage.Continuation);
+
+        var secondPage = await Directory.ListCellTenantsOrDefaultAsync(
+            CellName,
+            firstPage.Continuation,
+            limit: 2,
+            CancellationToken.None
+        );
+
+        Assert.NotNull(secondPage);
+        Assert.Equal(["tenant-3"], secondPage.Items.Select(x => x.TenantId));
+        Assert.Null(secondPage.Continuation);
+    }
+
+    #endregion
+
     #region IsTenantIdRetiredAsync Tests
 
     [Fact]

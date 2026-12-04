@@ -324,6 +324,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                     b.HasIndex("NormalizedTenantId")
                         .IsUnique();
 
+                    b.HasIndex("Cell", "NormalizedTenantId");
+
                     b.HasIndex("State", "NormalizedTenantId");
 
                     b.ToTable("Tenants");

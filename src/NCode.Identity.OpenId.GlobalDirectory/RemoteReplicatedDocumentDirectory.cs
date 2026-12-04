@@ -67,7 +67,7 @@ internal sealed class RemoteReplicatedDocumentDirectory(DirectoryHttpClient clie
     }
 
     /// <inheritdoc />
-    public async ValueTask<ReplicatedRevisionPage> ListRevisionsAsync(
+    public async ValueTask<DirectoryPage<ReplicatedDocument>> ListRevisionsAsync(
         string? continuation,
         int limit,
         CancellationToken cancellationToken
@@ -88,7 +88,7 @@ internal sealed class RemoteReplicatedDocumentDirectory(DirectoryHttpClient clie
         );
 
         response.EnsureSuccess("list the replicated document revisions");
-        return response.Read<ReplicatedRevisionPage>();
+        return response.Read<DirectoryPage<ReplicatedDocument>>();
     }
 
     /// <summary>
