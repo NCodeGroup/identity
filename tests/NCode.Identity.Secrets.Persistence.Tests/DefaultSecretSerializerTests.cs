@@ -5,9 +5,9 @@ using System.Buffers;
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using NCode.Buffers;
-using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.Persistence.DataContracts;
@@ -57,38 +57,34 @@ public class DefaultSecretSerializerTests : BaseTests
             EncryptionAlgorithm = "RSAES_OAEP_SHA_256",
         };
 
-    private DefaultSecretKeyTypeCatalog Catalog { get; }
-    private DefaultRemoteKeyProviderCatalog RemoteCatalog { get; }
-    private DefaultRemoteKeyDescriptorCatalog RemoteDescriptorCatalog { get; }
+    private ServiceProvider Services { get; }
+    private ISecretKeyTypeCatalog Catalog { get; }
     private DefaultSecretSerializer Serializer { get; }
 
     public DefaultSecretSerializerTests()
     {
-        var provider = new EphemeralDataProtectionProvider();
-        var factoryProtector = provider.CreateProtector("factory");
+        var source = CreateRemoteDescriptorSource().Object;
+        var provider = CreateRemoteProvider().Object;
+        Services = KeyModelServices.Create([source], [provider]);
 
-        var secretKeyFactory = new DefaultSecretKeyFactory(
-            new TestDataProtectorFactory<SecretKey>(factoryProtector),
-            new DefaultEccCurveCatalog([])
-        );
-
-        var catalog = new DefaultSecretKeyTypeCatalog([
-            new SymmetricSecretKeyTypeDescriptor(secretKeyFactory),
-            new RsaSecretKeyTypeDescriptor(secretKeyFactory),
-            new EccSecretKeyTypeDescriptor(secretKeyFactory, new DefaultEccCurveCatalog([])),
-        ]);
-
-        Catalog = catalog;
-        RemoteDescriptorCatalog = CreateRemoteDescriptorCatalog();
-        RemoteCatalog = CreateRemoteCatalog(RemoteDescriptorCatalog);
+        Catalog = Services.GetRequiredService<ISecretKeyTypeCatalog>();
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
         Serializer = new DefaultSecretSerializer(
-            catalog,
+            Catalog,
             TestSecretVerifierSchemes.CreateCatalog(),
-            new DefaultRemoteKeyResolver(catalog, RemoteCatalog, RemoteDescriptorCatalog)
+            remoteKeyResolver
         );
     }
 
-    private DefaultRemoteKeyDescriptorCatalog CreateRemoteDescriptorCatalog()
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            Services.Dispose();
+
+        base.Dispose(disposing);
+    }
+
+    private Mock<IRemoteKeyDescriptorSource> CreateRemoteDescriptorSource()
     {
         var source = CreateStrictMock<IRemoteKeyDescriptorSource>();
         source
@@ -97,17 +93,15 @@ public class DefaultSecretSerializerTests : BaseTests
             .Verifiable();
         source.SetupGet(x => x.Algorithms).Returns([RsaRow, EccRow, OaepRow]).Verifiable();
 
-        return new DefaultRemoteKeyDescriptorCatalog([source.Object]);
+        return source;
     }
 
-    private DefaultRemoteKeyProviderCatalog CreateRemoteCatalog(
-        DefaultRemoteKeyDescriptorCatalog descriptorCatalog
-    )
+    private Mock<IRemoteKeyProvider> CreateRemoteProvider()
     {
         var provider = CreateStrictMock<IRemoteKeyProvider>();
         provider.SetupGet(x => x.Name).Returns(RemoteKeyProviderNames.AwsKms).Verifiable();
 
-        return new DefaultRemoteKeyProviderCatalog([provider.Object], descriptorCatalog);
+        return provider;
     }
 
     private static PersistedSecret CreateRemoteSecret(
@@ -740,14 +734,12 @@ public class DefaultSecretSerializerTests : BaseTests
             "RS256",
             "other-kms:key-1"
         );
+        using var emptyServices = KeyModelServices.Create();
+        var remoteKeyResolver = emptyServices.GetRequiredService<IRemoteKeyResolver>();
         var serializer = new DefaultSecretSerializer(
             Catalog,
             TestSecretVerifierSchemes.CreateCatalog(),
-            new DefaultRemoteKeyResolver(
-                Catalog,
-                new DefaultRemoteKeyProviderCatalog([], new DefaultRemoteKeyDescriptorCatalog([])),
-                new DefaultRemoteKeyDescriptorCatalog([])
-            )
+            remoteKeyResolver
         );
 
         var secretKey = serializer.DeserializePublicSecret(persisted);
@@ -947,10 +939,11 @@ public class DefaultSecretSerializerTests : BaseTests
     [Fact]
     public async Task DeserializeVerifiers_WhenAPackageRegistersAScheme_ReadsItsVerifiers()
     {
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
         var serializer = new DefaultSecretSerializer(
             Catalog,
             new DefaultSecretVerifierSchemeCatalog([new PlainTextSecretVerifierScheme()]),
-            new DefaultRemoteKeyResolver(Catalog, RemoteCatalog, RemoteDescriptorCatalog)
+            remoteKeyResolver
         );
         var protector = CreateProtector();
         var persisted = CreateVerifierSecret(protector, "$test-plain$secret");
@@ -968,10 +961,11 @@ public class DefaultSecretSerializerTests : BaseTests
     public void DeserializeVerifiers_WhenALaterVerifierCannotBeRead_DisposesTheVerifiersItRead()
     {
         var scheme = new PlainTextSecretVerifierScheme();
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
         var serializer = new DefaultSecretSerializer(
             Catalog,
             new DefaultSecretVerifierSchemeCatalog([scheme]),
-            new DefaultRemoteKeyResolver(Catalog, RemoteCatalog, RemoteDescriptorCatalog)
+            remoteKeyResolver
         );
         var protector = CreateProtector();
         var first = CreateVerifierSecret(protector, "$test-plain$secret", "first");

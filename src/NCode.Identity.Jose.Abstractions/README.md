@@ -14,7 +14,7 @@ implementation.
 ## Related Packages
 
 - `NCode.Identity.Jose` is the implementation.
-- `NCode.Identity.Secrets.Abstractions` holds the secret keys the credentials carry.
+- `NCode.Jose.Secrets.Abstractions` holds the secret keys the credentials carry.
 
 ## Documentation
 

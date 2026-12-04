@@ -93,10 +93,10 @@ package of the product references it.**
   — the one-capability pair
 - [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [`IRemoteSecretKey`](../../src/NCode.Identity.Secrets.Abstractions/Keys/IRemoteSecretKey.cs) — a key held remotely
-- [`IRemoteKeyProvider`](../../src/NCode.Identity.Secrets.Abstractions/RemoteKeys/IRemoteKeyProvider.cs) — the one
+- [`IRemoteSecretKey`](../../src/NCode.Jose.Secrets.Abstractions/Keys/IRemoteSecretKey.cs) — a key held remotely
+- [`IRemoteKeyProvider`](../../src/NCode.Jose.Secrets.Abstractions/RemoteKeys/IRemoteKeyProvider.cs) — the one
   remote-key contract
 - [`IKeyWrapper`](../../src/NCode.Identity.Secrets.Abstractions/KeyWrapping/IKeyWrapper.cs) — secrets management's key
   wrapper
-- [`DefaultRegistration`](../../src/NCode.Identity.Secrets/DefaultRegistration.cs) — the key model's registration
+- [`DefaultRegistration`](../../src/NCode.Jose.Secrets/DefaultRegistration.cs) — the key model's registration
 - [#1013](https://github.com/NCodeGroup/identity/issues/1013) (the split)

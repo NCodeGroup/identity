@@ -110,7 +110,8 @@ A project's top-level folder says whether it ships ([ADR-1501](docs/decisions/15
 | Foundation | `NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore(.Abstractions)` |
 | JOSE / JWT           | `NCode.Identity.Jose(.Abstractions)`, `.Jose.EdDsa`, `.Jose.Secp256k1`, `.Jose.SdJwt`, `.Jwt(.Abstractions)`, `.Jwk` |
 | COSE / CWT           | `NCode.Identity.Cose(.Abstractions)`, `NCode.Identity.Cwt(.Abstractions)`                                                          |
-| Secrets              | `NCode.Identity.Secrets(.Abstractions)`, `.Secrets.Persistence(.Abstractions)`, KMS adapters (key wrappers and remote key providers) `.Secrets.AwsKms`, `.AzureKeyVault`, `.GoogleCloudKms` |
+| Key model            | `NCode.Jose.Secrets(.Abstractions)`                                                                                                |
+| Secrets              | `NCode.Identity.Secrets.Abstractions`, `.Secrets.Persistence(.Abstractions)`, KMS adapters (key wrappers and remote key providers) `.Secrets.AwsKms`, `.AzureKeyVault`, `.GoogleCloudKms` |
 | Settings, claims, cryptography | `NCode.Identity.Settings(.Abstractions)`, `NCode.Identity.Claims(.Abstractions)`, `NCode.Identity.Cryptography(.Abstractions)` |
 | OpenID protocol      | `NCode.Identity.OpenId.Abstractions`, `.Core`, `.Messages.Abstractions`                                                            |
 | Endpoints & grants   | `NCode.Identity.OpenId.Authentication(.Abstractions)`, `.Authentication.Interactive(.Abstractions)`            |

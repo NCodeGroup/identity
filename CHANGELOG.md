@@ -265,8 +265,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.166.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.166.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.167.1.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.167.1. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps the catalog, `## [Unreleased]` and the entry files in `changelog.d/`,
   under `### Added` and `### Security`, writing the entries it adds to a file of its own so plans that run at the same
@@ -312,24 +312,28 @@ Until the first stable release, the [Unreleased] section describes the product a
   ADR-0044 and ADR-0084); the `Check .NET support` step of CI, `build/Test-DotnetSupport.ps1`, which fails an SDK or a
   target framework that isn't an LTS release Microsoft supports (project-template ADR-0155); `/decompose-issue`, which
   splits an epic into stories filed as its sub-issues; `/run-epic`, which takes an epic in this repository or another
-  one, such as a planning repository, from open to closed, one pass per run, across the repositories its Repositories
-  callout names, each story through `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a
-  story until its blocker's release is published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated`
-  contribution policy that the `contributions` answer records, under which issues and discussion are welcome and code is
-  by invitation, as `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people
-  outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run
-  through `gh api` REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session;
-  `/ship-plan` and `/run-issues` delete agent attribution lines from the pull request title and description they write,
-  and nothing checks commits or pull requests for attribution (project-template ADR-0018). They also include a dev
-  container, `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS
-  Code's Dev Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the
-  Node.js and pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job
-  of CI, which runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown
-  file that points nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency
-  with a known vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
+  one, such as a planning repository, from open to closed, across the repositories its Repositories callout names, each
+  story through `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story until its
+  blocker's release is published (project-template ADR-0042, ADR-0050 and ADR-0070), and asks once, before its first
+  action, whether to run one pass or run on autopilot, pass after pass until the epic closes or every story left waits
+  on a person, unless `mode:pass` or `mode:autopilot` in the request answers it, while a Claude Code cloud session's
+  hourly check-in runs one pass (project-template ADR-0088); and the `curated` contribution policy that the
+  `contributions` answer records, under which issues and discussion are welcome and code is by invitation, as
+  `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people outside the project
+  in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run through `gh api` REST
+  routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session; `/ship-plan` and
+  `/run-issues` delete agent attribution lines from the pull request title and description they write, and nothing
+  checks commits or pull requests for attribution (project-template ADR-0018). They also include a dev container,
+  `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS Code's Dev
+  Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the Node.js and
+  pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job of CI, which
+  runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown file that points
+  nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency with a known
+  vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: auto` in the Landing
   section has `/run-issues`, `/run-issues-all-in` and `/run-feedback` land a clean pull request through auto-merge once
-  `.template/Test-MergeGate.ps1 -Landing` finds the merge gate complete (project-template ADR-0065),
+  `.template/Test-MergeGate.ps1 -Landing` finds the merge gate complete, never by rebasing one whose branch holds a
+  merge of `main`, which lands with a merge commit or a squash (project-template ADR-0065 and ADR-0089),
   `- planning: NCodeGroup/planning` names the organization's private planning repository, which holds the epics that
   span repositories (project-template ADR-0057), the workflow commands open each merge recommendation with
   `Autopilot: ready to merge at <head commit>.`, and they recommend no merge while an Actions run on `main`'s newest
@@ -816,7 +820,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   two sealed subclasses, `CompactJwt` (compact serialization) and `JsonJwt` (flattened/general JSON serialization), and
   `DecodedJwt` is constructed from a `JoseToken`. Typed `DeserializeAsync<T>` / `VerifyJws<T>` come as explicit
   no-options / with-options overload pairs, with no optional-parameter overloads, satisfying the public-API analyzer.
-  `NCode.Identity.Jose.Abstractions` holds contracts only and references only `NCode.Identity.Secrets.Abstractions`, not
+  `NCode.Identity.Jose.Abstractions` holds contracts only and references only `NCode.Jose.Secrets.Abstractions`, not
   `NCode.Identity.Json`, `Microsoft.Extensions.Primitives` or `NCode.Buffers`: `CompactJwt` exposes its segments as
   zero-allocation `ReadOnlyMemory<char>` slices that the implementation computes by span-splitting the token once,
   keeping the abstractions package free of logic and heavy transitive references.
@@ -852,8 +856,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   8037 §3.2). The algorithms are implemented clean-room from the specifications (RFC 8032 / 8037 / 7748 / 8410):
   constant-time field, scalar and group arithmetic composing only the BCL hash primitives (`SHA512`, `Shake256`), with
   zero third-party cryptographic dependency in shipping code. The package builds on `NCode.Identity.Jose.Abstractions`
-  and `NCode.Identity.Secrets.Abstractions`, not on the JOSE implementation. It adds a first-class `OKP` (Octet Key
-  Pair) `AsymmetricSecretKey` (`OkpSecretKey`; JWK `kty` `OKP`, `crv` `Ed25519` / `Ed448` / `X25519` / `X448`) with its
+  and `NCode.Jose.Secrets.Abstractions`, not on the JOSE implementation. It adds a first-class `OKP` (Octet Key Pair)
+  `AsymmetricSecretKey` (`OkpSecretKey`; JWK `kty` `OKP`, `crv` `Ed25519` / `Ed448` / `X25519` / `X448`) with its
   `ISecretKeyTypeDescriptor`: generate, JWK/PEM public import, JWK and SPKI-PEM public export, and PKCS#8 / SPKI
   deserialize (RFC 8410) on every one of the four curves, with the private seed held data-protected in memory and
   exported only through `ExportPrivateKey`. The ID-token `at_hash`/`c_hash`/`s_hash` hash is SHA-512 for Ed25519 and
@@ -1022,7 +1026,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   key-type-specific members by name (`GetMember`), detects and strips private material (`ContainsPrivateKeyMaterial` /
   `ToPublicKey`), and computes the RFC 7638 thumbprint and RFC 9278 thumbprint URI (`ComputeThumbprint` /
   `ComputeThumbprintUri`), the `jkt` fingerprint DPoP and mutual-TLS bind tokens to.
-  `NCode.Identity.Secrets.Abstractions` references the package, so JWK is first-class in the secrets and JOSE stacks
+  `NCode.Jose.Secrets.Abstractions` references the package, so JWK is first-class in the key model and the JOSE stack
   without any `*.Abstractions` package carrying logic. Public `JsonWebKey(JsonElement)` / `JsonWebKey(JsonObject)`
   constructors take in-memory nodes and `JsonWebKey.Parse(string)` takes JSON text. The key type descriptor seam
   ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)) owns per-key-type member production;
