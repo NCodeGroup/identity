@@ -17,12 +17,12 @@ import Typography from '@mui/material/Typography';
 import { ConfirmDialog, DataStateBoundary, UnavailableCellsAlert } from '@ncodegroup/identity-ui';
 import {
   apiErrorMessage,
-  useAppSelector,
   useListCellsQuery,
   useRegisterCellMutation,
   useRetireCellMutation,
   type ApiError,
 } from '@ncodegroup/identity-store';
+import { useConfiguredCells, yesNo } from '../cells.js';
 
 /** Parses JSON Web Key Set text, returning the set or the reason it is not one. */
 function parseJwks(text: string): { readonly jwks: Record<string, unknown> } | { error: string } {
@@ -42,8 +42,6 @@ function parseJwks(text: string): { readonly jwks: Record<string, unknown> } | {
   return { jwks: parsed as Record<string, unknown> };
 }
 
-const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
-
 /** Props of {@link CellsPage}. */
 export type CellsPageProps = {
   /** Opens the page of the cell with this name. */
@@ -59,8 +57,7 @@ export type CellsPageProps = {
 export function CellsPage({ onOpenCell }: CellsPageProps) {
   const { data, isLoading, error } = useListCellsQuery();
   const cells = data ?? [];
-  const runtime = useAppSelector((state) => state.config.runtime);
-  const configured = runtime?.kind === 'bff' ? (runtime.cells ?? []) : [];
+  const configured = useConfiguredCells();
   const unavailableCells =
     data === undefined ? [] : configured.filter((name) => !cells.some((c) => c.name === name));
 

@@ -27,7 +27,6 @@ import type { PromoteTenantRequest, TenantPromotionResource } from '@ncodegroup/
 import {
   apiErrorMessage,
   pagedTenants,
-  useAppSelector,
   useCreateTenantMutation,
   useDeleteTenantMutation,
   useGetNewTenantAddressQuery,
@@ -41,6 +40,7 @@ import {
   type ApiError,
   type TenantInCell,
 } from '@ncodegroup/identity-store';
+import { useConfiguredCells } from '../cells.js';
 import {
   isTenantAddressPreviewCurrent,
   tenantAddressPreviewArgs,
@@ -123,8 +123,7 @@ export function TenantsPage({
   const { items: tenants, unavailableCells } = useMemo(() => pagedTenants(data), [data]);
 
   // The console forwards to the cells its bootstrap names; the platform's cell list supplies each one's region.
-  const runtime = useAppSelector((state) => state.config.runtime);
-  const cellNames = runtime?.kind === 'bff' ? (runtime.cells ?? []) : [];
+  const cellNames = useConfiguredCells();
   const platformCells = useListCellsQuery(undefined, { skip: cellNames.length === 0 }).data ?? [];
   const regionOf = (cell: string) => platformCells.find((c) => c.name === cell)?.region ?? null;
   const cellOptions: TenantCellOption[] = cellNames.map((name) => ({

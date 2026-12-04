@@ -10,11 +10,11 @@ import { DataStateBoundary, LoadMoreButton } from '@ncodegroup/identity-ui';
 import {
   apiErrorMessage,
   pagedItems,
-  useAppSelector,
   useGetCellQuery,
   useGetCellScopeQuery,
   useListCellPlacementsInfiniteQuery,
 } from '@ncodegroup/identity-store';
+import { useConfiguredCells, yesNo } from '../cells.js';
 import { cellFeedStatus, describeCellFeed } from '../cellFeed.js';
 
 /** The props of {@link CellPage}. */
@@ -25,8 +25,6 @@ export type CellPageProps = {
   readonly onOpenTenant: (tenantId: string, cell: string) => void;
 };
 
-const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
-
 /**
  * Container: one cell of the platform. It shows the cell's region, kind, control-plane marker, registration and
  * retirement, whether the cell answers this console or is not configured in it, and how far the cell has read the
@@ -36,8 +34,7 @@ const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
  * global directory is unavailable it shows that and nothing read from the directory.
  */
 export function CellPage({ name, onOpenTenant }: CellPageProps) {
-  const runtime = useAppSelector((state) => state.config.runtime);
-  const isConfigured = runtime?.kind === 'bff' && (runtime.cells ?? []).includes(name);
+  const isConfigured = useConfiguredCells().includes(name);
   const probe = useGetCellScopeQuery({ cell: name }, { skip: !isConfigured });
   const { data: cell, isLoading, error } = useGetCellQuery({ name });
   const status = error !== undefined && 'status' in error ? error.status : undefined;
