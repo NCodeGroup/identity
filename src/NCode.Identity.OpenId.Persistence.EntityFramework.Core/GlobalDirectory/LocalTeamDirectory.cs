@@ -17,7 +17,7 @@ namespace NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory
 /// tables: the team rows and the retired team identifiers. The team row is the published document, so publishing writes
 /// nothing and the change feed is always empty. Every call is its own atomic operation: it opens an
 /// <see cref="OpenIdDbContext"/> of its own and commits its writes before it returns, so retiring a team is durable
-/// whether or not the caller saves anything else.
+/// whether or not the caller saves anything else. It lists the retired team identifiers with their retirement times.
 /// </summary>
 // See ADR-1411.
 internal sealed class LocalTeamDirectory(
@@ -209,5 +209,51 @@ internal sealed class LocalTeamDirectory(
     {
         // A cell that runs on its own has no other cell to follow.
         return ValueTask.FromResult<IReadOnlyList<DirectoryChange>>([]);
+    }
+
+    /// <inheritdoc />
+    // See ADR-1537.
+    public async ValueTask<DirectoryPage<RetiredTeamId>> ListRetiredTeamIdsAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        using var unscoped = AmbientTenantAccessor.BeginUnscoped(UnscopedReason);
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = dbContext.RetiredTeams.AsNoTracking();
+        if (continuation is not null)
+        {
+            var normalizedContinuation = Normalize(continuation);
+            query = query.Where(entity =>
+                entity.NormalizedTeamId.CompareTo(normalizedContinuation) > 0
+            );
+        }
+
+        var rows = await query
+            .OrderBy(entity => entity.NormalizedTeamId)
+            .Select(entity => new
+            {
+                entity.TeamId,
+                entity.NormalizedTeamId,
+                entity.RetiredWhen,
+            })
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = rows.Count > limit;
+        var count = hasMore ? limit : rows.Count;
+        var items = new List<RetiredTeamId>(count);
+        foreach (var row in rows.Take(count))
+        {
+            var item = new RetiredTeamId { TeamId = row.TeamId, RetiredWhen = row.RetiredWhen };
+            items.Add(item);
+        }
+
+        var next = hasMore ? rows[count - 1].NormalizedTeamId : null;
+        return new DirectoryPage<RetiredTeamId> { Items = items, Continuation = next };
     }
 }

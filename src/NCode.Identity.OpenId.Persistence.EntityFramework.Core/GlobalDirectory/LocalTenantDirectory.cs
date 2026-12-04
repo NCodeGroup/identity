@@ -18,6 +18,10 @@ namespace NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory
 /// <see cref="OpenIdDbContext"/> of its own and commits its writes before it returns, so retiring a tenant is durable
 /// whether or not the caller saves anything else.
 /// </summary>
+/// <remarks>
+/// It holds no move offer and lists the retired tenant identifiers with the time the cell retired each and the issuers
+/// each gave up.
+/// </remarks>
 // See ADR-1160.
 // See ADR-1411.
 internal sealed class LocalTenantDirectory(
@@ -555,5 +559,86 @@ internal sealed class LocalTenantDirectory(
         }
 
         return null;
+    }
+
+    /// <inheritdoc />
+    // See ADR-1537.
+    public ValueTask<DirectoryPage<TenantMoveOffer>> ListMoveOffersAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        // A cell that runs on its own has no other cell to move a tenant to, so it holds no offer.
+        var page = new DirectoryPage<TenantMoveOffer> { Items = [] };
+        return ValueTask.FromResult(page);
+    }
+
+    /// <inheritdoc />
+    // See ADR-1537.
+    public async ValueTask<DirectoryPage<RetiredTenantId>> ListRetiredTenantIdsAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        using var unscoped = AmbientTenantAccessor.BeginUnscoped(UnscopedReason);
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = dbContext.RetiredTenants.AsNoTracking();
+        if (continuation is not null)
+        {
+            var normalizedContinuation = Normalize(continuation);
+            query = query.Where(entity =>
+                entity.NormalizedTenantId.CompareTo(normalizedContinuation) > 0
+            );
+        }
+
+        var rows = await query
+            .OrderBy(entity => entity.NormalizedTenantId)
+            .Select(entity => new
+            {
+                entity.TenantId,
+                entity.NormalizedTenantId,
+                entity.RetiredWhen,
+            })
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = rows.Count > limit;
+        var count = hasMore ? limit : rows.Count;
+        var pageRows = rows.Take(count).ToList();
+        var tenantIds = pageRows.Select(row => row.TenantId).ToList();
+
+        var retiredIssuers = await dbContext
+            .RetiredIssuers.AsNoTracking()
+            .Where(entity => tenantIds.Contains(entity.TenantId))
+            .OrderBy(entity => entity.NormalizedIssuer)
+            .Select(entity => new { entity.TenantId, entity.Issuer })
+            .ToListAsync(cancellationToken);
+        var retiredIssuersByTenant = retiredIssuers.ToLookup(
+            entity => entity.TenantId,
+            entity => entity.Issuer,
+            StringComparer.Ordinal
+        );
+
+        var items = new List<RetiredTenantId>(count);
+        foreach (var row in pageRows)
+        {
+            var item = new RetiredTenantId
+            {
+                TenantId = row.TenantId,
+                RetiredWhen = row.RetiredWhen,
+                RetiredIssuers = [.. retiredIssuersByTenant[row.TenantId]],
+            };
+            items.Add(item);
+        }
+
+        var next = hasMore ? pageRows[^1].NormalizedTenantId : null;
+        return new DirectoryPage<RetiredTenantId> { Items = items, Continuation = next };
     }
 }
