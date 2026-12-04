@@ -85,7 +85,8 @@ internal sealed class BootstrapAdminSeedHandler(
         var store = context.StoreManager.GetStore<IClientStore>();
 
         // The configured secret is supplied Base64Url-encoded (not plaintext) so a raw process-memory snapshot does
-        // not expose it directly; decode it straight into a pinned, zeroed-on-return buffer threaded as ReadOnlyMemory.
+        // not expose it directly; decode it straight into a pinned, zeroed-on-return buffer
+        // that is passed on read-only.
         using var secretOwner = BinaryTextEncoding.RentDecoded(
             clientSecret,
             BinaryTextFormat.Base64UrlStrict,

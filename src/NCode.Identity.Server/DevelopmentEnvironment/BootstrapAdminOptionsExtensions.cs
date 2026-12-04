@@ -23,9 +23,11 @@ internal static class BootstrapAdminOptionsExtensions
         {
             if (options.ClientSecret is { Length: > 0 } encoded)
             {
-                var decoded = BinaryTextEncoding.DecodeToArray(
+                using var decodedOwner = BinaryTextEncoding.RentDecoded(
                     encoded,
-                    BinaryTextFormat.Base64UrlStrict
+                    BinaryTextFormat.Base64UrlStrict,
+                    isSensitive: true,
+                    out Span<byte> decoded
                 );
                 return SecureEncoding.UTF8.GetString(decoded);
             }
