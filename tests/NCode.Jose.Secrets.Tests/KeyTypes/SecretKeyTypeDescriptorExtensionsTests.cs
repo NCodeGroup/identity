@@ -29,9 +29,9 @@ public class SecretKeyTypeDescriptorExtensionsTests : BaseTests
     #region ImportPublicKey Tests
 
     [Fact]
-    public void ImportPublicKey_WhenTheMaterialIsAnEcJwk_ReturnsAPublicKey()
+    public async Task ImportPublicKey_WhenTheMaterialIsAnEcJwk_ReturnsAPublicKey()
     {
-        using var serviceProvider = CreateServiceProvider();
+        await using var serviceProvider = CreateServiceProvider();
         var descriptor = GetEccDescriptor(serviceProvider);
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var parameters = ecdsa.ExportParameters(includePrivateParameters: false);
@@ -62,9 +62,9 @@ public class SecretKeyTypeDescriptorExtensionsTests : BaseTests
     }
 
     [Fact]
-    public void ImportPublicKey_WhenTheMaterialIsMalformed_Throws()
+    public async Task ImportPublicKey_WhenTheMaterialIsMalformed_Throws()
     {
-        using var serviceProvider = CreateServiceProvider();
+        await using var serviceProvider = CreateServiceProvider();
         var descriptor = GetEccDescriptor(serviceProvider);
         var importParameters = new SecretKeyImportParameters
         {
