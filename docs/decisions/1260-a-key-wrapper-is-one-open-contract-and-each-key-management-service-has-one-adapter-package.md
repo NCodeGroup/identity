@@ -36,8 +36,8 @@ one adapter package named for the service, `NCode.Identity.Secrets.<Vendor>`.**
 1. **Contract and home.** `IKeyWrapper` (`Name`, `WrapAsync`, `UnwrapAsync`), the DTO `WrappedKey` (`WrapperName`,
    `KeyId`, `Ciphertext`), the name constants `KeyWrapperNames` and the decoder `WrappedKeyCiphertext` live in
    `NCode.Identity.Secrets.Abstractions`, folder `KeyWrapping/`, namespace `NCode.Identity.Secrets.KeyWrapping`. The
-   contract types need only the BCL and the foundation package `NCode.Identity.Json`, whose `StrictBase64Url`
-   `WrappedKeyCiphertext` decodes through. `UnwrapAsync` writes the key into a caller-supplied `IBufferWriter<byte>`,
+   contract types need only the BCL and `NCode.Buffers`, whose `BinaryTextEncoding` `WrappedKeyCiphertext` decodes
+   through. `UnwrapAsync` writes the key into a caller-supplied `IBufferWriter<byte>`,
    because a caller cannot know an unwrapped key's length in advance; it advances the writer only on success and zeroes
    what it wrote on failure ([ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 2. **One vocabulary.** Implementations are `<Kind>KeyWrapper`, their options `<Kind>KeyWrapperOptions`, their
@@ -49,14 +49,15 @@ one adapter package named for the service, `NCode.Identity.Secrets.<Vendor>`.**
    wrappers through the catalog; there is no marker interface. "Root key provider" names only that role: it stays in the
    setting, the `SecretProtection:RootKeyProviders:<Vendor>` sections, the `MasterKeys` columns and operator-facing
    messages.
-4. **Built-in wrappers.** `EphemeralKeyWrapper` and `LocalKeyWrapper` are built into `NCode.Identity.Secrets.Persistence`
-   over the AES-GCM primitive `AesGcmKeyWrap`. `WrappedKeyCiphertext` (`GetByteCount`, `Decode`) is the one decoder of a
-   stored ciphertext that a wrapper writes as unpadded base64url, into a caller-supplied span or `IBufferWriter<byte>`.
-   Wrappers encode with `System.Buffers.Text.Base64Url`, and it decodes through `StrictBase64Url`, which refuses
-   padding, whitespace, illegal characters and non-zero trailing bits, so the AES-GCM primitive, the three adapters and
-   third-party wrappers share one decoder and one set of messages: empty or invalid text throws
-   `CryptographicException`, and a destination span that is too short throws `ArgumentException`. A format's own
-   structural checks, such as AES-GCM's minimum length, and the encoding stay in each wrapper.
+4. **Built-in wrappers.** `EphemeralKeyWrapper` and `LocalKeyWrapper` are built into
+   `NCode.Identity.Secrets.Persistence` over the AES-GCM primitive `AesGcmKeyWrap`. `WrappedKeyCiphertext`
+   (`GetByteCount`, `Decode`) is the one decoder of a stored ciphertext that a wrapper writes as unpadded base64url,
+   into a caller-supplied span or `IBufferWriter<byte>`. Wrappers encode, and it decodes, through `BinaryTextEncoding`
+   in `BinaryTextFormat.Base64UrlStrict`, which refuses padding, whitespace, illegal characters and non-zero trailing
+   bits, so the AES-GCM primitive, the three adapters and third-party wrappers share one decoder and one set of
+   messages: empty or invalid text throws `CryptographicException`, and a destination span that is too short throws
+   `ArgumentException`. A format's own structural checks, such as AES-GCM's minimum length, and the encoding stay in
+   each wrapper.
 5. **The recovery wrapper only wraps.** `RecoveryKeyWrapper` (`recovery-rsa-oaep-256`) implements the internal
    `IRecoveryKeyWrapper : IKeyWrapper`, whose one extra member is `bool IsConfigured`. It ignores the context (RSA-OAEP
    in .NET takes no label) and throws `NotSupportedException` from `UnwrapAsync`, because its private key is offline. It

@@ -75,21 +75,24 @@ become text, only through a strict encoding.
 
 11. **Rental helpers.** A buffer that is filled at once is rented through the helper for its source:
     `BufferFactory.RentRandom` for random bytes, `RentBytes` and `RentChars` on a strict `Encoding` for text,
-    `BinaryTextEncoding.RentDecoded` and `RentEncoded` for standard Base64 and hexadecimal text and for encoding
-    Base64url, never a `Rent` followed by a fill. A writer whose data is read as one span is
+    `BinaryTextEncoding.RentDecoded` and `RentEncoded` for Base64, base64url and hexadecimal text, never a `Rent`
+    followed by a fill. A writer whose data is read as one span is
     `BufferFactory.CreateContiguousBufferWriter(isSensitive:)`; a stream over one pooled buffer is
     `CreatePooledStream(isSensitive:)`; sensitive text is built in a `PooledTextBuilder`; a secret held in a field is a
     `Secret<T>`, whose `Reveal()` is the one way to read it.
-12. **One strict base64url decoder.** Base64url text is decoded only through `StrictBase64Url` in `NCode.Identity.Json`,
-    which accepts the canonical unpadded alphabet of RFC 4648 §5 and RFC 7515 §2, refuses padding, whitespace, a
-    one-character remainder and non-zero trailing bits, and then runs the .NET decoder; its `RentDecoded` decodes
-    through `BinaryTextEncoding.RentDecoded` with NCode.Buffers' `BinaryTextFormat.Base64UrlStrict`
-    ([NCodeGroup/Buffers ADR-1031](https://github.com/NCodeGroup/Buffers/blob/main/docs/decisions/1031-a-strict-base64url-format-decodes-only-the-canonical-unpadded-text-jose-requires.md)),
-    which refuses the same text. Base64url text is encoded with `System.Buffers.Text.Base64Url`, the one base64url
-    implementation the family references. `BannedSymbols.Buffers.txt` bans the decode and validation members of
-    `System.Buffers.Text.Base64Url`, and `RandomNumberGenerator.GetBytes(int)`, in every project that is not a test
-    project, and only `StrictBase64Url` suppresses `RS0030`. `BannedSymbols.Buffers.txt` also bans
-    `BinaryTextFormat.Base64Url`, which accepts padding and whitespace, so no rental decodes base64url leniently.
+12. **One binary-text API.** Base64, base64url and hexadecimal text is encoded, decoded, validated and sized only
+    through NCode.Buffers' `BinaryTextEncoding`, and base64url only in `BinaryTextFormat.Base64UrlStrict`
+    ([NCodeGroup/Buffers ADR-1031](https://github.com/NCodeGroup/Buffers/blob/main/docs/decisions/1031-a-strict-base64url-format-decodes-only-the-canonical-unpadded-text-jose-requires.md),
+    [NCodeGroup/Buffers ADR-1035](https://github.com/NCodeGroup/Buffers/blob/main/docs/decisions/1035-binary-text-helpers-cover-spans-utf-8-validation-sizing-and-public-strings-and-arrays.md)),
+    which accepts only the canonical unpadded alphabet of RFC 4648 §5 and RFC 7515 §2, refuses padding, whitespace, a
+    one-character remainder and non-zero trailing bits, and encodes the same text it accepts. Its members take char and
+    UTF-8 text, decode into a caller's span, a writer or a rental, and return a `string` or a `byte[]` only for a public
+    value. A `Try…` member returns `false` only for a short destination; invalid text throws `FormatException` with the
+    destination zeroed, and each call site maps it to its own error. `BannedSymbols.Buffers.txt` bans every member of
+    `System.Buffers.Text.Base64Url` and `System.Buffers.Text.Base64`, every Base64 and hexadecimal member of
+    `System.Convert`, `BinaryTextFormat.Base64Url`, which accepts padding and whitespace, and
+    `RandomNumberGenerator.GetBytes(int)`, in every project that is not a test project, and no type suppresses `RS0030`
+    for them.
 
 ### Implementation notes
 
@@ -109,9 +112,12 @@ become text, only through a strict encoding.
   nothing, so tests are bound too. Rejected.
 - **Ban `HttpResponse.WriteAsync(string)`.** The request-delegate generator emits it, so the ban fails generated
   code. Rejected.
-- **Only NCode.Buffers' strict format.** `BinaryTextFormat.Base64UrlStrict` decodes char text into a rental; the family
-  also decodes UTF-8 segments, into caller buffers and into writers, so `StrictBase64Url` serves those and delegates its
-  rental to the format. Rejected.
+- **A family decoder over the .NET codecs.** A decoder of the family's own that checks the strict rules and then runs
+  the .NET `Base64Url` repeats the rules `BinaryTextFormat.Base64UrlStrict` enforces, so two decoders must be kept in
+  step, and every direct call to the .NET codecs leaves a reviewer to check by hand that it can't decode leniently,
+  sizes its buffer right and zeroes what it should. Rejected.
+- **Only NCode.Buffers' `BinaryTextEncoding`.** It validates, sizes, encodes and decodes char and UTF-8 text into spans,
+  writers and rentals in every format, so one API holds the strict rules and the ban leaves no other path. Chosen.
 - **Rent every buffer from `BufferFactory`, state sensitivity at the call, and ban the lenient encodings in every
   project.** The analyzer enforces the encoding rule and the one rental API makes sensitivity visible. Chosen.
 
@@ -124,9 +130,9 @@ become text, only through a strict encoding.
 - `text/plain` responses declare `charset=utf-8`, and `application/jwt` responses declare none.
 - A new use of a lenient encoding fails the build with `RS0030`; the two allowed text-result calls rely on review.
 - A bare buffer source in code that is not a test fails the build with `RS0030`.
-- A base64url value with padding, whitespace or non-zero trailing bits is refused wherever the family reads one, and
-  another base64url decoder or a `RandomNumberGenerator.GetBytes(int)` call in code that is not a test fails the build
-  with `RS0030`.
+- A base64url value with padding, whitespace, a one-character remainder or non-zero trailing bits is refused wherever
+  the family reads one, and a call to the .NET Base64, base64url or hexadecimal members or to
+  `RandomNumberGenerator.GetBytes(int)` in code that is not a test fails the build with `RS0030`.
 - A test that needs UTF-16 or a byte-order mark constructs a strict encoding itself.
 
 ## References
@@ -136,6 +142,6 @@ become text, only through a strict encoding.
 - [ADR-1386](1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)
 - `BannedSymbols.Encoding.txt`, `BannedSymbols.Buffers.txt`, `Directory.Build.targets`
 - `NCode.Buffers` (`BufferFactory`, `SecureMemoryPool<T>`, `SecureEncoding`, `GetSpanLease`)
-- `StrictBase64Url` in `NCode.Identity.Json`
+- `BinaryTextEncoding` and `BinaryTextFormat.Base64UrlStrict` in `NCode.Buffers`
 - `Utf8TextResults` in `NCode.Identity.OpenId.Authentication.Endpoints`
 - `DefaultDPoPProofService`, `ExpiringKeys`, `SecretProtectionFormat`, `SettingsFingerprint`
