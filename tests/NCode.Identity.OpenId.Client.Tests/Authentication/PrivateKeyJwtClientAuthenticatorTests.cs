@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Credentials;
@@ -87,7 +88,10 @@ public class PrivateKeyJwtClientAuthenticatorTests : BaseTests, IAsyncLifetime
     {
         var assertion = Assert.Single(parameters, p => p.Key == "client_assertion").Value;
         var header = JsonElement.Parse(
-            System.Buffers.Text.Base64Url.DecodeFromChars(assertion.Split('.')[0])
+            BinaryTextEncoding.DecodeToArray(
+                assertion.Split('.')[0],
+                BinaryTextFormat.Base64UrlStrict
+            )
         );
         return header.GetProperty("alg").GetString()!;
     }
@@ -145,7 +149,7 @@ public class PrivateKeyJwtClientAuthenticatorTests : BaseTests, IAsyncLifetime
 
         var payloadSegment = assertion.Split('.')[1];
         var payload = JsonElement.Parse(
-            System.Buffers.Text.Base64Url.DecodeFromChars(payloadSegment)
+            BinaryTextEncoding.DecodeToArray(payloadSegment, BinaryTextFormat.Base64UrlStrict)
         );
         var root = payload;
         Assert.Equal(ClientId, root.GetProperty("sub").GetString());

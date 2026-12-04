@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Client.MutualTls;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Collections;
@@ -136,7 +137,10 @@ public class ClientCertificateProviderTests : BaseTests, IAsyncLifetime
         };
 
     private static string GetThumbprint(X509Certificate2 certificate) =>
-        Convert.ToHexString(SHA256.HashData(certificate.RawData));
+        BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(certificate.RawData),
+            BinaryTextFormat.HexUpper
+        );
 
     #region SelectHttpClientName Tests
 

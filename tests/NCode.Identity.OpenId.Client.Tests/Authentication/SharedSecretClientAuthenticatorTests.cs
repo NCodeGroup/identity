@@ -122,7 +122,10 @@ public class SharedSecretClientAuthenticatorTests : BaseTests, IAsyncLifetime
         Assert.NotNull(header);
         Assert.Equal("Basic", header.Scheme);
         Assert.Equal(
-            Convert.ToBase64String(SecureEncoding.UTF8.GetBytes("client%3A1:s+p")),
+            BinaryTextEncoding.EncodeToString(
+                SecureEncoding.UTF8.GetBytes("client%3A1:s+p"),
+                BinaryTextFormat.Base64
+            ),
             header.Parameter
         );
     }
