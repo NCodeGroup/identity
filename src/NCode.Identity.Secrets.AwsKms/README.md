@@ -2,7 +2,7 @@
 
 The opt-in AWS Key Management Service key wrapper of NCode.Identity's secrets: it wraps the master keys of stored
 secrets with a root key that never leaves the service, and reaches an owner's root key through an assumed IAM role
-([ADR-1414](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1414-a-key-wrapper-reaches-an-owners-root-key-through-an-access-identity-the-owner-grants.md)).
+([ADR-1414](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)).
 Credentials come from the default credential chain of the AWS SDK, never from configuration.
 
 ## Registration
