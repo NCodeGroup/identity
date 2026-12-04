@@ -69,6 +69,11 @@ NCode.Identity.OpenId.GlobalDirectory.DirectoryChange.TeamId.init -> void
 NCode.Identity.OpenId.GlobalDirectory.DirectoryClientNotRegisteredException
 NCode.Identity.OpenId.GlobalDirectory.DirectoryClientNotRegisteredException.DirectoryClientNotRegisteredException(string! message) -> void
 NCode.Identity.OpenId.GlobalDirectory.DirectoryClientNotRegisteredException.DirectoryClientNotRegisteredException(string! message, System.Exception! innerException) -> void
+NCode.Identity.OpenId.GlobalDirectory.DirectoryPage<TItem>
+NCode.Identity.OpenId.GlobalDirectory.DirectoryPage<TItem>.Continuation.get -> string?
+NCode.Identity.OpenId.GlobalDirectory.DirectoryPage<TItem>.Continuation.init -> void
+NCode.Identity.OpenId.GlobalDirectory.DirectoryPage<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+NCode.Identity.OpenId.GlobalDirectory.DirectoryPage<TItem>.Items.init -> void
 NCode.Identity.OpenId.GlobalDirectory.DirectoryUnavailableException
 NCode.Identity.OpenId.GlobalDirectory.DirectoryUnavailableException.DirectoryUnavailableException(string! message) -> void
 NCode.Identity.OpenId.GlobalDirectory.DirectoryUnavailableException.DirectoryUnavailableException(string! message, System.Exception! innerException) -> void
