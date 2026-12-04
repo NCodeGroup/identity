@@ -40,7 +40,7 @@ namespace NCode.Identity.Secrets.AwsKms;
 /// </remarks>
 // See ADR-1235 and ADR-1414.
 internal class AwsKmsKeyWrapper(
-    IAwsKmsClientFactory clientFactory,
+    IAwsKmsKeyAccessClientFactory clientFactory,
     IOptions<AwsKmsKeyWrapperOptions> options
 ) : IReferencedKeyWrapper
 {
@@ -49,7 +49,7 @@ internal class AwsKmsKeyWrapper(
     /// </summary>
     internal const string EncryptionContextKey = "ncode-identity:root-context";
 
-    private IAwsKmsClientFactory ClientFactory { get; } = clientFactory;
+    private IAwsKmsKeyAccessClientFactory ClientFactory { get; } = clientFactory;
 
     private IOptions<AwsKmsKeyWrapperOptions> RootKeyOptions { get; } = options;
 

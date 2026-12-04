@@ -30,7 +30,8 @@ public static class DefaultRegistration
         /// section binds <see cref="AwsKmsKeyWrapperOptions"/> strictly. The provider stays inert until the
         /// <c>SecretProtection:RootKeyProvider</c> setting selects <c>aws-kms</c>, and no client is created before
         /// the first key is wrapped or unwrapped. Credentials come from the default credential chain of the AWS SDK,
-        /// never from configuration.
+        /// never from configuration. It also limits the remote key provider of <c>NCode.Jose.Secrets.AwsKms</c> to the
+        /// key residency.
         /// </summary>
         /// <param name="configuration">The <see cref="IConfiguration"/> holding the <c>SecretProtection:RootKeyProviders:AwsKms</c> section.</param>
         /// <returns>The same <see cref="IServiceBuilder{T}"/> so that calls can be chained.</returns>
@@ -60,8 +61,19 @@ public static class DefaultRegistration
             >();
             serviceCollection.TryAddEnumerable(residencyDescriptor);
 
+            // The provider creates keys only in the cloud regions the composition names for the deployment's keys.
+            var providerResidencyDescriptor = ServiceDescriptor.Singleton<
+                IPostConfigureOptions<AwsKmsRemoteKeyProviderOptions>,
+                AwsKmsKeyResidencyOptionsSetup
+            >();
+            serviceCollection.TryAddEnumerable(providerResidencyDescriptor);
+
             serviceCollection.TryAddSingleton(TimeProvider.System);
             serviceCollection.TryAddSingleton<IAwsKmsClientFactory, DefaultAwsKmsClientFactory>();
+            serviceCollection.TryAddSingleton<
+                IAwsKmsKeyAccessClientFactory,
+                DefaultAwsKmsKeyAccessClientFactory
+            >();
 
             var keyWrapperDescriptor = ServiceDescriptor.Singleton<IKeyWrapper, AwsKmsKeyWrapper>();
             serviceCollection.TryAddEnumerable(keyWrapperDescriptor);
