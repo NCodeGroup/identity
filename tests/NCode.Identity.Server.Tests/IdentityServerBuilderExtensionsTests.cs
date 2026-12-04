@@ -26,9 +26,14 @@ using NCode.Identity.OpenId.Setup;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Registration;
 using NCode.Identity.Secrets;
+using NCode.Identity.Secrets.AwsKms.Options;
+using NCode.Identity.Secrets.AzureKeyVault.Options;
 using NCode.Identity.Secrets.Collections;
+using NCode.Identity.Secrets.GoogleCloudKms.Options;
 using NCode.Identity.Secrets.Options;
+using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Protection;
+using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.Server.DevelopmentEnvironment;
 using NCode.Identity.Server.Frontend;
 using NCode.Identity.SharedState.Options;
@@ -533,10 +538,7 @@ public sealed class IdentityServerBuilderExtensionsTests : BaseTests
         var serviceCollection = new ServiceCollection();
         var builder = CreateStrictMock<IIdentityServerBuilder>();
         builder.Setup(x => x.ServiceCollection).Returns(serviceCollection).Verifiable();
-        builder
-            .Setup(x => x.OpenIdClientLibraryBuilder)
-            .Returns(CreateOpenIdClientLibraryBuilder(serviceCollection))
-            .Verifiable();
+        SetupLibraryBuilders(builder, serviceCollection);
 
         builder.Object.AddConfiguration(configuration);
 
@@ -627,9 +629,8 @@ public sealed class IdentityServerBuilderExtensionsTests : BaseTests
     }
 
     [Fact]
-    public async Task AddConfiguration_WhenRemoteKeyProviderSectionsArePresent_AcceptsThemAndStarts()
+    public async Task AddConfiguration_WhenRemoteKeyProviderSectionsArePresent_RegistersEachProviderAndStarts()
     {
-        // No remote key provider is registered here, so the sections are only accepted; each provider package's registration tests cover binding its own section.
         using var host = BuildHost(
             new Dictionary<string, string?>
             {
@@ -662,7 +663,48 @@ public sealed class IdentityServerBuilderExtensionsTests : BaseTests
             .Verifiable();
 
         await host.StartAsync();
+
+        var awsRegion = host
+            .Services.GetRequiredService<IOptions<AwsKmsRemoteKeyProviderOptions>>()
+            .Value.Region;
+        var azureVaultUri = host
+            .Services.GetRequiredService<IOptions<AzureKeyVaultRemoteKeyProviderOptions>>()
+            .Value.VaultUri;
+        var googleKeyRing = host
+            .Services.GetRequiredService<IOptions<GoogleCloudKmsRemoteKeyProviderOptions>>()
+            .Value.KeyRing;
+        Assert.Equal("us-west-2", awsRegion);
+        Assert.Equal("https://contoso.vault.azure.net", azureVaultUri);
+        Assert.Equal("projects/p/locations/l/keyRings/r", googleKeyRing);
+
         await host.StopAsync();
+    }
+
+    [Fact]
+    public void AddConfiguration_RegistersTheKeyWrapperOfEveryKeyManagementService()
+    {
+        var serviceCollection = ConfigureServiceCollection(new Dictionary<string, string?>());
+
+        Assert.Contains(
+            serviceCollection,
+            x => x.ServiceType == typeof(IConfigureOptions<AwsKmsKeyWrapperOptions>)
+        );
+        Assert.Contains(
+            serviceCollection,
+            x => x.ServiceType == typeof(IConfigureOptions<AzureKeyVaultKeyWrapperOptions>)
+        );
+        Assert.Contains(
+            serviceCollection,
+            x => x.ServiceType == typeof(IConfigureOptions<GoogleCloudKmsKeyWrapperOptions>)
+        );
+    }
+
+    [Fact]
+    public void AddConfiguration_WhenNoRemoteKeyProviderSectionIsPresent_RegistersNoRemoteKeyProvider()
+    {
+        var serviceCollection = ConfigureServiceCollection(new Dictionary<string, string?>());
+
+        Assert.DoesNotContain(serviceCollection, x => x.ServiceType == typeof(IRemoteKeyProvider));
     }
 
     [Fact]
@@ -783,10 +825,7 @@ public sealed class IdentityServerBuilderExtensionsTests : BaseTests
 
         var builder = CreateStrictMock<IIdentityServerBuilder>();
         builder.Setup(x => x.ServiceCollection).Returns(hostBuilder.Services).Verifiable();
-        builder
-            .Setup(x => x.OpenIdClientLibraryBuilder)
-            .Returns(CreateOpenIdClientLibraryBuilder(hostBuilder.Services))
-            .Verifiable();
+        SetupLibraryBuilders(builder, hostBuilder.Services);
 
         builder.Object.AddConfiguration(hostBuilder.Configuration);
 
@@ -808,10 +847,7 @@ public sealed class IdentityServerBuilderExtensionsTests : BaseTests
 
         var builder = CreateStrictMock<IIdentityServerBuilder>();
         builder.Setup(x => x.ServiceCollection).Returns(serviceCollection).Verifiable();
-        builder
-            .Setup(x => x.OpenIdClientLibraryBuilder)
-            .Returns(CreateOpenIdClientLibraryBuilder(serviceCollection))
-            .Verifiable();
+        SetupLibraryBuilders(builder, serviceCollection);
 
         var result = builder.Object.AddConfiguration(configuration, sectionName);
         Assert.Same(builder.Object, result);
@@ -819,14 +855,30 @@ public sealed class IdentityServerBuilderExtensionsTests : BaseTests
         return serviceCollection;
     }
 
-    private static IServiceBuilder<OpenIdClientLibrary> CreateOpenIdClientLibraryBuilder(
+    private static void SetupLibraryBuilders(
+        Mock<IIdentityServerBuilder> builder,
         IServiceCollection serviceCollection
-    ) =>
-        serviceCollection
-            .AddSecretsLibrary()
+    )
+    {
+        var secretsLibraryBuilder = serviceCollection.AddSecretsLibrary();
+        var openIdClientLibraryBuilder = secretsLibraryBuilder
             .AddJoseLibrary()
             .AddJwtLibrary()
             .AddOpenIdClientLibrary();
+        var secretPersistenceLibraryBuilder = new ServiceBuilder<SecretPersistenceLibrary>(
+            serviceCollection
+        );
+
+        builder.Setup(x => x.SecretsLibraryBuilder).Returns(secretsLibraryBuilder).Verifiable();
+        builder
+            .Setup(x => x.OpenIdClientLibraryBuilder)
+            .Returns(openIdClientLibraryBuilder)
+            .Verifiable();
+        builder
+            .Setup(x => x.SecretPersistenceLibraryBuilder)
+            .Returns(secretPersistenceLibraryBuilder)
+            .Verifiable();
+    }
 
     private ServiceProvider BuildConfiguredServiceProvider(
         Dictionary<string, string?> configurationData,
