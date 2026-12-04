@@ -3,6 +3,7 @@
 
 using System.Text;
 using JetBrains.Annotations;
+using NCode.Buffers;
 
 namespace NCode.Identity.Cose.Keys;
 
@@ -42,7 +43,9 @@ public static class CoseKeyIdentifiers
             // Not text: the bytes are named in diagnostic notation.
         }
 
-        return NotationPrefix + Convert.ToHexStringLower(keyId) + NotationSuffix;
+        return NotationPrefix
+            + BinaryTextEncoding.EncodeToString(keyId, BinaryTextFormat.HexLower)
+            + NotationSuffix;
     }
 
     /// <summary>
@@ -70,7 +73,7 @@ public static class CoseKeyIdentifiers
             );
             if (digits.Length % 2 == 0 && IsLowerHex(digits))
             {
-                var decoded = Convert.FromHexString(digits);
+                var decoded = BinaryTextEncoding.DecodeToArray(digits, BinaryTextFormat.HexLower);
                 var decodedKeyId = GetKeyId(decoded);
                 if (string.Equals(decodedKeyId, keyId, StringComparison.Ordinal))
                     return decoded;
