@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using JetBrains.Annotations;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -67,33 +68,36 @@ public interface ISecretKeyTypeDescriptor
     string? ValidateGeneration(SecretKeyGenerationParameters parameters);
 
     /// <summary>
-    /// Generates fresh key material for this key type from the requested parameters, invoking
-    /// <paramref name="protect"/> to protect the raw private key, and returns the result. Throws when the parameters
-    /// are invalid.
+    /// Generates fresh key material for this key type from the requested parameters, writes the raw private key, in the
+    /// returned encoding, to <paramref name="keyMaterial"/>, and describes it. Throws when the parameters are invalid.
     /// </summary>
     /// <param name="parameters">The requested generation parameters.</param>
-    /// <param name="protect">Protects the raw private-key bytes.</param>
-    /// <returns>The generated key material.</returns>
-    GeneratedSecretKeyMaterial GenerateKeyMaterial(
+    /// <param name="keyMaterial">The writer that receives the raw private key, rented as sensitive.</param>
+    /// <typeparam name="TWriter">The type of the writer.</typeparam>
+    /// <returns>The description of the generated key material.</returns>
+    GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
         SecretKeyGenerationParameters parameters,
-        SecretKeyMaterialProtector protect
-    );
+        ref TWriter keyMaterial
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct;
 
     /// <summary>
-    /// Parses and validates the caller-supplied <b>public</b> key material for this key type, invoking
-    /// <paramref name="protect"/> to protect the canonical DER, and returns the result. Throws
+    /// Parses and validates the caller-supplied <b>public</b> key material for this key type, writes its canonical DER,
+    /// in the returned encoding, to <paramref name="keyMaterial"/>, and describes it. Throws
     /// <see cref="System.ArgumentException"/> when the material is malformed, carries a private key, does not match
     /// this key type, or is in a format outside <see cref="PublicKeyImportFormats"/>; throws
     /// <see cref="System.NotSupportedException"/> when <see cref="PublicKeyImportFormats"/> is empty.
     /// </summary>
     /// <param name="parameters">The caller-supplied material to import.</param>
-    /// <param name="protect">Protects the canonical public-key bytes.</param>
-    /// <returns>The imported key material.</returns>
+    /// <param name="keyMaterial">The writer that receives the canonical public-key DER.</param>
+    /// <typeparam name="TWriter">The type of the writer.</typeparam>
+    /// <returns>The description of the imported key material.</returns>
     // See ADR-1104.
-    ImportedSecretKeyMaterial ImportPublicKeyMaterial(
+    ImportedSecretKeyMaterial ImportPublicKeyMaterial<TWriter>(
         SecretKeyImportParameters parameters,
-        SecretKeyMaterialProtector protect
-    );
+        ref TWriter keyMaterial
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct;
 
     /// <summary>
     /// Deserializes the unprotected stored key material for this key type into a <see cref="SecretKey"/>, using the

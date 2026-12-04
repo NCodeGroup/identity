@@ -1,11 +1,15 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Identity.Secrets.KeyMaterial;
+
 namespace NCode.Identity.Secrets;
 
 public abstract class BaseTests : IDisposable
 {
     private MockRepository MockRepository { get; } = new(MockBehavior.Strict);
+
+    private protected DefaultSecretKeyMaterialProtector SecretKeyMaterialProtector { get; } = new();
 
     public void Dispose()
     {
@@ -17,6 +21,7 @@ public abstract class BaseTests : IDisposable
     {
         if (!disposing)
             return;
+        SecretKeyMaterialProtector.Dispose();
         MockRepository.Verify();
     }
 

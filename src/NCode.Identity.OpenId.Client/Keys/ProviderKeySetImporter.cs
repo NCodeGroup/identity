@@ -94,31 +94,18 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
             SecretKey secretKey;
             try
             {
-                byte[] keyMaterial = [];
                 var importParameters = new SecretKeyImportParameters
                 {
                     Format = SecretKeyImportFormats.Jwk,
                     KeyMaterial = element.GetRawText(),
                 };
-                var importedMaterial = descriptor.ImportPublicKeyMaterial(
-                    importParameters,
-                    bytes =>
-                    {
-                        keyMaterial = bytes.ToArray();
-                        return string.Empty;
-                    }
-                );
                 var keyMetadata = new KeyMetadata
                 {
                     KeyId = jwk.KeyId,
                     Use = jwk.PublicKeyUse,
                     Algorithm = jwk.Algorithm,
                 };
-                secretKey = descriptor.DeserializeKeyMaterial(
-                    keyMetadata,
-                    importedMaterial.SecretEncoding,
-                    keyMaterial
-                );
+                secretKey = descriptor.ImportPublicKey(keyMetadata, importParameters);
             }
             catch (Exception exception)
                 when (exception

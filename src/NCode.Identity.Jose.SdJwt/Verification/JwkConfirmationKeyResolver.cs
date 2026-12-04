@@ -3,7 +3,6 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
-using NCode.Buffers;
 using NCode.Identity.Json;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -65,33 +64,15 @@ internal class JwkConfirmationKeyResolver(ISecretKeyTypeCatalog secretKeyTypeCat
         if (jwk.ContainsPrivateKeyMaterial)
             return ValueTask.FromResult<SecretKey?>(null);
 
-        // The import hands the public key bytes to a callback and reports their encoding only once it returns, so
-        // the bytes are held in a rented buffer until the key is deserialized.
-        IDisposable? lease = null;
         try
         {
-            Memory<byte> keyMaterial = default;
             var importParameters = new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
                 KeyMaterial = jwkElement.GetRawText(),
             };
-            var imported = descriptor.ImportPublicKeyMaterial(
-                importParameters,
-                bytes =>
-                {
-                    lease?.Dispose();
-                    lease = BufferFactory.Rent(bytes.Length, isSensitive: false, out keyMaterial);
-                    bytes.CopyTo(keyMaterial.Span);
-                    return string.Empty;
-                }
-            );
             var keyMetadata = new KeyMetadata { KeyId = jwk.KeyId };
-            var secretKey = descriptor.DeserializeKeyMaterial(
-                keyMetadata,
-                imported.SecretEncoding,
-                keyMaterial.Span
-            );
+            var secretKey = descriptor.ImportPublicKey(keyMetadata, importParameters);
             return ValueTask.FromResult<SecretKey?>(secretKey);
         }
         catch (Exception exception)
@@ -104,10 +85,6 @@ internal class JwkConfirmationKeyResolver(ISecretKeyTypeCatalog secretKeyTypeCat
             )
         {
             return ValueTask.FromResult<SecretKey?>(null);
-        }
-        finally
-        {
-            lease?.Dispose();
         }
     }
 }

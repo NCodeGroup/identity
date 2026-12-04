@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
@@ -537,17 +538,16 @@ public class CoseSign1Tests
     {
         await using var host = new CoseTestHost();
         Assert.True(host.SecretKeyTypes.TryGet(SecretKeyTypes.Akp, out var descriptor));
-        var generated = descriptor.GenerateKeyMaterial(
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
+        descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = 1312 * 8, Curve = "ML-DSA-44" },
-            bytes => BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64)
+            ref keyMaterialWriter
         );
         var key = descriptor.DeserializeKeyMaterial(
             new KeyMetadata(),
             SecretEncodings.Pkcs8,
-            BinaryTextEncoding.DecodeToArray(
-                generated.ProtectedKeyMaterial,
-                BinaryTextFormat.Base64
-            )
+            keyMaterial.WrittenSpan
         );
 
         var encoded = await host.Serializer.EncodeSign1Async(

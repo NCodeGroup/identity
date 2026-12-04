@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.RemoteKeys;
@@ -24,15 +22,18 @@ public class EccSecretKeyTypeDescriptorTests : BaseTests
         );
     }
 
-    private ImportedSecretKeyMaterial Import(string x, string y) =>
-        Descriptor.ImportPublicKeyMaterial(
+    private ImportedSecretKeyMaterial Import(string x, string y)
+    {
+        var keyMaterial = BufferFactory.CreateArrayBufferWriter();
+        return Descriptor.ImportPublicKeyMaterial(
             new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
                 KeyMaterial = $$"""{"kty":"EC","crv":"P-256","x":"{{x}}","y":"{{y}}"}""",
             },
-            _ => "protected"
+            ref keyMaterial
         );
+    }
 
     private static (byte[] X, byte[] Y) CreateP256Point()
     {
@@ -106,15 +107,9 @@ public class EccSecretKeyTypeDescriptorTests : BaseTests
     [Fact]
     public void CreateRemoteKey_WhenTheRowMatches_ReturnsARemoteKeyOnTheRowsCurve()
     {
-        var provider = new EphemeralDataProtectionProvider();
-        var mockFactory = CreateStrictMock<IDataProtectorFactory<SecretKey>>();
-        mockFactory
-            .Setup(x => x.CreateDataProtector())
-            .Returns(provider.CreateProtector("test"))
-            .Verifiable();
         var catalog = new DefaultEccCurveCatalog([]);
         var descriptor = new EccSecretKeyTypeDescriptor(
-            new DefaultSecretKeyFactory(mockFactory.Object, catalog),
+            new DefaultSecretKeyFactory(SecretKeyMaterialProtector, catalog),
             catalog
         );
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);

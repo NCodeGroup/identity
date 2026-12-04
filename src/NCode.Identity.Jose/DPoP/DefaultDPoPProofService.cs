@@ -291,26 +291,13 @@ internal class DefaultDPoPProofService(
 
         try
         {
-            byte[] keyMaterial = [];
             var importParameters = new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
                 KeyMaterial = jwkElement.GetRawText(),
             };
-            var imported = descriptor.ImportPublicKeyMaterial(
-                importParameters,
-                bytes =>
-                {
-                    keyMaterial = bytes.ToArray();
-                    return string.Empty;
-                }
-            );
             var keyMetadata = new KeyMetadata();
-            secretKey = descriptor.DeserializeKeyMaterial(
-                keyMetadata,
-                imported.SecretEncoding,
-                keyMaterial
-            );
+            secretKey = descriptor.ImportPublicKey(keyMetadata, importParameters);
         }
         catch (Exception exception)
             when (exception

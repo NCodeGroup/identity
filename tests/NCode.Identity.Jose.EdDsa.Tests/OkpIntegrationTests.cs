@@ -1,10 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.EdDsa.Algorithms;
 using NCode.Identity.Jose.EdDsa.Keys;
@@ -25,11 +24,8 @@ public class OkpIntegrationTests
 {
     #region Helpers
 
-    private static SecretKeyMaterialProtector Protect { get; } =
-        bytes => BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64);
-
     private static OkpSecretKeyTypeDescriptor CreateDescriptor() =>
-        new(new IdentityDataProtectorFactory());
+        new(new PassThroughSecretKeyMaterialProtector());
 
     private static EdDsaSignatureAlgorithm CreateAlgorithm() =>
         new(AlgorithmCodes.DigitalSignature.EdDsa, curve: null);
@@ -51,16 +47,18 @@ public class OkpIntegrationTests
             KeySizeBits = keySizeBits,
             Curve = curve,
         };
-        var generated = descriptor.GenerateKeyMaterial(parameters, Protect);
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
+        var generated = descriptor.GenerateKeyMaterial(parameters, ref keyMaterialWriter);
 
         Assert.Equal(SecretEncodings.Pkcs8, generated.SecretEncoding);
 
-        var pkcs8 = BinaryTextEncoding.DecodeToArray(
-            generated.ProtectedKeyMaterial,
-            BinaryTextFormat.Base64
-        );
         var metadata = new KeyMetadata { KeyId = "kid-test", Use = "sig" };
-        var secretKey = descriptor.DeserializeKeyMaterial(metadata, SecretEncodings.Pkcs8, pkcs8);
+        var secretKey = descriptor.DeserializeKeyMaterial(
+            metadata,
+            SecretEncodings.Pkcs8,
+            keyMaterial.WrittenSpan
+        );
 
         var okpSecretKey = Assert.IsType<OkpSecretKey>(secretKey, exactMatch: false);
         Assert.True(okpSecretKey.HasPrivateKey);
@@ -272,18 +270,20 @@ public class OkpIntegrationTests
             KeySizeBits = 256,
             Curve = OkpCurves.Ed25519Name,
         };
-        var generated = descriptor.GenerateKeyMaterial(parameters, Protect);
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
+        var generated = descriptor.GenerateKeyMaterial(parameters, ref keyMaterialWriter);
         var metadata = new KeyMetadata
         {
             KeyId = keyId,
             Use = use,
             Algorithm = AlgorithmCodes.DigitalSignature.EdDsa,
         };
-        var pkcs8 = BinaryTextEncoding.DecodeToArray(
-            generated.ProtectedKeyMaterial,
-            BinaryTextFormat.Base64
+        var secretKey = descriptor.DeserializeKeyMaterial(
+            metadata,
+            SecretEncodings.Pkcs8,
+            keyMaterial.WrittenSpan
         );
-        var secretKey = descriptor.DeserializeKeyMaterial(metadata, SecretEncodings.Pkcs8, pkcs8);
 
         var exported = descriptor.ExportPublicKey(secretKey);
 
@@ -333,17 +333,16 @@ public class OkpIntegrationTests
             KeySizeBits = keySizeBits,
             Curve = curve,
         };
-        var generated = descriptor.GenerateKeyMaterial(parameters, Protect);
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
+        var generated = descriptor.GenerateKeyMaterial(parameters, ref keyMaterialWriter);
         Assert.NotNull(generated.PublicKey);
 
         var metadata = new KeyMetadata { KeyId = "kid-test", Use = "sig" };
         var privateKey = descriptor.DeserializeKeyMaterial(
             metadata,
             SecretEncodings.Pkcs8,
-            BinaryTextEncoding.DecodeToArray(
-                generated.ProtectedKeyMaterial,
-                BinaryTextFormat.Base64
-            )
+            keyMaterial.WrittenSpan
         );
         var publicKey = descriptor.DeserializeKeyMaterial(
             metadata,
@@ -401,9 +400,10 @@ public class OkpIntegrationTests
             $"The OKP key size '{keySizeBits}' bits is invalid for the curve '{curve}', whose keys are "
             + $"{curveSizeBits} bits.";
 
+        var keyMaterial = BufferFactory.CreateArrayBufferWriter();
         Assert.Equal(expected, CreateDescriptor().ValidateGeneration(parameters));
         var exception = Assert.Throws<ArgumentException>(() =>
-            CreateDescriptor().GenerateKeyMaterial(parameters, Protect)
+            CreateDescriptor().GenerateKeyMaterial(parameters, ref keyMaterial)
         );
         Assert.StartsWith(expected, exception.Message, StringComparison.Ordinal);
     }
@@ -461,8 +461,9 @@ public class OkpIntegrationTests
             KeyMaterial = members.ToJsonString(),
         };
 
+        var keyMaterial = BufferFactory.CreateArrayBufferWriter();
         Assert.Throws<ArgumentException>(() =>
-            descriptor.ImportPublicKeyMaterial(parameters, Protect)
+            descriptor.ImportPublicKeyMaterial(parameters, ref keyMaterial)
         );
     }
 
@@ -477,35 +478,43 @@ public class OkpIntegrationTests
             Format = format,
             KeyMaterial = keyMaterial,
         };
-        var imported = descriptor.ImportPublicKeyMaterial(parameters, Protect);
+        var spki = BufferFactory.CreateArrayBufferWriter();
+        var imported = descriptor.ImportPublicKeyMaterial(parameters, ref spki);
 
         Assert.Equal(SecretEncodings.Spki, imported.SecretEncoding);
 
-        var spki = BinaryTextEncoding.DecodeToArray(
-            imported.ProtectedKeyMaterial,
-            BinaryTextFormat.Base64
-        );
         var metadata = new KeyMetadata { KeyId = "kid-test", Use = "sig" };
-        var secretKey = descriptor.DeserializeKeyMaterial(metadata, SecretEncodings.Spki, spki);
+        var secretKey = descriptor.DeserializeKeyMaterial(
+            metadata,
+            SecretEncodings.Spki,
+            spki.WrittenSpan
+        );
         return Assert.IsType<OkpSecretKey>(secretKey, exactMatch: false);
     }
 
     #endregion
 
-    #region IdentityDataProtector
+    #region PassThroughSecretKeyMaterialProtector
 
-    private sealed class IdentityDataProtectorFactory : IDataProtectorFactory<SecretKey>
+    // Keeps the material as it is, so these tests exercise the descriptor and the algorithm alone; the protection itself
+    // is tested with the default protector.
+    private sealed class PassThroughSecretKeyMaterialProtector : ISecretKeyMaterialProtector
     {
-        public IDataProtector CreateDataProtector() => new IdentityDataProtector();
-    }
+        public int GetProtectedLength(int plaintextLength) => plaintextLength;
 
-    private sealed class IdentityDataProtector : IDataProtector
-    {
-        public IDataProtector CreateProtector(string purpose) => this;
+        public int Protect(ReadOnlySpan<byte> plaintext, Span<byte> destination)
+        {
+            plaintext.CopyTo(destination);
+            return plaintext.Length;
+        }
 
-        public byte[] Protect(byte[] plaintext) => (byte[])plaintext.Clone();
+        public int GetPlaintextLength(int protectedLength) => protectedLength;
 
-        public byte[] Unprotect(byte[] protectedData) => (byte[])protectedData.Clone();
+        public int Unprotect(ReadOnlySpan<byte> protectedData, Span<byte> destination)
+        {
+            protectedData.CopyTo(destination);
+            return protectedData.Length;
+        }
     }
 
     #endregion

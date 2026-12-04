@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
@@ -41,17 +42,17 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
     [SecretKeyImportFormats.Jwk, SecretKeyImportFormats.Pem, SecretKeyImportFormats.Certificate];
 
     /// <inheritdoc />
-    public override ImportedSecretKeyMaterial ImportPublicKeyMaterial(
+    public override ImportedSecretKeyMaterial ImportPublicKeyMaterial<TWriter>(
         SecretKeyImportParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     ) =>
         parameters.Format switch
         {
-            SecretKeyImportFormats.Jwk => ImportJwk(parameters.KeyMaterial, protect),
-            SecretKeyImportFormats.Pem => ImportPem(parameters.KeyMaterial, protect),
+            SecretKeyImportFormats.Jwk => ImportJwk(parameters.KeyMaterial, ref keyMaterial),
+            SecretKeyImportFormats.Pem => ImportPem(parameters.KeyMaterial, ref keyMaterial),
             SecretKeyImportFormats.Certificate => ImportCertificate(
                 parameters.KeyMaterial,
-                protect
+                ref keyMaterial
             ),
             _ => throw new ArgumentException(
                 $"The import format '{parameters.Format}' is not supported.",
@@ -103,10 +104,11 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
             jwk[name] = value;
     }
 
-    private ImportedSecretKeyMaterial ImportJwk(
+    private ImportedSecretKeyMaterial ImportJwk<TWriter>(
         string keyMaterial,
-        SecretKeyMaterialProtector protect
+        ref TWriter destination
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         JsonElement root;
         try
@@ -146,7 +148,7 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
 
         var (subjectPublicKeyInfo, keySizeBits) = ParseJwkPublicKey(root);
         if (!root.TryGetProperty(JsonWebKeyParameterNames.X509CertificateChain, out _))
-            return Spki(subjectPublicKeyInfo, keySizeBits, protect);
+            return Spki(subjectPublicKeyInfo, keySizeBits, ref destination);
 
         // The first 'x5c' certificate carries the key (RFC 7517 §4.7); keeping it lets a certificate the client
         // registered or published be matched by thumbprint (RFC 8705 §2.2). The rest of the chain is not needed.
@@ -157,9 +159,9 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
             );
 
         var leafCertificateDer = DecodeJwkCertificate(leaf, subjectPublicKeyInfo);
+        Write(leafCertificateDer, ref destination);
         return new ImportedSecretKeyMaterial
         {
-            ProtectedKeyMaterial = protect(leafCertificateDer),
             KeySizeBits = keySizeBits,
             SecretEncoding = SecretEncodings.X509,
         };
@@ -200,10 +202,11 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
         }
     }
 
-    private ImportedSecretKeyMaterial ImportPem(
+    private ImportedSecretKeyMaterial ImportPem<TWriter>(
         string keyMaterial,
-        SecretKeyMaterialProtector protect
+        ref TWriter destination
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         if (!PemEncoding.TryFind(keyMaterial, out var fields))
             throw new ArgumentException(
@@ -213,7 +216,7 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
 
         var label = keyMaterial.AsSpan()[fields.Label];
         if (label.SequenceEqual("CERTIFICATE"))
-            return ImportCertificate(keyMaterial, protect);
+            return ImportCertificate(keyMaterial, ref destination);
 
         if (!label.SequenceEqual("PUBLIC KEY"))
             throw new ArgumentException(
@@ -222,13 +225,14 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
             );
 
         var (subjectPublicKeyInfo, keySizeBits) = ImportPublicKeyPem(keyMaterial);
-        return Spki(subjectPublicKeyInfo, keySizeBits, protect);
+        return Spki(subjectPublicKeyInfo, keySizeBits, ref destination);
     }
 
-    private ImportedSecretKeyMaterial ImportCertificate(
+    private ImportedSecretKeyMaterial ImportCertificate<TWriter>(
         string keyMaterial,
-        SecretKeyMaterialProtector protect
+        ref TWriter destination
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         using var certificate = LoadCertificate(keyMaterial);
         if (!TryGetCertificateKeySizeBits(certificate, out var keySizeBits))
@@ -238,25 +242,43 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
             );
 
         var certificateDer = certificate.Export(X509ContentType.Cert);
+        Write(certificateDer, ref destination);
         return new ImportedSecretKeyMaterial
         {
-            ProtectedKeyMaterial = protect(certificateDer),
             KeySizeBits = keySizeBits,
             SecretEncoding = SecretEncodings.X509,
         };
     }
 
-    private static ImportedSecretKeyMaterial Spki(
+    /// <summary>
+    /// Writes the <c>SubjectPublicKeyInfo</c> bytes to the destination, advancing the writer, and describes the
+    /// imported key material as <c>SPKI</c> with the specified key size.
+    /// </summary>
+    private static ImportedSecretKeyMaterial Spki<TWriter>(
         ReadOnlySpan<byte> subjectPublicKeyInfo,
         int keySizeBits,
-        SecretKeyMaterialProtector protect
-    ) =>
-        new()
+        ref TWriter destination
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        Write(subjectPublicKeyInfo, ref destination);
+        return new ImportedSecretKeyMaterial
         {
-            ProtectedKeyMaterial = protect(subjectPublicKeyInfo),
             KeySizeBits = keySizeBits,
             SecretEncoding = SecretEncodings.Spki,
         };
+    }
+
+    /// <summary>
+    /// Writes the source bytes to the destination and advances the writer by the number of bytes written.
+    /// </summary>
+    private static void Write<TWriter>(ReadOnlySpan<byte> source, ref TWriter destination)
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        var span = destination.GetSpan(source.Length);
+        source.CopyTo(span);
+        destination.Advance(source.Length);
+    }
 
     private AsymmetricSecretKey DeserializeCertificate(
         KeyMetadata metadata,

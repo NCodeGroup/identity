@@ -4,9 +4,7 @@
 using System.Buffers;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.RemoteKeys;
@@ -28,14 +26,8 @@ public class DefaultSecretKeyFactoryTests : BaseTests
         params IEnumerable<EccCurveSpecification> additionalCurves
     )
     {
-        var provider = new EphemeralDataProtectionProvider();
-        var protector = provider.CreateProtector("test");
-
-        var mockFactory = CreateStrictMock<IDataProtectorFactory<SecretKey>>();
-        mockFactory.Setup(x => x.CreateDataProtector()).Returns(protector).Verifiable();
-
         return new DefaultSecretKeyFactory(
-            mockFactory.Object,
+            SecretKeyMaterialProtector,
             new DefaultEccCurveCatalog(additionalCurves)
         );
     }

@@ -8,19 +8,12 @@ using NCode.Identity.Secrets.KeyTypes;
 namespace NCode.Identity.Secrets.KeyMaterial;
 
 /// <summary>
-/// Represents freshly-generated key material produced by a <see cref="ISecretKeyTypeDescriptor"/>, with the private key
-/// already protected via the supplied <see cref="SecretKeyMaterialProtector"/>.
+/// Describes the key material a <see cref="ISecretKeyTypeDescriptor"/> generated and wrote to its caller's writer.
 /// </summary>
 [PublicAPI]
 [ExcludeFromCodeCoverage]
 public sealed class GeneratedSecretKeyMaterial
 {
-    /// <summary>
-    /// Gets the opaque protected representation of the private key, as produced by the
-    /// <see cref="SecretKeyMaterialProtector"/>.
-    /// </summary>
-    public required string ProtectedKeyMaterial { get; init; }
-
     /// <summary>
     /// Gets the actual size, in bits, of the generated key material (which may be normalized from the request).
     /// </summary>

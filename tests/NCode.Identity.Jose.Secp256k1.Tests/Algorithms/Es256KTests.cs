@@ -363,10 +363,11 @@ public sealed class Es256KTests : IAsyncDisposable
     [Secp256k1Fact]
     public void GenerateKeyMaterial_WhenNoCurve_Throws()
     {
+        var keyMaterial = BufferFactory.CreateArrayBufferWriter();
         var exception = Assert.Throws<ArgumentException>(() =>
             Services.Descriptor.GenerateKeyMaterial(
                 new SecretKeyGenerationParameters { KeySizeBits = 256 },
-                _ => string.Empty
+                ref keyMaterial
             )
         );
 

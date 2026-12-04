@@ -66,19 +66,16 @@ public class ContributedKeyTypeEcdhTests : BaseTests
     private XkpSecretKey CreateRecipientKey()
     {
         Assert.True(SecretKeyTypeCatalog.TryGet(XkpKeyType.SecretKeyTypeName, out var descriptor));
-        byte[] keyMaterial = [];
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
         var generated = descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = 256 },
-            bytes =>
-            {
-                keyMaterial = bytes.ToArray();
-                return string.Empty;
-            }
+            ref keyMaterialWriter
         );
         var secretKey = descriptor.DeserializeKeyMaterial(
             new KeyMetadata { KeyId = "recipient" },
             generated.SecretEncoding,
-            keyMaterial
+            keyMaterial.WrittenSpan
         );
         return Assert.IsType<XkpSecretKey>(secretKey);
     }
@@ -159,15 +156,19 @@ public class ContributedKeyTypeEcdhTests : BaseTests
         public string? ValidateGeneration(SecretKeyGenerationParameters parameters) =>
             inner.ValidateGeneration(parameters);
 
-        public GeneratedSecretKeyMaterial GenerateKeyMaterial(
+        public GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
             SecretKeyGenerationParameters parameters,
-            SecretKeyMaterialProtector protect
-        ) => inner.GenerateKeyMaterial(parameters, protect);
+            ref TWriter keyMaterial
+        )
+            where TWriter : IBufferWriter<byte>, allows ref struct =>
+            inner.GenerateKeyMaterial(parameters, ref keyMaterial);
 
-        public ImportedSecretKeyMaterial ImportPublicKeyMaterial(
+        public ImportedSecretKeyMaterial ImportPublicKeyMaterial<TWriter>(
             SecretKeyImportParameters parameters,
-            SecretKeyMaterialProtector protect
-        ) => inner.ImportPublicKeyMaterial(parameters, protect);
+            ref TWriter keyMaterial
+        )
+            where TWriter : IBufferWriter<byte>, allows ref struct =>
+            inner.ImportPublicKeyMaterial(parameters, ref keyMaterial);
 
         public SecretKey DeserializeKeyMaterial(
             KeyMetadata metadata,
