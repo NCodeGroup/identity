@@ -2459,9 +2459,21 @@ describe('managementApi cell endpoints', () => {
     );
     const store = createStore();
 
-    await store.dispatch(managementApi.endpoints.getCellScope.initiate());
+    await store.dispatch(managementApi.endpoints.getCellScope.initiate({ cell: undefined }));
 
     expect(captured[0]?.url).toBe('https://api.test/api/cell');
+    expect(captured[0]?.method).toBe('GET');
+  });
+
+  it('getCellScope GETs a named cell through its forwarder', async () => {
+    const captured = mockFetch(
+      jsonResponse({ name: 'eu-1', region: 'eu', kind: 'shared', hasManagementTenant: true }),
+    );
+    const store = createStore();
+
+    await store.dispatch(managementApi.endpoints.getCellScope.initiate({ cell: 'eu-1' }));
+
+    expect(captured[0]?.url).toBe('https://api.test/cells/eu-1/api/cell');
     expect(captured[0]?.method).toBe('GET');
   });
 

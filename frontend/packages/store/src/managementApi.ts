@@ -389,10 +389,13 @@ export const managementApi = createApi({
       query: () => 'api/cells',
       providesTags: [{ type: 'Cell', id: LIST_TAG }],
     }),
-    // The cell that answers, as its own console sees it.
-    getCellScope: build.query<CellScopeResource, void>({
-      query: () => 'api/cell',
-      providesTags: [{ type: 'Cell', id: CELL_SCOPE_TAG }],
+    // The description of the cell that answers: the console's own API without a cell, or a configured cell through its
+    // forwarder.
+    getCellScope: build.query<CellScopeResource, CellArg>({
+      query: ({ cell }) => inCell(cell, 'api/cell'),
+      providesTags: (_result, _error, { cell }) => [
+        { type: 'Cell', id: cell === undefined ? CELL_SCOPE_TAG : `${CELL_SCOPE_TAG}:${cell}` },
+      ],
     }),
     // Every tenant the answering cell holds, a page at a time; each tenant's own tag lives in the platform scope.
     listCellTenants: build.infiniteQuery<CollectionResource<TenantResource>, void, string>({
