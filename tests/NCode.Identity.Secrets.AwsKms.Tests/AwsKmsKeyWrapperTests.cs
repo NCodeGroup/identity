@@ -33,7 +33,7 @@ public class AwsKmsKeyWrapperTests : BaseTests
 
     private static KeyAccess Access { get; } = new(RoleArn, "tenant:acme");
 
-    private Mock<IAwsKmsClientFactory> ClientFactory { get; }
+    private Mock<IAwsKmsKeyAccessClientFactory> ClientFactory { get; }
 
     private Mock<IAmazonKeyManagementService> Client { get; }
 
@@ -43,7 +43,7 @@ public class AwsKmsKeyWrapperTests : BaseTests
 
     public AwsKmsKeyWrapperTests()
     {
-        ClientFactory = CreateStrictMock<IAwsKmsClientFactory>();
+        ClientFactory = CreateStrictMock<IAwsKmsKeyAccessClientFactory>();
         Client = CreateStrictMock<IAmazonKeyManagementService>();
     }
 
