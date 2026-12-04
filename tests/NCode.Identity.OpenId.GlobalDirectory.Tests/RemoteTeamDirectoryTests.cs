@@ -313,4 +313,58 @@ public class RemoteTeamDirectoryTests : RemoteDirectoryTestBase
     }
 
     #endregion
+
+    #region ListRetiredTeamIdsAsync Tests
+
+    [Fact]
+    public async Task ListRetiredTeamIdsAsync_WhenTheDirectoryAnswersOk_GetsTheRouteAndReturnsThePage()
+    {
+        const string body =
+            """{"items":[{"teamId":"Team-1","retiredWhen":"2026-01-02T03:04:05+00:00"}],"continuation":"team-1"}""";
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.OK, body);
+        var directory = new RemoteTeamDirectory(CreateClient(handler));
+        var expectedRetiredWhen = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+
+        var result = await directory.ListRetiredTeamIdsAsync("team-0", 50, CancellationToken.None);
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Get, request.Method);
+        Assert.Equal(
+            "https://directory.example.test/directory/v1/retired-team-ids?limit=50&after=team-0",
+            request.RequestUri?.AbsoluteUri
+        );
+        Assert.Equal("team-1", result.Continuation);
+        var retired = Assert.Single(result.Items);
+        Assert.Equal("Team-1", retired.TeamId);
+        Assert.Equal(expectedRetiredWhen, retired.RetiredWhen);
+    }
+
+    [Fact]
+    public async Task ListRetiredTeamIdsAsync_WhenNoContinuationIsGiven_SendsNoAfter()
+    {
+        const string body = """{"items":[],"continuation":null}""";
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.OK, body);
+        var directory = new RemoteTeamDirectory(CreateClient(handler));
+
+        await directory.ListRetiredTeamIdsAsync(continuation: null, 10, CancellationToken.None);
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(
+            "https://directory.example.test/directory/v1/retired-team-ids?limit=10",
+            request.RequestUri?.AbsoluteUri
+        );
+    }
+
+    [Fact]
+    public async Task ListRetiredTeamIdsAsync_WhenTheDirectoryAnswersServiceUnavailable_ThrowsDirectoryUnavailable()
+    {
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.ServiceUnavailable);
+        var directory = new RemoteTeamDirectory(CreateClient(handler));
+
+        await Assert.ThrowsAsync<DirectoryUnavailableException>(async () =>
+            await directory.ListRetiredTeamIdsAsync(continuation: null, 10, CancellationToken.None)
+        );
+    }
+
+    #endregion
 }
