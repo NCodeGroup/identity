@@ -37,4 +37,9 @@ public sealed class RetiredTenantEntity
     [Unicode(false)]
     [MaxLength(MaxLengths.ResourceId)]
     public required string NormalizedTenantId { get; init; }
+
+    /// <summary>
+    /// Gets when the cell retired the tenant.
+    /// </summary>
+    public DateTimeOffset RetiredWhen { get; init; }
 }

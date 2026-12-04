@@ -1648,3 +1648,29 @@ const NCode.Identity.OpenId.Management.ControlPlane.ManagementIssuerKinds.ClaimT
 const NCode.Identity.OpenId.Management.ControlPlane.ManagementIssuerKinds.ControlPlane = "control-plane" -> string!
 NCode.Identity.OpenId.Management.ControlPlane.ManagementAuthorizationHeader
 static NCode.Identity.OpenId.Management.ControlPlane.ManagementAuthorizationHeader.TryReadToken(Microsoft.AspNetCore.Http.HttpContext! httpContext, string! scheme, out string? token) -> bool
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTeamIdResource
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTeamIdResource.RetiredTeamIdResource() -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTeamIdResource.RetiredWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTeamIdResource.RetiredWhen.init -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTeamIdResource.TeamId.get -> string!
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTeamIdResource.TeamId.init -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTenantIdResource
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTenantIdResource.RetiredIssuers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTenantIdResource.RetiredIssuers.init -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTenantIdResource.RetiredTenantIdResource() -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTenantIdResource.RetiredWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTenantIdResource.RetiredWhen.init -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTenantIdResource.TenantId.get -> string!
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.RetiredTenantIdResource.TenantId.init -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.CreatedWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.CreatedWhen.init -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.ExpiresWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.ExpiresWhen.init -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.FromCell.get -> string!
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.FromCell.init -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.TenantId.get -> string!
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.TenantId.init -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.TenantMoveOfferResource() -> void
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.ToCell.get -> string!
+NCode.Identity.OpenId.Management.Contracts.GlobalDirectory.TenantMoveOfferResource.ToCell.init -> void

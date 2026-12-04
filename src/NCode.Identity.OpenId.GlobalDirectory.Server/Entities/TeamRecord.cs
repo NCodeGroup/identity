@@ -76,4 +76,9 @@ public sealed class TeamRecord
     /// its retire; <c>0</c> when the team has none.
     /// </summary>
     public long Sequence { get; set; }
+
+    /// <summary>
+    /// Gets or sets when the directory retired the team, or <c>null</c> while the team is not retired.
+    /// </summary>
+    public DateTimeOffset? RetiredWhen { get; set; }
 }

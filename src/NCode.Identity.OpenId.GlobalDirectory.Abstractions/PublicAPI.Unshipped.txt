@@ -330,3 +330,29 @@ const NCode.Identity.OpenId.GlobalDirectory.CellKindRules.MaxKindLength = 32 -> 
 NCode.Identity.OpenId.GlobalDirectory.CellKindRules
 static NCode.Identity.OpenId.GlobalDirectory.CellKindRules.Description.get -> string!
 static NCode.Identity.OpenId.GlobalDirectory.CellKindRules.IsValidKind(string? kind) -> bool
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.CreatedWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.CreatedWhen.init -> void
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.ExpiresWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.ExpiresWhen.init -> void
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.FromCell.get -> string!
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.FromCell.init -> void
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.TenantId.get -> string!
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.TenantId.init -> void
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.ToCell.get -> string!
+NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer.ToCell.init -> void
+NCode.Identity.OpenId.GlobalDirectory.RetiredTenantId
+NCode.Identity.OpenId.GlobalDirectory.RetiredTenantId.RetiredIssuers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NCode.Identity.OpenId.GlobalDirectory.RetiredTenantId.RetiredIssuers.init -> void
+NCode.Identity.OpenId.GlobalDirectory.RetiredTenantId.RetiredWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.GlobalDirectory.RetiredTenantId.RetiredWhen.init -> void
+NCode.Identity.OpenId.GlobalDirectory.RetiredTenantId.TenantId.get -> string!
+NCode.Identity.OpenId.GlobalDirectory.RetiredTenantId.TenantId.init -> void
+NCode.Identity.OpenId.GlobalDirectory.RetiredTeamId
+NCode.Identity.OpenId.GlobalDirectory.RetiredTeamId.RetiredWhen.get -> System.DateTimeOffset
+NCode.Identity.OpenId.GlobalDirectory.RetiredTeamId.RetiredWhen.init -> void
+NCode.Identity.OpenId.GlobalDirectory.RetiredTeamId.TeamId.get -> string!
+NCode.Identity.OpenId.GlobalDirectory.RetiredTeamId.TeamId.init -> void
+NCode.Identity.OpenId.GlobalDirectory.ITenantDirectory.ListMoveOffersAsync(string? continuation, int limit, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.GlobalDirectory.DirectoryPage<NCode.Identity.OpenId.GlobalDirectory.TenantMoveOffer!>!>
+NCode.Identity.OpenId.GlobalDirectory.ITenantDirectory.ListRetiredTenantIdsAsync(string? continuation, int limit, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.GlobalDirectory.DirectoryPage<NCode.Identity.OpenId.GlobalDirectory.RetiredTenantId!>!>
+NCode.Identity.OpenId.GlobalDirectory.ITeamDirectory.ListRetiredTeamIdsAsync(string? continuation, int limit, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.GlobalDirectory.DirectoryPage<NCode.Identity.OpenId.GlobalDirectory.RetiredTeamId!>!>

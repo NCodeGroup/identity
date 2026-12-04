@@ -15,6 +15,10 @@ namespace NCode.Identity.OpenId.GlobalDirectory;
 /// holds no record of the cell. Every failure of the directory is a <see cref="DirectoryUnavailableException"/>, so a
 /// cell never creates a tenant while the directory is out of reach.
 /// </summary>
+/// <remarks>
+/// The listings <c>GET tenant-move-offers?limit=&amp;after=</c> and <c>GET retired-tenant-ids?limit=&amp;after=</c>
+/// answer only the control-plane cell.
+/// </remarks>
 // See ADR-1411.
 internal sealed class RemoteTenantDirectory(DirectoryHttpClient client) : ITenantDirectory
 {
@@ -217,12 +221,8 @@ internal sealed class RemoteTenantDirectory(DirectoryHttpClient client) : ITenan
         ArgumentException.ThrowIfNullOrEmpty(cell);
 
         var segment = DirectoryHttpClient.Segment(cell);
-        var path = $"cells/{segment}/tenants?limit={limit}";
-        if (continuation is not null)
-        {
-            var escaped = Uri.EscapeDataString(continuation);
-            path = $"{path}&after={escaped}";
-        }
+        var route = $"cells/{segment}/tenants";
+        var path = DirectoryHttpClient.ListingPath(route, continuation, limit);
 
         using var response = await Client.SendAsync(
             HttpMethod.Get,
@@ -282,6 +282,46 @@ internal sealed class RemoteTenantDirectory(DirectoryHttpClient client) : ITenan
 
         response.EnsureSuccess("look up a retired issuer");
         return response.Read<string>();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<DirectoryPage<TenantMoveOffer>> ListMoveOffersAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        var path = DirectoryHttpClient.ListingPath("tenant-move-offers", continuation, limit);
+
+        using var response = await Client.SendAsync(
+            HttpMethod.Get,
+            path,
+            body: null,
+            cancellationToken
+        );
+
+        response.EnsureSuccess("list the tenant move offers");
+        return response.Read<DirectoryPage<TenantMoveOffer>>();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<DirectoryPage<RetiredTenantId>> ListRetiredTenantIdsAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        var path = DirectoryHttpClient.ListingPath("retired-tenant-ids", continuation, limit);
+
+        using var response = await Client.SendAsync(
+            HttpMethod.Get,
+            path,
+            body: null,
+            cancellationToken
+        );
+
+        response.EnsureSuccess("list the retired tenant identifiers");
+        return response.Read<DirectoryPage<RetiredTenantId>>();
     }
 
     private static ReservationResult ToReservationResult(

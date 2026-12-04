@@ -1579,6 +1579,9 @@ namespace NCode.Identity.OpenId.Host.Database.Migrations.OpenId
                         .IsUnicode(false)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<DateTimeOffset>("RetiredWhen")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("TeamId")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -1603,6 +1606,9 @@ namespace NCode.Identity.OpenId.Host.Database.Migrations.OpenId
                         .HasMaxLength(300)
                         .IsUnicode(false)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<DateTimeOffset>("RetiredWhen")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("TenantId")
                         .IsRequired()

@@ -13,7 +13,6 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NCode.Identity.AspNetCore;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.Authentication.Clients;
@@ -518,7 +517,7 @@ internal class TeamApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         var creatorAssignment = await ResourceOwnershipService.AssignCreatorAsync(
@@ -725,23 +724,6 @@ internal class TeamApiEndpointHandler(
         {
             return exception;
         }
-    }
-
-    /// <summary>
-    /// Answers <c>503 Service Unavailable</c> with a <c>Retry-After</c> for a request that needs the directory while it
-    /// cannot be reached.
-    /// </summary>
-    /// <param name="httpContext">The <see cref="HttpContext"/> for the current request.</param>
-    /// <returns>The <see cref="ProblemHttpResult"/> that asks the caller to retry.</returns>
-    private static ProblemHttpResult DirectoryUnavailableProblem(HttpContext httpContext)
-    {
-        var retryAfter = TimeSpan.FromSeconds(GlobalDirectoryProtocol.UnavailableRetryAfterSeconds);
-        var problem = new ProblemDetails
-        {
-            Status = StatusCodes.Status503ServiceUnavailable,
-            Detail = "The global directory is unavailable. Retry the request.",
-        };
-        return RetryAfterProblem.Create(httpContext, retryAfter, problem);
     }
 
     /// <summary>
@@ -956,7 +938,7 @@ internal class TeamApiEndpointHandler(
 
         if (publishFailure is not null)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         return TypedResults.NoContent();
@@ -1047,7 +1029,7 @@ internal class TeamApiEndpointHandler(
 
         if (retireFailure is not null)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         return TypedResults.NoContent();
@@ -1328,7 +1310,7 @@ internal class TeamApiEndpointHandler(
 
         if (publishFailure is not null)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         httpContext.Response.Headers.ETag = ManagementEntityTags.Format(
@@ -1766,7 +1748,7 @@ internal class TeamApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         // A cell that is retired or has not reported a management URL cannot run a team's tenants.
@@ -1828,7 +1810,7 @@ internal class TeamApiEndpointHandler(
         );
         if (publishFailure is not null)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         return TypedResults.Ok(resource);
@@ -1909,7 +1891,7 @@ internal class TeamApiEndpointHandler(
             );
             if (publishFailure is not null)
             {
-                return DirectoryUnavailableProblem(httpContext);
+                return DirectoryUnavailableProblem.Create(httpContext);
             }
         }
 

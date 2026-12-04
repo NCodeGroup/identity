@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
 {
     [DbContext(typeof(DirectoryDbContext))]
-    [Migration("20261203223121_InitialCreate")]
+    [Migration("20261204002129_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -206,6 +206,9 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                         .HasMaxLength(63)
                         .HasColumnType("character varying(63)");
 
+                    b.Property<DateTimeOffset?>("RetiredWhen")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<long>("Sequence")
                         .HasColumnType("bigint");
 
@@ -228,6 +231,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                     b.HasIndex("NormalizedTeamId")
                         .IsUnique();
 
+                    b.HasIndex("State", "NormalizedTeamId");
+
                     b.ToTable("Teams");
                 });
 
@@ -248,6 +253,11 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                         .HasColumnType("character varying(31)");
 
                     b.Property<string>("NormalizedTenantId")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
+                    b.Property<string>("TenantId")
                         .IsRequired()
                         .HasMaxLength(63)
                         .HasColumnType("character varying(63)");
@@ -318,6 +328,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                         .IsUnique();
 
                     b.HasIndex("Cell", "NormalizedTenantId");
+
+                    b.HasIndex("State", "NormalizedTenantId");
 
                     b.ToTable("Tenants");
                 });

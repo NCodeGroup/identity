@@ -204,7 +204,8 @@ namespace NCode.Identity.OpenId.Host.Database.Migrations.OpenId
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     TeamId = table.Column<string>(type: "character varying(300)", unicode: false, maxLength: 300, nullable: false),
-                    NormalizedTeamId = table.Column<string>(type: "character varying(300)", unicode: false, maxLength: 300, nullable: false)
+                    NormalizedTeamId = table.Column<string>(type: "character varying(300)", unicode: false, maxLength: 300, nullable: false),
+                    RetiredWhen = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -217,7 +218,8 @@ namespace NCode.Identity.OpenId.Host.Database.Migrations.OpenId
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     TenantId = table.Column<string>(type: "character varying(300)", unicode: false, maxLength: 300, nullable: false),
-                    NormalizedTenantId = table.Column<string>(type: "character varying(300)", unicode: false, maxLength: 300, nullable: false)
+                    NormalizedTenantId = table.Column<string>(type: "character varying(300)", unicode: false, maxLength: 300, nullable: false),
+                    RetiredWhen = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {

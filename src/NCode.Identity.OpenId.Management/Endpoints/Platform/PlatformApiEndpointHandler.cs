@@ -6,13 +6,11 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NCode.Identity.AspNetCore;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.Authentication.Clients;
@@ -611,7 +609,7 @@ internal class PlatformApiEndpointHandler(
 
         if (publishFailure is not null)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         httpContext.Response.Headers.ETag = ManagementEntityTags.Format(
@@ -644,23 +642,6 @@ internal class PlatformApiEndpointHandler(
         {
             return exception;
         }
-    }
-
-    /// <summary>
-    /// Answers <c>503 Service Unavailable</c> with a <c>Retry-After</c> for a change that is saved but not published
-    /// because the directory cannot be reached.
-    /// </summary>
-    /// <param name="httpContext">The <see cref="HttpContext"/> for the current request.</param>
-    /// <returns>The <see cref="ProblemHttpResult"/> that asks the caller to retry.</returns>
-    private static ProblemHttpResult DirectoryUnavailableProblem(HttpContext httpContext)
-    {
-        var retryAfter = TimeSpan.FromSeconds(GlobalDirectoryProtocol.UnavailableRetryAfterSeconds);
-        var problemDetails = new ProblemDetails
-        {
-            Status = StatusCodes.Status503ServiceUnavailable,
-            Detail = "The global directory is unavailable. Retry the request.",
-        };
-        return RetryAfterProblem.Create(httpContext, retryAfter, problemDetails);
     }
 
     /// <summary>

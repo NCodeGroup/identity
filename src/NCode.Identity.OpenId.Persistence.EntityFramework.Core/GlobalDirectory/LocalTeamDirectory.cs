@@ -17,14 +17,15 @@ namespace NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory
 /// tables: the team rows and the retired team identifiers. The team row is the published document, so publishing writes
 /// nothing and the change feed is always empty. Every call is its own atomic operation: it opens an
 /// <see cref="OpenIdDbContext"/> of its own and commits its writes before it returns, so retiring a team is durable
-/// whether or not the caller saves anything else.
+/// whether or not the caller saves anything else. It lists the retired team identifiers with their retirement times.
 /// </summary>
 // See ADR-1411.
 internal sealed class LocalTeamDirectory(
     IDbContextFactory<OpenIdDbContext> dbContextFactory,
     ISurrogateKeyGenerator keyGenerator,
     IAmbientTenantAccessor ambientTenantAccessor,
-    IPersistedPayloadSerializer payloadSerializer
+    IPersistedPayloadSerializer payloadSerializer,
+    TimeProvider timeProvider
 ) : ITeamDirectory
 {
     private const string UnscopedReason = "directory";
@@ -39,6 +40,11 @@ internal sealed class LocalTeamDirectory(
     /// Gets the serializer that reads the root keys of each team row.
     /// </summary>
     private IPersistedPayloadSerializer PayloadSerializer { get; } = payloadSerializer;
+
+    /// <summary>
+    /// Gets the <see cref="System.TimeProvider"/> that stamps when the cell retires a team.
+    /// </summary>
+    private TimeProvider TimeProvider { get; } = timeProvider;
 
     private static string Normalize(string value) => value.ToLowerInvariant();
 
@@ -124,6 +130,7 @@ internal sealed class LocalTeamDirectory(
             Id = KeyGenerator.CreateKey(),
             TeamId = heldTeamId,
             NormalizedTeamId = normalizedTeamId,
+            RetiredWhen = TimeProvider.GetUtcNow(),
         };
         dbContext.RetiredTeams.Add(retiredTeamEntity);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -205,5 +212,52 @@ internal sealed class LocalTeamDirectory(
     {
         // A cell that runs on its own has no other cell to follow.
         return ValueTask.FromResult<IReadOnlyList<DirectoryChange>>([]);
+    }
+
+    /// <inheritdoc />
+    // See ADR-1537.
+    public async ValueTask<DirectoryPage<RetiredTeamId>> ListRetiredTeamIdsAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        using var unscoped = AmbientTenantAccessor.BeginUnscoped(UnscopedReason);
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = dbContext.RetiredTeams.AsNoTracking();
+        if (continuation is not null)
+        {
+            var normalizedContinuation = Normalize(continuation);
+            query = query.Where(entity =>
+                entity.NormalizedTeamId.CompareTo(normalizedContinuation) > 0
+            );
+        }
+
+        var rows = await query
+            .OrderBy(entity => entity.NormalizedTeamId)
+            .Select(entity => new
+            {
+                entity.TeamId,
+                entity.NormalizedTeamId,
+                entity.RetiredWhen,
+            })
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = rows.Count > limit;
+        var count = hasMore ? limit : rows.Count;
+        var items = new List<RetiredTeamId>(count);
+        for (var index = 0; index < count; index++)
+        {
+            var row = rows[index];
+            var item = new RetiredTeamId { TeamId = row.TeamId, RetiredWhen = row.RetiredWhen };
+            items.Add(item);
+        }
+
+        var next = hasMore ? rows[count - 1].NormalizedTeamId : null;
+        return new DirectoryPage<RetiredTeamId> { Items = items, Continuation = next };
     }
 }

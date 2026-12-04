@@ -110,7 +110,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                     NormalizedPath = table.Column<string>(type: "character varying(513)", maxLength: 513, nullable: false, collation: "C"),
                     State = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     DocumentJson = table.Column<string>(type: "text", nullable: true),
-                    Sequence = table.Column<long>(type: "bigint", nullable: false)
+                    Sequence = table.Column<long>(type: "bigint", nullable: false),
+                    RetiredWhen = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -123,6 +124,7 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     NormalizedTenantId = table.Column<string>(type: "character varying(63)", maxLength: 63, nullable: false),
+                    TenantId = table.Column<string>(type: "character varying(63)", maxLength: 63, nullable: false),
                     FromCell = table.Column<string>(type: "character varying(31)", maxLength: 31, nullable: false),
                     ToCell = table.Column<string>(type: "character varying(31)", maxLength: 31, nullable: false),
                     CreatedWhen = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -193,6 +195,11 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Teams_State_NormalizedTeamId",
+                table: "Teams",
+                columns: new[] { "State", "NormalizedTeamId" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_TenantMoveOffers_NormalizedTenantId",
                 table: "TenantMoveOffers",
                 column: "NormalizedTenantId",
@@ -219,6 +226,11 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                 table: "Tenants",
                 column: "NormalizedTenantId",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tenants_State_NormalizedTenantId",
+                table: "Tenants",
+                columns: new[] { "State", "NormalizedTenantId" });
         }
 
         /// <inheritdoc />

@@ -69,8 +69,11 @@ names the cell or the cell answers.**
 
    A page is ordered by the normalized tenant or team identifier; the request takes `after`, the continuation of the
    previous page, and `limit`, clamped to 1 to 1000 with 100 by default; the answer is `{ items, continuation }`, with
-   `continuation` null on the last page. The continuation is the last item's normalized identifier and is opaque to a
-   caller; one that does not read answers `400`.
+   `continuation` null on the last page. The continuation is the normalized identifier of the last record the directory
+   read for the page, which for the retired listings is the last item and for the tenant move offers can be an expired
+   offer that the page omits, and it is opaque to a caller; one that does not read answers `400`. A page of tenant move
+   offers can hold fewer offers than `limit`, or none, and still carry a continuation, so a caller follows the
+   continuation until it is null.
 
    Only the anchor cell (`DirectoryServer:ControlPlane:Cell`) calls them, and any other cell gets `403`, as with
    `GET /directory/v1/replicated-revisions` (ADR-1536 decision 7): they enumerate every cell's tenants, and a workload
@@ -189,6 +192,8 @@ names the cell or the cell answers.**
 - The directory writes one row per feed read, so each cell causes one write every `Directory:PollInterval`; its cell
   record holds the last read's sequence and time, its team record the retirement time, and its retired issuers an index
   by tenant.
+- A cell that runs on its own records when it retires a tenant or a team and lists its own retired names; it holds no
+  move offer.
 - No workload cell gains a route, a call or a dependency, and the control-plane cell calls no workload cell for any of
   it.
 - The routes only read; a move and a name keep the flows of ADR-1514 and ADR-1160.

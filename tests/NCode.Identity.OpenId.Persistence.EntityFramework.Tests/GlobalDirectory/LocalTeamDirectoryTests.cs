@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory;
 using NCode.Identity.OpenId.Persistence.Tenants;
@@ -23,6 +24,8 @@ public sealed class LocalTeamDirectoryTests : IDisposable
     private ServiceProvider Provider { get; }
     private OpenIdDbContext DbContext { get; }
     private ISurrogateKeyGenerator KeyGenerator { get; }
+    private FakeTimeProvider TimeProvider { get; } =
+        new(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero));
     private LocalTeamDirectory Directory { get; }
 
     public LocalTeamDirectoryTests()
@@ -42,7 +45,8 @@ public sealed class LocalTeamDirectoryTests : IDisposable
             Provider.GetRequiredService<IDbContextFactory<OpenIdDbContext>>(),
             KeyGenerator,
             MockAmbientTenantAccessor.Object,
-            TestPayloadSerializer.Instance
+            TestPayloadSerializer.Instance,
+            TimeProvider
         );
     }
 
@@ -174,6 +178,20 @@ public sealed class LocalTeamDirectoryTests : IDisposable
         var retired = Assert.Single(await fresh.RetiredTeams.ToListAsync());
         Assert.Equal(TeamId, retired.TeamId);
         Assert.Equal(TeamId, retired.NormalizedTeamId);
+    }
+
+    [Fact]
+    public async Task RetireAsync_WhenTheTeamIsNotRetired_RecordsTheRetirementTime()
+    {
+        SetupUnscoped();
+        DbContext.SeedTeam(KeyGenerator, TeamId);
+
+        await Directory.RetireAsync(TeamId, CancellationToken.None);
+
+        await using var fresh = CreateFreshContext();
+        var retired = Assert.Single(await fresh.RetiredTeams.ToListAsync());
+        var expected = TimeProvider.GetUtcNow();
+        Assert.Equal(expected, retired.RetiredWhen);
     }
 
     [Fact]
@@ -369,6 +387,67 @@ public sealed class LocalTeamDirectoryTests : IDisposable
         var changes = await Directory.ListChangesAsync(0, 100, CancellationToken.None);
 
         Assert.Empty(changes);
+    }
+
+    #endregion
+
+    #region ListRetiredTeamIdsAsync Tests
+
+    [Fact]
+    public async Task ListRetiredTeamIdsAsync_Always_ListsTheRetiredTeamsWithTheirTime()
+    {
+        SetupUnscoped();
+        var firstRetiredWhen = TimeProvider.GetUtcNow();
+        await Directory.RetireAsync(TeamId, CancellationToken.None);
+        TimeProvider.Advance(TimeSpan.FromHours(1));
+        var secondRetiredWhen = TimeProvider.GetUtcNow();
+        await Directory.RetireAsync(OtherTeamId, CancellationToken.None);
+
+        var page = await Directory.ListRetiredTeamIdsAsync(
+            continuation: null,
+            limit: 10,
+            CancellationToken.None
+        );
+
+        Assert.Null(page.Continuation);
+        Assert.Equal(2, page.Items.Count);
+
+        var first = page.Items[0];
+        Assert.Equal(OtherTeamId, first.TeamId);
+        Assert.Equal(secondRetiredWhen, first.RetiredWhen);
+
+        var second = page.Items[1];
+        Assert.Equal(TeamId, second.TeamId);
+        Assert.Equal(firstRetiredWhen, second.RetiredWhen);
+    }
+
+    [Fact]
+    public async Task ListRetiredTeamIdsAsync_WhenTheTeamsSpanPages_ListsEachOnceInIdentifierOrder()
+    {
+        SetupUnscoped();
+        await Directory.RetireAsync(TeamId, CancellationToken.None);
+        await Directory.RetireAsync(OtherTeamId, CancellationToken.None);
+        await Directory.RetireAsync("zeta", CancellationToken.None);
+
+        var firstPage = await Directory.ListRetiredTeamIdsAsync(
+            continuation: null,
+            limit: 2,
+            CancellationToken.None
+        );
+
+        var firstTeamIds = firstPage.Items.Select(x => x.TeamId);
+        Assert.Equal([OtherTeamId, TeamId], firstTeamIds);
+        Assert.Equal(TeamId, firstPage.Continuation);
+
+        var secondPage = await Directory.ListRetiredTeamIdsAsync(
+            firstPage.Continuation,
+            limit: 2,
+            CancellationToken.None
+        );
+
+        var secondTeamIds = secondPage.Items.Select(x => x.TeamId);
+        Assert.Equal(["zeta"], secondTeamIds);
+        Assert.Null(secondPage.Continuation);
     }
 
     #endregion

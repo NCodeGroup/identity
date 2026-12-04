@@ -380,6 +380,11 @@ service.
    then creates the team's tenants from its home page, through the cell's own management API. The platform's own team,
    which holds the control-plane tenant and every cell's management tenant, grants no cell.
 
+As a `GlobalAdmin`, `GET /api/directory/tenant-move-offers`, `GET /api/directory/retired-tenant-ids` and
+`GET /api/directory/retired-team-ids` on the control-plane cell list what the directory knows that no cell shows — the
+unexpired move offers, the retired tenant identifiers with the issuers each gave up, and the retired team identifiers —
+page by page, and answer `503` while the directory is unreachable.
+
 **Verify:** the directory reports ready and the control-plane cell starts and reports ready. A cell's token request
 signed with its key ring, at the directory's token endpoint, returns a token for the directory. Creating a tenant in a
 cell reserves its identifier in the directory and places it in the cell, and fails with `503` while the directory is

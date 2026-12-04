@@ -18,13 +18,18 @@ namespace NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory
 /// <see cref="OpenIdDbContext"/> of its own and commits its writes before it returns, so retiring a tenant is durable
 /// whether or not the caller saves anything else.
 /// </summary>
+/// <remarks>
+/// It holds no move offer and lists the retired tenant identifiers with the time the cell retired each and the issuers
+/// each gave up.
+/// </remarks>
 // See ADR-1160.
 // See ADR-1411.
 internal sealed class LocalTenantDirectory(
     IDbContextFactory<OpenIdDbContext> dbContextFactory,
     ISurrogateKeyGenerator keyGenerator,
     IAmbientTenantAccessor ambientTenantAccessor,
-    IOptions<CellOptions> cellOptions
+    IOptions<CellOptions> cellOptions,
+    TimeProvider timeProvider
 ) : ITenantDirectory
 {
     private const string UnscopedReason = "directory";
@@ -36,6 +41,11 @@ internal sealed class LocalTenantDirectory(
     private IAmbientTenantAccessor AmbientTenantAccessor { get; } = ambientTenantAccessor;
 
     private CellOptions CellOptions { get; } = cellOptions.Value;
+
+    /// <summary>
+    /// Gets the <see cref="System.TimeProvider"/> that stamps when the cell retires a tenant.
+    /// </summary>
+    private TimeProvider TimeProvider { get; } = timeProvider;
 
     private static string Normalize(string value) => value.ToLowerInvariant();
 
@@ -188,6 +198,7 @@ internal sealed class LocalTenantDirectory(
                 Id = KeyGenerator.CreateKey(),
                 TenantId = tenantId,
                 NormalizedTenantId = normalizedTenantId,
+                RetiredWhen = TimeProvider.GetUtcNow(),
             };
             dbContext.RetiredTenants.Add(retiredTenantEntity);
         }
@@ -551,5 +562,105 @@ internal sealed class LocalTenantDirectory(
         }
 
         return null;
+    }
+
+    /// <inheritdoc />
+    // See ADR-1537.
+    public ValueTask<DirectoryPage<TenantMoveOffer>> ListMoveOffersAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        // A cell that runs on its own has no other cell to move a tenant to, so it holds no offer.
+        var page = new DirectoryPage<TenantMoveOffer> { Items = [] };
+        return ValueTask.FromResult(page);
+    }
+
+    /// <inheritdoc />
+    // See ADR-1537.
+    public async ValueTask<DirectoryPage<RetiredTenantId>> ListRetiredTenantIdsAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        using var unscoped = AmbientTenantAccessor.BeginUnscoped(UnscopedReason);
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = dbContext.RetiredTenants.AsNoTracking();
+        if (continuation is not null)
+        {
+            var normalizedContinuation = Normalize(continuation);
+            query = query.Where(entity =>
+                entity.NormalizedTenantId.CompareTo(normalizedContinuation) > 0
+            );
+        }
+
+        var rows = await query
+            .OrderBy(entity => entity.NormalizedTenantId)
+            .Select(entity => new
+            {
+                entity.TenantId,
+                entity.NormalizedTenantId,
+                entity.RetiredWhen,
+            })
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = rows.Count > limit;
+        var count = hasMore ? limit : rows.Count;
+        var tenantIds = new List<string>(count);
+        for (var index = 0; index < count; index++)
+        {
+            tenantIds.Add(rows[index].TenantId);
+        }
+
+        var retiredIssuers = await dbContext
+            .RetiredIssuers.AsNoTracking()
+            .Where(entity => tenantIds.Contains(entity.TenantId))
+            .OrderBy(entity => entity.NormalizedIssuer)
+            .Select(entity => new { entity.TenantId, entity.Issuer })
+            .ToListAsync(cancellationToken);
+
+        var retiredIssuersByTenant = new Dictionary<string, List<string>>(
+            count,
+            StringComparer.Ordinal
+        );
+        foreach (var retiredIssuer in retiredIssuers)
+        {
+            if (!retiredIssuersByTenant.TryGetValue(retiredIssuer.TenantId, out var issuers))
+            {
+                issuers = [];
+                retiredIssuersByTenant.Add(retiredIssuer.TenantId, issuers);
+            }
+
+            issuers.Add(retiredIssuer.Issuer);
+        }
+
+        var items = new List<RetiredTenantId>(count);
+        for (var index = 0; index < count; index++)
+        {
+            var row = rows[index];
+            if (!retiredIssuersByTenant.TryGetValue(row.TenantId, out var issuers))
+            {
+                issuers = [];
+            }
+
+            var item = new RetiredTenantId
+            {
+                TenantId = row.TenantId,
+                RetiredWhen = row.RetiredWhen,
+                RetiredIssuers = issuers,
+            };
+            items.Add(item);
+        }
+
+        var next = hasMore ? rows[count - 1].NormalizedTenantId : null;
+        return new DirectoryPage<RetiredTenantId> { Items = items, Continuation = next };
     }
 }

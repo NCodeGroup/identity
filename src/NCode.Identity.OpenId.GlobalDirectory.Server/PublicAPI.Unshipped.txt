@@ -130,6 +130,8 @@ NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TeamRecord.NormalizedPath.
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TeamRecord.NormalizedPath.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TeamRecord.NormalizedTeamId.get -> string!
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TeamRecord.NormalizedTeamId.set -> void
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TeamRecord.RetiredWhen.get -> System.DateTimeOffset?
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TeamRecord.RetiredWhen.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TeamRecord.Sequence.get -> long
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TeamRecord.Sequence.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TeamRecord.State.get -> string!
@@ -149,6 +151,8 @@ NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TenantMoveOfferRecord.Id.i
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TenantMoveOfferRecord.NormalizedTenantId.get -> string!
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TenantMoveOfferRecord.NormalizedTenantId.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TenantMoveOfferRecord.TenantMoveOfferRecord() -> void
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TenantMoveOfferRecord.TenantId.get -> string!
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TenantMoveOfferRecord.TenantId.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TenantMoveOfferRecord.ToCell.get -> string!
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TenantMoveOfferRecord.ToCell.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.TenantRecord

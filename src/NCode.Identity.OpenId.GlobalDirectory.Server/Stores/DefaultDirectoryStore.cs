@@ -810,6 +810,7 @@ internal sealed class DefaultDirectoryStore(
                     {
                         Id = KeyGenerator.CreateKey(),
                         NormalizedTenantId = normalizedTenantId,
+                        TenantId = tenant.TenantId,
                         FromCell = fromCell,
                         ToCell = toCell,
                         CreatedWhen = now,
@@ -819,6 +820,7 @@ internal sealed class DefaultDirectoryStore(
                 }
                 else
                 {
+                    offer.TenantId = tenant.TenantId;
                     offer.FromCell = fromCell;
                     offer.ToCell = toCell;
                     offer.CreatedWhen = now;
@@ -1250,6 +1252,153 @@ internal sealed class DefaultDirectoryStore(
             normalizedIssuer,
             cancellationToken
         );
+    }
+
+    /// <inheritdoc />
+    // See ADR-1537.
+    async ValueTask<DirectoryPage<TenantMoveOffer>> ITenantDirectory.ListMoveOffersAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var now = TimeProvider.GetUtcNow();
+        var after = continuation is null ? null : Normalize(continuation);
+        var query = dbContext.TenantMoveOffers.AsNoTracking();
+        if (after is not null)
+        {
+            var cursor = after;
+            query = query.Where(entity => entity.NormalizedTenantId.CompareTo(cursor) > 0);
+        }
+
+        var batch = await query
+            .OrderBy(entity => entity.NormalizedTenantId)
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = batch.Count > limit;
+        var count = hasMore ? limit : batch.Count;
+
+        // The expiry is compared after the read because the directory's model runs on SQLite in its tests, whose
+        // provider cannot compare DateTimeOffset in SQL. The table holds at most one offer per tenant (its unique
+        // index on NormalizedTenantId), so the batch never holds two offers for one tenant.
+        var items = new List<TenantMoveOffer>(count);
+        for (var index = 0; index < count; index++)
+        {
+            var row = batch[index];
+            if (row.ExpiresWhen <= now)
+            {
+                continue;
+            }
+
+            var item = new TenantMoveOffer
+            {
+                TenantId = row.TenantId,
+                FromCell = row.FromCell,
+                ToCell = row.ToCell,
+                CreatedWhen = row.CreatedWhen,
+                ExpiresWhen = row.ExpiresWhen,
+            };
+            items.Add(item);
+        }
+
+        var next = hasMore ? batch[count - 1].NormalizedTenantId : null;
+        return new DirectoryPage<TenantMoveOffer> { Items = items, Continuation = next };
+    }
+
+    /// <inheritdoc />
+    // See ADR-1537.
+    async ValueTask<DirectoryPage<RetiredTenantId>> ITenantDirectory.ListRetiredTenantIdsAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = dbContext
+            .Tenants.AsNoTracking()
+            .Where(entity => entity.State == TenantRecord.StateRetired);
+        if (continuation is not null)
+        {
+            var normalizedContinuation = Normalize(continuation);
+            query = query.Where(entity =>
+                entity.NormalizedTenantId.CompareTo(normalizedContinuation) > 0
+            );
+        }
+
+        var rows = await query
+            .OrderBy(entity => entity.NormalizedTenantId)
+            .Select(entity => new
+            {
+                entity.TenantId,
+                entity.NormalizedTenantId,
+                entity.ModifiedWhen,
+            })
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = rows.Count > limit;
+        var count = hasMore ? limit : rows.Count;
+        var normalizedTenantIds = new List<string>(count);
+        for (var index = 0; index < count; index++)
+        {
+            normalizedTenantIds.Add(rows[index].NormalizedTenantId);
+        }
+
+        var retiredIssuers = await dbContext
+            .RetiredIssuers.AsNoTracking()
+            .Where(entity => normalizedTenantIds.Contains(entity.NormalizedTenantId))
+            .OrderBy(entity => entity.NormalizedIssuer)
+            .Select(entity => new { entity.NormalizedTenantId, entity.Issuer })
+            .ToListAsync(cancellationToken);
+
+        var retiredIssuersByTenant = new Dictionary<string, List<string>>(
+            count,
+            StringComparer.Ordinal
+        );
+        foreach (var retiredIssuer in retiredIssuers)
+        {
+            if (
+                !retiredIssuersByTenant.TryGetValue(
+                    retiredIssuer.NormalizedTenantId,
+                    out var issuers
+                )
+            )
+            {
+                issuers = [];
+                retiredIssuersByTenant.Add(retiredIssuer.NormalizedTenantId, issuers);
+            }
+
+            issuers.Add(retiredIssuer.Issuer);
+        }
+
+        var items = new List<RetiredTenantId>(count);
+        for (var index = 0; index < count; index++)
+        {
+            var row = rows[index];
+            if (!retiredIssuersByTenant.TryGetValue(row.NormalizedTenantId, out var issuers))
+            {
+                issuers = [];
+            }
+
+            var item = new RetiredTenantId
+            {
+                TenantId = row.TenantId,
+                RetiredWhen = row.ModifiedWhen,
+                RetiredIssuers = issuers,
+            };
+            items.Add(item);
+        }
+
+        var next = hasMore ? rows[count - 1].NormalizedTenantId : null;
+        return new DirectoryPage<RetiredTenantId> { Items = items, Continuation = next };
     }
 
     /// <summary>
@@ -1972,6 +2121,7 @@ internal sealed class DefaultDirectoryStore(
                 }
 
                 team.State = TeamRecord.StateRetired;
+                team.RetiredWhen = TimeProvider.GetUtcNow();
                 team.DocumentJson = null;
                 team.Sequence = change.Sequence;
 
@@ -1997,6 +2147,58 @@ internal sealed class DefaultDirectoryStore(
                 && entity.State == TeamRecord.StateRetired,
             cancellationToken
         );
+    }
+
+    /// <inheritdoc />
+    // See ADR-1537.
+    async ValueTask<DirectoryPage<RetiredTeamId>> ITeamDirectory.ListRetiredTeamIdsAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = dbContext
+            .Teams.AsNoTracking()
+            .Where(entity => entity.State == TeamRecord.StateRetired);
+        if (continuation is not null)
+        {
+            var normalizedContinuation = Normalize(continuation);
+            query = query.Where(entity =>
+                entity.NormalizedTeamId.CompareTo(normalizedContinuation) > 0
+            );
+        }
+
+        var rows = await query
+            .OrderBy(entity => entity.NormalizedTeamId)
+            .Select(entity => new
+            {
+                entity.TeamId,
+                entity.NormalizedTeamId,
+                entity.RetiredWhen,
+            })
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = rows.Count > limit;
+        var count = hasMore ? limit : rows.Count;
+        var items = new List<RetiredTeamId>(count);
+        for (var index = 0; index < count; index++)
+        {
+            var row = rows[index];
+            var item = new RetiredTeamId
+            {
+                TeamId = row.TeamId,
+                RetiredWhen = row.RetiredWhen.GetValueOrDefault(),
+            };
+            items.Add(item);
+        }
+
+        var next = hasMore ? rows[count - 1].NormalizedTeamId : null;
+        return new DirectoryPage<RetiredTeamId> { Items = items, Continuation = next };
     }
 
     /// <inheritdoc />

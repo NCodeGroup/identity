@@ -283,7 +283,7 @@ internal class TenantImportApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            return DirectoryUnavailableProblem(httpContext);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         if (placement is null)
@@ -578,7 +578,7 @@ internal class TenantImportApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            refusal = DirectoryUnavailableProblem(httpContext);
+            refusal = DirectoryUnavailableProblem.Create(httpContext);
         }
         catch
         {
@@ -836,17 +836,6 @@ internal class TenantImportApiEndpointHandler(
 
     private static ProblemHttpResult Unprocessable(string detail) =>
         TypedResults.Problem(detail: detail, statusCode: StatusCodes.Status422UnprocessableEntity);
-
-    private static ProblemHttpResult DirectoryUnavailableProblem(HttpContext httpContext)
-    {
-        var retryAfter = TimeSpan.FromSeconds(GlobalDirectoryProtocol.UnavailableRetryAfterSeconds);
-        var problem = new ProblemDetails
-        {
-            Status = StatusCodes.Status503ServiceUnavailable,
-            Detail = "The global directory is unavailable. Retry the request.",
-        };
-        return RetryAfterProblem.Create(httpContext, retryAfter, problem);
-    }
 
     // The problem's moveOutcome tells a caller, such as the console, that the move may have committed.
     private static ProblemHttpResult MoveUnknownProblem(HttpContext httpContext)

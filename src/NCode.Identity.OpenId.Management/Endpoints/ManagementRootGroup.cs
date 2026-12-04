@@ -12,6 +12,7 @@ using NCode.Identity.OpenId.Management.Endpoints.Capabilities;
 using NCode.Identity.OpenId.Management.Endpoints.Cell;
 using NCode.Identity.OpenId.Management.Endpoints.Cells;
 using NCode.Identity.OpenId.Management.Endpoints.Clients;
+using NCode.Identity.OpenId.Management.Endpoints.GlobalDirectory;
 using NCode.Identity.OpenId.Management.Endpoints.Platform;
 using NCode.Identity.OpenId.Management.Endpoints.Teams;
 using NCode.Identity.OpenId.Management.Endpoints.Tenants;
@@ -85,6 +86,7 @@ internal sealed class ManagementRootGroup : IEndpointGroup
         builder.AddEndpoint<CellApiEndpointHandler>();
         builder.AddEndpoint<CellScopeApiEndpointHandler>();
         builder.AddEndpoint<CellAdminApiEndpointHandler>();
+        builder.AddEndpoint<GlobalDirectoryApiEndpointHandler>();
         builder.AddTeamEndpoint();
         builder.AddMachineClientEndpoint();
         builder.AddTenantEndpoint();
