@@ -74,6 +74,10 @@ public static class DefaultRegistration
                 IAzureKeyVaultClientFactory,
                 DefaultAzureKeyVaultClientFactory
             >();
+            serviceCollection.TryAddSingleton<
+                IAzureKeyVaultKeyAccessClientFactory,
+                DefaultAzureKeyVaultKeyAccessClientFactory
+            >();
 
             var keyWrapperDescriptor = ServiceDescriptor.Singleton<
                 IKeyWrapper,
