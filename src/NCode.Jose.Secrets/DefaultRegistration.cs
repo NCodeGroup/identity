@@ -85,6 +85,13 @@ public static class DefaultRegistration
                 DefaultSecretKeyDataProtectorFactory
             >();
 
+            // A key's private material is protected in memory under a key made once per process; a protector the
+            // host registers first is kept (ADR-1540).
+            serviceCollection.TryAddSingleton<
+                ISecretKeyMaterialProtector,
+                DefaultSecretKeyMaterialProtector
+            >();
+
             serviceCollection.TryAddSingleton<
                 ISecretKeyCollectionProvider,
                 DefaultSecretKeyCollectionProvider

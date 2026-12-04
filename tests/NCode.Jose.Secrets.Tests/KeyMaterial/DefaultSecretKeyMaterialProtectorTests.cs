@@ -1,0 +1,143 @@
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Security.Cryptography;
+
+namespace NCode.Identity.Secrets.KeyMaterial;
+
+// See ADR-1540.
+public class DefaultSecretKeyMaterialProtectorTests
+{
+    private const int PlaintextLength = 48;
+    private const int OverheadBytes = 28;
+
+    private static byte[] CreatePlaintext() => RandomNumberGenerator.GetBytes(PlaintextLength);
+
+    private static byte[] Protect(DefaultSecretKeyMaterialProtector protector, byte[] plaintext)
+    {
+        var protectedData = new byte[protector.GetProtectedLength(plaintext.Length)];
+        var bytesWritten = protector.Protect(plaintext, protectedData);
+        Assert.Equal(protectedData.Length, bytesWritten);
+        return protectedData;
+    }
+
+    private static byte[] Unprotect(
+        DefaultSecretKeyMaterialProtector protector,
+        byte[] protectedData
+    )
+    {
+        var plaintext = new byte[protector.GetPlaintextLength(protectedData.Length)];
+        var bytesWritten = protector.Unprotect(protectedData, plaintext);
+        Assert.Equal(plaintext.Length, bytesWritten);
+        return plaintext;
+    }
+
+    #region Protect Tests
+
+    [Fact]
+    public void Protect_Always_IsTheNonceTheCiphertextAndTheTag()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+        var plaintext = CreatePlaintext();
+
+        var protectedData = Protect(protector, plaintext);
+
+        Assert.Equal(plaintext.Length + OverheadBytes, protectedData.Length);
+        Assert.Equal(-1, protectedData.AsSpan().IndexOf(plaintext));
+    }
+
+    [Fact]
+    public void Protect_WhenCalledTwice_DrawsAFreshNonce()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+        var plaintext = CreatePlaintext();
+
+        var first = Protect(protector, plaintext);
+        var second = Protect(protector, plaintext);
+
+        Assert.NotEqual(first.AsSpan(0, 12).ToArray(), second.AsSpan(0, 12).ToArray());
+        Assert.NotEqual(first, second);
+    }
+
+    [Fact]
+    public void Protect_WhenTheDestinationIsShort_Throws()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+        var plaintext = CreatePlaintext();
+        var destination = new byte[plaintext.Length + OverheadBytes - 1];
+
+        Assert.Throws<ArgumentException>(() => protector.Protect(plaintext, destination));
+    }
+
+    #endregion
+
+    #region Unprotect Tests
+
+    [Fact]
+    public void Unprotect_WhenProtectedByTheSameInstance_RoundTrips()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+        var plaintext = CreatePlaintext();
+        var protectedData = Protect(protector, plaintext);
+
+        var actual = Unprotect(protector, protectedData);
+
+        Assert.Equal(plaintext, actual);
+    }
+
+    [Fact]
+    public void Unprotect_WhenProtectedByAnotherInstance_Throws()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+        using var other = new DefaultSecretKeyMaterialProtector();
+        var plaintext = CreatePlaintext();
+        var protectedData = Protect(other, plaintext);
+        var destination = new byte[plaintext.Length];
+
+        Assert.ThrowsAny<CryptographicException>(() =>
+            protector.Unprotect(protectedData, destination)
+        );
+    }
+
+    [Fact]
+    public void Unprotect_WhenTheProtectedDataIsTampered_Throws()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+        var plaintext = CreatePlaintext();
+        var protectedData = Protect(protector, plaintext);
+        protectedData[20] ^= 0x01;
+        var destination = new byte[plaintext.Length];
+
+        Assert.ThrowsAny<CryptographicException>(() =>
+            protector.Unprotect(protectedData, destination)
+        );
+    }
+
+    [Fact]
+    public void Unprotect_WhenTheProtectedDataIsShorterThanTheNonceAndTag_Throws()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+        var protectedData = new byte[OverheadBytes - 1];
+        var destination = new byte[PlaintextLength];
+
+        Assert.ThrowsAny<CryptographicException>(() =>
+            protector.Unprotect(protectedData, destination)
+        );
+    }
+
+    [Fact]
+    public void Unprotect_WhenDisposed_Throws()
+    {
+        var protector = new DefaultSecretKeyMaterialProtector();
+        var plaintext = CreatePlaintext();
+        var protectedData = Protect(protector, plaintext);
+        var destination = new byte[plaintext.Length];
+        protector.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() =>
+            protector.Unprotect(protectedData, destination)
+        );
+    }
+
+    #endregion
+}
