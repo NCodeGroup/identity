@@ -32,7 +32,7 @@ public class AzureKeyVaultKeyWrapperTests : BaseTests
 
     private static KeyAccess Access { get; } = new(DirectoryId, "tenant:acme");
 
-    private Mock<IAzureKeyVaultClientFactory> ClientFactory { get; }
+    private Mock<IAzureKeyVaultKeyAccessClientFactory> ClientFactory { get; }
 
     private Mock<CryptographyClient> Client { get; }
 
@@ -44,7 +44,7 @@ public class AzureKeyVaultKeyWrapperTests : BaseTests
 
     public AzureKeyVaultKeyWrapperTests()
     {
-        ClientFactory = CreateStrictMock<IAzureKeyVaultClientFactory>();
+        ClientFactory = CreateStrictMock<IAzureKeyVaultKeyAccessClientFactory>();
         Client = CreateStrictMock<CryptographyClient>();
     }
 
