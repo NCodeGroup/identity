@@ -93,22 +93,23 @@ export function tenantExit(
 }
 
 /**
- * The route the caller may open: a platform route becomes the caller's home once its access is known and it lacks
- * platform authority; a cell console shows no platform or team surface, and a platform console no cell surface, so
- * those routes become the home; every other route is kept.
+ * The route the caller may open: a platform route, or a cell of the platform, becomes the caller's home once its access
+ * is known and it lacks platform authority; a cell console shows no platform or team surface, and a platform console no
+ * cell surface, so those routes become the home; every other route is kept.
  */
 export function permittedRoute(
   route: ConsoleRoute,
   access: CallerAccess | undefined,
   consoleKind?: string,
 ): ConsoleRoute {
-  if (consoleKind === CELL_CONSOLE_KIND && (route.kind === 'platform' || route.kind === 'team')) {
+  const isPlatformRoute = route.kind === 'platform' || route.kind === 'platformCell';
+  if (consoleKind === CELL_CONSOLE_KIND && (isPlatformRoute || route.kind === 'team')) {
     return HOME_ROUTE;
   }
   if (consoleKind !== CELL_CONSOLE_KIND && route.kind === 'cell') {
     return HOME_ROUTE;
   }
-  if (access !== undefined && !access.isPlatformAdministrator && route.kind === 'platform') {
+  if (access !== undefined && !access.isPlatformAdministrator && isPlatformRoute) {
     return HOME_ROUTE;
   }
   return route;
