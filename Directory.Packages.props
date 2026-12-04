@@ -108,7 +108,7 @@
   <!-- NCode building blocks (published separately on nuget.org) -->
   <ItemGroup>
     <!-- NCode.Buffers and NCode.PropertyBag are the family's own packages: their newest release is taken without the three-day cooldown (project-template ADR-0009, decision 3). -->
-    <PackageVersion Include="NCode.Buffers" Version="5.4.0" />
+    <PackageVersion Include="NCode.Buffers" Version="5.7.0" />
     <PackageVersion Include="NCode.Collections.Providers" Version="1.0.0" />
     <PackageVersion Include="NCode.Collections.Providers.Abstractions" Version="1.0.0" />
     <PackageVersion Include="NCode.Disposables" Version="5.3.0" />
@@ -118,7 +118,7 @@
     <PackageVersion Include="NCode.PasswordGenerator" Version="1.0.1" />
     <PackageVersion Include="NCode.PropertyBag" Version="2.1.2" />
     <PackageVersion Include="NCode.PropertyBag.Abstractions" Version="2.1.2" />
-    <PackageVersion Include="Nerdbank.Streams" Version="2.14.411" />
+    <PackageVersion Include="Nerdbank.Streams" Version="2.14.416" />
   </ItemGroup>
 
   <!-- Remote-API forwarding (NCode.Identity.Bff): YARP's IHttpForwarder streams the request and response and handles
