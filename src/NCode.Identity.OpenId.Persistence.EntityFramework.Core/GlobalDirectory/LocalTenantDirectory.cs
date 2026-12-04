@@ -23,7 +23,8 @@ internal sealed class LocalTenantDirectory(
     IDbContextFactory<OpenIdDbContext> dbContextFactory,
     ISurrogateKeyGenerator keyGenerator,
     IAmbientTenantAccessor ambientTenantAccessor,
-    IOptions<CellOptions> cellOptions
+    IOptions<CellOptions> cellOptions,
+    TimeProvider timeProvider
 ) : ITenantDirectory
 {
     private const string UnscopedReason = "directory";
@@ -35,6 +36,8 @@ internal sealed class LocalTenantDirectory(
     private IAmbientTenantAccessor AmbientTenantAccessor { get; } = ambientTenantAccessor;
 
     private CellOptions CellOptions { get; } = cellOptions.Value;
+
+    private TimeProvider TimeProvider { get; } = timeProvider;
 
     private static string Normalize(string value) => value.ToLowerInvariant();
 
@@ -187,6 +190,7 @@ internal sealed class LocalTenantDirectory(
                 Id = KeyGenerator.CreateKey(),
                 TenantId = tenantId,
                 NormalizedTenantId = normalizedTenantId,
+                RetiredWhen = TimeProvider.GetUtcNow(),
             };
             dbContext.RetiredTenants.Add(retiredTenantEntity);
         }

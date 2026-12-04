@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory;
 using NCode.Identity.OpenId.Persistence.Tenants;
@@ -28,6 +29,8 @@ public sealed class LocalTenantDirectoryTests : IDisposable
     private ServiceProvider Provider { get; }
     private OpenIdDbContext DbContext { get; }
     private ISurrogateKeyGenerator KeyGenerator { get; }
+    private FakeTimeProvider TimeProvider { get; } =
+        new(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero));
     private LocalTenantDirectory Directory { get; }
 
     public LocalTenantDirectoryTests()
@@ -47,7 +50,8 @@ public sealed class LocalTenantDirectoryTests : IDisposable
             Provider.GetRequiredService<IDbContextFactory<OpenIdDbContext>>(),
             KeyGenerator,
             MockAmbientTenantAccessor.Object,
-            Options.Create(new CellOptions { Name = CellName, Region = CellRegion })
+            Options.Create(new CellOptions { Name = CellName, Region = CellRegion }),
+            TimeProvider
         );
     }
 
@@ -602,6 +606,18 @@ public sealed class LocalTenantDirectoryTests : IDisposable
         var retiredIssuer = Assert.Single(await fresh.RetiredIssuers.ToListAsync());
         Assert.Equal(Issuer, retiredIssuer.Issuer);
         Assert.Equal(TenantId.ToUpperInvariant(), retiredIssuer.TenantId);
+    }
+
+    [Fact]
+    public async Task RetireAsync_WhenTheTenantIsNotRetired_RecordsTheRetirementTime()
+    {
+        SetupUnscoped();
+
+        await Directory.RetireAsync(CreateRetirement(), CancellationToken.None);
+
+        await using var fresh = CreateFreshContext();
+        var retiredTenant = Assert.Single(await fresh.RetiredTenants.ToListAsync());
+        Assert.Equal(TimeProvider.GetUtcNow(), retiredTenant.RetiredWhen);
     }
 
     [Fact]

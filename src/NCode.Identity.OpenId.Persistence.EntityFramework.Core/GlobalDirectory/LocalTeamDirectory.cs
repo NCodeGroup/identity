@@ -24,7 +24,8 @@ internal sealed class LocalTeamDirectory(
     IDbContextFactory<OpenIdDbContext> dbContextFactory,
     ISurrogateKeyGenerator keyGenerator,
     IAmbientTenantAccessor ambientTenantAccessor,
-    IPersistedPayloadSerializer payloadSerializer
+    IPersistedPayloadSerializer payloadSerializer,
+    TimeProvider timeProvider
 ) : ITeamDirectory
 {
     private const string UnscopedReason = "directory";
@@ -39,6 +40,8 @@ internal sealed class LocalTeamDirectory(
     /// Gets the serializer that reads the root keys of each team row.
     /// </summary>
     private IPersistedPayloadSerializer PayloadSerializer { get; } = payloadSerializer;
+
+    private TimeProvider TimeProvider { get; } = timeProvider;
 
     private static string Normalize(string value) => value.ToLowerInvariant();
 
@@ -124,6 +127,7 @@ internal sealed class LocalTeamDirectory(
             Id = KeyGenerator.CreateKey(),
             TeamId = heldTeamId,
             NormalizedTeamId = normalizedTeamId,
+            RetiredWhen = TimeProvider.GetUtcNow(),
         };
         dbContext.RetiredTeams.Add(retiredTeamEntity);
         await dbContext.SaveChangesAsync(cancellationToken);

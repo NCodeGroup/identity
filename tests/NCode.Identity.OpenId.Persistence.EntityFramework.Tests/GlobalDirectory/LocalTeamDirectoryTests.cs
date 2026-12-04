@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory;
 using NCode.Identity.OpenId.Persistence.Tenants;
@@ -23,6 +24,8 @@ public sealed class LocalTeamDirectoryTests : IDisposable
     private ServiceProvider Provider { get; }
     private OpenIdDbContext DbContext { get; }
     private ISurrogateKeyGenerator KeyGenerator { get; }
+    private FakeTimeProvider TimeProvider { get; } =
+        new(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero));
     private LocalTeamDirectory Directory { get; }
 
     public LocalTeamDirectoryTests()
@@ -42,7 +45,8 @@ public sealed class LocalTeamDirectoryTests : IDisposable
             Provider.GetRequiredService<IDbContextFactory<OpenIdDbContext>>(),
             KeyGenerator,
             MockAmbientTenantAccessor.Object,
-            TestPayloadSerializer.Instance
+            TestPayloadSerializer.Instance,
+            TimeProvider
         );
     }
 
@@ -174,6 +178,19 @@ public sealed class LocalTeamDirectoryTests : IDisposable
         var retired = Assert.Single(await fresh.RetiredTeams.ToListAsync());
         Assert.Equal(TeamId, retired.TeamId);
         Assert.Equal(TeamId, retired.NormalizedTeamId);
+    }
+
+    [Fact]
+    public async Task RetireAsync_WhenTheTeamIsNotRetired_RecordsTheRetirementTime()
+    {
+        SetupUnscoped();
+        DbContext.SeedTeam(KeyGenerator, TeamId);
+
+        await Directory.RetireAsync(TeamId, CancellationToken.None);
+
+        await using var fresh = CreateFreshContext();
+        var retired = Assert.Single(await fresh.RetiredTeams.ToListAsync());
+        Assert.Equal(TimeProvider.GetUtcNow(), retired.RetiredWhen);
     }
 
     [Fact]
