@@ -16,8 +16,8 @@ internal class DefaultSecretKeyCollectionProvider
     private ISecretKeyCollectionFactory Factory { get; }
 
     /// <summary>
-    /// Factory method to create a new instance of the <see cref="DefaultSecretKeyCollectionProvider"/> class.
-    /// This variant will own the data source and dispose of it when the provider itself is disposed.
+    /// Factory method to create a new instance of the <see cref="DefaultSecretKeyCollectionProvider"/> class. This
+    /// variant will own the data source and dispose of it when the provider itself is disposed.
     /// </summary>
     public static DefaultSecretKeyCollectionProvider Create(
         ISecretKeyCollectionFactory factory,
@@ -57,9 +57,9 @@ internal class DefaultSecretKeyCollectionProvider
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="DefaultSecretKeyCollectionProvider"/> class.
-    /// This variant will not own the individual data sources and therefore not dispose of them when the provider itself
-    /// is disposed because the data sources are resolved from the DI container which will manage their lifetimes.
+    /// Initializes a new instance of the <see cref="DefaultSecretKeyCollectionProvider"/> class. This variant will not
+    /// own the individual data sources and therefore not dispose of them when the provider itself is disposed because
+    /// the data sources are resolved from the DI container which will manage their lifetimes.
     /// </summary>
     public DefaultSecretKeyCollectionProvider(
         ISecretKeyCollectionFactory factory,

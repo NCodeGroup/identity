@@ -30,8 +30,8 @@ public sealed class RemoteKeyCreationRequest
     public required RemoteKeyAlgorithm Algorithm { get; init; }
 
     /// <summary>
-    /// Gets the name of the stable key in the key management service whose versions are one owner's successive keys
-    /// for one algorithm and key specification. It is a valid key name for every provider.
+    /// Gets the name of the stable key in the key management service whose versions are one owner's successive keys for
+    /// one algorithm and key specification. It is a valid key name for every provider.
     /// </summary>
     public required string GroupName { get; init; }
 

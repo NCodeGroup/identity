@@ -14,7 +14,8 @@ internal static class RemoteKeyDecryption
     /// <summary>
     /// Decrypts the ciphertext with the bound remote key and writes the plaintext to <paramref name="plaintext"/>.
     /// </summary>
-    /// <param name="binding">The remote key, its provider and the row of the mapping vocabulary that it was created for.</param>
+    /// <param name="binding">The remote key, its provider and the row of the mapping vocabulary that it was created
+    /// for.</param>
     /// <param name="ciphertext">The data to decrypt.</param>
     /// <param name="plaintext">Receives the plaintext.</param>
     /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
@@ -50,8 +51,10 @@ internal static class RemoteKeyDecryption
     /// Agrees a shared secret between the bound remote key and the peer's public key and writes it to
     /// <paramref name="sharedSecret"/>.
     /// </summary>
-    /// <param name="binding">The remote key, its provider and the row of the mapping vocabulary that it was created for.</param>
-    /// <param name="peerSubjectPublicKeyInfo">The DER-encoded <c>SubjectPublicKeyInfo</c> of the peer's public key.</param>
+    /// <param name="binding">The remote key, its provider and the row of the mapping vocabulary that it was created
+    /// for.</param>
+    /// <param name="peerSubjectPublicKeyInfo">The DER-encoded <c>SubjectPublicKeyInfo</c> of the peer's public
+    /// key.</param>
     /// <param name="sharedSecret">Receives the shared secret.</param>
     /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
     /// <returns>The number of bytes written to <paramref name="sharedSecret"/>.</returns>

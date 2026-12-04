@@ -16,11 +16,11 @@ using NCode.Identity.Secrets.RemoteKeys;
 namespace NCode.Identity.Secrets.KeyTypes;
 
 /// <summary>
-/// The built-in <see cref="ISecretKeyTypeDescriptor"/> for <see cref="SecretKeyTypes.Ecc"/> keys. The supported
-/// curves come from the injected <see cref="IEccCurveCatalog"/> (the single, extensible source of truth), so a
-/// caller may request a specific curve by name, with its key size, or let the key size select the one catalog curve
-/// of that size; a size that two catalog curves share selects neither and is refused until the curve is named. ECC
-/// keys are asymmetric and therefore expose exportable and importable public-key material.
+/// The built-in <see cref="ISecretKeyTypeDescriptor"/> for <see cref="SecretKeyTypes.Ecc"/> keys. The supported curves
+/// come from the injected <see cref="IEccCurveCatalog"/> (the single, extensible source of truth), so a caller may
+/// request a specific curve by name, with its key size, or let the key size select the one catalog curve of that size;
+/// a size that two catalog curves share selects neither and is refused until the curve is named. ECC keys are
+/// asymmetric and therefore expose exportable and importable public-key material.
 /// </summary>
 // See ADR-1068 and ADR-1398.
 internal sealed class EccSecretKeyTypeDescriptor(

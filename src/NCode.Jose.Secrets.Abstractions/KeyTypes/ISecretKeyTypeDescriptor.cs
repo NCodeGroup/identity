@@ -10,9 +10,9 @@ namespace NCode.Identity.Secrets.KeyTypes;
 
 /// <summary>
 /// Describes a single secret key type (for example <c>symmetric</c>, <c>rsa</c>, or <c>ecc</c>) and its intrinsic
-/// capabilities. The set of registered descriptors is the single source of truth for which key types exist, how
-/// their key sizes are validated, how their material is generated, imported, deserialized, and which expose
-/// exportable public-key material.
+/// capabilities. The set of registered descriptors is the single source of truth for which key types exist, how their
+/// key sizes are validated, how their material is generated, imported, deserialized, and which expose exportable
+/// public-key material.
 /// </summary>
 // See ADR-1067.
 [PublicAPI]
@@ -39,14 +39,14 @@ public interface ISecretKeyTypeDescriptor
     JsonWebKeyTypeDescriptor? JwkKeyType { get; }
 
     /// <summary>
-    /// Gets a value indicating whether this key type uses asymmetric cryptography (its <see cref="KeyClrType"/>
-    /// derives from <see cref="AsymmetricSecretKey"/>).
+    /// Gets a value indicating whether this key type uses asymmetric cryptography (its <see cref="KeyClrType"/> derives
+    /// from <see cref="AsymmetricSecretKey"/>).
     /// </summary>
     bool IsAsymmetric { get; }
 
     /// <summary>
-    /// Gets a value indicating whether keys of this type expose exportable public-key material (JWK and PEM).
-    /// Always <c>false</c> for symmetric types.
+    /// Gets a value indicating whether keys of this type expose exportable public-key material (JWK and PEM). Always
+    /// <c>false</c> for symmetric types.
     /// </summary>
     bool SupportsPublicKeyExport { get; }
 
@@ -68,8 +68,8 @@ public interface ISecretKeyTypeDescriptor
 
     /// <summary>
     /// Generates fresh key material for this key type from the requested parameters, invoking
-    /// <paramref name="protect"/> to protect the raw private key, and returns the result. Throws when the
-    /// parameters are invalid.
+    /// <paramref name="protect"/> to protect the raw private key, and returns the result. Throws when the parameters
+    /// are invalid.
     /// </summary>
     /// <param name="parameters">The requested generation parameters.</param>
     /// <param name="protect">Protects the raw private-key bytes.</param>

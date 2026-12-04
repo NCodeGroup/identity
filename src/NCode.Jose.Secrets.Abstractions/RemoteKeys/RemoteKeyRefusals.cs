@@ -6,8 +6,8 @@ using JetBrains.Annotations;
 namespace NCode.Identity.Secrets.RemoteKeys;
 
 /// <summary>
-/// Provides the reasons for which a request for a key that a key management service holds is refused, worded once, so
-/// a consumer that refuses the request with an exception and one that answers it with an error state it in the same
+/// Provides the reasons for which a request for a key that a key management service holds is refused, worded once, so a
+/// consumer that refuses the request with an exception and one that answers it with an error state it in the same
 /// words.
 /// </summary>
 // See ADR-1474.

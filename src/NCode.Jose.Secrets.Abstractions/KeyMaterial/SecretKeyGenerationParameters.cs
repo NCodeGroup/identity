@@ -8,8 +8,8 @@ namespace NCode.Identity.Secrets.KeyMaterial;
 
 /// <summary>
 /// Describes the parameters for generating a new secret key. Required inputs are supplied at construction; optional,
-/// key-type-specific inputs (such as <see cref="Curve"/> for elliptic-curve keys) are set via init-only properties
-/// so the shape can grow without breaking callers.
+/// key-type-specific inputs (such as <see cref="Curve"/> for elliptic-curve keys) are set via init-only properties so
+/// the shape can grow without breaking callers.
 /// </summary>
 [PublicAPI]
 [ExcludeFromCodeCoverage]

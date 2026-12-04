@@ -9,9 +9,9 @@ using NCode.Identity.Secrets.Keys;
 namespace NCode.Identity.Secrets.KeyTypes;
 
 /// <summary>
-/// The built-in <see cref="ISecretKeyTypeDescriptor"/> for <see cref="SecretKeyTypes.Symmetric"/> keys. Symmetric
-/// keys have no public key, so <see cref="ISecretKeyTypeDescriptor.SupportsPublicKeyExport"/> is <c>false</c>;
-/// their generated material is the one-time reveal value.
+/// The built-in <see cref="ISecretKeyTypeDescriptor"/> for <see cref="SecretKeyTypes.Symmetric"/> keys. Symmetric keys
+/// have no public key, so <see cref="ISecretKeyTypeDescriptor.SupportsPublicKeyExport"/> is <c>false</c>; their
+/// generated material is the one-time reveal value.
 /// </summary>
 // See ADR-1050.
 internal sealed class SymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secretKeyFactory)

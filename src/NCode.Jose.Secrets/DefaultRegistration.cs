@@ -16,14 +16,13 @@ using NCode.Identity.Secrets.RemoteKeys;
 namespace NCode.Identity.Secrets;
 
 /// <summary>
-/// Provides extension methods for <see cref="IServiceCollection"/> to register services
-/// required for managing identity secrets and cryptographic keys.
+/// Provides extension methods for <see cref="IServiceCollection"/> to register services required for managing identity
+/// secrets and cryptographic keys.
 /// </summary>
 /// <remarks>
 /// <para>
-/// This class provides the entry point for configuring the Identity Secrets library,
-/// which manages cryptographic secret keys used for signing, encryption, and other
-/// security operations.
+/// This class provides the entry point for configuring the Identity Secrets library, which manages cryptographic secret
+/// keys used for signing, encryption, and other security operations.
 /// </para>
 /// </remarks>
 [PublicAPI]
@@ -35,8 +34,8 @@ public static class DefaultRegistration
         /// <summary>
         /// Registers all services required for the Identity Secrets library.
         /// </summary>
-        /// <returns>An <see cref="IServiceBuilder{T}"/> for <see cref="SecretsLibrary"/> that can be used
-        /// to further configure secrets-related services, such as adding persistence support.</returns>
+        /// <returns>An <see cref="IServiceBuilder{T}"/> for <see cref="SecretsLibrary"/> that can be used to further
+        /// configure secrets-related services, such as adding persistence support.</returns>
         /// <remarks>
         /// <para>
         /// This method registers the following services:
@@ -44,13 +43,20 @@ public static class DefaultRegistration
         /// <list type="bullet">
         /// <item><description><see cref="IDataProtectorFactory{T}"/> for <see cref="SecretKey"/> - Uses
         /// <see cref="DefaultSecretKeyDataProtectorFactory"/> with ephemeral, process-local keys.</description></item>
-        /// <item><description><see cref="ISecretKeyCollectionProvider"/> - Provides access to collections of secret keys.</description></item>
-        /// <item><description><see cref="ISecretKeyCollectionProviderFactory"/> - Factory for creating secret key collection providers.</description></item>
-        /// <item><description><see cref="ISecretKeyFactory"/> - Factory for creating individual secret keys.</description></item>
-        /// <item><description><see cref="ISecretKeyCollectionFactory"/> - Factory for creating secret key collections.</description></item>
-        /// <item><description><see cref="IRemoteKeyDescriptorCatalog"/> - Lookup over the described remote key providers and signing algorithm rows.</description></item>
-        /// <item><description><see cref="IRemoteKeyProviderCatalog"/> - Lookup over the registered remote key providers.</description></item>
-        /// <item><description><see cref="IRemoteKeyResolver"/> - Resolves the provider and the row of a remote key and reads its public half.</description></item>
+        /// <item><description><see cref="ISecretKeyCollectionProvider"/> - Provides access to collections of secret
+        /// keys.</description></item>
+        /// <item><description><see cref="ISecretKeyCollectionProviderFactory"/> - Factory for creating secret key
+        /// collection providers.</description></item>
+        /// <item><description><see cref="ISecretKeyFactory"/> - Factory for creating individual secret
+        /// keys.</description></item>
+        /// <item><description><see cref="ISecretKeyCollectionFactory"/> - Factory for creating secret key
+        /// collections.</description></item>
+        /// <item><description><see cref="IRemoteKeyDescriptorCatalog"/> - Lookup over the described remote key
+        /// providers and signing algorithm rows.</description></item>
+        /// <item><description><see cref="IRemoteKeyProviderCatalog"/> - Lookup over the registered remote key
+        /// providers.</description></item>
+        /// <item><description><see cref="IRemoteKeyResolver"/> - Resolves the provider and the row of a remote key and
+        /// reads its public half.</description></item>
         /// </list>
         /// <para>
         /// The library registers no host Data Protection key ring: it protects key material in memory under its own
@@ -58,8 +64,8 @@ public static class DefaultRegistration
         /// without one. A library that protects data under the host's key ring registers Data Protection itself.
         /// </para>
         /// <para>
-        /// Services are registered using <c>TryAddSingleton</c> semantics where applicable,
-        /// meaning existing registrations will not be overwritten.
+        /// Services are registered using <c>TryAddSingleton</c> semantics where applicable, meaning existing
+        /// registrations will not be overwritten.
         /// </para>
         /// </remarks>
         public IServiceBuilder<SecretsLibrary> AddSecretsLibrary()

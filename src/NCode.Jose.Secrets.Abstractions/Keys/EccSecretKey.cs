@@ -44,8 +44,8 @@ public abstract class EccSecretKey(
     /// </summary>
     /// <returns>The <see cref="ECCurve"/> for the current <c>Elliptic-Curve</c> key material.</returns>
     /// <remarks>
-    /// The curve is read from the key material, so two curves of the same size are told apart,
-    /// and is read once per key instance.
+    /// The curve is read from the key material, so two curves of the same size are told apart, and is read once per key
+    /// instance.
     /// </remarks>
     public virtual ECCurve GetECCurve()
     {

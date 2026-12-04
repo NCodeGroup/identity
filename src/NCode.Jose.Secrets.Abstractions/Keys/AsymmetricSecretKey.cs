@@ -38,8 +38,8 @@ public abstract class AsymmetricSecretKey(
         issuerCertificatesRawData ?? [];
 
     /// <summary>
-    /// Gets the certificates of the authorities that issued this key's certificate, each with only its public
-    /// portion. The caller owns, and disposes, the returned certificates.
+    /// Gets the certificates of the authorities that issued this key's certificate, each with only its public portion.
+    /// The caller owns, and disposes, the returned certificates.
     /// </summary>
     /// <returns>The issuer certificates, empty when there are none.</returns>
     public X509Certificate2Collection ExportIssuerCertificates()
@@ -56,9 +56,8 @@ public abstract class AsymmetricSecretKey(
 
     /// <summary>
     /// Gets the raw DER-encoded bytes of the optional public certificate, or <see langword="null"/> when this
-    /// asymmetric key has no associated certificate. Consuming the bytes directly (for example to compute a
-    /// certificate thumbprint) avoids materializing an <see cref="X509Certificate2"/> via
-    /// <see cref="ExportCertificate"/>.
+    /// asymmetric key has no associated certificate. Consuming the bytes directly (for example to compute a certificate
+    /// thumbprint) avoids materializing an <see cref="X509Certificate2"/> via <see cref="ExportCertificate"/>.
     /// </summary>
     public ReadOnlyMemory<byte>? CertificateRawData { get; } = certificateRawData;
 
@@ -86,9 +85,9 @@ public abstract class AsymmetricSecretKey(
     /// Gets the optional <see cref="X509Certificate2"/> for this asymmetric key.
     /// </summary>
     /// <remarks>
-    /// This certificate only contains the public portion.
-    /// To create a certificate with both the private and public portions, use <c>CopyWithPrivateKey</c>.
-    /// Doing so will create certificates with ephemeral keys and not persist keys to disk.
+    /// This certificate only contains the public portion. To create a certificate with both the private and public
+    /// portions, use <c>CopyWithPrivateKey</c>. Doing so will create certificates with ephemeral keys and not persist
+    /// keys to disk.
     /// </remarks>
     public X509Certificate2? ExportCertificate() =>
         HasCertificate
@@ -97,11 +96,10 @@ public abstract class AsymmetricSecretKey(
 
     /// <summary>
     /// Writes the <b>public</b> half of this asymmetric key as <c>SubjectPublicKeyInfo</c> (SPKI) DER to
-    /// <paramref name="destination"/>. This is the universal public-key-material primitive for every asymmetric
-    /// family: classical keys backed by an <see cref="AsymmetricAlgorithm"/> (RSA/ECC) and families whose keys are
-    /// <b>not</b> an <see cref="AsymmetricAlgorithm"/> instance (for example post-quantum ML-DSA / SLH-DSA, or
-    /// Edwards-curve OKP keys), which expose their key material only as SPKI / PKCS#8 DER. No private key material
-    /// is included.
+    /// <paramref name="destination"/>. This is the universal public-key-material primitive for every asymmetric family:
+    /// classical keys backed by an <see cref="AsymmetricAlgorithm"/> (RSA/ECC) and families whose keys are <b>not</b>
+    /// an <see cref="AsymmetricAlgorithm"/> instance (for example post-quantum ML-DSA / SLH-DSA, or Edwards-curve OKP
+    /// keys), which expose their key material only as SPKI / PKCS#8 DER. No private key material is included.
     /// </summary>
     /// <param name="destination">The destination buffer writer that receives the SPKI DER bytes.</param>
     public abstract void ExportSubjectPublicKeyInfo<TWriter>(ref TWriter destination)

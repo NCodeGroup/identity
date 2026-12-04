@@ -8,9 +8,9 @@ namespace NCode.Identity.Secrets;
 
 /// <summary>
 /// Contains constants for the possible ways a secret's stored key material is encoded — an axis orthogonal to the
-/// crypto family (<see cref="SecretKeyTypes"/>). A secret-key-type descriptor produces one of these when generating
-/// or importing material and consumes it when deserializing, so public (SPKI) and private (PKCS#8) asymmetric
-/// material are distinguished unambiguously.
+/// crypto family (<see cref="SecretKeyTypes"/>). A secret-key-type descriptor produces one of these when generating or
+/// importing material and consumes it when deserializing, so public (SPKI) and private (PKCS#8) asymmetric material are
+/// distinguished unambiguously.
 /// </summary>
 // See ADR-1104.
 [PublicAPI]
@@ -28,8 +28,8 @@ public static class SecretEncodings
     public const string Pkcs8 = "pkcs8";
 
     /// <summary>
-    /// Indicates that the stored material is an asymmetric <b>public</b> key encoded as
-    /// <c>SubjectPublicKeyInfo</c> (SPKI) DER.
+    /// Indicates that the stored material is an asymmetric <b>public</b> key encoded as <c>SubjectPublicKeyInfo</c>
+    /// (SPKI) DER.
     /// </summary>
     public const string Spki = "spki";
 
@@ -50,15 +50,14 @@ public static class SecretEncodings
 
     /// <summary>
     /// Indicates that the stored value is the text form of a reference to a key that a key management service holds.
-    /// The private key never leaves the service, so the value is not secret material and is stored without
-    /// encryption.
+    /// The private key never leaves the service, so the value is not secret material and is stored without encryption.
     /// </summary>
     // See ADR-1471.
     public const string Remote = "remote";
 
     /// <summary>
-    /// Determines whether a secret encoding holds only public key material, which is stored without encryption.
-    /// Every other encoding holds private or symmetric material and is always stored encrypted.
+    /// Determines whether a secret encoding holds only public key material, which is stored without encryption. Every
+    /// other encoding holds private or symmetric material and is always stored encrypted.
     /// </summary>
     /// <param name="secretEncoding">The secret encoding to evaluate.</param>
     /// <returns>

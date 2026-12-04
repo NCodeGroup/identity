@@ -69,7 +69,8 @@ public sealed class EccCurveSpecification
     /// </summary>
     /// <param name="left">The first curve to compare.</param>
     /// <param name="right">The second curve to compare.</param>
-    /// <returns><see langword="true"/> when both curves are named and identify the same curve; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> when both curves are named and identify the same curve; otherwise,
+    /// <see langword="false"/>.</returns>
     public static bool IsSameNamedCurve(ECCurve left, ECCurve right)
     {
         if (!left.IsNamed || !right.IsNamed)

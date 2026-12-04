@@ -21,8 +21,8 @@ public interface IRemoteSecretKey
     RemoteKeyBinding Binding { get; }
 
     /// <summary>
-    /// Signs the signing input with the key management service's key and writes the signature in the form that the
-    /// JOSE algorithm defines.
+    /// Signs the signing input with the key management service's key and writes the signature in the form that the JOSE
+    /// algorithm defines.
     /// </summary>
     /// <param name="algorithm">The JOSE <c>alg</c> value of the signature algorithm.</param>
     /// <param name="signingInput">The data to sign.</param>
@@ -37,8 +37,7 @@ public interface IRemoteSecretKey
     );
 
     /// <summary>
-    /// Decrypts the ciphertext with the key management service's key and writes the plaintext into the caller's
-    /// buffer.
+    /// Decrypts the ciphertext with the key management service's key and writes the plaintext into the caller's buffer.
     /// </summary>
     /// <param name="algorithm">The JOSE <c>alg</c> value of the key management algorithm.</param>
     /// <param name="ciphertext">The data to decrypt.</param>
@@ -58,7 +57,8 @@ public interface IRemoteSecretKey
     /// shared secret into the caller's buffer.
     /// </summary>
     /// <param name="algorithm">The JOSE <c>alg</c> value of the key management algorithm.</param>
-    /// <param name="peerSubjectPublicKeyInfo">The DER-encoded <c>SubjectPublicKeyInfo</c> of the peer's public key.</param>
+    /// <param name="peerSubjectPublicKeyInfo">The DER-encoded <c>SubjectPublicKeyInfo</c> of the peer's public
+    /// key.</param>
     /// <param name="sharedSecret">The buffer that receives the shared secret.</param>
     /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
     /// <returns>The number of bytes written to <paramref name="sharedSecret"/>.</returns>

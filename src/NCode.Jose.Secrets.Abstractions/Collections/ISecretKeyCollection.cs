@@ -18,8 +18,9 @@ public interface ISecretKeyCollection : IReadOnlyCollection<SecretKey>
     /// Attempts to get a <see cref="SecretKey"/> with the specified <c>Key ID (KID)</c>.
     /// </summary>
     /// <param name="keyId">The <c>Key ID (KID)</c> of the <see cref="SecretKey"/> to get.</param>
-    /// <param name="secretKey">When this method returns, the <see cref="SecretKey"/> with the specified <c>Key ID (KID)</c>,
-    /// if found; otherwise, <c>null</c>.</param>
-    /// <returns><c>true</c> if a <see cref="SecretKey"/> was found with the specified <c>Key ID (KID)</c>; otherwise, <c>false</c>.</returns>
+    /// <param name="secretKey">When this method returns, the <see cref="SecretKey"/> with the specified
+    /// <c>Key ID (KID)</c>, if found; otherwise, <c>null</c>.</param>
+    /// <returns><c>true</c> if a <see cref="SecretKey"/> was found with the specified <c>Key ID (KID)</c>; otherwise,
+    /// <c>false</c>.</returns>
     bool TryGetByKeyId(string keyId, [MaybeNullWhen(false)] out SecretKey secretKey);
 }

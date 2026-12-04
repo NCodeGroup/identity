@@ -58,7 +58,8 @@ public readonly partial record struct RemoteKeyReference
     /// separated by single hyphens.
     /// </summary>
     /// <param name="name">The value to check.</param>
-    /// <returns><see langword="true"/> if the value is a valid provider name; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if the value is a valid provider name; otherwise,
+    /// <see langword="false"/>.</returns>
     public static bool IsValidProviderName([NotNullWhen(true)] string? name) =>
         name is not null && ProviderNamePattern().IsMatch(name);
 

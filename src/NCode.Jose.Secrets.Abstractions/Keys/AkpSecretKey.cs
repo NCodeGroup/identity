@@ -13,8 +13,8 @@ namespace NCode.Identity.Secrets.Keys;
 #pragma warning disable SYSLIB5006
 
 /// <summary>
-/// Represents an <c>AKP</c> (Algorithm Key Pair) secret key backing a post-quantum <c>ML-DSA</c> (FIPS 204 /
-/// RFC 9964) signature. The key material is the raw public key (always present) and, for a private key, the
+/// Represents an <c>AKP</c> (Algorithm Key Pair) secret key backing a post-quantum <c>ML-DSA</c> (FIPS 204 / RFC 9964)
+/// signature. The key material is the raw public key (always present) and, for a private key, the
 /// <see cref="System.Security.Cryptography.MLDsa"/> private key reached through <see cref="ExportMLDsa"/>. AKP keys
 /// have no <see cref="AsymmetricAlgorithm"/> representation; their public material is produced as
 /// <c>SubjectPublicKeyInfo</c> DER (RFC 9881).
@@ -40,7 +40,8 @@ public abstract class AkpSecretKey(
     /// <summary>Gets the ML-DSA parameter set this key uses.</summary>
     public MLDsaAlgorithm Algorithm { get; } = algorithm;
 
-    /// <summary>Gets the JOSE <c>alg</c> / JWK <c>alg</c> identifier of the key (for example <c>ML-DSA-65</c>).</summary>
+    /// <summary>Gets the JOSE <c>alg</c> / JWK <c>alg</c> identifier of the key (for example
+    /// <c>ML-DSA-65</c>).</summary>
     public string AlgorithmName => Algorithm.Name;
 
     /// <summary>Gets a value indicating whether this key holds the private key (and can therefore sign).</summary>

@@ -22,7 +22,8 @@ public static class KeyMetadataExtensions
         /// one, has passed, and neither its retirement nor its expiry, when it has them, has.
         /// </summary>
         /// <param name="now">The instant to judge the key at.</param>
-        /// <returns><c>true</c> when the key signs or encrypts at <paramref name="now"/>; otherwise, <c>false</c>.</returns>
+        /// <returns><c>true</c> when the key signs or encrypts at <paramref name="now"/>; otherwise,
+        /// <c>false</c>.</returns>
         [PublicAPI]
         public bool IsActive(DateTimeOffset now) =>
             KeyLifecycle.IsActive(
@@ -36,7 +37,8 @@ public static class KeyMetadataExtensions
         /// Determines whether the key has expired at <paramref name="now"/>: its expiry, when it has one, has passed.
         /// </summary>
         /// <param name="now">The instant to judge the key at.</param>
-        /// <returns><c>true</c> when the key neither verifies nor decrypts at <paramref name="now"/>; otherwise, <c>false</c>.</returns>
+        /// <returns><c>true</c> when the key neither verifies nor decrypts at <paramref name="now"/>; otherwise,
+        /// <c>false</c>.</returns>
         [PublicAPI]
         public bool IsExpired(DateTimeOffset now) =>
             KeyLifecycle.IsExpired(metadata.ExpiresWhen, now);

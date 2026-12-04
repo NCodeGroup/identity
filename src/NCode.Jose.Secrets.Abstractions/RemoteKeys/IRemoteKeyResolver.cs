@@ -16,14 +16,14 @@ namespace NCode.Identity.Secrets.RemoteKeys;
 public interface IRemoteKeyResolver
 {
     /// <summary>
-    /// Finds, without calling a key management service, the registered provider and the row of the mapping
-    /// vocabulary that apply to a key.
+    /// Finds, without calling a key management service, the registered provider and the row of the mapping vocabulary
+    /// that apply to a key.
     /// </summary>
     /// <param name="selector">Identifies the provider, algorithm, secret type, key size and curve of the key.</param>
     /// <returns>The provider and the row.</returns>
     /// <exception cref="RemoteKeyRefusedException">
-    /// The secret type cannot be held in a key management service, the provider is not registered, or the provider
-    /// has no row for the selector.
+    /// The secret type cannot be held in a key management service, the provider is not registered, or the provider has
+    /// no row for the selector.
     /// </exception>
     RemoteKeyResolution Resolve(RemoteKeyAlgorithmSelector selector);
 

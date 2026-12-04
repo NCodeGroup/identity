@@ -9,9 +9,9 @@ namespace NCode.Identity.Secrets.Keys;
 
 /// <summary>
 /// Provides an <see cref="EccSecretKey"/> whose private half a key management service holds. The key keeps the
-/// service's public half (as a <c>SubjectPublicKeyInfo</c>), so it exports and verifies like any public
-/// elliptic-curve key, and it signs by asking the service through its <see cref="RemoteKeyBinding"/>. It agrees keys
-/// by asking the service.
+/// service's public half (as a <c>SubjectPublicKeyInfo</c>), so it exports and verifies like any public elliptic-curve
+/// key, and it signs by asking the service through its <see cref="RemoteKeyBinding"/>. It agrees keys by asking the
+/// service.
 /// </summary>
 // See ADR-1471.
 internal sealed class RemoteEccSecretKey(

@@ -8,8 +8,8 @@ using NCode.Identity.Secrets.Keys;
 namespace NCode.Identity.Secrets.Collections;
 
 /// <summary>
-/// Provides a default implementation for the <see cref="ISecretKeyCollection"/> interface.
-/// The collection is sorted descending by the <see cref="KeyMetadata.ExpiresWhen"/> property.
+/// Provides a default implementation for the <see cref="ISecretKeyCollection"/> interface. The collection is sorted
+/// descending by the <see cref="KeyMetadata.ExpiresWhen"/> property.
 /// </summary>
 /// <param name="items">A collection of <see cref="SecretKey"/> items.</param>
 internal class DefaultSecretKeyCollection(IEnumerable<SecretKey> items) : ISecretKeyCollection

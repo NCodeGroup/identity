@@ -11,8 +11,8 @@ namespace NCode.Identity.Secrets.Keys;
 /// Common abstraction for all cryptographic key material.
 /// </summary>
 /// <remarks>
-/// All private key material should be encrypted at rest.
-/// When requested, the private key material should be pinned while in use and securely zeroed after use.
+/// All private key material should be encrypted at rest. When requested, the private key material should be pinned
+/// while in use and securely zeroed after use.
 /// </remarks>
 [PublicAPI]
 public abstract class SecretKey
@@ -35,15 +35,13 @@ public abstract class SecretKey
     public virtual string? KeyId => Metadata.KeyId;
 
     /// <summary>
-    /// Gets the size, in bits, of the key material.
-    /// For asymmetric keys, this is the size of the modulus.
+    /// Gets the size, in bits, of the key material. For asymmetric keys, this is the size of the modulus.
     /// </summary>
     public abstract int KeySizeBits { get; }
 
     /// <summary>
-    /// Gets the size, in bytes, of the key material.
-    /// For asymmetric keys, this is the size of the modulus.
-    /// For symmetric keys, this is the count of the bytes.
+    /// Gets the size, in bytes, of the key material. For asymmetric keys, this is the size of the modulus. For
+    /// symmetric keys, this is the count of the bytes.
     /// </summary>
     public virtual int KeySizeBytes => (KeySizeBits + 7) >> 3;
 
@@ -53,8 +51,9 @@ public abstract class SecretKey
     public override string ToString() => ToStringOrNull ??= Format();
 
     /// <summary>
-    /// Appends the members of this <see cref="SecretKey"/> instance that <see cref="ToString"/> writes between its braces.
-    /// A derived class overrides this method to append its own members after the base members, each preceded by <c>, </c>.
+    /// Appends the members of this <see cref="SecretKey"/> instance that <see cref="ToString"/> writes between its
+    /// braces. A derived class overrides this method to append its own members after the base members, each preceded by
+    /// <c>, </c>.
     /// </summary>
     /// <param name="builder">The <see cref="StringBuilder"/> that receives the members.</param>
     protected virtual void AppendMembers(StringBuilder builder)

@@ -13,8 +13,8 @@ namespace NCode.Identity.Secrets.RemoteKeys;
 public sealed class RemoteKeyListing
 {
     /// <summary>
-    /// Gets the key management service's identifier for the key, which a <see cref="RemoteKeyReference"/> stores when
-    /// a secret names the key.
+    /// Gets the key management service's identifier for the key, which a <see cref="RemoteKeyReference"/> stores when a
+    /// secret names the key.
     /// </summary>
     public required string KeyId { get; init; }
 

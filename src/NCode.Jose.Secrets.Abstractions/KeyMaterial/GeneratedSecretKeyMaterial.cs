@@ -8,8 +8,8 @@ using NCode.Identity.Secrets.KeyTypes;
 namespace NCode.Identity.Secrets.KeyMaterial;
 
 /// <summary>
-/// Represents freshly-generated key material produced by a <see cref="ISecretKeyTypeDescriptor"/>, with the
-/// private key already protected via the supplied <see cref="SecretKeyMaterialProtector"/>.
+/// Represents freshly-generated key material produced by a <see cref="ISecretKeyTypeDescriptor"/>, with the private key
+/// already protected via the supplied <see cref="SecretKeyMaterialProtector"/>.
 /// </summary>
 [PublicAPI]
 [ExcludeFromCodeCoverage]
@@ -41,8 +41,8 @@ public sealed class GeneratedSecretKeyMaterial
     public required string? SecretMaterial { get; init; }
 
     /// <summary>
-    /// Gets the base64url-encoded <c>SubjectPublicKeyInfo</c> DER of the generated key's public half, or
-    /// <c>null</c> when the key has no public half (a symmetric key).
+    /// Gets the base64url-encoded <c>SubjectPublicKeyInfo</c> DER of the generated key's public half, or <c>null</c>
+    /// when the key has no public half (a symmetric key).
     /// </summary>
     // See ADR-1268.
     public required string? PublicKey { get; init; }

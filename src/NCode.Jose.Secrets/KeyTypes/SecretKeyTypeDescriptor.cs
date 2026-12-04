@@ -13,9 +13,9 @@ namespace NCode.Identity.Secrets.KeyTypes;
 /// <summary>
 /// Provides the common base for <see cref="ISecretKeyTypeDescriptor"/> implementations, deriving the
 /// asymmetric/public-key flags from the descriptor's <see cref="KeyClrType"/> and sharing the <c>PKCS#8</c>
-/// export-and-protect routine used by the asymmetric generators. This base takes no dependencies, so a custom key
-/// type that constructs its own <see cref="SecretKey"/> can derive from it directly; a descriptor that needs the
-/// low-level construction primitives derives from <see cref="AsymmetricSecretKeyTypeDescriptor"/> (which injects the
+/// export-and-protect routine used by the asymmetric generators. This base takes no dependencies, so a custom key type
+/// that constructs its own <see cref="SecretKey"/> can derive from it directly; a descriptor that needs the low-level
+/// construction primitives derives from <see cref="AsymmetricSecretKeyTypeDescriptor"/> (which injects the
 /// <see cref="ISecretKeyFactory"/>) instead.
 /// </summary>
 [PublicAPI]
@@ -68,9 +68,9 @@ public abstract class SecretKeyTypeDescriptor : ISecretKeyTypeDescriptor
     public virtual ExportedPublicKey? ExportPublicKey(SecretKey secretKey) => null;
 
     /// <summary>
-    /// Exports the <c>PKCS#8</c> private key of the specified asymmetric algorithm into a rented sensitive buffer
-    /// and protects it via <paramref name="protect"/>, growing the buffer until the export succeeds, and exports the
-    /// public half as <c>SubjectPublicKeyInfo</c>.
+    /// Exports the <c>PKCS#8</c> private key of the specified asymmetric algorithm into a rented sensitive buffer and
+    /// protects it via <paramref name="protect"/>, growing the buffer until the export succeeds, and exports the public
+    /// half as <c>SubjectPublicKeyInfo</c>.
     /// </summary>
     protected static GeneratedSecretKeyMaterial ExportProtectedPkcs8(
         AsymmetricAlgorithm algorithm,

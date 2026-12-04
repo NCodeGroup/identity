@@ -19,8 +19,8 @@ public sealed class RemotePublicKeyRequest
     public required string KeyId { get; init; }
 
     /// <summary>
-    /// Gets the row of the mapping vocabulary that selects the key's type, size and curve, which the public half
-    /// must match.
+    /// Gets the row of the mapping vocabulary that selects the key's type, size and curve, which the public half must
+    /// match.
     /// </summary>
     public required RemoteKeyAlgorithm Algorithm { get; init; }
 }

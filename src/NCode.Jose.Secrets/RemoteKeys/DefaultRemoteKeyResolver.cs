@@ -10,9 +10,9 @@ namespace NCode.Identity.Secrets.RemoteKeys;
 
 /// <summary>
 /// Provides the default implementation of <see cref="IRemoteKeyResolver"/>. It finds the descriptor of a secret type
-/// that a key management service can hold, the registered provider and the provider's row without calling the
-/// service, reads the public half of a key through <see cref="IRemoteKeyProvider.GetPublicKeyAsync"/>, and creates
-/// the <see cref="IRemoteSecretKey"/> through the secret type's <see cref="IRemoteSecretKeyTypeDescriptor"/>.
+/// that a key management service can hold, the registered provider and the provider's row without calling the service,
+/// reads the public half of a key through <see cref="IRemoteKeyProvider.GetPublicKeyAsync"/>, and creates the
+/// <see cref="IRemoteSecretKey"/> through the secret type's <see cref="IRemoteSecretKeyTypeDescriptor"/>.
 /// </summary>
 /// <param name="secretKeyTypeCatalog">The catalog of secret key-type descriptors.</param>
 /// <param name="remoteKeyProviderCatalog">The catalog of registered remote key providers.</param>

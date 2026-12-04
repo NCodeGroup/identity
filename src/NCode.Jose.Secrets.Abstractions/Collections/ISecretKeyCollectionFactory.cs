@@ -13,8 +13,8 @@ namespace NCode.Identity.Secrets.Collections;
 public interface ISecretKeyCollectionFactory
 {
     /// <summary>
-    /// Factory method that creates a new <see cref="ISecretKeyCollection"/> instance
-    /// with the specified collection of <see cref="SecretKey"/> items.
+    /// Factory method that creates a new <see cref="ISecretKeyCollection"/> instance with the specified collection of
+    /// <see cref="SecretKey"/> items.
     /// </summary>
     /// <param name="items">The collection of <see cref="SecretKey"/> items.</param>
     /// <returns>The newly created <see cref="ISecretKeyCollection"/> instance.</returns>

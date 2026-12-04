@@ -18,7 +18,8 @@ internal static class EcdsaSignatureConverter
     /// </summary>
     /// <param name="der">The DER encoded <c>SEQUENCE</c> of <c>r</c> and <c>s</c>.</param>
     /// <param name="fieldSizeBytes">The size in bytes of each of <c>r</c> and <c>s</c>.</param>
-    /// <param name="destination">Receives <c>r</c> then <c>s</c>, each left-padded with zeros to the field size.</param>
+    /// <param name="destination">Receives <c>r</c> then <c>s</c>, each left-padded with zeros to the field
+    /// size.</param>
     /// <returns>The number of bytes written, which is twice <paramref name="fieldSizeBytes"/>.</returns>
     /// <exception cref="CryptographicException">
     /// The input is not a DER <c>SEQUENCE</c> of exactly two non-negative <c>INTEGER</c> values that each fit the

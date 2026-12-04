@@ -16,10 +16,10 @@ namespace NCode.Identity.Secrets.KeyTypes;
 
 /// <summary>
 /// Provides the common import and deserialization logic shared by the asymmetric (RSA / ECC) secret-key-type
-/// descriptors: the <c>JWK</c> / <c>PEM</c> / certificate import dispatch (public-only), and the
-/// <c>PKCS#8</c> / <c>SPKI</c> / <c>X.509</c> deserialization dispatch. Family-specific parsing is delegated to the
-/// abstract hooks a concrete RSA or ECC descriptor implements. Applications can derive from this base to add support
-/// for custom asymmetric key types.
+/// descriptors: the <c>JWK</c> / <c>PEM</c> / certificate import dispatch (public-only), and the <c>PKCS#8</c> /
+/// <c>SPKI</c> / <c>X.509</c> deserialization dispatch. Family-specific parsing is delegated to the abstract hooks a
+/// concrete RSA or ECC descriptor implements. Applications can derive from this base to add support for custom
+/// asymmetric key types.
 /// </summary>
 // See ADR-1104.
 [PublicAPI]
@@ -316,16 +316,16 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
     }
 
     /// <summary>
-    /// Parses the family-specific public-key members of a validated <c>JWK</c> into <c>SubjectPublicKeyInfo</c>
-    /// (SPKI) DER and the key size in bits.
+    /// Parses the family-specific public-key members of a validated <c>JWK</c> into <c>SubjectPublicKeyInfo</c> (SPKI)
+    /// DER and the key size in bits.
     /// </summary>
     protected abstract (byte[] SubjectPublicKeyInfo, int KeySizeBits) ParseJwkPublicKey(
         JsonElement root
     );
 
     /// <summary>
-    /// Imports a family-specific <c>PUBLIC KEY</c> PEM into <c>SubjectPublicKeyInfo</c> (SPKI) DER and the key size
-    /// in bits.
+    /// Imports a family-specific <c>PUBLIC KEY</c> PEM into <c>SubjectPublicKeyInfo</c> (SPKI) DER and the key size in
+    /// bits.
     /// </summary>
     protected abstract (byte[] SubjectPublicKeyInfo, int KeySizeBits) ImportPublicKeyPem(
         string pem
@@ -357,9 +357,9 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
     );
 
     /// <summary>
-    /// Writes the family-specific public <c>JSON Web Key</c> members (<c>kty</c> plus the public key material) for
-    /// the specified key, or returns <c>null</c> when the key cannot be represented (for example an unsupported
-    /// elliptic curve). The common <c>kid</c>/<c>use</c>/<c>alg</c> members are added by the base.
+    /// Writes the family-specific public <c>JSON Web Key</c> members (<c>kty</c> plus the public key material) for the
+    /// specified key, or returns <c>null</c> when the key cannot be represented (for example an unsupported elliptic
+    /// curve). The common <c>kid</c>/<c>use</c>/<c>alg</c> members are added by the base.
     /// </summary>
     protected abstract JsonObject? WritePublicKeyJwk(AsymmetricSecretKey secretKey);
 }

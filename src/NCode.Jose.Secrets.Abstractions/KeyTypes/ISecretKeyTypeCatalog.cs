@@ -7,8 +7,8 @@ using JetBrains.Annotations;
 namespace NCode.Identity.Secrets.KeyTypes;
 
 /// <summary>
-/// Provides lookup over the registered <see cref="ISecretKeyTypeDescriptor"/> instances — the single source of
-/// truth for the server's secret key-type taxonomy and capabilities.
+/// Provides lookup over the registered <see cref="ISecretKeyTypeDescriptor"/> instances — the single source of truth
+/// for the server's secret key-type taxonomy and capabilities.
 /// </summary>
 // See ADR-1067.
 [PublicAPI]
