@@ -105,9 +105,9 @@ public static class JsonElements
 
         // base64url (RFC 4648 §5), the JOSE/JWT encoding.
         var text = element.GetString();
-        if (text is not null && StrictBase64Url.IsValid(text))
+        if (text is not null && BinaryTextEncoding.IsValid(text, BinaryTextFormat.Base64UrlStrict))
         {
-            value = StrictBase64Url.Decode(text);
+            value = BinaryTextEncoding.DecodeToArray(text, BinaryTextFormat.Base64UrlStrict);
             return true;
         }
 

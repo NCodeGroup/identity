@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Collections.Frozen;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -347,7 +346,7 @@ public sealed class JsonWebKey
         using var hasher = IncrementalHash.CreateHash(hashAlgorithmName);
         hasher.AppendData(buffer.WrittenSpan);
         var hash = hasher.GetHashAndReset();
-        return Base64Url.EncodeToString(hash);
+        return BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
     }
 
     /// <summary>
