@@ -1,0 +1,130 @@
+# 1546. A record that decides only NCode.Jose's code moves with it and keeps its number
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Deciders:** NCode Group
+
+## Context
+
+This repository holds the decisions of NCode.Identity and its platform
+([ADR-1502](1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md)). A
+product in a repository of its own holds its decisions beside its code, as NCode.Buffers does, and a record of another
+NCode repository is cited as `<owner>/<repo> ADR-NNNN`, linked at a release tag
+([`docs/decisions/README.md`](README.md)), as
+[ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)
+cites `NCodeGroup/Buffers ADR-1031`.
+
+A record is rewritten in place and relates to no other family record
+([ADR-1508](1508-a-decision-record-is-rewritten-when-its-decision-changes-and-relates-only-to-template-records.md)), and
+[`build/adr-index.ps1`](../../build/adr-index.ps1) fails a citation of a number that names no record here unless it
+links another repository.
+
+Some records decide only the stack's code and mention NCode.Identity's uses as examples; others decide both the stack
+and NCode.Identity.
+
+## Decision
+
+**A record whose every decision governs the product's code moves to `NCodeGroup/Jose` with its number, file name and
+text. A record that decides both is split on the move, its product decisions going to a record of the product's
+repository. A record that stays cites the product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first
+holds it.**
+
+1. **Records that move:**
+   [ADR-1068](1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md),
+   [ADR-1118](1118-ml-dsa-post-quantum-signatures-ship-in-the-core-libraries-over-the-bcl-mldsa-type.md),
+   [ADR-1119](1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md),
+   [ADR-1122](1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md),
+   [ADR-1126](1126-the-ecdh-es-concat-kdf-digest-is-sha-256-and-a-test-oracle-must-conform-to-the-rfc.md),
+   [ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md),
+   [ADR-1282](1282-the-jose-library-implements-neither-none-nor-rsa1-5-and-a-failed-jwe-decryption-reveals-no-cause.md),
+   [ADR-1389](1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
+   [ADR-1390](1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md),
+   [ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md),
+   [ADR-1405](1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md),
+   [ADR-1409](1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
+   [ADR-1410](1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md),
+   [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+   and
+   [ADR-1540](1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md).
+   A mention of an NCode.Identity use in them (OpenID, tenants, the management API, the protocol client) is an example,
+   which the moved text drops, and a moved record cites only the product's records, never an NCode.Identity one.
+2. **A moved record keeps its number** and file name, and the number is never taken again here. The product's repository
+   numbers its other records above the highest number it holds, and a citation across repositories names its repository.
+3. **Records that split:**
+   - [ADR-1067](1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md)
+     (decision 3, key types as registered descriptors, goes; the capabilities document stays);
+   - [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)
+     (decisions 1, 3 to 6 and 9 go; 2, 7, 8 and 10, persistence and import, stay);
+   - [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)
+     (the readers and their strictness go; the rule that NCode.Identity reads every `NumericDate` and whole number a
+     remote party sends through them stays);
+   - ADR-1266 (decision 12 goes, the product's repository records decisions 1 to 11's buffer rules for its own code, and
+     the record stays for NCode.Identity's);
+   - [ADR-1278](1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md)
+     (decisions 2 to 5 and the JWT half of 1 and 9 go; 6 to 8 and the protocol client's half stay);
+   - [ADR-1398](1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md) (decisions 1
+     to 4 go; 5 to 8, provisioning and tenant keys, stay);
+   - [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)
+     (decisions 1, 2 and 4 to 8 go, with 3 for the product's callers; 3 stays for NCode.Identity's callers);
+   - [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
+     (decisions 1 to 11 and 13 go; 12, the group name secrets persistence computes, stays);
+   - [ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)
+     (decisions 1 and 2 go; 3 to 5 stay);
+   - [ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)
+     (decisions 1, 2 and 5 go; 3 and 4 stay);
+   - [ADR-1543](1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)
+     (decisions 1 and 3 go; 2, 4 and 5 stay).
+4. **Records the move rewrites.**
+   [ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)
+   and [ADR-1545](1545-the-ncode-jose-packages-carry-the-familys-version-until-they-move-to-their-own-repository.md)
+   decide how the product lives in this repository; the move rewrites ADR-1544 to say that NCode.Identity references the
+   product only as packages from nuget.org, and ADR-1545 to say that NCode.Identity takes the product's releases through
+   [`Directory.Packages.props`](../../Directory.Packages.props).
+5. **Records that stay:** every other record,
+   [ADR-1280](1280-the-protocol-client-validates-and-decrypts-every-provider-issued-jwt-through-one-core-under-registered-algorithms.md),
+   [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
+   ADR-1502,
+   [ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md)
+   and this one among them; the product's repository records its own engineering rules, citing this repository's where
+   it takes the same rule.
+6. **ADR-1502 with the product elsewhere.** The move rewrites ADR-1502: `NCodeGroup/identity` holds NCode.Identity's
+   packages; NCode.Jose is a product of its own whose code, decisions and issues are in `NCodeGroup/Jose`, as
+   NCode.Buffers' are in `NCodeGroup/Buffers`; a change NCode.Identity needs in it starts as an issue there; and
+   NCode.Identity's decisions on how it uses the product stay here. Its decision 7 names the product's packages by
+   ADR-1538.
+7. **Until the move** every record is here and is cited by number.
+
+## Options considered
+
+- **Every record stays here, cited from the product's repository.** Rejected: the product's decisions would live where
+  its contributors do not work, and a change to one would take a pull request here.
+- **Moved records renumbered from 1000.** Rejected: every citation in moved and staying text changes, and a number a
+  reader knows names another record.
+- **A copy in each repository.** Rejected: two texts of one decision drift (ADR-1508).
+- **Move by rule, keep numbers, split mixed records (chosen).**
+
+## Consequences
+
+- The story that moves the product moves and splits these records, rewrites ADR-1502, ADR-1544 and ADR-1545, and writes
+  every citation here of a moved record as `NCodeGroup/Jose ADR-NNNN` with its link, which
+  [`build/adr-index.ps1`](../../build/adr-index.ps1) reads as another repository's.
+- Smell: a moved record that cites an NCode.Identity record, a number taken twice here, or one decision stated in both
+  repositories.
+
+## References
+
+- [ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md) —
+  the buffer rules and the cross-repository citation
+- [ADR-1502](1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md) —
+  what this repository holds
+- [ADR-1508](1508-a-decision-record-is-rewritten-when-its-decision-changes-and-relates-only-to-template-records.md) — a
+  record is rewritten in place
+- [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+  — the product's package names
+- [ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)
+  — the product's boundary
+- [ADR-1545](1545-the-ncode-jose-packages-carry-the-familys-version-until-they-move-to-their-own-repository.md) — the
+  product's version
+- [`docs/decisions/README.md`](README.md) — the citation of another repository's record
+- [`build/adr-index.ps1`](../../build/adr-index.ps1) — the citation check
+- [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)
