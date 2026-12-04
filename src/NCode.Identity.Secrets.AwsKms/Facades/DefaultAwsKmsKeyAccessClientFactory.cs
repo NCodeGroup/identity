@@ -18,10 +18,7 @@ namespace NCode.Identity.Secrets.AwsKms.Facades;
 /// once a call through it succeeds.
 /// </remarks>
 // See ADR-1414 and ADR-1542.
-[ExcludeFromCodeCoverage(
-    Justification = "Creates AWS SDK clients; a passthrough to AWSSDK.KeyManagementService."
-)]
-internal sealed class DefaultAwsKmsKeyAccessClientFactory(
+internal class DefaultAwsKmsKeyAccessClientFactory(
     IAwsKmsClientFactory clientFactory,
     TimeProvider timeProvider
 ) : IAwsKmsKeyAccessClientFactory, IDisposable
@@ -50,13 +47,27 @@ internal sealed class DefaultAwsKmsKeyAccessClientFactory(
             $"{region}|{access.Identity}|{access.Binding}",
             _ =>
             {
-                var assumedRole = AssumedRoleKmsClient.Create(region, access);
+                var assumedRole = CreateAssumedRoleClient(region, access);
                 return ValueTask.FromResult(assumedRole);
             },
             (assumedRole, token) => operation(assumedRole.Client, token),
             cancellationToken
         );
     }
+
+    /// <summary>
+    /// Creates the client of the IAM role that an access names, for a region.
+    /// </summary>
+    /// <param name="region">The system name of the AWS region, such as <c>us-west-2</c>.</param>
+    /// <param name="access">The access that names the IAM role and the external ID to assume it with.</param>
+    /// <returns>The client with the credentials of the role.</returns>
+    [ExcludeFromCodeCoverage(
+        Justification = "Creates AWS SDK clients and credentials; a passthrough to AWSSDK.Core."
+    )]
+    internal virtual AssumedRoleKmsClient CreateAssumedRoleClient(
+        string region,
+        KeyAccess access
+    ) => AssumedRoleKmsClient.Create(region, access);
 
     /// <summary>
     /// Disposes every client of an assumed role, with its credentials.
