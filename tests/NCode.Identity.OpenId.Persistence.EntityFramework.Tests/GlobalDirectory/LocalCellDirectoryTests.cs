@@ -87,4 +87,21 @@ public sealed class LocalCellDirectoryTests
     }
 
     #endregion
+
+    #region GetFeedPositionOrDefaultAsync Tests
+
+    [Fact]
+    public async Task GetFeedPositionOrDefaultAsync_Always_ReturnsNull()
+    {
+        var directory = CreateDirectory();
+
+        var position = await directory.GetFeedPositionOrDefaultAsync(
+            "cell-a",
+            CancellationToken.None
+        );
+
+        Assert.Null(position);
+    }
+
+    #endregion
 }
