@@ -3,6 +3,7 @@
 
 using System.Buffers.Binary;
 using System.Numerics;
+using JetBrains.Annotations;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms;
 
@@ -10,8 +11,9 @@ namespace NCode.Identity.Secrets.GoogleCloudKms;
 /// Computes the CRC32C (Castagnoli) checksum that Google Cloud KMS verifies on requests and reports on responses, so a
 /// value corrupted in transit is detected.
 /// </summary>
-// See ADR-1260.
-internal static class GoogleCloudKmsChecksum
+// See ADR-1542.
+[PublicAPI]
+public static class GoogleCloudKmsChecksum
 {
     /// <summary>
     /// Computes the CRC32C (Castagnoli) checksum of the specified data.

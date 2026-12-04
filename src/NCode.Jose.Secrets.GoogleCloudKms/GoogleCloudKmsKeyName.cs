@@ -3,6 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using JetBrains.Annotations;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms;
 
@@ -10,8 +11,9 @@ namespace NCode.Identity.Secrets.GoogleCloudKms;
 /// Contains the rules for the resource name of a Google Cloud KMS key ring, crypto key or crypto key version: whether a
 /// value is one, and which crypto key a version belongs to.
 /// </summary>
-// See ADR-1260.
-internal static partial class GoogleCloudKmsKeyName
+// See ADR-1542.
+[PublicAPI]
+public static partial class GoogleCloudKmsKeyName
 {
     private const string CryptoKeyVersionsSegment = "/cryptoKeyVersions/";
 

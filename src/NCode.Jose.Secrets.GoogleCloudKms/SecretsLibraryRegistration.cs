@@ -15,10 +15,9 @@ namespace NCode.Identity.Secrets.GoogleCloudKms;
 
 /// <summary>
 /// Provides opt-in extension methods that register the Google Cloud Key Management Service remote key provider on the
-/// secrets-library builder, beside the key wrapper <c>DefaultRegistration</c> registers on the
-/// secret-persistence-library builder.
+/// secrets-library builder.
 /// </summary>
-// See ADR-1069.
+// See ADR-1069 and ADR-1542.
 [PublicAPI]
 public static class SecretsLibraryRegistration
 {
@@ -62,13 +61,6 @@ public static class SecretsLibraryRegistration
                 GoogleCloudKmsRemoteKeyProviderOptionsValidator
             >();
             serviceCollection.TryAddEnumerable(validatorDescriptor);
-
-            // The provider creates keys only in the cloud locations the composition names for the deployment's keys.
-            var residencyDescriptor = ServiceDescriptor.Singleton<
-                IPostConfigureOptions<GoogleCloudKmsRemoteKeyProviderOptions>,
-                GoogleCloudKmsKeyResidencyOptionsSetup
-            >();
-            serviceCollection.TryAddEnumerable(residencyDescriptor);
 
             serviceCollection.TryAddSingleton(TimeProvider.System);
             serviceCollection.TryAddSingleton<

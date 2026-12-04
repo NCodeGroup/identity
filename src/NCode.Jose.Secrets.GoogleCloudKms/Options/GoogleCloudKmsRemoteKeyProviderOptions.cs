@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Options;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms.Options;
 
@@ -30,7 +29,7 @@ public sealed class GoogleCloudKmsRemoteKeyProviderOptions
     /// <summary>
     /// Gets or sets the Cloud KMS locations, such as <c>us-central1</c>, in which the provider may create keys. A
     /// <see cref="KeyRing"/> in a location that is not listed is refused. When it is empty, any location is allowed.
-    /// When <see cref="KeyResidencyOptions.CloudRegions"/> names cloud regions, they replace this list.
+    /// A host may replace this list through post-configuration of these options.
     /// </summary>
     public List<string> AllowedLocations { get; set; } = [];
 

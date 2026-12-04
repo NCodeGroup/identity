@@ -256,7 +256,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         );
 
         var response = await ClientFactory.ExecuteAsync(
-            access: null,
             (client, _) =>
             {
                 var signTask = client.AsymmetricSignAsync(signRequest, callSettings);
@@ -342,7 +341,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         try
         {
             response = await ClientFactory.ExecuteAsync(
-                access: null,
                 (client, _) =>
                 {
                     var decryptTask = client.AsymmetricDecryptAsync(decryptRequest, callSettings);
@@ -416,7 +414,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         try
         {
             await ClientFactory.ExecuteAsync(
-                access: null,
                 (client, _) =>
                 {
                     var destroyTask = client.DestroyCryptoKeyVersionAsync(
@@ -466,7 +463,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         try
         {
             await ClientFactory.ExecuteAsync(
-                access: null,
                 async (client, _) =>
                 {
                     // An update with the field mask 'labels' replaces the whole label map, so the other labels are read
@@ -526,7 +522,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         );
 
         var cryptoKeys = await ClientFactory.ExecuteAsync(
-            access: null,
             async (client, _) =>
             {
                 var result = new List<CryptoKey>();
@@ -554,7 +549,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         foreach (var cryptoKey in cryptoKeys)
         {
             var versions = await ClientFactory.ExecuteAsync(
-                access: null,
                 async (client, _) =>
                 {
                     var result = new List<CryptoKeyVersion>();
@@ -651,7 +645,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         );
 
         return await ClientFactory.ExecuteAsync(
-            access: null,
             (client, _) =>
             {
                 var createVersionTask = client.CreateCryptoKeyVersionAsync(
@@ -712,7 +705,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         try
         {
             await ClientFactory.ExecuteAsync(
-                access: null,
                 (client, _) =>
                 {
                     var createCryptoKeyTask = client.CreateCryptoKeyAsync(
@@ -747,7 +739,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         while (true)
         {
             var version = await ClientFactory.ExecuteAsync(
-                access: null,
                 (client, _) =>
                 {
                     var versionTask = client.GetCryptoKeyVersionAsync(versionRequest, callSettings);
@@ -797,7 +788,6 @@ internal class GoogleCloudKmsRemoteKeyProvider(
         );
 
         var publicKey = await ClientFactory.ExecuteAsync(
-            access: null,
             (client, _) =>
             {
                 var publicKeyTask = client.GetPublicKeyAsync(publicKeyRequest, callSettings);
