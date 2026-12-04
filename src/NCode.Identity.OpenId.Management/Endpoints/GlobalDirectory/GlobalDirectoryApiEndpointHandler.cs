@@ -40,9 +40,25 @@ internal class GlobalDirectoryApiEndpointHandler(
     IOptions<CellOptions> cellOptions
 ) : BaseApiEndpointHandler, IEndpointProvider
 {
+    /// <summary>
+    /// Gets the <see cref="ITenantDirectory"/> that lists the tenant move offers and the retired tenant identifiers.
+    /// </summary>
     private ITenantDirectory TenantDirectory { get; } = tenantDirectory;
+
+    /// <summary>
+    /// Gets the <see cref="ITeamDirectory"/> that lists the retired team identifiers.
+    /// </summary>
     private ITeamDirectory TeamDirectory { get; } = teamDirectory;
+
+    /// <summary>
+    /// Gets the <see cref="IPageCursorProtector"/> that seals the cursor each page hands out and opens the one a caller
+    /// returns.
+    /// </summary>
     private IPageCursorProtector PageCursorProtector { get; } = pageCursorProtector;
+
+    /// <summary>
+    /// Gets the <see cref="CellOptions"/> that say whether this cell is the control plane.
+    /// </summary>
     private CellOptions CellOptions { get; } = cellOptions.Value;
 
     /// <inheritdoc />

@@ -41,6 +41,9 @@ internal sealed class LocalTeamDirectory(
     /// </summary>
     private IPersistedPayloadSerializer PayloadSerializer { get; } = payloadSerializer;
 
+    /// <summary>
+    /// Gets the <see cref="System.TimeProvider"/> that stamps when the cell retires a team.
+    /// </summary>
     private TimeProvider TimeProvider { get; } = timeProvider;
 
     private static string Normalize(string value) => value.ToLowerInvariant();

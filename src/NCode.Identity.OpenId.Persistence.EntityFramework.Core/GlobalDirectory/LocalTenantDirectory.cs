@@ -42,6 +42,9 @@ internal sealed class LocalTenantDirectory(
 
     private CellOptions CellOptions { get; } = cellOptions.Value;
 
+    /// <summary>
+    /// Gets the <see cref="System.TimeProvider"/> that stamps when the cell retires a tenant.
+    /// </summary>
     private TimeProvider TimeProvider { get; } = timeProvider;
 
     private static string Normalize(string value) => value.ToLowerInvariant();
