@@ -114,6 +114,8 @@ NCode.Identity.OpenId.GlobalDirectory.Server.Entities.RetiredIssuerRecord.Issuer
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.RetiredIssuerRecord.Issuer.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.RetiredIssuerRecord.NormalizedIssuer.get -> string!
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.RetiredIssuerRecord.NormalizedIssuer.set -> void
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.RetiredIssuerRecord.NormalizedTenantId.get -> string!
+NCode.Identity.OpenId.GlobalDirectory.Server.Entities.RetiredIssuerRecord.NormalizedTenantId.set -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.RetiredIssuerRecord.RetiredIssuerRecord() -> void
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.RetiredIssuerRecord.TenantId.get -> string!
 NCode.Identity.OpenId.GlobalDirectory.Server.Entities.RetiredIssuerRecord.TenantId.set -> void
