@@ -199,7 +199,10 @@ public class DefaultEndSessionEndpointProviderTests : BaseTests
             + scriptStart.Length;
         var end = content.ResponseContent.IndexOf("</script>", start, StringComparison.Ordinal);
         var script = content.ResponseContent[start..end];
-        var hash = Convert.ToBase64String(SHA256.HashData(SecureEncoding.UTF8.GetBytes(script)));
+        var hash = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(script)),
+            BinaryTextFormat.Base64
+        );
 
         var headers = HttpContext.Response.Headers;
         Assert.Equal(

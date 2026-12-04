@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Commands;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Handlers;
@@ -765,7 +765,10 @@ public class DefaultValidateAuthorizationRequestHandlerTests : BaseTests
     public void ValidateConfiguredConstraints_WhenDPoPJwkThumbprintValid_DoesNotThrow()
     {
         var (mockSettings, mockRequest) = CreateScaffold();
-        var thumbprint = Base64Url.EncodeToString(new byte[32]);
+        var thumbprint = BinaryTextEncoding.EncodeToString(
+            new byte[32],
+            BinaryTextFormat.Base64UrlStrict
+        );
         mockRequest.SetupGet(x => x.DPoPJwkThumbprint).Returns(thumbprint);
 
         var exception = Record.Exception(() =>

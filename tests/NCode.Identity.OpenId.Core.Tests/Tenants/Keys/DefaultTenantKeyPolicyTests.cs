@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
@@ -10,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Primitives;
 using Moq;
+using NCode.Buffers;
 using NCode.Collections.Providers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jose.Algorithms;
@@ -1367,7 +1367,10 @@ public sealed class DefaultTenantKeyPolicyTests : BaseTests, IAsyncLifetime
             use: SecretKeyUses.Signature,
             secretType: SecretKeyTypes.Ecc,
             keySizeBits: 256,
-            publicKey: Base64Url.EncodeToString(key.ExportSubjectPublicKeyInfo())
+            publicKey: BinaryTextEncoding.EncodeToString(
+                key.ExportSubjectPublicKeyInfo(),
+                BinaryTextFormat.Base64UrlStrict
+            )
         );
 
         Assert.Equal(expected, Policy.IsSatisfiedBy(specification, secret));
@@ -1398,7 +1401,10 @@ public sealed class DefaultTenantKeyPolicyTests : BaseTests, IAsyncLifetime
             use: SecretKeyUses.Encryption,
             secretType: SecretKeyTypes.Ecc,
             keySizeBits: curveName == "P-256" ? 256 : 384,
-            publicKey: Base64Url.EncodeToString(key.ExportSubjectPublicKeyInfo())
+            publicKey: BinaryTextEncoding.EncodeToString(
+                key.ExportSubjectPublicKeyInfo(),
+                BinaryTextFormat.Base64UrlStrict
+            )
         );
 
         Assert.Equal(expected, Policy.IsSatisfiedBy(specification, secret));
@@ -1633,7 +1639,10 @@ public sealed class DefaultTenantKeyPolicyTests : BaseTests, IAsyncLifetime
                 static key =>
                 {
                     using var rsa = RSA.Create(key.KeySizeBits);
-                    return Base64Url.EncodeToString(rsa.ExportSubjectPublicKeyInfo());
+                    return BinaryTextEncoding.EncodeToString(
+                        rsa.ExportSubjectPublicKeyInfo(),
+                        BinaryTextFormat.Base64UrlStrict
+                    );
                 }
             ),
             SecretKeyTypes.Ecc when keySizeBits == 256 => PublicKeys.GetOrAdd(
@@ -1641,7 +1650,10 @@ public sealed class DefaultTenantKeyPolicyTests : BaseTests, IAsyncLifetime
                 static _ =>
                 {
                     using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-                    return Base64Url.EncodeToString(ecdsa.ExportSubjectPublicKeyInfo());
+                    return BinaryTextEncoding.EncodeToString(
+                        ecdsa.ExportSubjectPublicKeyInfo(),
+                        BinaryTextFormat.Base64UrlStrict
+                    );
                 }
             ),
             _ => null,
