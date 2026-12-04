@@ -59,12 +59,14 @@ function installFetch(retireStatus = 204, registerStatus = 200) {
 }
 
 function renderPage() {
+  const onOpenCell = vi.fn();
   const store = createAppStore({ config: { runtime } });
   render(
     <Provider store={store}>
-      <CellsPage />
+      <CellsPage onOpenCell={onOpenCell} />
     </Provider>,
   );
+  return onOpenCell;
 }
 
 describe('CellsPage', () => {
@@ -79,6 +81,24 @@ describe('CellsPage', () => {
 
     expect(await screen.findByTestId('cell-row-eu-1')).toHaveTextContent('eu');
     expect(screen.getByTestId('unavailable-cells')).toHaveTextContent('us-1');
+  });
+
+  it('opens a cell from its row', async () => {
+    installFetch();
+
+    const onOpenCell = renderPage();
+    fireEvent.click(await screen.findByTestId('cell-row-eu-1'));
+
+    expect(onOpenCell).toHaveBeenCalledExactlyOnceWith('eu-1');
+  });
+
+  it('retires a cell without opening it', async () => {
+    installFetch();
+
+    const onOpenCell = renderPage();
+    fireEvent.click(await screen.findByTestId('retire-cell-eu-1'));
+
+    expect(onOpenCell).not.toHaveBeenCalled();
   });
 
   it('refuses a JWKS without keys', async () => {

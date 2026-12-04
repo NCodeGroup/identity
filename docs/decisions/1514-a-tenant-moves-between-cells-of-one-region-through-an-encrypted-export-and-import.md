@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-13
 - **Deciders:** NCode Group
+- **Refines:** [project-template ADR-0142](project-template/0142-data-that-grows-with-use-is-pruned-in-bounded-batches.md)
 
 ## Context
 
@@ -117,6 +118,15 @@ tenant is created there instead.**
      The `503` carries the problem member `moveOutcome` with the value `unknown`, so the console says that the outcome
      is unknown instead of saying where the tenant is. The local adapter always answers a conflict, because a single
      cell has no other cell.
+   - **An offer lasts only while a move can use it.** The move consumes it. Retiring the tenant deletes its offer, and
+     retiring a cell deletes every offer to that cell, each in the transaction of the retirement.
+     `TenantMoveOfferPruneService` deletes the expired offers every hour, the lifetime of an offer, an interval that is
+     no setting because it is the offer's own fixed lifetime: it reads the offers 256 at a time in the order of their
+     tenant identifiers, each batch in a serializable transaction that deletes the offers whose expiry has passed, so an
+     offer that its source cell renews meanwhile stays. It compares each expiry after the read, as the listing of the
+     offers does, a prune that deletes offers logs how many as `MoveOffersPruned` (event 37004, Information), and a
+     prune that fails logs `MoveOfferPruneFailed` (event 37003, Warning) and runs again an hour later. An offer that no
+     import uses ends this way, so the directory holds no offer for much more than two hours.
    - The remote keys the import found carry the target cell's tag through `IRemoteKeyProvider.RetagKeyAsync`, so the
      target's sweep keeps them and the source's sweep, which lists only keys of its own name, never destroys them. The
      cells of a region that move tenants between them share the location that their providers use, one AWS account and
@@ -201,6 +211,7 @@ tenant in the cell it moved to once the move completes.
 - [ADR-1160](1160-a-tenant-is-named-by-its-creator-validated-by-its-strategy-and-never-reissued.md),
   [ADR-1165](1165-a-tenants-stored-issuer-is-its-single-origin-and-its-mtls-alias-a-routed-second-host.md),
   [ADR-1212](1212-deleting-a-client-resource-server-principal-or-tenant-removes-what-it-owns.md),
+  [ADR-1218](1218-ended-grants-are-removed-after-a-retention-period-in-bounded-batches.md),
   [ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md),
   [ADR-1303](1303-audit-records-are-kept-in-an-indexed-store-that-each-replica-writes-in-batches.md),
   [ADR-1411](1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md),

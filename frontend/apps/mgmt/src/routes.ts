@@ -10,7 +10,10 @@ import {
  * second, so the platform ↔ team ↔ tenant boundaries (ADR-1064) stay explicit in every address:
  *
  * - `/home` — the caller's home: the places it holds authority (ADR-1465);
- * - `/teams`, `/clients`, `/users`, `/settings`, `/encryption-keys`, `/cells` — the platform scope's surfaces;
+ * - `/teams`, `/clients`, `/users`, `/settings`, `/encryption-keys`, `/cells`, `/directory` — the platform scope's
+ *   surfaces;
+ * - `/cells/{cell}` — a registered cell of the platform, with its tenants and its position on the global directory's
+ *   change feed, the cell percent-encoded as one segment;
  * - `/teams/{teamId}/{surface}` — a team scope's surfaces (`tenants`, `teams`, `clients`, `settings`, `access`,
  *   `encryption-keys` and `usage`), the team id percent-encoded as one segment;
  * - `/tenants/{tenantId}/{surface}` — a tenant scope's surfaces (`clients`, `resource-servers`, `connections`,
@@ -31,6 +34,7 @@ export const PLATFORM_SURFACES = [
   'settings',
   'encryption-keys',
   'cells',
+  'directory',
 ] as const;
 
 /** The surfaces of a cell console's own cell, in tab order. */
@@ -78,6 +82,7 @@ export type TenantOwnSurface = Extract<
 export type ConsoleRoute =
   | { readonly kind: 'home' }
   | { readonly kind: 'platform'; readonly surface: PlatformSurface }
+  | { readonly kind: 'platformCell'; readonly cell: string }
   | { readonly kind: 'cell'; readonly surface: CellSurface }
   | { readonly kind: 'team'; readonly teamId: string; readonly surface: TeamSurface }
   | {
@@ -107,6 +112,14 @@ export function platformRoute(
   surface: PlatformSurface,
 ): Extract<ConsoleRoute, { kind: 'platform' }> {
   return { kind: 'platform', surface };
+}
+
+/** Builds the route of a registered cell of the platform, rejecting a blank cell. */
+export function platformCellRoute(cell: string): Extract<ConsoleRoute, { kind: 'platformCell' }> {
+  if (cell.trim().length === 0) {
+    throw new Error('A cell must be a non-empty string.');
+  }
+  return { kind: 'platformCell', cell };
 }
 
 /** Builds the route of a surface of a cell console's own cell. */
@@ -151,6 +164,7 @@ export function routeScope(
 ): ManagementScope {
   switch (route.kind) {
     case 'platform':
+    case 'platformCell':
       return PLATFORM_SCOPE;
     case 'team':
       return teamScope(route.teamId);
@@ -166,6 +180,8 @@ export function routePath(route: ConsoleRoute): string {
       return '/home';
     case 'platform':
       return `/${route.surface}`;
+    case 'platformCell':
+      return `/cells/${encodeURIComponent(route.cell)}`;
     case 'cell':
       return `/cell/${route.surface}`;
     case 'team':
@@ -217,7 +233,13 @@ export function parseRoute(pathname: string): ConsoleRoute | null {
   if (segments[0] === 'cells' && segments.length > 1) {
     const [, encodedCell = '', ...scoped] = segments;
     const cell = decodeSegment(encodedCell);
-    if (cell === null || cell.trim().length === 0 || scoped[0] !== 'tenants') {
+    if (cell === null || cell.trim().length === 0) {
+      return null;
+    }
+    if (scoped.length === 0) {
+      return platformCellRoute(cell);
+    }
+    if (scoped[0] !== 'tenants') {
       return null;
     }
     return parseTenantRoute(scoped, cell);

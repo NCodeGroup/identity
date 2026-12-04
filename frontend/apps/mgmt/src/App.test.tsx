@@ -6,8 +6,11 @@ import type { BffRuntimeConfig } from '@ncodegroup/identity-config';
 import { App } from './App.js';
 // Each surface is a lazily loaded chunk (ADR-1151). Loading the modules first lets each lazy surface resolve from the
 // module cache, so a test waits for the surface's data and render rather than a cold transform of its chunk.
+import './containers/CellPage.js';
+import './containers/CellsPage.js';
 import './containers/ClientsPage.js';
 import './containers/ConnectionsPage.js';
+import './containers/DirectoryPage.js';
 import './containers/GrantsPage.js';
 import './containers/HomePage.js';
 import './containers/MachineClientsPage.js';
@@ -949,6 +952,68 @@ describe('App (cells)', () => {
     expect(screen.getByTestId('platform-tab-cells')).toBeInTheDocument();
   });
 
+  function stubPlatformCellApi() {
+    const euCell = {
+      name: 'eu-1',
+      region: 'eu',
+      kind: 'shared',
+      isControlPlane: false,
+      isRegistered: true,
+      isRetired: false,
+      feed: { sequence: 7, readWhen: '2026-05-01T10:00:00Z', latestSequence: 7 },
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = (input as Request).url;
+        if (url.endsWith('/api/cells/eu-1/tenants')) {
+          return jsonResponse({ items: [] });
+        }
+        if (url.endsWith('/api/cells/eu-1')) {
+          return jsonResponse(euCell);
+        }
+        if (url.endsWith('/api/cells')) {
+          return jsonResponse([euCell]);
+        }
+        const directory = directoryResponse(url);
+        if (directory) {
+          return directory;
+        }
+        throw new Error(`Unexpected fetch: ${url}`);
+      }),
+    );
+  }
+
+  it('opens a cell of the platform from a deep link', async () => {
+    stubPlatformCellApi();
+    window.history.replaceState(null, '', '/cells/eu-1');
+
+    renderApp();
+
+    expect(await screen.findByTestId('cell-feed')).toBeInTheDocument();
+    expect(screen.getByTestId('cell-not-configured')).toBeInTheDocument();
+    expect(screen.getByTestId('platform-tab-cells')).toHaveAttribute('aria-selected', 'true');
+    expect(window.location.pathname).toBe('/cells/eu-1');
+  });
+
+  it('opens a cell from the Cells page and exits back to it', async () => {
+    stubPlatformCellApi();
+    window.history.replaceState(null, '', '/cells');
+
+    renderApp();
+
+    fireEvent.click(await screen.findByTestId('cell-row-eu-1'));
+
+    expect(await screen.findByTestId('cell-feed')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/cells/eu-1');
+    expect(screen.getByTestId('exit-scope')).toHaveTextContent('Cells');
+
+    fireEvent.click(screen.getByTestId('exit-scope'));
+
+    expect(await screen.findByTestId('cell-row-eu-1')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/cells');
+  });
+
   it('sends a platform console away from a cell route', async () => {
     vi.stubGlobal(
       'fetch',
@@ -965,6 +1030,60 @@ describe('App (cells)', () => {
     renderApp();
 
     await waitFor(() => expect(window.location.pathname).not.toBe('/cell/admins'));
+  });
+});
+
+describe('App (directory)', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+  });
+
+  function stubDirectoryApi() {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = (input as Request).url;
+        if (
+          url.endsWith('/api/directory/tenant-move-offers') ||
+          url.endsWith('/api/directory/retired-tenant-ids') ||
+          url.endsWith('/api/directory/retired-team-ids')
+        ) {
+          return jsonResponse({ items: [] });
+        }
+        if (url.endsWith('/api/cells')) {
+          return jsonResponse([]);
+        }
+        const directory = directoryResponse(url);
+        if (directory) {
+          return directory;
+        }
+        throw new Error(`Unexpected fetch: ${url}`);
+      }),
+    );
+  }
+
+  it('opens the global directory of the platform from a deep link', async () => {
+    stubDirectoryApi();
+    window.history.replaceState(null, '', '/directory');
+
+    renderApp();
+
+    expect(await screen.findByTestId('directory-move-offers')).toBeInTheDocument();
+    expect(screen.getByTestId('platform-tab-directory')).toHaveAttribute('aria-selected', 'true');
+    expect(window.location.pathname).toBe('/directory');
+  });
+
+  it('switches to the Directory tab from the Cells tab', async () => {
+    stubDirectoryApi();
+    window.history.replaceState(null, '', '/cells');
+
+    renderApp();
+
+    fireEvent.click(await screen.findByTestId('platform-tab-directory'));
+
+    expect(await screen.findByTestId('directory-move-offers')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/directory');
   });
 });
 
@@ -1019,6 +1138,50 @@ describe('App (caller access)', () => {
     expect(await screen.findByTestId('team-row-globex')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/home');
     expect(screen.queryByTestId('exit-scope')).not.toBeInTheDocument();
+  });
+
+  /** Stubs a caller without platform authority whose answer to any path under `forbiddenPath` is `403`. */
+  function stubCallerWithout(forbiddenPath: string) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = (input as Request).url;
+        if (url.includes(forbiddenPath)) {
+          return Promise.resolve(new Response(null, { status: 403 }));
+        }
+        const directory = directoryResponse(url, {
+          isPlatformAdministrator: false,
+          teams: [acmeTeam, globexTeam],
+          tenants: [],
+        });
+        if (directory) {
+          return directory;
+        }
+        throw new Error(`Unexpected fetch: ${url}`);
+      }),
+    );
+  }
+
+  it('sends a caller without platform authority from the directory to its home', async () => {
+    stubCallerWithout('/api/directory/');
+    window.history.replaceState(null, '', '/directory');
+
+    renderApp();
+
+    expect(await screen.findByTestId('team-row-globex')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/home');
+    expect(screen.queryByTestId('platform-tab-directory')).not.toBeInTheDocument();
+  });
+
+  it('sends a caller without platform authority from the cells to its home', async () => {
+    stubCallerWithout('/api/cells');
+    window.history.replaceState(null, '', '/cells');
+
+    renderApp();
+
+    expect(await screen.findByTestId('team-row-globex')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/home');
+    expect(screen.queryByTestId('platform-tab-cells')).not.toBeInTheDocument();
   });
 
   it("leads a team administrator's team back to its home", async () => {

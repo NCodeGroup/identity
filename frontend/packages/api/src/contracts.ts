@@ -243,6 +243,61 @@ export type CellResource = {
   readonly isRegistered: boolean;
   /** Whether the cell is retired; a retired name is never reissued. */
   readonly isRetired: boolean;
+  /**
+   * The cell's position on the change feed; absent for the control-plane cell, which writes the feed, and in a list of
+   * cells.
+   */
+  readonly feed?: CellFeedResource;
+};
+
+/**
+ * Mirror of `CellFeedResource`, a cell's position on the global directory's change feed: the sequence the cell sent in
+ * its last read, the time of that read, both null before its first read, and the feed's newest sequence.
+ */
+export type CellFeedResource = {
+  readonly sequence: number | null;
+  readonly readWhen: string | null;
+  readonly latestSequence: number;
+};
+
+/**
+ * Mirror of `CellTenantResource`, a tenant the global directory reserves for or places in a cell. `state` is `reserved`
+ * or `placed`; `retiredIssuers` are the issuers it gave up by a change of issuer.
+ */
+export type CellTenantResource = {
+  readonly tenantId: string;
+  readonly issuer: string | null;
+  readonly teamId: string | null;
+  readonly state: string;
+  readonly retiredIssuers: readonly string[];
+};
+
+/**
+ * Mirror of `TenantMoveOfferResource`, an unexpired offer the global directory holds to move a tenant from one cell to
+ * another.
+ */
+export type TenantMoveOfferResource = {
+  readonly tenantId: string;
+  readonly fromCell: string;
+  readonly toCell: string;
+  readonly createdWhen: string;
+  readonly expiresWhen: string;
+};
+
+/**
+ * Mirror of `RetiredTenantIdResource`, a tenant identifier the global directory retired and never reissues;
+ * `retiredIssuers` are every issuer the tenant gave up, by a change of issuer or by its retirement.
+ */
+export type RetiredTenantIdResource = {
+  readonly tenantId: string;
+  readonly retiredWhen: string;
+  readonly retiredIssuers: readonly string[];
+};
+
+/** Mirror of `RetiredTeamIdResource`, a team identifier the global directory retired and never reissues. */
+export type RetiredTeamIdResource = {
+  readonly teamId: string;
+  readonly retiredWhen: string;
 };
 
 /** Mirror of `CellScopeResource`: the cell that answers, as its own console sees it. */

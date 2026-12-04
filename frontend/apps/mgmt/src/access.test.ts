@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CallerResource, TeamResource } from '@ncodegroup/identity-api';
-import type { CellTenantResource } from '@ncodegroup/identity-store';
+import type { TenantInCell } from '@ncodegroup/identity-store';
 import {
   permittedRoute,
   soleDestination,
@@ -10,7 +10,14 @@ import {
   type CallerAccess,
 } from './access.js';
 import { CELL_CONSOLE_KIND } from './consoleKind.js';
-import { cellRoute, HOME_ROUTE, platformRoute, teamRoute, tenantRoute } from './routes.js';
+import {
+  cellRoute,
+  HOME_ROUTE,
+  platformCellRoute,
+  platformRoute,
+  teamRoute,
+  tenantRoute,
+} from './routes.js';
 
 const admin: CallerAccess = { isPlatformAdministrator: true, teamIds: [], tenants: [] };
 const member: CallerAccess = { isPlatformAdministrator: false, teamIds: ['acme'], tenants: [] };
@@ -24,7 +31,7 @@ describe('toCallerAccess', () => {
       cellRoles: [],
     };
     const teams = [{ teamId: 'acme' }, { teamId: 'beta' }] as TeamResource[];
-    const tenants = [{ tenantId: 'web' }, { tenantId: 'api', cell: 'eu' }] as CellTenantResource[];
+    const tenants = [{ tenantId: 'web' }, { tenantId: 'api', cell: 'eu' }] as TenantInCell[];
 
     expect(toCallerAccess(caller, teams, tenants)).toEqual({
       isPlatformAdministrator: false,
@@ -169,6 +176,18 @@ describe('permittedRoute', () => {
   it('keeps a team route for any other caller', () => {
     expect(permittedRoute(teamRoute('acme'), member)).toEqual(teamRoute('acme'));
   });
+
+  it('keeps a platform cell route while the access is unknown', () => {
+    expect(permittedRoute(platformCellRoute('eu-1'), undefined)).toEqual(platformCellRoute('eu-1'));
+  });
+
+  it('keeps a platform cell route for a platform administrator', () => {
+    expect(permittedRoute(platformCellRoute('eu-1'), admin)).toEqual(platformCellRoute('eu-1'));
+  });
+
+  it('replaces a platform cell route with home for a member without platform authority', () => {
+    expect(permittedRoute(platformCellRoute('eu-1'), member)).toEqual(HOME_ROUTE);
+  });
 });
 
 describe('permittedRoute in a cell console', () => {
@@ -177,6 +196,9 @@ describe('permittedRoute in a cell console', () => {
       HOME_ROUTE,
     );
     expect(permittedRoute(teamRoute('acme'), undefined, CELL_CONSOLE_KIND)).toEqual(HOME_ROUTE);
+    expect(permittedRoute(platformCellRoute('eu-1'), undefined, CELL_CONSOLE_KIND)).toEqual(
+      HOME_ROUTE,
+    );
     expect(permittedRoute(cellRoute('admins'), undefined, CELL_CONSOLE_KIND)).toEqual(
       cellRoute('admins'),
     );

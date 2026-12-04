@@ -88,13 +88,15 @@ become text, only through a strict encoding.
     one-character remainder and non-zero trailing bits, and encodes the same text it accepts. Its members take char and
     UTF-8 text, decode into a caller's span, a writer or a rental, and return a `string` or a `byte[]` only for a public
     value. A `Try…` member returns `false` only for a short destination; invalid text throws `FormatException` with the
-    destination zeroed, and each call site maps it to its own error. `BannedSymbols.Encoding.txt` bans every member of
-    `System.Buffers.Text.Base64Url` and `System.Buffers.Text.Base64`, every Base64 and hexadecimal member of
-    `System.Convert` and `BinaryTextFormat.Base64Url`, which accepts padding and whitespace, in every project, tests
-    included, and no type suppresses `RS0030` for them. Tests are bound too, so a fixture never builds or accepts
-    base64url text the product refuses: a test that checks that non-canonical text is refused, such as text with
-    padding, whitespace or non-zero trailing bits, writes that text as a literal. `BannedSymbols.Buffers.txt` bans
-    `RandomNumberGenerator.GetBytes(int)` in every project that is not a test project.
+    destination zeroed, and each call site maps it to its own error. `BinaryTextFormat.HexUpper` and
+    `BinaryTextFormat.HexLower` decode hexadecimal digits in either case; the name chooses only the case that encoding
+    writes, so a decode may use either format, and a test fixture's literal case picks the name only for readability.
+    `BannedSymbols.Encoding.txt` bans every member of `System.Buffers.Text.Base64Url` and `System.Buffers.Text.Base64`,
+    every Base64 and hexadecimal member of `System.Convert` and `BinaryTextFormat.Base64Url`, which accepts padding and
+    whitespace, in every project, tests included, and no type suppresses `RS0030` for them. Tests are bound too, so a
+    fixture never builds or accepts base64url text the product refuses: a test that checks that non-canonical text is
+    refused, such as text with padding, whitespace or non-zero trailing bits, writes that text as a literal.
+    `BannedSymbols.Buffers.txt` bans `RandomNumberGenerator.GetBytes(int)` in every project that is not a test project.
 
 ### Implementation notes
 

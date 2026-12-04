@@ -8,9 +8,9 @@ directory issues and validates its own bearer tokens.
 
 `builder.AddOpenIdDirectoryServer(configuration)` extends the `IServiceBuilder<OpenIdClientLibrary>` that
 `AddOpenIdClientLibrary()` returns, registers the store as the tenant, team, cell, platform and replicated-document
-directories, and binds `DirectoryServerOptions` strictly from the `DirectoryServer` section, which names the issuer, the
-control-plane cell and that cell's root tenant and is validated when the host starts. `endpoints.MapDirectory()` maps
-the API.
+directories, runs a hosted service that deletes the expired tenant move offers every hour, and binds
+`DirectoryServerOptions` strictly from the `DirectoryServer` section, which names the issuer, the control-plane cell and
+that cell's root tenant and is validated when the host starts. `endpoints.MapDirectory()` maps the API.
 
 The host registers the `IDbContextFactory<DirectoryDbContext>`, the JWT library, an `IExpiringKeySet` and an
 `IPublicJwksReader`, and lists its host names in `AllowedHosts`.

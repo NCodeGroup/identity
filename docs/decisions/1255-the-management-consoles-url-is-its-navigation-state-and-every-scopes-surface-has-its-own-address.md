@@ -29,7 +29,8 @@ same scope and surface.
 | Path                              | Scope    | Surfaces                                                                                          |
 | --------------------------------- | -------- | ------------------------------------------------------------------------------------------------- |
 | `/home`                           | caller   | the places the caller holds authority                                                             |
-| `/teams`, `/clients`, `/settings`, `/encryption-keys`, `/users` | platform | `PLATFORM_SURFACES`                                                          |
+| `/teams`, `/clients`, `/settings`, `/encryption-keys`, `/users`, `/cells`, `/directory` | platform | `PLATFORM_SURFACES`; `/directory` lists the global directory's tenant moves in flight and retired identifiers ([ADR-1537](1537-the-platform-console-reads-the-global-directorys-placements-moves-retired-names-and-feed-reads-through-the-control-plane-cell.md)) |
+| `/cells/{cell}`                   | platform | a registered cell of the platform, with its tenants and its position on the global directory's change feed ([ADR-1537](1537-the-platform-console-reads-the-global-directorys-placements-moves-retired-names-and-feed-reads-through-the-control-plane-cell.md)) |
 | `/teams/{teamId}/{surface}`       | team     | `tenants`, `teams`, `clients`, `settings`, `access`, `encryption-keys`, `usage` (`TEAM_SURFACES`) |
 | `/tenants/{tenantId}/{surface}`   | tenant   | `clients`, `resource-servers`, `grants`, `secrets`, `encryption-keys`, `settings`, `users`, `access`, `usage` (`TENANT_SURFACES`) |
 | `/cells/{cell}/tenants/{tenantId}/{surface}` | tenant in a named cell | the tenant surfaces (`TENANT_SURFACES`)                       |

@@ -7,6 +7,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moq;
 using NCode.Identity.Json;
@@ -63,6 +64,28 @@ public sealed class DirectoryServerRegistrationTests
         );
 
         Assert.NotNull(app.Services.GetService<IPersistedPayloadSerializer>());
+    }
+
+    [Fact]
+    public void AddOpenIdDirectoryServer_WhenCalled_RegistersTheMoveOfferPruneService()
+    {
+        var serviceCollection = new ServiceCollection();
+        var configurationBuilder = new ConfigurationBuilder();
+        configurationBuilder.AddInMemoryCollection(
+            new Dictionary<string, string?> { ["AllowedHosts"] = "localhost" }
+        );
+        var configuration = configurationBuilder.Build();
+
+        new ServiceBuilder<OpenIdClientLibrary>(serviceCollection).AddOpenIdDirectoryServer(
+            configuration
+        );
+
+        Assert.Contains(
+            serviceCollection,
+            descriptor =>
+                descriptor.ServiceType == typeof(IHostedService)
+                && descriptor.ImplementationType == typeof(TenantMoveOfferPruneService)
+        );
     }
 
     #endregion

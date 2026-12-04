@@ -58,7 +58,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
  */
 function CellHome({ onNavigate }: HomePageProps) {
   const caller = useGetCallerQuery();
-  const scope = useGetCellScopeQuery();
+  const scope = useGetCellScopeQuery({ cell: undefined });
   const { data, isLoading, error, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useListCellTenantsInfiniteQuery();
   const tenants = pagedItems(data);
