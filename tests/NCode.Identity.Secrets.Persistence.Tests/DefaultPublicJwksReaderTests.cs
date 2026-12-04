@@ -20,10 +20,11 @@ public class DefaultPublicJwksReaderTests : IDisposable
     {
         Services = KeyModelServices.Create();
         var catalog = Services.GetRequiredService<ISecretKeyTypeCatalog>();
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
         var serializer = new DefaultSecretSerializer(
             catalog,
             TestSecretVerifierSchemes.CreateCatalog(),
-            Services.GetRequiredService<IRemoteKeyResolver>()
+            remoteKeyResolver
         );
 
         Reader = new DefaultPublicJwksReader(

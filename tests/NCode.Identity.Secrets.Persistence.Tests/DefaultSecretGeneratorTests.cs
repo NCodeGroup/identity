@@ -107,11 +107,8 @@ public class DefaultSecretGeneratorTests : BaseTests
         RemoteDestroyer = CreateStrictMock<IRemoteSecretDestroyer>();
 
         Generator = CreateGenerator(new SharedSecretVerifierOptions());
-        Serializer = new DefaultSecretSerializer(
-            Catalog,
-            VerifierCatalog,
-            Services.GetRequiredService<IRemoteKeyResolver>()
-        );
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
+        Serializer = new DefaultSecretSerializer(Catalog, VerifierCatalog, remoteKeyResolver);
     }
 
     protected override void Dispose(bool disposing)
@@ -126,18 +123,21 @@ public class DefaultSecretGeneratorTests : BaseTests
         SharedSecretVerifierOptions options,
         string? deployment = "test",
         IRemoteKeyDescriptorCatalog? descriptorCatalog = null
-    ) =>
-        new(
+    )
+    {
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
+        return new(
             Catalog,
             VerifierCatalog,
             Microsoft.Extensions.Options.Options.Create(options),
-            Services.GetRequiredService<IRemoteKeyResolver>(),
+            remoteKeyResolver,
             descriptorCatalog ?? RemoteDescriptorCatalog,
             RemoteDestroyer.Object,
             Microsoft.Extensions.Options.Options.Create(
                 new SecretProtectionOptions { RemoteKeys = { Deployment = deployment } }
             )
         );
+    }
 
     // Opens the envelope of a stored verifier to its text.
     private static string ReadVerifierText(DefaultSecretProtector protector, PersistedSecret secret)

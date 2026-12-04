@@ -32,8 +32,9 @@ public class DefaultRemoteSecretDestroyerTests : BaseTests
         source.SetupGet(x => x.Algorithms).Returns([]).Verifiable();
 
         Services = KeyModelServices.Create([source.Object], [Provider.Object]);
+        var providerCatalog = Services.GetRequiredService<IRemoteKeyProviderCatalog>();
         Destroyer = new DefaultRemoteSecretDestroyer(
-            Services.GetRequiredService<IRemoteKeyProviderCatalog>(),
+            providerCatalog,
             new FakeTimeProvider(),
             Logger.Object
         );

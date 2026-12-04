@@ -18,7 +18,8 @@ public class DefaultSecretImporterTests : IDisposable
     public DefaultSecretImporterTests()
     {
         Services = KeyModelServices.Create();
-        Importer = new DefaultSecretImporter(Services.GetRequiredService<ISecretKeyTypeCatalog>());
+        var catalog = Services.GetRequiredService<ISecretKeyTypeCatalog>();
+        Importer = new DefaultSecretImporter(catalog);
     }
 
     public void Dispose() => Services.Dispose();

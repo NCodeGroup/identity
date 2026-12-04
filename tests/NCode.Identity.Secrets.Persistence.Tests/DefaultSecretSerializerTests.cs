@@ -64,16 +64,16 @@ public class DefaultSecretSerializerTests : BaseTests
 
     public DefaultSecretSerializerTests()
     {
-        Services = KeyModelServices.Create(
-            [CreateRemoteDescriptorSource().Object],
-            [CreateRemoteProvider().Object]
-        );
+        var source = CreateRemoteDescriptorSource().Object;
+        var provider = CreateRemoteProvider().Object;
+        Services = KeyModelServices.Create([source], [provider]);
 
         Catalog = Services.GetRequiredService<ISecretKeyTypeCatalog>();
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
         Serializer = new DefaultSecretSerializer(
             Catalog,
             TestSecretVerifierSchemes.CreateCatalog(),
-            Services.GetRequiredService<IRemoteKeyResolver>()
+            remoteKeyResolver
         );
     }
 
@@ -727,10 +727,11 @@ public class DefaultSecretSerializerTests : BaseTests
             "other-kms:key-1"
         );
         using var emptyServices = KeyModelServices.Create();
+        var remoteKeyResolver = emptyServices.GetRequiredService<IRemoteKeyResolver>();
         var serializer = new DefaultSecretSerializer(
             Catalog,
             TestSecretVerifierSchemes.CreateCatalog(),
-            emptyServices.GetRequiredService<IRemoteKeyResolver>()
+            remoteKeyResolver
         );
 
         var secretKey = serializer.DeserializePublicSecret(persisted);
@@ -930,10 +931,11 @@ public class DefaultSecretSerializerTests : BaseTests
     [Fact]
     public async Task DeserializeVerifiers_WhenAPackageRegistersAScheme_ReadsItsVerifiers()
     {
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
         var serializer = new DefaultSecretSerializer(
             Catalog,
             new DefaultSecretVerifierSchemeCatalog([new PlainTextSecretVerifierScheme()]),
-            Services.GetRequiredService<IRemoteKeyResolver>()
+            remoteKeyResolver
         );
         var protector = CreateProtector();
         var persisted = CreateVerifierSecret(protector, "$test-plain$secret");
@@ -951,10 +953,11 @@ public class DefaultSecretSerializerTests : BaseTests
     public void DeserializeVerifiers_WhenALaterVerifierCannotBeRead_DisposesTheVerifiersItRead()
     {
         var scheme = new PlainTextSecretVerifierScheme();
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
         var serializer = new DefaultSecretSerializer(
             Catalog,
             new DefaultSecretVerifierSchemeCatalog([scheme]),
-            Services.GetRequiredService<IRemoteKeyResolver>()
+            remoteKeyResolver
         );
         var protector = CreateProtector();
         var first = CreateVerifierSecret(protector, "$test-plain$secret", "first");
