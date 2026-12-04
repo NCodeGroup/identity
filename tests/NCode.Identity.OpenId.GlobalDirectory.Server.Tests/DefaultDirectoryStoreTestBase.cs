@@ -114,6 +114,8 @@ public abstract class DefaultDirectoryStoreTestBase : IAsyncLifetime, IDisposabl
 
     internal IDirectoryTenantWriter TenantWriter => Store;
 
+    internal ITenantMoveOfferPruner MoveOfferPruner => Store;
+
     protected ITeamDirectory Teams => Store;
 
     internal IDirectoryTeamWriter TeamWriter => Store;
@@ -160,6 +162,19 @@ public abstract class DefaultDirectoryStoreTestBase : IAsyncLifetime, IDisposabl
     {
         await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
         dbContext.Changes.Add(record);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Writes tenant move offer rows as given, bypassing the store, to seed offers with any expiry.
+    /// </summary>
+    protected async ValueTask AddMoveOfferRecordsAsync(
+        IReadOnlyCollection<TenantMoveOfferRecord> records,
+        CancellationToken cancellationToken = default
+    )
+    {
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+        dbContext.TenantMoveOffers.AddRange(records);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
@@ -302,6 +317,14 @@ public abstract class DefaultDirectoryStoreTestBase : IAsyncLifetime, IDisposabl
                 entity => entity.NormalizedTenantId == normalizedTenantId,
                 cancellationToken
             );
+    }
+
+    protected async ValueTask<int> CountMoveOffersAsync(
+        CancellationToken cancellationToken = default
+    )
+    {
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+        return await dbContext.TenantMoveOffers.CountAsync(cancellationToken);
     }
 
     protected async ValueTask<string?> ReadTeamPathAsync(

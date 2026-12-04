@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using NCode.Identity.OpenId.GlobalDirectory.Server.Entities;
+using NCode.Identity.OpenId.GlobalDirectory.Server.Stores;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Server;
@@ -586,4 +587,83 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
     }
 
     #endregion
+
+    #region PruneExpiredAsync Tests
+
+    [Fact]
+    public async Task PruneExpiredAsync_WhenOffersExpired_DeletesThemAndKeepsTheUnexpired()
+    {
+        var now = TimeProvider.GetUtcNow();
+        await AddMoveOfferRecordsAsync(
+            [
+                CreateOfferRecord("tenant-1", now.AddMinutes(-1)),
+                CreateOfferRecord("tenant-2", now),
+                CreateOfferRecord("tenant-3", now.AddMinutes(1)),
+            ],
+            CancellationToken.None
+        );
+
+        var removed = await MoveOfferPruner.PruneExpiredAsync(CancellationToken.None);
+
+        Assert.Equal(2, removed);
+        var first = await ReadMoveOfferAsync("tenant-1");
+        Assert.Null(first);
+        var second = await ReadMoveOfferAsync("tenant-2");
+        Assert.Null(second);
+        var third = await ReadMoveOfferAsync("tenant-3");
+        Assert.NotNull(third);
+    }
+
+    [Fact]
+    public async Task PruneExpiredAsync_WhenTheOffersSpanSeveralBatches_DeletesEveryExpiredOffer()
+    {
+        var now = TimeProvider.GetUtcNow();
+        var expiredCount = DefaultDirectoryStore.MoveOfferPruneBatchSize + 1;
+        var records = new List<TenantMoveOfferRecord>();
+        for (var index = 0; index < expiredCount; index++)
+        {
+            records.Add(CreateOfferRecord($"tenant-{index:D3}", now.AddMinutes(-1)));
+        }
+        records.Add(CreateOfferRecord("tenant-999", now.AddMinutes(1)));
+        await AddMoveOfferRecordsAsync(records, CancellationToken.None);
+
+        var removed = await MoveOfferPruner.PruneExpiredAsync(CancellationToken.None);
+
+        Assert.Equal(expiredCount, removed);
+        var count = await CountMoveOffersAsync(CancellationToken.None);
+        Assert.Equal(1, count);
+    }
+
+    [Fact]
+    public async Task PruneExpiredAsync_WhenNoOfferExpired_DeletesNothing()
+    {
+        var now = TimeProvider.GetUtcNow();
+        await AddMoveOfferRecordsAsync(
+            [CreateOfferRecord("tenant-1", now.AddMinutes(1))],
+            CancellationToken.None
+        );
+
+        var removed = await MoveOfferPruner.PruneExpiredAsync(CancellationToken.None);
+
+        Assert.Equal(0, removed);
+        var count = await CountMoveOffersAsync(CancellationToken.None);
+        Assert.Equal(1, count);
+    }
+
+    #endregion
+
+    private static TenantMoveOfferRecord CreateOfferRecord(
+        string tenantId,
+        DateTimeOffset expiresWhen
+    ) =>
+        new()
+        {
+            Id = Guid.CreateVersion7(),
+            NormalizedTenantId = tenantId.ToLowerInvariant(),
+            TenantId = tenantId,
+            FromCell = CellName,
+            ToCell = TargetCellName,
+            CreatedWhen = expiresWhen.AddHours(-1),
+            ExpiresWhen = expiresWhen,
+        };
 }
