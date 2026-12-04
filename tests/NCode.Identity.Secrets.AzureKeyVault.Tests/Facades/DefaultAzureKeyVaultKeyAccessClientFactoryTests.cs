@@ -9,7 +9,7 @@ using Xunit;
 
 namespace NCode.Identity.Secrets.AzureKeyVault.Tests.Facades;
 
-public class DefaultAzureKeyVaultKeyAccessClientFactoryTests
+public class DefaultAzureKeyVaultKeyAccessClientFactoryTests : BaseTests
 {
     private const string KeyId = "https://contoso.vault.azure.net/keys/ncode-identity-root";
 
@@ -148,7 +148,7 @@ public class DefaultAzureKeyVaultKeyAccessClientFactoryTests
     [Fact]
     public async Task ExecuteAsync_NullAccess_RunsTheOperationWithTheProvidersClient()
     {
-        var clientFactory = new Mock<IAzureKeyVaultClientFactory>(MockBehavior.Strict);
+        var clientFactory = CreateStrictMock<IAzureKeyVaultClientFactory>();
         clientFactory
             .Setup(x =>
                 x.ExecuteAsync(
@@ -157,7 +157,8 @@ public class DefaultAzureKeyVaultKeyAccessClientFactoryTests
                     CancellationToken.None
                 )
             )
-            .ReturnsAsync(42);
+            .ReturnsAsync(42)
+            .Verifiable();
         using var factory = new DefaultAzureKeyVaultKeyAccessClientFactory(
             clientFactory.Object,
             TimeProvider.System
@@ -171,7 +172,6 @@ public class DefaultAzureKeyVaultKeyAccessClientFactoryTests
         );
 
         Assert.Equal(42, result);
-        clientFactory.VerifyAll();
     }
 
     #endregion
