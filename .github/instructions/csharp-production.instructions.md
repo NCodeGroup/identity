@@ -886,7 +886,12 @@ than inlining the rationale.
   its caller saves each batch as one unit of work (`ITenantUsageStore.RemoveBeforeAsync`,
   [ADR-1199](../../docs/decisions/1199-tenant-usage-is-a-daily-ledger-that-replicas-add-to-once-and-prune-in-batches.md);
   `IGrantStore.RemoveEndedBeforeAsync`,
-  [ADR-1218](../../docs/decisions/1218-ended-grants-are-removed-after-a-retention-period-in-bounded-batches.md)).
+  [ADR-1218](../../docs/decisions/1218-ended-grants-are-removed-after-a-retention-period-in-bounded-batches.md)). A
+  batch whose delete loses a row to another writer, such as another replica's prune or a tenant's retirement, counts as
+  progress, so the prune reads the next batch instead of failing — template
+  [Distributed State and Background Work](csharp.instructions.md#distributed-state-and-background-work)
+  (`GrantPruneService`; `TenantMoveOfferPruneService`, the directory's prune of tenant move offers,
+  [ADR-1514](../../docs/decisions/1514-a-tenant-moves-between-cells-of-one-region-through-an-encrypted-export-and-import.md)).
 - 👁 **Public metadata is unmetered, and a limit an endpoint enforces refuses through `RateLimitErrors.Refuse`.** An
   endpoint any anonymous caller or cache fetches (discovery, the JSON Web Key Set) is marked `WithOpenIdMetered(false)`,
   so it spends only the per-minute limits, never the tenant's daily quota or billable usage. The limiter marks a
@@ -1037,6 +1042,11 @@ invariants, and the Law of Demeter. The family adds:
   pagination.
 - **No repeated magic string literals** — template [Clean Code](csharp.instructions.md#clean-code); a sentinel in
   `HttpContext.Items` or `AuthenticationProperties.Items` carries a package prefix.
+- 👁 **A value two members must agree on, and a helper two types share, each live in one place.** An offer's lifetime
+  and the interval that prunes it are one member both read: `TenantMoveOfferPruneService.PruneInterval` reads
+  `DefaultDirectoryStore.MoveOfferLifetime`
+  ([ADR-1514](../../docs/decisions/1514-a-tenant-moves-between-cells-of-one-region-through-an-encrypted-export-and-import.md)).
+  A helper that two types need lives in one type both call, never as a copy in each.
 - **Dispose what you own** — template [Clean Code](csharp.instructions.md#clean-code); never leave an
   `HttpResponseMessage`, a `Stream` or an `IHttpClientFactory`-created client undisposed. **Parse JSON into a detached
   `JsonElement`** — template [Serialized and Stored Data](csharp.instructions.md#serialized-and-stored-data);

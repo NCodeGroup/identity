@@ -13,3 +13,7 @@ applyTo: "frontend/**/*.{ts,tsx}"
 - 👁 **A `//` comment fills its lines to 120 columns too.** A paragraph of `//` lines at one indent fills each line
   with as many whole words as fit within 120 columns, like a JSDoc paragraph. Prettier never rewraps a comment, and
   no stage of the Definition of Done checks a `//` comment, so the author or the reviewer holds the width.
+- 👁 **Every route of the management console has its row in the route table of ADR-1255.** A change that adds a route to
+  `frontend/apps/mgmt/src/routes.ts` adds its row to the table in
+  [ADR-1255](../../docs/decisions/1255-the-management-consoles-url-is-its-navigation-state-and-every-scopes-surface-has-its-own-address.md)
+  in the same change, so the decision record names every address the console answers.
