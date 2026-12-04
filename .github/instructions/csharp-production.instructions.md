@@ -1393,7 +1393,7 @@ MethodImplOptions.AggressiveOptimization)]`, manual unrolling of tiny fixed-coun
     | `2000`–`2999`   | `NCode.Identity.OpenId.Authentication`              |
     | `3000`–`3999`   | `NCode.Identity.OpenId.Management`                  |
     | `5000`–`5999`   | `NCode.Identity.OpenId.Persistence.EntityFramework` |
-    | `6000`–`6999`   | `NCode.Identity.Secrets`                            |
+    | `6000`–`6999`   | `NCode.Jose.Secrets`                                |
     | `7000`–`7999`   | `NCode.Identity.Secrets.Persistence`                |
     | `8000`–`8999`   | `NCode.Identity.Jose`                               |
     | `9000`–`9999`   | `NCode.Identity.Jwt`                                |

@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
@@ -12,6 +13,7 @@ namespace NCode.Identity.Secrets.Persistence;
 
 public class DefaultRemoteSecretDestroyerTests : BaseTests
 {
+    private ServiceProvider Services { get; }
     private Mock<IRemoteKeyProvider> Provider { get; }
     private Mock<ILogger<DefaultRemoteSecretDestroyer>> Logger { get; }
     private DefaultRemoteSecretDestroyer Destroyer { get; }
@@ -29,14 +31,21 @@ public class DefaultRemoteSecretDestroyerTests : BaseTests
             .Verifiable();
         source.SetupGet(x => x.Algorithms).Returns([]).Verifiable();
 
+        Services = KeyModelServices.Create([source.Object], [Provider.Object]);
+        var providerCatalog = Services.GetRequiredService<IRemoteKeyProviderCatalog>();
         Destroyer = new DefaultRemoteSecretDestroyer(
-            new DefaultRemoteKeyProviderCatalog(
-                [Provider.Object],
-                new DefaultRemoteKeyDescriptorCatalog([source.Object])
-            ),
+            providerCatalog,
             new FakeTimeProvider(),
             Logger.Object
         );
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            Services.Dispose();
+
+        base.Dispose(disposing);
     }
 
     private static PersistedSecret CreateSecret(

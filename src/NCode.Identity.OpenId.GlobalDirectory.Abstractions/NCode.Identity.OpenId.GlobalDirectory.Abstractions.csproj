@@ -8,7 +8,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.Json\NCode.Identity.Json.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Secrets.Abstractions\NCode.Identity.Secrets.Abstractions.csproj" />
+        <ProjectReference Include="..\NCode.Jose.Secrets.Abstractions\NCode.Jose.Secrets.Abstractions.csproj" />
     </ItemGroup>
 
     <ItemGroup>

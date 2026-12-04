@@ -19,7 +19,7 @@ that section exists.
 ## Related Packages
 
 - `NCode.Identity.Secrets.Persistence` holds the key hierarchy whose root key this package wraps.
-- `NCode.Identity.Secrets` resolves the remote keys this package holds.
+- `NCode.Jose.Secrets` resolves the remote keys this package holds.
 - `NCode.Identity.Secrets.AwsKms` and `NCode.Identity.Secrets.AzureKeyVault` are the adapters of the other key
   management services.
 

@@ -26,9 +26,10 @@ in a `ClientRegistration` on every call, and the client's credentials come from 
 configuration. No package of the client references an ASP.NET Core shared framework.**
 
 1. **Packages.** `.Client.Abstractions` references `Jose.Abstractions`, `Jwt.Abstractions`, `Protocol.Abstractions`,
-   `Secrets.Abstractions`, `NCode.Identity.Json` and `NCode.Identity.Registration`. `NCode.Identity.OpenId.Client`
-   references `.Client.Abstractions`, `Jose.Abstractions`, `Jwt.Abstractions`, `Secrets.Abstractions`,
-   `SharedState.Abstractions`, `NCode.Identity.Json` and `NCode.Identity.Registration`
+   `NCode.Jose.Secrets.Abstractions`, `NCode.Identity.Json` and `NCode.Identity.Registration`.
+   `NCode.Identity.OpenId.Client` references `.Client.Abstractions`, `Jose.Abstractions`, `Jwt.Abstractions`,
+   `NCode.Jose.Secrets.Abstractions`, `SharedState.Abstractions`, `NCode.Identity.Json` and
+   `NCode.Identity.Registration`
    ([ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)),
    plus seven `Microsoft.Extensions.*` packages (`DependencyInjection.Abstractions`, `Diagnostics`,
    `Hosting.Abstractions`, `Http`, `Logging.Abstractions`, `Options` and `Primitives`), `Polly.Core`, `NCode.Buffers`

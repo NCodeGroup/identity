@@ -27,9 +27,13 @@ package of contracts and an implementation beside it; the building blocks on one
 any package may reference.**
 
 1. **Prefix.** Every package carries `NCode.Identity` in its project, folder, assembly, root namespace (and
-   sub-namespaces such as `.Options`), test project, `InternalsVisibleTo`, public API files and solution entry. A package
-   takes an `NCode.*` name of its own only when a second product consumes it, and then lives in a repository with its
-   own versioning.
+   sub-namespaces such as `.Options`), test project, `InternalsVisibleTo`, public API files and solution entry. A
+   package takes an `NCode.*` name of its own only when a second product consumes it, and then lives in a repository
+   with its own versioning. The key model's pair, `NCode.Jose.Secrets.Abstractions` and `NCode.Jose.Secrets`, belongs to
+   the NCode.Jose product, which
+   [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+   names, and carries that product's prefix in its project, folder, assembly, test project and solution entry
+   ([ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)).
 2. **Pairs.** A capability's `.Abstractions` package holds contracts and data, and the form rules of the values its
    contracts carry: pure checks and builders over the BCL and the family's `NCode.Buffers` library, such as
    `TenantIdentifierRules`, `CellLabelRules`, `AbsoluteUri`, `DatabaseRoleNameRules` with the Postgres identifier

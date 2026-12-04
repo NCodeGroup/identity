@@ -142,5 +142,5 @@ accepts it.
   [ADR-1398](1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)
 - Issue [#327](https://github.com/NCodeGroup/identity/issues/327)
 - `KeyedAlgorithm`, `AlgorithmKeyType`, `AlgorithmCurve`, `KeyAlgorithmDeclaration` and `IEcdhKeyAgreement` in
-  `NCode.Identity.Jose.Abstractions`; `AsymmetricSecretKey.CurveName` in `NCode.Identity.Secrets.Abstractions`;
+  `NCode.Identity.Jose.Abstractions`; `AsymmetricSecretKey.CurveName` in `NCode.Jose.Secrets.Abstractions`;
   `EcdhKeyManagementAlgorithm` and `EccEcdhKeyAgreement` in `NCode.Identity.Jose`

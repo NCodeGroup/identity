@@ -820,7 +820,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   two sealed subclasses, `CompactJwt` (compact serialization) and `JsonJwt` (flattened/general JSON serialization), and
   `DecodedJwt` is constructed from a `JoseToken`. Typed `DeserializeAsync<T>` / `VerifyJws<T>` come as explicit
   no-options / with-options overload pairs, with no optional-parameter overloads, satisfying the public-API analyzer.
-  `NCode.Identity.Jose.Abstractions` holds contracts only and references only `NCode.Identity.Secrets.Abstractions`, not
+  `NCode.Identity.Jose.Abstractions` holds contracts only and references only `NCode.Jose.Secrets.Abstractions`, not
   `NCode.Identity.Json`, `Microsoft.Extensions.Primitives` or `NCode.Buffers`: `CompactJwt` exposes its segments as
   zero-allocation `ReadOnlyMemory<char>` slices that the implementation computes by span-splitting the token once,
   keeping the abstractions package free of logic and heavy transitive references.
@@ -856,8 +856,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   8037 §3.2). The algorithms are implemented clean-room from the specifications (RFC 8032 / 8037 / 7748 / 8410):
   constant-time field, scalar and group arithmetic composing only the BCL hash primitives (`SHA512`, `Shake256`), with
   zero third-party cryptographic dependency in shipping code. The package builds on `NCode.Identity.Jose.Abstractions`
-  and `NCode.Identity.Secrets.Abstractions`, not on the JOSE implementation. It adds a first-class `OKP` (Octet Key
-  Pair) `AsymmetricSecretKey` (`OkpSecretKey`; JWK `kty` `OKP`, `crv` `Ed25519` / `Ed448` / `X25519` / `X448`) with its
+  and `NCode.Jose.Secrets.Abstractions`, not on the JOSE implementation. It adds a first-class `OKP` (Octet Key Pair)
+  `AsymmetricSecretKey` (`OkpSecretKey`; JWK `kty` `OKP`, `crv` `Ed25519` / `Ed448` / `X25519` / `X448`) with its
   `ISecretKeyTypeDescriptor`: generate, JWK/PEM public import, JWK and SPKI-PEM public export, and PKCS#8 / SPKI
   deserialize (RFC 8410) on every one of the four curves, with the private seed held data-protected in memory and
   exported only through `ExportPrivateKey`. The ID-token `at_hash`/`c_hash`/`s_hash` hash is SHA-512 for Ed25519 and
@@ -1026,7 +1026,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   key-type-specific members by name (`GetMember`), detects and strips private material (`ContainsPrivateKeyMaterial` /
   `ToPublicKey`), and computes the RFC 7638 thumbprint and RFC 9278 thumbprint URI (`ComputeThumbprint` /
   `ComputeThumbprintUri`), the `jkt` fingerprint DPoP and mutual-TLS bind tokens to.
-  `NCode.Identity.Secrets.Abstractions` references the package, so JWK is first-class in the secrets and JOSE stacks
+  `NCode.Jose.Secrets.Abstractions` references the package, so JWK is first-class in the key model and the JOSE stack
   without any `*.Abstractions` package carrying logic. Public `JsonWebKey(JsonElement)` / `JsonWebKey(JsonObject)`
   constructors take in-memory nodes and `JsonWebKey.Parse(string)` takes JSON text. The key type descriptor seam
   ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)) owns per-key-type member production;

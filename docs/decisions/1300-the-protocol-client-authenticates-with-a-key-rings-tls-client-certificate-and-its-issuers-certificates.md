@@ -25,10 +25,10 @@ root, unless the intermediate happens to be in the machine's certificate store. 
 for the chain.
 
 Three constraints shape the transport. A TLS client certificate belongs to the connection, and `SocketsHttpHandler`
-pools connections per host, not per certificate, so one handler can never serve two certificates.
-`IHttpClientFactory` caches an exception thrown while it builds a handler for a name, so a configuration error would
-outlive its fix if the handler were built first. And the client package sees only `Secrets.Abstractions`, which has no
-"has private key" member for RSA or EC keys.
+pools connections per host, not per certificate, so one handler can never serve two certificates. `IHttpClientFactory`
+caches an exception thrown while it builds a handler for a name, so a configuration error would outlive its fix if the
+handler were built first. And the client package sees only `NCode.Jose.Secrets.Abstractions`, which has no "has private
+key" member for RSA or EC keys.
 
 ## Decision
 

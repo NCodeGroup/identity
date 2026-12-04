@@ -23,6 +23,6 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\NCode.Identity.Jose\NCode.Identity.Jose.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.Jose.Secp256k1\NCode.Identity.Jose.Secp256k1.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Identity.Secrets\NCode.Identity.Secrets.csproj" />
+        <ProjectReference Include="..\..\src\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
     </ItemGroup>
 </Project>

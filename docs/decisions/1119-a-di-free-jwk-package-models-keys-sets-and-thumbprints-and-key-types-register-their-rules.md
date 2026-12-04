@@ -13,10 +13,10 @@ constraints shape the design, and they pull against each other:
 1. **`*.Abstractions` packages contain contracts, data and pure form rules only, no service logic.** A JWK that the
    codebase uses (verify a proof, produce members, hash a canonical form) needs behavior, and behavior does not live in
    an abstractions package.
-2. **JWK is first-class in both the Secrets and the JOSE stacks.** `Secrets.Abstractions` is the lowest shared layer
-   (`Jose.Abstractions` depends on it), and the descriptor seam that produces JWK members lives in Secrets. A single
-   shared JWK type therefore cannot live in `Jose.Abstractions`, and a behavior-bearing type in
-   `Secrets.Abstractions` breaks the first constraint.
+2. **JWK is first-class in both the Secrets and the JOSE stacks.** `NCode.Jose.Secrets.Abstractions` is the lowest
+   shared layer (`Jose.Abstractions` depends on it), and the descriptor seam that produces JWK members lives in Secrets.
+   A single shared JWK type therefore cannot live in `Jose.Abstractions`, and a behavior-bearing type in
+   `NCode.Jose.Secrets.Abstractions` breaks the first constraint.
 
 Two vocabularies of the JWK domain are open. A key type's thumbprint members and private members differ per `kty`:
 the standard types are fixed by the IANA JWK Key Types registry, and a key type contributed through
@@ -34,7 +34,7 @@ as built-in data and takes any other member from its caller as an argument.**
 1. **A dedicated package.** `NCode.Identity.Jwk` holds `JsonWebKey`, `JsonWebKeySet`, `JsonWebKeyParameterNames`,
    `JsonWebKeyTypeDescriptor` and `JsonWebKeyTypeDescriptors`. JWK, JWKS and thumbprint are a self-contained RFC domain
    (7517 / 7638 / 9278), distinct from JOSE signing and encryption (7515 / 7516) and from key storage (Secrets).
-   `NCode.Identity.Secrets.Abstractions` and `NCode.Identity.Jose.Abstractions` both reference it. Referencing a model
+   `NCode.Jose.Secrets.Abstractions` and `NCode.Identity.Jose.Abstractions` both reference it. Referencing a model
    library is fine: no abstractions package contains its logic.
 2. **An immutable `JsonElement` backs the key.** `JsonWebKey` is backed by a detached, immutable `JsonElement` that
    owns no `JsonDocument`, so there is nothing to dispose or defensively clone.
