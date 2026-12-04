@@ -13,12 +13,12 @@ public sealed class TenantRecord
     /// <summary>
     /// The state of a tenant whose identifier is reserved and that no cell has placed.
     /// </summary>
-    public const string StateReserved = "reserved";
+    public const string StateReserved = CellTenantStates.Reserved;
 
     /// <summary>
     /// The state of a tenant that a cell placed.
     /// </summary>
-    public const string StatePlaced = "placed";
+    public const string StatePlaced = CellTenantStates.Placed;
 
     /// <summary>
     /// The state of a tenant that was deleted. Its identifier is never reissued.

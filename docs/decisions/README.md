@@ -112,6 +112,11 @@ The records are grouped by area; within an area they are in number order.
 | [1503](./1503-http-logging-writes-a-body-only-for-an-endpoint-that-opts-in-and-never-for-one-that-carries-credentials.md) | HTTP logging writes a body only for an endpoint that opts in, and never for one that carries credentials | Accepted |
 | [1508](./1508-a-decision-record-is-rewritten-when-its-decision-changes-and-relates-only-to-template-records.md) | A decision record is rewritten when its decision changes and relates only to template records | Accepted |
 | [1515](./1515-doc-comments-fill-their-lines-to-120-columns-and-the-definition-of-done-checks-the-paragraphs-a-change-touches.md) | Doc comments fill their lines to 120 columns, and the Definition of Done checks the paragraphs a change touches | Accepted |
+| [1538](./1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md) | The JOSE stack is the NCode.Jose product, and its packages are named for the specifications they implement | Accepted |
+| [1541](./1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md) | The registration builder is NCode.Registration, a standalone package in a repository of its own | Accepted |
+| [1544](./1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md) | The NCode.Jose packages reference only each other and an allowed set of packages, and the build enforces it | Accepted |
+| [1545](./1545-the-ncode-jose-packages-carry-the-familys-version-until-they-move-to-their-own-repository.md) | The NCode.Jose packages carry the family's version until they move to their own repository | Accepted |
+| [1546](./1546-a-record-that-decides-only-ncode-joses-code-moves-with-it-and-keeps-its-number.md) | A record that decides only NCode.Jose's code moves with it and keeps its number | Accepted |
 
 ### Deployment and local development
 
@@ -301,6 +306,9 @@ The records are grouped by area; within an area they are in number order.
 | [1476](./1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md) | The management API creates a tenant's remote key and binds one only after proving it | Accepted |
 | [1478](./1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md) | A background job destroys the key management service keys that no stored secret names | Accepted |
 | [1479](./1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md) | A protocol client's and a BFF's keys can be held in a key management service | Accepted |
+| [1539](./1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md) | The key model is a package pair of NCode.Jose, and secrets management stays in NCode.Identity and builds on it | Accepted |
+| [1540](./1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md) | A secret key's private material stays encrypted in memory under a per-process AES-GCM key behind the key model's seam | Accepted |
+| [1542](./1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md) | Each key management service has a remote-key provider package in NCode.Jose and a key-wrapper package in NCode.Identity | Accepted |
 
 ### JOSE, JWT, COSE and the protocol client
 
@@ -331,6 +339,7 @@ The records are grouped by area; within an area they are in number order.
 | [1405](./1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md) | Selective Disclosure JWTs are an opt-in package that issues, presents and verifies over the JWT validator | Accepted |
 | [1409](./1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md) | COSE messages are an opt-in package family over System.Formats.Cbor and the family's keys and algorithms | Accepted |
 | [1410](./1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md) | A CWT is validated fail-closed, and its claims are read only after its COSE layer verifies | Accepted |
+| [1543](./1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md) | The JSON value model and the whole-second time helpers go with NCode.Jose, and the payload serializer and periods stay | Accepted |
 
 ### Accounts, interactive login and audit
 

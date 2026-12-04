@@ -251,7 +251,7 @@ public sealed class DefaultDirectoryStoreReplicatedDocumentTests : DefaultDirect
         do
         {
             var page = await Replicated.ListRevisionsAsync(after, 2, CancellationToken.None);
-            pairs.AddRange(page.Revisions.Select(revision => (revision.Kind, revision.Key)));
+            pairs.AddRange(page.Items.Select(revision => (revision.Kind, revision.Key)));
             continuations.Add(page.Continuation);
             after = page.Continuation;
         } while (after is not null);
@@ -279,7 +279,7 @@ public sealed class DefaultDirectoryStoreReplicatedDocumentTests : DefaultDirect
         );
 
         var page = await Replicated.ListRevisionsAsync(null, 10, CancellationToken.None);
-        var revisions = page.Revisions;
+        var revisions = page.Items;
 
         Assert.Null(page.Continuation);
         Assert.Equal(2, revisions.Count);

@@ -240,6 +240,7 @@ public sealed class DirectoryAnchorInitializerTests : IDisposable
                     Issuer = ControlPlaneIssuer,
                     NormalizedIssuer = ControlPlaneIssuer,
                     TenantId = "other",
+                    NormalizedTenantId = "other",
                 }
             );
             await dbContext.SaveChangesAsync();
