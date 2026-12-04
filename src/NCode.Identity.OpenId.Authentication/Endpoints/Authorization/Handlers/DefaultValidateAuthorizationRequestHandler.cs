@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Http;
-using NCode.Identity.Json;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Commands;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Messages;
@@ -319,7 +319,10 @@ internal class DefaultValidateAuthorizationRequestHandler(
         var dpopJkt = request.DPoPJwkThumbprint;
         if (!string.IsNullOrEmpty(dpopJkt))
         {
-            if (dpopJkt.Length != Sha256ThumbprintLength || !StrictBase64Url.IsValid(dpopJkt))
+            if (
+                dpopJkt.Length != Sha256ThumbprintLength
+                || !BinaryTextEncoding.IsValid(dpopJkt, BinaryTextFormat.Base64UrlStrict)
+            )
                 throw errorFactory
                     .InvalidRequest(
                         "The 'dpop_jkt' parameter is not a valid base64url-encoded SHA-256 thumbprint."
