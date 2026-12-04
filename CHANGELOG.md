@@ -318,18 +318,18 @@ Until the first stable release, the [Unreleased] section describes the product a
   action, whether to run one pass or run on autopilot, pass after pass until the epic closes or every story left waits
   on a person, unless `mode:pass` or `mode:autopilot` in the request answers it, while a Claude Code cloud session's
   hourly check-in runs one pass (project-template ADR-0088); and the `curated` contribution policy that the
-  `contributions` answer records, under which issues and discussion are welcome and code is
-  by invitation, as `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people
-  outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run
-  through `gh api` REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session;
-  `/ship-plan` and `/run-issues` delete agent attribution lines from the pull request title and description they write,
-  and nothing checks commits or pull requests for attribution (project-template ADR-0018). They also include a dev
-  container, `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS
-  Code's Dev Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the
-  Node.js and pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job
-  of CI, which runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown
-  file that points nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency
-  with a known vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
+  `contributions` answer records, under which issues and discussion are welcome and code is by invitation, as
+  `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people outside the project
+  in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run through `gh api` REST
+  routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session; `/ship-plan` and
+  `/run-issues` delete agent attribution lines from the pull request title and description they write, and nothing
+  checks commits or pull requests for attribution (project-template ADR-0018). They also include a dev container,
+  `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile`, with which a GitHub Codespace or VS Code's Dev
+  Containers opens with PowerShell 7, the .NET SDK and runtimes, the local tools, the NuGet packages, the Node.js and
+  pnpm the frontend pins and the frontend's packages (project-template ADR-0062); the `Markdown checks` job of CI, which
+  runs `.template/check-markdown.mjs` and fails a relative link or heading anchor in a tracked Markdown file that points
+  nowhere; `.github/workflows/dependency-review.yml`, which fails a pull request that adds a dependency with a known
+  vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: auto` in the Landing
   section has `/run-issues`, `/run-issues-all-in` and `/run-feedback` land a clean pull request through auto-merge once
   `.template/Test-MergeGate.ps1 -Landing` finds the merge gate complete, never by rebasing one whose branch holds a
