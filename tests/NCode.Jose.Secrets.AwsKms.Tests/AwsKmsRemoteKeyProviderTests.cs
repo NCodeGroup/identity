@@ -8,7 +8,6 @@ using Amazon.KeyManagementService.Model;
 using Moq;
 using NCode.Identity.Secrets.AwsKms.Facades;
 using NCode.Identity.Secrets.AwsKms.Options;
-using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.RemoteKeys;
 using Xunit;
 
@@ -115,7 +114,6 @@ public class AwsKmsRemoteKeyProviderTests : BaseTests
             .Setup(x =>
                 x.ExecuteAsync(
                     region,
-                    (KeyAccess?)null,
                     It.IsAny<
                         Func<IAmazonKeyManagementService, CancellationToken, ValueTask<TResult>>
                     >(),
@@ -125,7 +123,6 @@ public class AwsKmsRemoteKeyProviderTests : BaseTests
             .Returns(
                 (
                     string _,
-                    KeyAccess? _,
                     Func<
                         IAmazonKeyManagementService,
                         CancellationToken,

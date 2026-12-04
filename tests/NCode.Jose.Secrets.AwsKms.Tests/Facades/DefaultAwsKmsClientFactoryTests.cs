@@ -13,7 +13,7 @@ public class DefaultAwsKmsClientFactoryTests
 
     private const string OtherRegion = "eu-central-1";
 
-    private static DefaultAwsKmsClientFactory CreateFactory() => new(TimeProvider.System);
+    private static DefaultAwsKmsClientFactory CreateFactory() => new();
 
     // The client that the operation receives, which the factory hands out for the region.
     private static async ValueTask<IAmazonKeyManagementService> GetClientAsync(
@@ -23,7 +23,6 @@ public class DefaultAwsKmsClientFactoryTests
     ) =>
         await factory.ExecuteAsync(
             region,
-            access: null,
             (client, _) => ValueTask.FromResult(client),
             cancellationToken
         );
@@ -70,7 +69,7 @@ public class DefaultAwsKmsClientFactoryTests
         using var factory = CreateFactory();
 
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            factory.ExecuteAsync<int>(Region, access: null, null!, CancellationToken.None).AsTask()
+            factory.ExecuteAsync<int>(Region, null!, CancellationToken.None).AsTask()
         );
     }
 
