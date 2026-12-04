@@ -1,9 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.Persistence;
@@ -151,7 +151,7 @@ public sealed class ClientStorePagingTests : IDisposable
         var key = DbContext.Set<ClientEntity>().OrderBy(client => client.Id).First().Id;
         var keyText = key.ToString("N");
         Assert.DoesNotContain(keyText, cursor, StringComparison.OrdinalIgnoreCase);
-        var decoded = Base64Url.DecodeFromChars(cursor);
+        var decoded = BinaryTextEncoding.DecodeToArray(cursor, BinaryTextFormat.Base64UrlStrict);
         var bigEndianBytes = key.ToByteArray(bigEndian: true);
         var littleEndianBytes = key.ToByteArray(bigEndian: false);
         var bigEndianIndex = decoded.AsSpan().IndexOf(bigEndianBytes);

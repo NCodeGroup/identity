@@ -3,6 +3,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Accounts.Credentials;
 using NCode.Identity.OpenId.Accounts.DataContracts;
 using NCode.Identity.OpenId.Accounts.Stores;
@@ -105,7 +106,7 @@ public sealed class LocalAccountStoreTransferTests : IDisposable
         public string DummyPasswordHash => "plain:dummy";
 
         public string HashPassword(ReadOnlySpan<byte> password) =>
-            "plain:" + Convert.ToBase64String(password);
+            "plain:" + BinaryTextEncoding.EncodeToString(password, BinaryTextFormat.Base64);
 
         public PasswordVerificationResult VerifyHashedPassword(
             string hashedPassword,
@@ -141,7 +142,10 @@ public sealed class LocalAccountStoreTransferTests : IDisposable
         Assert.Equal("alice@example.com", record.Email);
         Assert.Equal("alice@example.com", record.NormalizedEmail);
         Assert.True(record.EmailVerified);
-        Assert.Equal("plain:" + Convert.ToBase64String(Password), record.PasswordHash);
+        Assert.Equal(
+            "plain:" + BinaryTextEncoding.EncodeToString(Password, BinaryTextFormat.Base64),
+            record.PasswordHash
+        );
         Assert.False(string.IsNullOrEmpty(record.SecurityStamp));
         Assert.True(record.IsEnabled);
         var exportedClaim = Assert.Single(record.Claims);
@@ -233,7 +237,8 @@ public sealed class LocalAccountStoreTransferTests : IDisposable
             Email = "Alice@Example.com",
             NormalizedEmail = "TENANT-A|ALICE@EXAMPLE.COM",
             EmailVerified = true,
-            PasswordHash = "plain:" + Convert.ToBase64String(Password),
+            PasswordHash =
+                "plain:" + BinaryTextEncoding.EncodeToString(Password, BinaryTextFormat.Base64),
             SecurityStamp = "stamp",
             IsEnabled = true,
             LockoutEnabled = false,

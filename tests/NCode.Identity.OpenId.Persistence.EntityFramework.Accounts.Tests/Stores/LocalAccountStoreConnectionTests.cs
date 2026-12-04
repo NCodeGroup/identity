@@ -4,6 +4,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Accounts.Credentials;
 using NCode.Identity.OpenId.Accounts.DataContracts;
 using NCode.Identity.OpenId.Accounts.Stores;
@@ -101,7 +102,7 @@ public sealed class LocalAccountStoreConnectionTests : IDisposable
         public string DummyPasswordHash => "plain:dummy";
 
         public string HashPassword(ReadOnlySpan<byte> password) =>
-            "plain:" + Convert.ToBase64String(password);
+            "plain:" + BinaryTextEncoding.EncodeToString(password, BinaryTextFormat.Base64);
 
         public PasswordVerificationResult VerifyHashedPassword(
             string hashedPassword,
