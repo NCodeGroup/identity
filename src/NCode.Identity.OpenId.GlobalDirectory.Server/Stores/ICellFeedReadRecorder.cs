@@ -10,7 +10,7 @@ internal interface ICellFeedReadRecorder
 {
     /// <summary>
     /// Records on a cell's record the sequence it sent in a read of the change feed and the time of the read. A failure
-    /// to record is logged and never thrown.
+    /// to record is logged and never thrown; a cancelled <paramref name="cancellationToken"/> still cancels the read.
     /// </summary>
     /// <param name="cell">The name of the cell that read the change feed.</param>
     /// <param name="sequence">The sequence that the cell sent: the position it asked the change feed from.</param>
