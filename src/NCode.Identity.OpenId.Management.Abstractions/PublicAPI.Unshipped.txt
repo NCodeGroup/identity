@@ -650,8 +650,18 @@ NCode.Identity.OpenId.Management.Contracts.Caller.CallerResource.IsPlatformAdmin
 NCode.Identity.OpenId.Management.Contracts.Caller.CallerResource.IsPlatformAdministrator.init -> void
 NCode.Identity.OpenId.Management.Contracts.Caller.CallerResource.PrincipalId.get -> string?
 NCode.Identity.OpenId.Management.Contracts.Caller.CallerResource.PrincipalId.init -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellFeedResource
+NCode.Identity.OpenId.Management.Contracts.Cells.CellFeedResource.CellFeedResource() -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellFeedResource.LatestSequence.get -> long
+NCode.Identity.OpenId.Management.Contracts.Cells.CellFeedResource.LatestSequence.init -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellFeedResource.ReadWhen.get -> System.DateTimeOffset?
+NCode.Identity.OpenId.Management.Contracts.Cells.CellFeedResource.ReadWhen.init -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellFeedResource.Sequence.get -> long?
+NCode.Identity.OpenId.Management.Contracts.Cells.CellFeedResource.Sequence.init -> void
 NCode.Identity.OpenId.Management.Contracts.Cells.CellResource
 NCode.Identity.OpenId.Management.Contracts.Cells.CellResource.CellResource() -> void
+NCode.Identity.OpenId.Management.Contracts.Cells.CellResource.Feed.get -> NCode.Identity.OpenId.Management.Contracts.Cells.CellFeedResource?
+NCode.Identity.OpenId.Management.Contracts.Cells.CellResource.Feed.init -> void
 NCode.Identity.OpenId.Management.Contracts.Cells.CellResource.IsControlPlane.get -> bool
 NCode.Identity.OpenId.Management.Contracts.Cells.CellResource.IsControlPlane.init -> void
 NCode.Identity.OpenId.Management.Contracts.Cells.CellResource.IsRegistered.get -> bool
