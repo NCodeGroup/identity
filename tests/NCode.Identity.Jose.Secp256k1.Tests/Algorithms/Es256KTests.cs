@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -113,7 +112,9 @@ public sealed class Es256KTests : IAsyncDisposable
         var header = token[..token.IndexOf('.', StringComparison.Ordinal)];
         Assert.Contains(
             "\"alg\":\"ES256K\"",
-            SecureEncoding.UTF8.GetString(Base64Url.DecodeFromChars(header)),
+            SecureEncoding.UTF8.GetString(
+                BinaryTextEncoding.DecodeToArray(header, BinaryTextFormat.Base64UrlStrict)
+            ),
             StringComparison.Ordinal
         );
     }
@@ -177,8 +178,9 @@ public sealed class Es256KTests : IAsyncDisposable
     {
         var publicKey = Services.ImportPublicJwk(KnownPublicJwk());
         var parts = KnownJws.Split('.');
-        var altered = Base64Url.EncodeToString(
-            SecureEncoding.UTF8.GetBytes("""{"iss":"https://issuer.example","sub":"mallory"}""")
+        var altered = BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes("""{"iss":"https://issuer.example","sub":"mallory"}"""),
+            BinaryTextFormat.Base64UrlStrict
         );
 
         await Assert.ThrowsAsync<JoseIntegrityException>(async () =>
@@ -197,11 +199,11 @@ public sealed class Es256KTests : IAsyncDisposable
             new ECParameters
             {
                 Curve = Secp256k1Curve.Specification.Curve,
-                D = Base64Url.DecodeFromChars(KnownD),
+                D = BinaryTextEncoding.DecodeToArray(KnownD, BinaryTextFormat.Base64UrlStrict),
                 Q = new ECPoint
                 {
-                    X = Base64Url.DecodeFromChars(KnownX),
-                    Y = Base64Url.DecodeFromChars(KnownY),
+                    X = BinaryTextEncoding.DecodeToArray(KnownX, BinaryTextFormat.Base64UrlStrict),
+                    Y = BinaryTextEncoding.DecodeToArray(KnownY, BinaryTextFormat.Base64UrlStrict),
                 },
             }
         );
@@ -309,8 +311,18 @@ public sealed class Es256KTests : IAsyncDisposable
         var jwk = exported.Jwk.AsElement();
         Assert.Equal("EC", jwk.GetProperty("kty").GetString());
         Assert.Equal("secp256k1", jwk.GetProperty("crv").GetString());
-        Assert.Equal(32, Base64Url.DecodeFromChars(jwk.GetProperty("x").GetString()).Length);
-        Assert.Equal(32, Base64Url.DecodeFromChars(jwk.GetProperty("y").GetString()).Length);
+        Assert.Equal(
+            32,
+            BinaryTextEncoding
+                .DecodeToArray(jwk.GetProperty("x").GetString(), BinaryTextFormat.Base64UrlStrict)
+                .Length
+        );
+        Assert.Equal(
+            32,
+            BinaryTextEncoding
+                .DecodeToArray(jwk.GetProperty("y").GetString(), BinaryTextFormat.Base64UrlStrict)
+                .Length
+        );
         Assert.False(jwk.TryGetProperty("d", out _));
     }
 

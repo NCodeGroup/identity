@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Jose.EdDsa.Algorithms;
@@ -16,7 +17,6 @@ using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using Xunit;
-using Base64Url = System.Buffers.Text.Base64Url;
 
 namespace NCode.Identity.Jose.EdDsa.Tests.Algorithms;
 
@@ -94,7 +94,10 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
             Descriptor.DeserializeKeyMaterial(
                 new KeyMetadata { KeyId = "recipient" },
                 SecretEncodings.Pkcs8,
-                OkpKeyEncoder.BuildPkcs8(curve, Base64Url.DecodeFromChars(privateKey))
+                OkpKeyEncoder.BuildPkcs8(
+                    curve,
+                    BinaryTextEncoding.DecodeToArray(privateKey, BinaryTextFormat.Base64UrlStrict)
+                )
             ),
             exactMatch: false
         );
@@ -112,13 +115,17 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
                     ["x"] = x,
                 }.ToJsonString(),
             },
-            static publicKey => Convert.ToBase64String(publicKey)
+            static publicKey =>
+                BinaryTextEncoding.EncodeToString(publicKey, BinaryTextFormat.Base64)
         );
         return Assert.IsType<OkpSecretKey>(
             Descriptor.DeserializeKeyMaterial(
                 new KeyMetadata { KeyId = "recipient" },
                 imported.SecretEncoding,
-                Convert.FromBase64String(imported.ProtectedKeyMaterial)
+                BinaryTextEncoding.DecodeToArray(
+                    imported.ProtectedKeyMaterial,
+                    BinaryTextFormat.Base64
+                )
             ),
             exactMatch: false
         );
@@ -302,8 +309,9 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
         );
 
         Assert.Equal(
-            Convert.FromHexString(
-                "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742"
+            BinaryTextEncoding.DecodeToArray(
+                "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742",
+                BinaryTextFormat.HexLower
             ),
             sharedSecret
         );
@@ -388,8 +396,9 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
             Descriptor.DeserializeKeyMaterial(
                 default,
                 SecretEncodings.Pkcs8,
-                Convert.FromBase64String(
-                    "MC4CAQAwBQYDK2VuBCIEINTuctv5E1hK1bbY8fdp+K06/nwoy/HU++CXqI9EdVhC"
+                BinaryTextEncoding.DecodeToArray(
+                    "MC4CAQAwBQYDK2VuBCIEINTuctv5E1hK1bbY8fdp+K06/nwoy/HU++CXqI9EdVhC",
+                    BinaryTextFormat.Base64
                 )
             ),
             exactMatch: false
@@ -400,8 +409,9 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
         Assert.Equal(OkpCurves.X25519Name, secretKey.CurveName);
         Assert.Equal(256, secretKey.KeySizeBits);
         Assert.Equal(
-            Convert.FromHexString(
-                "226ad8f8f62b7b2637247e6b21ffb5723d6330c4d5dd5a8d11e7e7de65c1c501"
+            BinaryTextEncoding.DecodeToArray(
+                "226ad8f8f62b7b2637247e6b21ffb5723d6330c4d5dd5a8d11e7e7de65c1c501",
+                BinaryTextFormat.HexLower
             ),
             publicKey.WrittenSpan.ToArray()
         );
@@ -445,7 +455,9 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
         Assert.Equal(curve, epk["crv"]);
         Assert.Equal(
             publicKeySize,
-            Base64Url.DecodeFromChars(Assert.IsType<string>(epk["x"])).Length
+            BinaryTextEncoding
+                .DecodeToArray(Assert.IsType<string>(epk["x"]), BinaryTextFormat.Base64UrlStrict)
+                .Length
         );
     }
 
@@ -506,7 +518,13 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
 
         Assert.True(result);
         Assert.Equal(16, bytesWritten);
-        Assert.Equal(Convert.FromHexString("ea3ff64f86e83c4e53d05e804aee7a5e"), contentKey);
+        Assert.Equal(
+            BinaryTextEncoding.DecodeToArray(
+                "ea3ff64f86e83c4e53d05e804aee7a5e",
+                BinaryTextFormat.HexLower
+            ),
+            contentKey
+        );
     }
 
     // RFC 8037 Appendix A.6 uses ECDH-ES+A128KW; the wrapped key is the content key 00..0f wrapped with AES Key Wrap
@@ -530,7 +548,10 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
             .TryUnwrapKey(
                 CreatePrivateKey(OkpCurves.X25519, BobPrivateKey),
                 header,
-                Convert.FromHexString("108e0d21dd822b2a72d07362ed6eced57be9ba8608f7771c"),
+                BinaryTextEncoding.DecodeToArray(
+                    "108e0d21dd822b2a72d07362ed6eced57be9ba8608f7771c",
+                    BinaryTextFormat.HexLower
+                ),
                 contentKey,
                 out var bytesWritten
             );

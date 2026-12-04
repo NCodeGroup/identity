@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.Jose.EdDsa.Math;
 using Xunit;
 using OracleX25519 = Org.BouncyCastle.Math.EC.Rfc7748.X25519;
@@ -11,7 +12,8 @@ namespace NCode.Identity.Jose.EdDsa.Tests.Math;
 // independent oracle over random inputs, and checks the decoding rules and the all-zero shared secret refusal.
 public class X25519Tests
 {
-    private static byte[] Hex(string value) => Convert.FromHexString(value);
+    private static byte[] Hex(string value) =>
+        BinaryTextEncoding.DecodeToArray(value, BinaryTextFormat.HexUpper);
 
     private static byte[] ScalarMult(byte[] scalar, byte[] u)
     {
