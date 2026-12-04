@@ -5,8 +5,8 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
+using Moq;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Entities;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Logging;
 using Xunit;
@@ -17,7 +17,9 @@ public sealed class DefaultCellFeedReadRecorderTests : IDisposable
 {
     private const string CellName = "cell-a";
 
-    private FakeLogger<DefaultCellFeedReadRecorder> Logger { get; } = new();
+    private MockRepository Mocks { get; } = new(MockBehavior.Strict);
+
+    private Mock<ILogger<DefaultCellFeedReadRecorder>> LoggerMock { get; }
 
     private SqliteConnection Connection { get; }
 
@@ -32,6 +34,8 @@ public sealed class DefaultCellFeedReadRecorderTests : IDisposable
 
     public DefaultCellFeedReadRecorderTests()
     {
+        LoggerMock = Mocks.Create<ILogger<DefaultCellFeedReadRecorder>>();
+
         Connection = new SqliteConnection("DataSource=:memory:");
         Connection.Open();
 
@@ -42,13 +46,18 @@ public sealed class DefaultCellFeedReadRecorderTests : IDisposable
         Provider = serviceCollection.BuildServiceProvider();
         DbContextFactory = Provider.GetRequiredService<IDbContextFactory<DirectoryDbContext>>();
 
-        Recorder = new DefaultCellFeedReadRecorder(DbContextFactory, TimeProvider, Logger);
+        Recorder = new DefaultCellFeedReadRecorder(
+            DbContextFactory,
+            TimeProvider,
+            LoggerMock.Object
+        );
     }
 
     public void Dispose()
     {
         Provider.Dispose();
         Connection.Dispose();
+        Mocks.Verify();
     }
 
     private async ValueTask CreateSchemaAndCellAsync(CancellationToken cancellationToken = default)
@@ -86,10 +95,8 @@ public sealed class DefaultCellFeedReadRecorderTests : IDisposable
 
         var cell = await ReadCellAsync();
         var expectedReadWhen = TimeProvider.GetUtcNow();
-        var records = Logger.Collector.GetSnapshot();
         Assert.Equal(3, cell.FeedSequence);
         Assert.Equal(expectedReadWhen, cell.FeedReadWhen);
-        Assert.Empty(records);
     }
 
     [Fact]
@@ -103,10 +110,8 @@ public sealed class DefaultCellFeedReadRecorderTests : IDisposable
 
         var cell = await ReadCellAsync();
         var expectedReadWhen = TimeProvider.GetUtcNow();
-        var records = Logger.Collector.GetSnapshot();
         Assert.Equal(5, cell.FeedSequence);
         Assert.Equal(expectedReadWhen, cell.FeedReadWhen);
-        Assert.Empty(records);
     }
 
     [Fact]
@@ -117,21 +122,29 @@ public sealed class DefaultCellFeedReadRecorderTests : IDisposable
         await Recorder.RecordReadAsync("cell-z", 3, CancellationToken.None);
 
         var cell = await ReadCellAsync();
-        var records = Logger.Collector.GetSnapshot();
         Assert.Null(cell.FeedSequence);
         Assert.Null(cell.FeedReadWhen);
-        Assert.Empty(records);
     }
 
     [Fact]
     public async Task RecordReadAsync_WhenTheDatabaseHasNoSchema_LogsTheFailureAndReturns()
     {
-        await Recorder.RecordReadAsync(CellName, 3, CancellationToken.None);
+        LoggerMock.Setup(x => x.IsEnabled(LogLevel.Warning)).Returns(true).Verifiable();
+#pragma warning disable CA1873 // The arguments are matchers of a mock setup, not log arguments.
+        LoggerMock
+            .Setup(x =>
+                x.Log(
+                    LogLevel.Warning,
+                    It.Is<EventId>(eventId => eventId.Id == EventIds.CellFeedReadNotRecorded),
+                    It.IsAny<It.IsAnyType>(),
+                    It.IsAny<Exception>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()
+                )
+            )
+#pragma warning restore CA1873
+            .Verifiable(Times.Once);
 
-        var records = Logger.Collector.GetSnapshot();
-        var record = Assert.Single(records);
-        Assert.Equal(EventIds.CellFeedReadNotRecorded, record.Id.Id);
-        Assert.Equal(LogLevel.Warning, record.Level);
+        await Recorder.RecordReadAsync(CellName, 3, CancellationToken.None);
     }
 
     [Fact]
