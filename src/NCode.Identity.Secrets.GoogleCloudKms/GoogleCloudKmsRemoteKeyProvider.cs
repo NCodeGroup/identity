@@ -840,7 +840,10 @@ internal class GoogleCloudKmsRemoteKeyProvider(
 
         try
         {
-            return Convert.FromBase64String(pem[fields.Base64Data]);
+            return BinaryTextEncoding.DecodeToArray(
+                pem[fields.Base64Data],
+                BinaryTextFormat.Base64
+            );
         }
         catch (FormatException exception)
         {

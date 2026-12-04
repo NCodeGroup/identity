@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Security.Cryptography;
@@ -273,7 +272,10 @@ internal class AzureKeyVaultKeyWrapper(
         {
             WrapperName = Name,
             KeyId = result.KeyId,
-            Ciphertext = Base64Url.EncodeToString(result.EncryptedKey),
+            Ciphertext = BinaryTextEncoding.EncodeToString(
+                result.EncryptedKey,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
     }
 
