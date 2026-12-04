@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -95,7 +94,10 @@ public sealed class OkpSecretKeyTypeDescriptor(
                 KeySizeBits = curve.KeySizeBits,
                 SecretEncoding = SecretEncodings.Pkcs8,
                 SecretMaterial = null,
-                PublicKey = Base64Url.EncodeToString(subjectPublicKeyInfoBuffer.WrittenSpan),
+                PublicKey = BinaryTextEncoding.EncodeToString(
+                    subjectPublicKeyInfoBuffer.WrittenSpan,
+                    BinaryTextFormat.Base64UrlStrict
+                ),
             };
         }
         finally
@@ -219,7 +221,10 @@ public sealed class OkpSecretKeyTypeDescriptor(
         {
             [JsonWebKeyParameterNames.KeyType] = JsonWebKeyTypeDescriptors.Okp.Name,
             [JsonWebKeyParameterNames.Curve] = okp.CurveName,
-            [JsonWebKeyParameterNames.X] = Base64Url.EncodeToString(publicKey),
+            [JsonWebKeyParameterNames.X] = BinaryTextEncoding.EncodeToString(
+                publicKey,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         AddIfPresent(jwk, JsonWebKeyParameterNames.KeyId, okp.Metadata.KeyId);
         AddIfPresent(jwk, JsonWebKeyParameterNames.PublicKeyUse, okp.Metadata.Use);
@@ -327,7 +332,7 @@ public sealed class OkpSecretKeyTypeDescriptor(
         byte[] publicKey;
         try
         {
-            publicKey = StrictBase64Url.Decode(x);
+            publicKey = BinaryTextEncoding.DecodeToArray(x, BinaryTextFormat.Base64UrlStrict);
         }
         catch (FormatException exception)
         {
@@ -364,7 +369,10 @@ public sealed class OkpSecretKeyTypeDescriptor(
 
         var der = new byte[fields.DecodedDataLength];
         var base64Data = keyMaterial.AsSpan()[fields.Base64Data];
-        if (!Convert.TryFromBase64Chars(base64Data, der, out _))
+        if (
+            !BinaryTextEncoding.IsValid(base64Data, BinaryTextFormat.Base64)
+            || !BinaryTextEncoding.TryDecode(base64Data, BinaryTextFormat.Base64, der, out _)
+        )
         {
             throw new ArgumentException("The supplied PEM material is not valid base64.");
         }
