@@ -55,4 +55,18 @@ public interface ICellDirectory
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> that may be used to cancel the asynchronous operation.</param>
     /// <returns>The <see cref="CellDescriptor"/> of the cell, or <c>null</c> when no cell has the name.</returns>
     ValueTask<CellDescriptor?> GetOrDefaultAsync(string name, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Gets how far a registered cell has read the global directory's change feed.
+    /// </summary>
+    /// <param name="name">The name of the cell.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> that may be used to cancel the asynchronous operation.</param>
+    /// <returns>
+    /// The <see cref="CellFeedPosition"/> of the cell, or <c>null</c> when the directory holds no record of the cell or
+    /// the platform has no change feed.
+    /// </returns>
+    ValueTask<CellFeedPosition?> GetFeedPositionOrDefaultAsync(
+        string name,
+        CancellationToken cancellationToken
+    );
 }

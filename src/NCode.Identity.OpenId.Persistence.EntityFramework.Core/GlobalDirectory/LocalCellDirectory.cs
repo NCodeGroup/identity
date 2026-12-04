@@ -9,7 +9,8 @@ namespace NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory
 /// <summary>
 /// Provides the <see cref="ICellDirectory"/> of a cell that runs on its own. The directory lists the one cell that the
 /// <see cref="CellOptions"/> describe, which is registered by being the cell. Reporting that cell writes nothing, and a
-/// platform of one cell has no directory to register another cell in or retire one from.
+/// platform of one cell has no directory to register another cell in or retire one from. A platform of one cell has no
+/// change feed, so it reports no cell's position on one.
 /// </summary>
 // See ADR-1411.
 internal sealed class LocalCellDirectory(IOptions<CellOptions> cellOptions) : ICellDirectory
@@ -67,5 +68,14 @@ internal sealed class LocalCellDirectory(IOptions<CellOptions> cellOptions) : IC
         var descriptor = Descriptor;
         var isMatch = string.Equals(descriptor.Name, name, StringComparison.OrdinalIgnoreCase);
         return ValueTask.FromResult<CellDescriptor?>(isMatch ? descriptor : null);
+    }
+
+    /// <inheritdoc />
+    public ValueTask<CellFeedPosition?> GetFeedPositionOrDefaultAsync(
+        string name,
+        CancellationToken cancellationToken
+    )
+    {
+        return ValueTask.FromResult<CellFeedPosition?>(null);
     }
 }

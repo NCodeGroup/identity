@@ -2588,6 +2588,35 @@ internal sealed class DefaultDirectoryStore(
         return record is null ? null : ToDescriptor(record);
     }
 
+    /// <inheritdoc />
+    async ValueTask<CellFeedPosition?> ICellDirectory.GetFeedPositionOrDefaultAsync(
+        string name,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var cell = await dbContext
+            .Cells.AsNoTracking()
+            .Where(entity => entity.Name == name)
+            .Select(entity => new { entity.FeedSequence, entity.FeedReadWhen })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (cell is null)
+            return null;
+
+        var latestSequence = await dbContext
+            .Sequences.AsNoTracking()
+            .Where(entity => entity.Id == DirectorySequenceRecord.SingletonId)
+            .Select(entity => entity.LastSequence)
+            .SingleOrDefaultAsync(cancellationToken);
+        return new CellFeedPosition
+        {
+            Sequence = cell.FeedSequence,
+            ReadWhen = cell.FeedReadWhen,
+            LatestSequence = latestSequence,
+        };
+    }
+
     /// <summary>
     /// Projects a stored cell record into the descriptor that the directory publishes.
     /// </summary>
