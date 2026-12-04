@@ -12,7 +12,8 @@ product in a repository of its own holds its decisions beside its code, as NCode
 NCode repository is cited as `<owner>/<repo> ADR-NNNN`, linked at a release tag
 ([`docs/decisions/README.md`](README.md)), as
 [ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)
-cites `NCodeGroup/Buffers ADR-1031`.
+cites
+[NCodeGroup/Buffers ADR-1031](https://github.com/NCodeGroup/Buffers/blob/main/docs/decisions/1031-a-strict-base64url-format-decodes-only-the-canonical-unpadded-text-jose-requires.md).
 
 A record is rewritten in place and relates to no other family record
 ([ADR-1508](1508-a-decision-record-is-rewritten-when-its-decision-changes-and-relates-only-to-template-records.md)), and
