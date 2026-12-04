@@ -90,8 +90,9 @@ sequenceDiagram
 - Synchronous twins beside the asynchronous members,
   blocking on a task, signing before encoding, a callback on the credentials and verifying a remote decryption another
   way: [ADR-1472, Options considered](../decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md#options-considered).
-- Separate provider packages:
-  [ADR-1260, Options considered](../decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md#options-considered).
+- One package per service that holds both roles, each role with its own copy of the service's client, and the client in
+  a package of its own:
+  [ADR-1542, Options considered](../decisions/1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md#options-considered).
   A retry layer of the family's over the SDK's:
   [ADR-1474](../decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
   decision 8.

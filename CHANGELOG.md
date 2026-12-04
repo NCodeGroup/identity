@@ -6889,9 +6889,9 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **KMS keys are refused outside the cell's cloud regions.** The server's `AddConfiguration` names `Cell:CloudRegions`
   as the `KeyResidencyOptions` of the secrets library, and the AWS KMS adapter replaces its `AllowedRegions` and the
-  Google Cloud KMS adapter its `AllowedLocations` with them, and the server's `AddConfiguration` registers both
-  adapters' key wrappers, so the server refuses a key ARN or location outside them, also when it wraps under a key
-  reference that an owner or a moved tenant names, as the Azure Key Vault wrapper refuses a key outside its allowed
+  Google Cloud KMS adapter its `AllowedLocations` with them, and the server's `AddConfiguration` registers every key
+  management service's key wrapper, so the server refuses a key ARN or location outside them, also when it wraps under a
+  key reference that an owner or a moved tenant names, as the Azure Key Vault wrapper refuses a key outside its allowed
   hosts, and a cell's keys stay in the cloud regions of its infrastructure.
 
 - **A tenant export is sealed to a one-time transfer key and exists only for a disabled tenant.** The export is one

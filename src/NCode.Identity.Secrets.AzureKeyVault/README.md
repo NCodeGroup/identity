@@ -10,8 +10,8 @@ Credentials come from `DefaultAzureCredential`, never from configuration.
 
 `builder.AddAzureKeyVaultKeyWrapper(configuration)` extends the `IServiceBuilder<SecretPersistenceLibrary>` that
 `AddPersistenceLibrary()` returns and binds the `SecretProtection:RootKeyProviders:AzureKeyVault` section strictly. The
-wrapper stays inert until `SecretProtection:RootKeyProvider` selects `azure-key-vault`. `AddIdentityServer()` registers
-it.
+wrapper stays inert until `SecretProtection:RootKeyProvider` selects `azure-key-vault`. The identity server's
+`AddConfiguration` registers it.
 
 ## Related Packages
 

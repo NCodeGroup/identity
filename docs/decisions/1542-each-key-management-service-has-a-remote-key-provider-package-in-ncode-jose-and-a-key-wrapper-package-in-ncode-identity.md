@@ -60,9 +60,11 @@ provider's package for the service's client and applies the deployment's key res
    (ADR-1500 decision 4), `NCode.Identity.Secrets.Abstractions` and `NCode.Identity.Secrets.Persistence.Abstractions`.
 4. **Key residency stays in NCode.Identity.** The AWS and Google Cloud key-wrapper packages hold the post-configuration
    that applies `KeyResidencyOptions` to both roles' allowed regions, and `Add<Vendor>KeyWrapper()` registers it for
-   both. The identity server's `AddConfiguration` registers every key wrapper and each remote key provider whose
-   configuration section exists. A host outside NCode.Identity limits a provider's regions through the provider's own
-   `AllowedRegions`.
+   both. The identity server's `AddConfiguration` registers every key wrapper, with no configuration gate, because a
+   wrapper stays inert until the root or an owner selects it
+   ([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)
+   decision 8), and each remote key provider whose configuration section exists. A host outside NCode.Identity limits a
+   provider's regions through the provider's own `AllowedRegions`.
 5. **Destruction.** The provider's `ListKeysAsync` and `DestroyKeyAsync` are the product's; the job that sweeps keys no
    stored secret names, and its stored-reference lookup, stay in `NCode.Identity.Secrets.Persistence` (ADR-1478).
 

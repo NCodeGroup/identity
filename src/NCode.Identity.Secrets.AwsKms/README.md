@@ -10,7 +10,7 @@ Credentials come from the default credential chain of the AWS SDK, never from co
 `builder.AddAwsKmsKeyWrapper(configuration)` extends the `IServiceBuilder<SecretPersistenceLibrary>` that
 `AddPersistenceLibrary()` returns and binds the `SecretProtection:RootKeyProviders:AwsKms` section strictly. The wrapper
 stays inert until `SecretProtection:RootKeyProvider` selects `aws-kms`. It also applies the deployment's key residency
-to `AwsKmsRemoteKeyProviderOptions`. `AddIdentityServer()` registers it.
+to `AwsKmsRemoteKeyProviderOptions`. The identity server's `AddConfiguration` registers it.
 
 ## Related Packages
 

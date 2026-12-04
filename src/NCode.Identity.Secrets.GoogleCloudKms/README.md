@@ -11,7 +11,8 @@ Credentials come from Application Default Credentials, never from configuration.
 `builder.AddGoogleCloudKmsKeyWrapper(configuration)` extends the `IServiceBuilder<SecretPersistenceLibrary>` that
 `AddPersistenceLibrary()` returns and binds the `SecretProtection:RootKeyProviders:GoogleCloudKms` section strictly. The
 wrapper stays inert until `SecretProtection:RootKeyProvider` selects `google-cloud-kms`. It also applies the
-deployment's key residency to `GoogleCloudKmsRemoteKeyProviderOptions`. `AddIdentityServer()` registers it.
+deployment's key residency to `GoogleCloudKmsRemoteKeyProviderOptions`. The identity server's `AddConfiguration`
+registers it.
 
 ## Related Packages
 
