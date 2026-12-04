@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Collections.Frozen;
 using System.Security.Cryptography;
+using NCode.Buffers;
 
 namespace NCode.Identity.Secrets.Persistence.Protection;
 
@@ -51,10 +51,14 @@ public class DefaultSecretProtectorTests
     }
 
     private static byte[] Decode(string protectedValue) =>
-        Base64Url.DecodeFromChars(protectedValue.AsSpan(SecretProtectionFormat.Prefix.Length));
+        BinaryTextEncoding.DecodeToArray(
+            protectedValue.AsSpan(SecretProtectionFormat.Prefix.Length),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     private static string Encode(ReadOnlySpan<byte> bytes) =>
-        SecretProtectionFormat.Prefix + Base64Url.EncodeToString(bytes);
+        SecretProtectionFormat.Prefix
+        + BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict);
 
     private static string FlipByte(string protectedValue, int index)
     {

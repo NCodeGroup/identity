@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Options;
@@ -90,7 +90,7 @@ public class MasterKeyFactoryTests : BaseTests
         var keyCheck = new byte[SecretProtectionFormat.KeyCheckSizeBytes];
         SecretProtectionFormat.ComputeKeyCheck(material, keyId, owner, version, keyCheck);
 
-        return Base64Url.EncodeToString(keyCheck);
+        return BinaryTextEncoding.EncodeToString(keyCheck, BinaryTextFormat.Base64UrlStrict);
     }
 
     #region CreateAsync Tests
@@ -191,7 +191,10 @@ public class MasterKeyFactoryTests : BaseTests
         Assert.Equal(recovery.RecoveryKeyId, row.RecoveryKeyId);
         Assert.NotNull(row.RecoveryWrappedKey);
         var recoveryUnwrapped = recoveryKey.Decrypt(
-            Base64Url.DecodeFromChars(row.RecoveryWrappedKey),
+            BinaryTextEncoding.DecodeToArray(
+                row.RecoveryWrappedKey,
+                BinaryTextFormat.Base64UrlStrict
+            ),
             RSAEncryptionPadding.OaepSHA256
         );
         Assert.Equal(key.Material.ToArray(), recoveryUnwrapped);

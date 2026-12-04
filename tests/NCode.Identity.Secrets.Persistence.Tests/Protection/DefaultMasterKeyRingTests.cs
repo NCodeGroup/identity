@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence.DataContracts;
@@ -276,7 +276,8 @@ public class DefaultMasterKeyRingTests : BaseTests
             keyId,
             buffer.AsSpan(0, SecretProtectionFormat.KeyIdSizeBytes)
         );
-        return SecretProtectionFormat.Prefix + Base64Url.EncodeToString(buffer);
+        return SecretProtectionFormat.Prefix
+            + BinaryTextEncoding.EncodeToString(buffer, BinaryTextFormat.Base64UrlStrict);
     }
 
     private static Guid ReadKeyId(string protectedValue)

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using NCode.Buffers;
@@ -64,7 +63,13 @@ public class LocalKeyWrapperTests : IDisposable
     public async Task WrapThenUnwrap_InlineKey_RoundTrips()
     {
         using var provider = CreateProvider(
-            new LocalKeyWrapperOptions { Key = Base64Url.EncodeToString(CreateKey()) }
+            new LocalKeyWrapperOptions
+            {
+                Key = BinaryTextEncoding.EncodeToString(
+                    CreateKey(),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+            }
         );
         var key = CreateKey();
         var context = CreateContext();
@@ -83,15 +88,27 @@ public class LocalKeyWrapperTests : IDisposable
     {
         var rootKey = CreateKey();
         using var provider = CreateProvider(
-            new LocalKeyWrapperOptions { Key = Base64Url.EncodeToString(rootKey) }
+            new LocalKeyWrapperOptions
+            {
+                Key = BinaryTextEncoding.EncodeToString(rootKey, BinaryTextFormat.Base64UrlStrict),
+            }
         );
         var key = CreateKey();
         var context = CreateContext();
 
         var wrappedKey = await provider.WrapAsync(key, context, CancellationToken.None);
 
-        Assert.Equal(Base64Url.EncodeToString(SHA256.HashData(rootKey)), wrappedKey.KeyId);
-        var wrapped = Base64Url.DecodeFromChars(wrappedKey.Ciphertext);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(
+                SHA256.HashData(rootKey),
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            wrappedKey.KeyId
+        );
+        var wrapped = BinaryTextEncoding.DecodeToArray(
+            wrappedKey.Ciphertext,
+            BinaryTextFormat.Base64UrlStrict
+        );
         Assert.Equal(12 + key.Length + 16, wrapped.Length);
         var nonce = wrapped[..12];
         var ciphertext = wrapped[12..^16];
@@ -105,7 +122,10 @@ public class LocalKeyWrapperTests : IDisposable
     [Fact]
     public async Task WrapThenUnwrap_KeyPath_RoundTrips()
     {
-        var path = WriteKeyFile(Base64Url.EncodeToString(CreateKey()) + Environment.NewLine);
+        var path = WriteKeyFile(
+            BinaryTextEncoding.EncodeToString(CreateKey(), BinaryTextFormat.Base64UrlStrict)
+                + Environment.NewLine
+        );
         using var provider = CreateProvider(new LocalKeyWrapperOptions { KeyPath = path });
         var key = CreateKey();
         var context = CreateContext();
@@ -121,7 +141,10 @@ public class LocalKeyWrapperTests : IDisposable
     [Fact]
     public async Task WrapThenUnwrap_KeyFileWithTrailingNewline_RoundTrips()
     {
-        var path = WriteKeyFile(Base64Url.EncodeToString(CreateKey()) + "\r\n");
+        var path = WriteKeyFile(
+            BinaryTextEncoding.EncodeToString(CreateKey(), BinaryTextFormat.Base64UrlStrict)
+                + "\r\n"
+        );
         using var provider = CreateProvider(new LocalKeyWrapperOptions { KeyPath = path });
         var key = CreateKey();
         var context = CreateContext();
@@ -140,7 +163,8 @@ public class LocalKeyWrapperTests : IDisposable
         var path = Path.Combine(TempDirectory, $"{Guid.NewGuid():N}.key");
         File.WriteAllText(
             path,
-            Base64Url.EncodeToString(CreateKey()) + Environment.NewLine,
+            BinaryTextEncoding.EncodeToString(CreateKey(), BinaryTextFormat.Base64UrlStrict)
+                + Environment.NewLine,
             new UTF8Encoding(encoderShouldEmitUTF8Identifier: true, throwOnInvalidBytes: true)
         );
         Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, File.ReadAllBytes(path)[..3]);
@@ -160,7 +184,13 @@ public class LocalKeyWrapperTests : IDisposable
     public async Task Wrap_CiphertextLength_EqualsGetWrappedLength()
     {
         using var provider = CreateProvider(
-            new LocalKeyWrapperOptions { Key = Base64Url.EncodeToString(CreateKey()) }
+            new LocalKeyWrapperOptions
+            {
+                Key = BinaryTextEncoding.EncodeToString(
+                    CreateKey(),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+            }
         );
         var key = CreateKey();
 
@@ -177,14 +207,25 @@ public class LocalKeyWrapperTests : IDisposable
         var key = CreateKey();
         var context = CreateContext();
         using var previousProvider = CreateProvider(
-            new LocalKeyWrapperOptions { Key = Base64Url.EncodeToString(previousRootKey) }
+            new LocalKeyWrapperOptions
+            {
+                Key = BinaryTextEncoding.EncodeToString(
+                    previousRootKey,
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+            }
         );
         var wrappedKey = await previousProvider.WrapAsync(key, context, CancellationToken.None);
-        var previousPath = WriteKeyFile(Base64Url.EncodeToString(previousRootKey));
+        var previousPath = WriteKeyFile(
+            BinaryTextEncoding.EncodeToString(previousRootKey, BinaryTextFormat.Base64UrlStrict)
+        );
         using var provider = CreateProvider(
             new LocalKeyWrapperOptions
             {
-                Key = Base64Url.EncodeToString(CreateKey()),
+                Key = BinaryTextEncoding.EncodeToString(
+                    CreateKey(),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
                 PreviousKeyPaths = [previousPath],
             }
         );
@@ -201,7 +242,13 @@ public class LocalKeyWrapperTests : IDisposable
     {
         var context = CreateContext();
         using var previousProvider = CreateProvider(
-            new LocalKeyWrapperOptions { Key = Base64Url.EncodeToString(CreateKey()) }
+            new LocalKeyWrapperOptions
+            {
+                Key = BinaryTextEncoding.EncodeToString(
+                    CreateKey(),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+            }
         );
         var wrappedKey = await previousProvider.WrapAsync(
             CreateKey(),
@@ -209,7 +256,13 @@ public class LocalKeyWrapperTests : IDisposable
             CancellationToken.None
         );
         using var provider = CreateProvider(
-            new LocalKeyWrapperOptions { Key = Base64Url.EncodeToString(CreateKey()) }
+            new LocalKeyWrapperOptions
+            {
+                Key = BinaryTextEncoding.EncodeToString(
+                    CreateKey(),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+            }
         );
         var destination = new ArrayBufferWriter<byte>();
 
@@ -239,11 +292,16 @@ public class LocalKeyWrapperTests : IDisposable
     [Fact]
     public async Task Wrap_BothKeyAndKeyPath_Throws()
     {
-        var path = WriteKeyFile(Base64Url.EncodeToString(CreateKey()));
+        var path = WriteKeyFile(
+            BinaryTextEncoding.EncodeToString(CreateKey(), BinaryTextFormat.Base64UrlStrict)
+        );
         using var provider = CreateProvider(
             new LocalKeyWrapperOptions
             {
-                Key = Base64Url.EncodeToString(CreateKey()),
+                Key = BinaryTextEncoding.EncodeToString(
+                    CreateKey(),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
                 KeyPath = path,
             }
         );
@@ -261,7 +319,10 @@ public class LocalKeyWrapperTests : IDisposable
         using var provider = CreateProvider(
             new LocalKeyWrapperOptions
             {
-                Key = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16)),
+                Key = BinaryTextEncoding.EncodeToString(
+                    RandomNumberGenerator.GetBytes(16),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
             }
         );
 
@@ -304,7 +365,7 @@ public class LocalKeyWrapperTests : IDisposable
         var path = Path.Combine(TempDirectory, $"{Guid.NewGuid():N}.key");
         File.WriteAllText(
             path,
-            Base64Url.EncodeToString(CreateKey()),
+            BinaryTextEncoding.EncodeToString(CreateKey(), BinaryTextFormat.Base64UrlStrict),
             new UnicodeEncoding(bigEndian: false, byteOrderMark: true, throwOnInvalidBytes: true)
         );
         using var provider = CreateProvider(new LocalKeyWrapperOptions { KeyPath = path });

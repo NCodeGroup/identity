@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Collections.Frozen;
 using System.Security.Cryptography;
 using System.Text;
@@ -109,8 +108,9 @@ public class SecretProtectionFormatTests
         Array.Fill(destination, (byte)0xFF);
         SecretProtectionFormat.ComputeKeyCheck(masterKey, masterKeyId, owner, version, destination);
 
-        return Base64Url.EncodeToString(
-            destination.AsSpan(0, SecretProtectionFormat.KeyCheckSizeBytes)
+        return BinaryTextEncoding.EncodeToString(
+            destination.AsSpan(0, SecretProtectionFormat.KeyCheckSizeBytes),
+            BinaryTextFormat.Base64UrlStrict
         );
     }
 
@@ -555,7 +555,10 @@ public class SecretProtectionFormatTests
             0x01,
             0x02,
         ];
-        var expected = Base64Url.EncodeToString(HMACSHA256.HashData(masterKey, data));
+        var expected = BinaryTextEncoding.EncodeToString(
+            HMACSHA256.HashData(masterKey, data),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         var actual = ComputeKeyCheck(masterKey, masterKeyId, owner, 258);
 
@@ -725,7 +728,9 @@ public class SecretProtectionFormatTests
         var masterKeyId = new Guid(KnownKeyId);
         var envelope = new byte[SecretProtectionFormat.HeaderSizeBytes];
         KnownKeyIdBytes.CopyTo(envelope, 0);
-        var protectedValue = SecretProtectionFormat.Prefix + Base64Url.EncodeToString(envelope);
+        var protectedValue =
+            SecretProtectionFormat.Prefix
+            + BinaryTextEncoding.EncodeToString(envelope, BinaryTextFormat.Base64UrlStrict);
 
         var result = SecretProtectionFormat.TryReadMasterKeyId(protectedValue, out var actual);
 
@@ -738,7 +743,10 @@ public class SecretProtectionFormatTests
     {
         var envelope = new byte[SecretProtectionFormat.HeaderSizeBytes];
         KnownKeyIdBytes.CopyTo(envelope, 0);
-        var protectedValue = Base64Url.EncodeToString(envelope);
+        var protectedValue = BinaryTextEncoding.EncodeToString(
+            envelope,
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         var result = SecretProtectionFormat.TryReadMasterKeyId(protectedValue, out var actual);
 
@@ -751,7 +759,9 @@ public class SecretProtectionFormatTests
     {
         var envelope = new byte[SecretProtectionFormat.HeaderSizeBytes - 1];
         KnownKeyIdBytes.CopyTo(envelope, 0);
-        var protectedValue = SecretProtectionFormat.Prefix + Base64Url.EncodeToString(envelope);
+        var protectedValue =
+            SecretProtectionFormat.Prefix
+            + BinaryTextEncoding.EncodeToString(envelope, BinaryTextFormat.Base64UrlStrict);
 
         var result = SecretProtectionFormat.TryReadMasterKeyId(protectedValue, out var actual);
 
@@ -778,7 +788,7 @@ public class SecretProtectionFormatTests
         var masterKeyId = new Guid(KnownKeyId);
         var envelope = new byte[SecretProtectionFormat.HeaderSizeBytes + 20];
         KnownKeyIdBytes.CopyTo(envelope, 0);
-        var encoded = Base64Url.EncodeToString(envelope);
+        var encoded = BinaryTextEncoding.EncodeToString(envelope, BinaryTextFormat.Base64UrlStrict);
 
         // Everything after the first 30 characters is replaced by characters that are not valid base64url text.
         var protectedValue =
@@ -795,7 +805,7 @@ public class SecretProtectionFormatTests
     {
         var envelope = new byte[SecretProtectionFormat.HeaderSizeBytes];
         KnownKeyIdBytes.CopyTo(envelope, 0);
-        var encoded = Base64Url.EncodeToString(envelope);
+        var encoded = BinaryTextEncoding.EncodeToString(envelope, BinaryTextFormat.Base64UrlStrict);
         var protectedValue = SecretProtectionFormat.Prefix + "!" + encoded[1..];
 
         var result = SecretProtectionFormat.TryReadMasterKeyId(protectedValue, out var actual);
@@ -810,7 +820,9 @@ public class SecretProtectionFormatTests
         var masterKeyId = new Guid(KnownKeyId);
         var envelope = new byte[SecretProtectionFormat.HeaderSizeBytes + 20];
         KnownKeyIdBytes.CopyTo(envelope, 0);
-        var protectedValue = SecretProtectionFormat.Prefix + Base64Url.EncodeToString(envelope);
+        var protectedValue =
+            SecretProtectionFormat.Prefix
+            + BinaryTextEncoding.EncodeToString(envelope, BinaryTextFormat.Base64UrlStrict);
 
         var result = SecretProtectionFormat.TryReadMasterKeyId(
             protectedValue.AsSpan(),
