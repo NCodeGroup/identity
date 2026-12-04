@@ -29,7 +29,8 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
 
     private Dictionary<string, Entry> Tenants { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    private HashSet<string> RetiredTenantIds { get; } = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, DateTimeOffset> RetiredTenantIds { get; } =
+        new(StringComparer.OrdinalIgnoreCase);
 
     private Dictionary<string, string> RetiredIssuers { get; } =
         new(StringComparer.OrdinalIgnoreCase);
@@ -49,7 +50,7 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
     {
         lock (Gate)
         {
-            if (RetiredTenantIds.Contains(reservation.TenantId))
+            if (RetiredTenantIds.ContainsKey(reservation.TenantId))
             {
                 return ValueTask.FromResult(
                     ReservationResult.Conflict(
@@ -130,7 +131,7 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
     {
         lock (Gate)
         {
-            if (RetiredTenantIds.Contains(placement.TenantId))
+            if (RetiredTenantIds.ContainsKey(placement.TenantId))
             {
                 return ValueTask.FromResult(
                     ReservationResult.Conflict(
@@ -189,7 +190,7 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
         lock (Gate)
         {
             Tenants.Remove(retirement.TenantId);
-            RetiredTenantIds.Add(retirement.TenantId);
+            RetiredTenantIds.TryAdd(retirement.TenantId, TimeProvider.System.GetUtcNow());
 
             if (retirement.Issuer is { } issuer)
             {
@@ -311,13 +312,112 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
                 );
             }
 
+            var now = TimeProvider.System.GetUtcNow();
             Offers[tenantId] = new Offer
             {
+                TenantId = tenantId,
+                CreatedWhen = now,
                 FromCell = fromCell,
                 ToCell = toCell,
-                ExpiresWhen = TimeProvider.System.GetUtcNow().AddHours(MoveOfferLifetimeHours),
+                ExpiresWhen = now.AddHours(MoveOfferLifetimeHours),
             };
             return ValueTask.FromResult(MoveOfferResult.Offered());
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask<DirectoryPage<TenantMoveOffer>> ListMoveOffersAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        lock (Gate)
+        {
+            var now = TimeProvider.System.GetUtcNow();
+            var after = continuation?.ToLowerInvariant();
+            var offers = Offers
+                .Values.Where(offer => offer.ExpiresWhen > now)
+                .Select(offer => (Key: offer.TenantId.ToLowerInvariant(), Offer: offer))
+                .Where(pair => after is null || string.CompareOrdinal(pair.Key, after) > 0)
+                .OrderBy(pair => pair.Key, StringComparer.Ordinal)
+                .Take(limit + 1)
+                .ToList();
+
+            var hasMore = offers.Count > limit;
+            var page = offers
+                .Take(limit)
+                .Select(pair => new TenantMoveOffer
+                {
+                    TenantId = pair.Offer.TenantId,
+                    FromCell = pair.Offer.FromCell,
+                    ToCell = pair.Offer.ToCell,
+                    CreatedWhen = pair.Offer.CreatedWhen,
+                    ExpiresWhen = pair.Offer.ExpiresWhen,
+                })
+                .ToList();
+
+            return ValueTask.FromResult(
+                new DirectoryPage<TenantMoveOffer>
+                {
+                    Items = page,
+                    Continuation = hasMore ? page[^1].TenantId.ToLowerInvariant() : null,
+                }
+            );
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask<DirectoryPage<RetiredTenantId>> ListRetiredTenantIdsAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        lock (Gate)
+        {
+            var after = continuation?.ToLowerInvariant();
+            var retired = RetiredTenantIds
+                .Select(pair =>
+                    (Key: pair.Key.ToLowerInvariant(), TenantId: pair.Key, RetiredWhen: pair.Value)
+                )
+                .Where(item => after is null || string.CompareOrdinal(item.Key, after) > 0)
+                .OrderBy(item => item.Key, StringComparer.Ordinal)
+                .Take(limit + 1)
+                .ToList();
+
+            var hasMore = retired.Count > limit;
+            var page = retired
+                .Take(limit)
+                .Select(item => new RetiredTenantId
+                {
+                    TenantId = item.TenantId,
+                    RetiredWhen = item.RetiredWhen,
+                    RetiredIssuers = RetiredIssuers
+                        .Where(issuer =>
+                            string.Equals(
+                                issuer.Value,
+                                item.TenantId,
+                                StringComparison.OrdinalIgnoreCase
+                            )
+                        )
+                        .Select(issuer => issuer.Key)
+                        .Order(StringComparer.Ordinal)
+                        .ToList(),
+                })
+                .ToList();
+
+            return ValueTask.FromResult(
+                new DirectoryPage<RetiredTenantId>
+                {
+                    Items = page,
+                    Continuation = hasMore ? page[^1].TenantId.ToLowerInvariant() : null,
+                }
+            );
         }
     }
 
@@ -453,7 +553,7 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
     {
         lock (Gate)
         {
-            return ValueTask.FromResult(RetiredTenantIds.Contains(tenantId));
+            return ValueTask.FromResult(RetiredTenantIds.ContainsKey(tenantId));
         }
     }
 
@@ -549,6 +649,10 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
 
     private sealed class Offer
     {
+        public required string TenantId { get; init; }
+
+        public required DateTimeOffset CreatedWhen { get; init; }
+
         public required string FromCell { get; init; }
 
         public required string ToCell { get; init; }

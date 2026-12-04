@@ -80,6 +80,20 @@ public class ControlPlaneTenantDirectoryTests
         ) => throw Unavailable();
 
         /// <inheritdoc />
+        public ValueTask<DirectoryPage<TenantMoveOffer>> ListMoveOffersAsync(
+            string? continuation,
+            int limit,
+            CancellationToken cancellationToken
+        ) => throw Unavailable();
+
+        /// <inheritdoc />
+        public ValueTask<DirectoryPage<RetiredTenantId>> ListRetiredTenantIdsAsync(
+            string? continuation,
+            int limit,
+            CancellationToken cancellationToken
+        ) => throw Unavailable();
+
+        /// <inheritdoc />
         public ValueTask<MoveOfferResult> OfferMoveAsync(
             string tenantId,
             string fromCell,
