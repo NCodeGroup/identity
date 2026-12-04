@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
-using NCode.Identity.AspNetCore;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.Jose;
@@ -210,15 +209,7 @@ internal class TenantTransferApiEndpointHandler(
         }
         catch (DirectoryUnavailableException)
         {
-            var retryAfter = TimeSpan.FromSeconds(
-                GlobalDirectoryProtocol.UnavailableRetryAfterSeconds
-            );
-            var problem = new ProblemDetails
-            {
-                Status = StatusCodes.Status503ServiceUnavailable,
-                Detail = "The global directory is unavailable. Retry the request.",
-            };
-            return RetryAfterProblem.Create(httpContext, retryAfter, problem);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         if (placement is null || placement.Cell == CellOptions.Name)
@@ -353,15 +344,7 @@ internal class TenantTransferApiEndpointHandler(
         {
             await ReleaseFenceAsync(storeManager, tenantStore, tenantId);
 
-            var retryAfter = TimeSpan.FromSeconds(
-                GlobalDirectoryProtocol.UnavailableRetryAfterSeconds
-            );
-            var problem = new ProblemDetails
-            {
-                Status = StatusCodes.Status503ServiceUnavailable,
-                Detail = "The global directory is unavailable. Retry the request.",
-            };
-            return RetryAfterProblem.Create(httpContext, retryAfter, problem);
+            return DirectoryUnavailableProblem.Create(httpContext);
         }
 
         if (!offer.IsOffered)
