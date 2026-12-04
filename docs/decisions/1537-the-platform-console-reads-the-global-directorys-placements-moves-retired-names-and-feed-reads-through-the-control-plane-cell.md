@@ -189,6 +189,8 @@ names the cell or the cell answers.**
 - The directory writes one row per feed read, so each cell causes one write every `Directory:PollInterval`; its cell
   record holds the last read's sequence and time, its team record the retirement time, and its retired issuers an index
   by tenant.
+- A cell that runs on its own records when it retires a tenant or a team and lists its own retired names; it holds no
+  move offer.
 - No workload cell gains a route, a call or a dependency, and the control-plane cell calls no workload cell for any of
   it.
 - The routes only read; a move and a name keep the flows of ADR-1514 and ADR-1160.

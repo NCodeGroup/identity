@@ -278,6 +278,18 @@ Accept: application/json
 ### Retire a cell — 409 while it holds tenants
 DELETE {{host}}/api/cells/REPLACE_WITH_cellName
 
+### List the global directory's unexpired tenant move offers (control-plane cell, GlobalAdmin)
+GET {{host}}/api/directory/tenant-move-offers?limit=50
+Accept: application/json
+
+### List the retired tenant identifiers and the issuers each gave up
+GET {{host}}/api/directory/retired-tenant-ids?limit=50
+Accept: application/json
+
+### List the retired team identifiers
+GET {{host}}/api/directory/retired-team-ids?limit=50
+Accept: application/json
+
 ### Get the cell this host serves (CellAdmin of a cell with a management tenant)
 GET {{host}}/api/cell
 Accept: application/json
