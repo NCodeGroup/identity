@@ -27,7 +27,10 @@ public class ClientSecretBasicClientAuthenticationHandlerTests : ClientAuthentic
 
     private void SetupBasicCredentials(string credentials)
     {
-        var encoded = Convert.ToBase64String(SecureEncoding.UTF8.GetBytes(credentials));
+        var encoded = BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes(credentials),
+            BinaryTextFormat.Base64
+        );
         HttpContext.Request.Method = HttpMethods.Post;
         HttpContext.Request.Headers.Authorization = $"Basic {encoded}";
     }

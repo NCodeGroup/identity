@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using Microsoft.Extensions.Primitives;
 using Moq;
 using NCode.Buffers;
@@ -81,7 +80,10 @@ public class ClientSecretJwtClientAuthenticationHandlerTests : ClientAuthenticat
         );
 
     private static string EncodeSegment(string json) =>
-        Base64Url.EncodeToString(SecureEncoding.UTF8.GetBytes(json));
+        BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes(json),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     #endregion
 
