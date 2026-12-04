@@ -1385,6 +1385,122 @@ public static class DirectoryEndpoints
 
     #endregion
 
+    #region Listings
+
+    /// <summary>
+    /// Lists a page of the unexpired offers to move a tenant, ordered by tenant identifier, which the control-plane cell
+    /// reads to show what no cell holds. The page size is clamped to a range of one to the maximum page size, so an
+    /// out-of-range query value is bounded and never rejected.
+    /// </summary>
+    /// <param name="httpContext">The <see cref="HttpContext"/> that carries the authenticated calling cell.</param>
+    /// <param name="options">The <see cref="DirectoryServerOptions"/> that name the control-plane cell.</param>
+    /// <param name="directory">The <see cref="ITenantDirectory"/> that holds the offers.</param>
+    /// <param name="after">The continuation of the previous page, or <c>null</c> for the first page.</param>
+    /// <param name="limit">The requested page size.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns>
+    /// <c>200 OK</c> with a page of the offers; <c>400 Bad Request</c> when the continuation is not valid; or
+    /// <c>403 Forbidden</c> when the caller is not the control-plane cell.
+    /// </returns>
+    // See ADR-1537.
+    private static async ValueTask<IResult> ListTenantMoveOffersAsync(
+        HttpContext httpContext,
+        IOptions<DirectoryServerOptions> options,
+        ITenantDirectory directory,
+        [FromQuery] string? after,
+        [FromQuery] int? limit,
+        CancellationToken cancellationToken
+    )
+    {
+        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
+            return forbidden;
+
+        if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
+            return BadRequest(InvalidContinuationDetail);
+
+        var boundedLimit = Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
+        var page = await directory.ListMoveOffersAsync(after, boundedLimit, cancellationToken);
+        return TypedResults.Ok(page);
+    }
+
+    /// <summary>
+    /// Lists a page of the retired tenant identifiers, ordered by tenant identifier, each with the issuers the tenant
+    /// gave up, which the control-plane cell reads to show what no cell holds. The page size is clamped to a range of
+    /// one to the maximum page size, so an out-of-range query value is bounded and never rejected.
+    /// </summary>
+    /// <param name="httpContext">The <see cref="HttpContext"/> that carries the authenticated calling cell.</param>
+    /// <param name="options">The <see cref="DirectoryServerOptions"/> that name the control-plane cell.</param>
+    /// <param name="directory">The <see cref="ITenantDirectory"/> that holds the retired identifiers.</param>
+    /// <param name="after">The continuation of the previous page, or <c>null</c> for the first page.</param>
+    /// <param name="limit">The requested page size.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns>
+    /// <c>200 OK</c> with a page of the retired tenant identifiers; <c>400 Bad Request</c> when the continuation is not
+    /// valid; or <c>403 Forbidden</c> when the caller is not the control-plane cell.
+    /// </returns>
+    // See ADR-1537.
+    private static async ValueTask<IResult> ListRetiredTenantIdsAsync(
+        HttpContext httpContext,
+        IOptions<DirectoryServerOptions> options,
+        ITenantDirectory directory,
+        [FromQuery] string? after,
+        [FromQuery] int? limit,
+        CancellationToken cancellationToken
+    )
+    {
+        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
+            return forbidden;
+
+        if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
+            return BadRequest(InvalidContinuationDetail);
+
+        var boundedLimit = Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
+        var page = await directory.ListRetiredTenantIdsAsync(
+            after,
+            boundedLimit,
+            cancellationToken
+        );
+        return TypedResults.Ok(page);
+    }
+
+    /// <summary>
+    /// Lists a page of the retired team identifiers, ordered by team identifier, which the control-plane cell reads to
+    /// show what no cell holds. The page size is clamped to a range of one to the maximum page size, so an out-of-range
+    /// query value is bounded and never rejected.
+    /// </summary>
+    /// <param name="httpContext">The <see cref="HttpContext"/> that carries the authenticated calling cell.</param>
+    /// <param name="options">The <see cref="DirectoryServerOptions"/> that name the control-plane cell.</param>
+    /// <param name="directory">The <see cref="ITeamDirectory"/> that holds the retired identifiers.</param>
+    /// <param name="after">The continuation of the previous page, or <c>null</c> for the first page.</param>
+    /// <param name="limit">The requested page size.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns>
+    /// <c>200 OK</c> with a page of the retired team identifiers; <c>400 Bad Request</c> when the continuation is not
+    /// valid; or <c>403 Forbidden</c> when the caller is not the control-plane cell.
+    /// </returns>
+    // See ADR-1537.
+    private static async ValueTask<IResult> ListRetiredTeamIdsAsync(
+        HttpContext httpContext,
+        IOptions<DirectoryServerOptions> options,
+        ITeamDirectory directory,
+        [FromQuery] string? after,
+        [FromQuery] int? limit,
+        CancellationToken cancellationToken
+    )
+    {
+        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
+            return forbidden;
+
+        if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
+            return BadRequest(InvalidContinuationDetail);
+
+        var boundedLimit = Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
+        var page = await directory.ListRetiredTeamIdsAsync(after, boundedLimit, cancellationToken);
+        return TypedResults.Ok(page);
+    }
+
+    #endregion
+
     #region Cells
 
     /// <summary>
@@ -1914,6 +2030,18 @@ public static class DirectoryEndpoints
                 .ProducesProblem(StatusCodes.Status404NotFound);
             group
                 .MapGet("replicated-revisions", ListReplicatedRevisionsAsync)
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .ProducesProblem(StatusCodes.Status403Forbidden);
+            group
+                .MapGet("tenant-move-offers", ListTenantMoveOffersAsync)
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .ProducesProblem(StatusCodes.Status403Forbidden);
+            group
+                .MapGet("retired-tenant-ids", ListRetiredTenantIdsAsync)
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .ProducesProblem(StatusCodes.Status403Forbidden);
+            group
+                .MapGet("retired-team-ids", ListRetiredTeamIdsAsync)
                 .ProducesProblem(StatusCodes.Status400BadRequest)
                 .ProducesProblem(StatusCodes.Status403Forbidden);
             var teamsGroup = group.MapGroup("teams");
