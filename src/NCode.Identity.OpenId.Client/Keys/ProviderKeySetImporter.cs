@@ -1,11 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
-using NCode.Buffers;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -96,30 +94,18 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
             SecretKey secretKey;
             try
             {
-                using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(
-                    isSensitive: false
-                );
-                IBufferWriter<byte> keyMaterialWriter = keyMaterial;
                 var importParameters = new SecretKeyImportParameters
                 {
                     Format = SecretKeyImportFormats.Jwk,
                     KeyMaterial = element.GetRawText(),
                 };
-                var importedMaterial = descriptor.ImportPublicKeyMaterial(
-                    importParameters,
-                    ref keyMaterialWriter
-                );
                 var keyMetadata = new KeyMetadata
                 {
                     KeyId = jwk.KeyId,
                     Use = jwk.PublicKeyUse,
                     Algorithm = jwk.Algorithm,
                 };
-                secretKey = descriptor.DeserializeKeyMaterial(
-                    keyMetadata,
-                    importedMaterial.SecretEncoding,
-                    keyMaterial.WrittenSpan
-                );
+                secretKey = descriptor.ImportPublicKey(keyMetadata, importParameters);
             }
             catch (Exception exception)
                 when (exception

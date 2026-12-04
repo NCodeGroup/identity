@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
@@ -292,23 +291,13 @@ internal class DefaultDPoPProofService(
 
         try
         {
-            using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
-            IBufferWriter<byte> keyMaterialWriter = keyMaterial;
             var importParameters = new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
                 KeyMaterial = jwkElement.GetRawText(),
             };
-            var imported = descriptor.ImportPublicKeyMaterial(
-                importParameters,
-                ref keyMaterialWriter
-            );
             var keyMetadata = new KeyMetadata();
-            secretKey = descriptor.DeserializeKeyMaterial(
-                keyMetadata,
-                imported.SecretEncoding,
-                keyMaterial.WrittenSpan
-            );
+            secretKey = descriptor.ImportPublicKey(keyMetadata, importParameters);
         }
         catch (Exception exception)
             when (exception

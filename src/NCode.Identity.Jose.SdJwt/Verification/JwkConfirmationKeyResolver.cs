@@ -1,10 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers;
 using System.Security.Cryptography;
 using System.Text.Json;
-using NCode.Buffers;
 using NCode.Identity.Json;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -68,23 +66,13 @@ internal class JwkConfirmationKeyResolver(ISecretKeyTypeCatalog secretKeyTypeCat
 
         try
         {
-            using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
-            IBufferWriter<byte> keyMaterialWriter = keyMaterial;
             var importParameters = new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
                 KeyMaterial = jwkElement.GetRawText(),
             };
-            var imported = descriptor.ImportPublicKeyMaterial(
-                importParameters,
-                ref keyMaterialWriter
-            );
             var keyMetadata = new KeyMetadata { KeyId = jwk.KeyId };
-            var secretKey = descriptor.DeserializeKeyMaterial(
-                keyMetadata,
-                imported.SecretEncoding,
-                keyMaterial.WrittenSpan
-            );
+            var secretKey = descriptor.ImportPublicKey(keyMetadata, importParameters);
             return ValueTask.FromResult<SecretKey?>(secretKey);
         }
         catch (Exception exception)

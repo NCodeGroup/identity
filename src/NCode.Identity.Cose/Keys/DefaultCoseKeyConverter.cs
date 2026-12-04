@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers;
 using System.Formats.Cbor;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -415,29 +414,18 @@ internal class DefaultCoseKeyConverter(
             if (jwk.ContainsPrivateKeyMaterial)
                 throw InvalidKey("The COSE_Key carries private key material.");
 
-            using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
-            IBufferWriter<byte> keyMaterialWriter = keyMaterial;
             var importParameters = new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
                 KeyMaterial = jwk.ToJsonString(),
             };
-            var imported = secretKeyDescriptor.ImportPublicKeyMaterial(
-                importParameters,
-                ref keyMaterialWriter
-            );
-
             var keyMetadata = new KeyMetadata
             {
                 KeyId = keyId,
                 Algorithm = joseAlgorithm,
                 Use = use,
             };
-            return secretKeyDescriptor.DeserializeKeyMaterial(
-                keyMetadata,
-                imported.SecretEncoding,
-                keyMaterial.WrittenSpan
-            );
+            return secretKeyDescriptor.ImportPublicKey(keyMetadata, importParameters);
         }
         catch (Exception exception)
             when (exception
