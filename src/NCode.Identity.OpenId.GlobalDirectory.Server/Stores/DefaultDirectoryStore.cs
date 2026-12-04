@@ -849,7 +849,7 @@ internal sealed class DefaultDirectoryStore(
     /// <summary>
     /// Retires a tenant in a serializable transaction. The tenant's record becomes retired and holds no issuer, and the
     /// issuer that the tenant held, or that the retirement names when the tenant has no record, is recorded as retired
-    /// so that no other tenant takes it.
+    /// so that no other tenant takes it. The tenant's move offer, when it has one, is deleted in the same transaction.
     /// </summary>
     /// <param name="retirement">The <see cref="TenantRetirement"/> that names the tenant to retire.</param>
     /// <param name="callerCell">The name of the calling cell, or <c>null</c> for the directory's own call.</param>
@@ -924,6 +924,13 @@ internal sealed class DefaultDirectoryStore(
                     tenant.NormalizedTeamId = null;
                     tenant.ModifiedWhen = now;
                 }
+
+                // A retired tenant never moves, so its offer is withdrawn with it.
+                await dbContext
+                    .TenantMoveOffers.Where(entity =>
+                        entity.NormalizedTenantId == normalizedTenantId
+                    )
+                    .ExecuteDeleteAsync(cancellationToken);
 
                 if (!string.IsNullOrWhiteSpace(issuer))
                 {
@@ -2518,6 +2525,11 @@ internal sealed class DefaultDirectoryStore(
                 cell.ClientJwksJson = null;
                 cell.ManagementUrl = null;
                 cell.NormalizedManagementUrl = null;
+
+                // A retired cell takes no tenant, so every offer to it is withdrawn.
+                await dbContext
+                    .TenantMoveOffers.Where(entity => entity.ToCell == name)
+                    .ExecuteDeleteAsync(cancellationToken);
 
                 await dbContext.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
