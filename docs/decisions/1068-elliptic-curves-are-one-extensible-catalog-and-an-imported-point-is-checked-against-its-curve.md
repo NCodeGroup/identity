@@ -23,11 +23,10 @@ equation is arithmetic on public constants, so the check does not need the platf
 Elliptic curves are one extensible catalog, curves are selected by identity, and a point is checked against its curve
 before the platform imports it.
 
-1. **One catalog.** `IEccCurveCatalog` (`NCode.Identity.Secrets.Abstractions`, namespace
-   `NCode.Identity.Secrets.KeyTypes`) is the single source of curve knowledge for generation, validation, JWK
-   publication and the console. `DefaultEccCurveCatalog` in `NCode.Identity.Secrets` seeds P-256, P-384 and P-521 and
-   merges every registered `EccCurveSpecification` service, so one registered specification enables a curve
-   everywhere.
+1. **One catalog.** `IEccCurveCatalog` (`NCode.Jose.Secrets.Abstractions`, namespace `NCode.Identity.Secrets.KeyTypes`)
+   is the single source of curve knowledge for generation, validation, JWK publication and the console.
+   `DefaultEccCurveCatalog` in `NCode.Jose.Secrets` seeds P-256, P-384 and P-521 and merges every registered
+   `EccCurveSpecification` service, so one registered specification enables a curve everywhere.
 2. **A specification carries its domain.** `EccCurveSpecification` holds `CurveName` (the `crv`), `CurveSizeBits`, the
    `ECCurve` and a required `Domain`. `EccCurveDomain` (`NCode.Identity.Secrets.KeyTypes`) holds the prime `p` and the
    coefficients `a` and `b` of the short-Weierstrass equation `y² ≡ x³ + ax + b (mod p)`. P-256, P-384, P-521 and
@@ -86,5 +85,5 @@ before the platform imports it.
   [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md),
   [ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md),
   [ADR-1398](1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)
-- `src/NCode.Identity.Secrets/KeyTypes/EccSecretKeyTypeDescriptor.cs`,
-  `src/NCode.Identity.Secrets.Abstractions/KeyTypes/EccCurveDomain.cs`
+- `src/NCode.Jose.Secrets/KeyTypes/EccSecretKeyTypeDescriptor.cs`,
+  `src/NCode.Jose.Secrets.Abstractions/KeyTypes/EccCurveDomain.cs`

@@ -124,8 +124,8 @@ stored by an encoding that is independent of the key type.**
 
 ## References
 
-- `src/NCode.Identity.Secrets.Abstractions/KeyTypes/ISecretKeyTypeDescriptor.cs` and `ISecretKeyTypeCatalog.cs`
-- `src/NCode.Identity.Secrets.Abstractions/SecretEncodings.cs` and `KeyMaterial/SecretKeyImportFormats.cs`
+- `src/NCode.Jose.Secrets.Abstractions/KeyTypes/ISecretKeyTypeDescriptor.cs` and `ISecretKeyTypeCatalog.cs`
+- `src/NCode.Jose.Secrets.Abstractions/SecretEncodings.cs` and `KeyMaterial/SecretKeyImportFormats.cs`
 - `src/NCode.Identity.Secrets.Persistence.Abstractions/ISecretImporter.cs`
 - [ADR-1050](1050-a-secret-is-generated-by-the-server-revealed-once-and-never-cached.md),
   [ADR-1067](1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md),
