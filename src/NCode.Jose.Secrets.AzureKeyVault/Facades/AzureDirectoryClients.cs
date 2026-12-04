@@ -5,11 +5,13 @@ using System.Collections.Concurrent;
 using Azure.Identity;
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
+using JetBrains.Annotations;
 
 namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
 
 /// <summary>
-/// Owns the <see cref="DefaultAzureCredential"/> that requests tokens for a Microsoft Entra directory, together with
+/// Owns the <see cref="DefaultAzureCredential"/> that requests tokens for a Microsoft Entra directory, or for the
+/// deployment's own identity, together with
 /// the <see cref="CryptographyClient"/> and <see cref="KeyClient"/> instances that use it, each configured by
 /// <see cref="AzureKeyVaultClientOptions"/>.
 /// </summary>
@@ -19,8 +21,9 @@ namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
 /// A client first requests a token on its first call, so creating a client never fails for lack of credentials; the
 /// first call that uses one does.
 /// </remarks>
-// See ADR-1260 and ADR-1414.
-internal sealed class AzureDirectoryClients
+// See ADR-1260 and ADR-1542.
+[PublicAPI]
+public sealed class AzureDirectoryClients
 {
     private DefaultAzureCredential Credential { get; }
 
