@@ -10,7 +10,6 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="NCode.Identity.OpenId.GlobalDirectory.Server.Tests" />
-        <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
     </ItemGroup>
 
     <ItemGroup>
