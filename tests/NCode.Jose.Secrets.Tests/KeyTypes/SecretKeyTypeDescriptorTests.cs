@@ -1,10 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -13,8 +12,6 @@ namespace NCode.Identity.Secrets.KeyTypes;
 
 public class SecretKeyTypeDescriptorTests : BaseTests
 {
-    private static SecretKeyMaterialProtector Protect { get; } = _ => "protected";
-
     private static EccCurveSpecification Brainpool256 { get; } =
         new()
         {
@@ -40,16 +37,25 @@ public class SecretKeyTypeDescriptorTests : BaseTests
         params IEnumerable<EccCurveSpecification> additionalCurves
     ) => new(Factory, new DefaultEccCurveCatalog(additionalCurves));
 
-    private AkpSecretKeyTypeDescriptor Akp()
-    {
-        var protector = CreateStrictMock<IDataProtector>().Object;
-        var factory = CreateStrictMock<IDataProtectorFactory<SecretKey>>();
-        factory.Setup(x => x.CreateDataProtector()).Returns(protector).Verifiable();
-        return new AkpSecretKeyTypeDescriptor(factory.Object);
-    }
+    private AkpSecretKeyTypeDescriptor Akp() =>
+        new(CreateStrictMock<ISecretKeyMaterialProtector>().Object);
 
     private static SecretKeyGenerationParameters Params(int keySizeBits, string? curve = null) =>
         new() { KeySizeBits = keySizeBits, Curve = curve };
+
+    // Generates key material into a sensitive buffer and returns a copy of the key material the descriptor wrote.
+    private static GeneratedSecretKeyMaterial Generate(
+        ISecretKeyTypeDescriptor descriptor,
+        SecretKeyGenerationParameters parameters,
+        out byte[] keyMaterial
+    )
+    {
+        using var buffer = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> writer = buffer;
+        var material = descriptor.GenerateKeyMaterial(parameters, ref writer);
+        keyMaterial = buffer.WrittenSpan.ToArray();
+        return material;
+    }
 
     [Fact]
     public void Symmetric_IsNotAsymmetricAndHasNoPublicKey()
@@ -219,7 +225,7 @@ public class SecretKeyTypeDescriptorTests : BaseTests
     public void Ecc_GenerateKeyMaterial_WhenTheSizeIsNotTheCurves_Throws()
     {
         var exception = Assert.Throws<ArgumentException>(() =>
-            Ecc().GenerateKeyMaterial(Params(256, curve: "P-384"), Protect)
+            Generate(Ecc(), Params(256, curve: "P-384"), out _)
         );
 
         Assert.StartsWith(
@@ -233,7 +239,7 @@ public class SecretKeyTypeDescriptorTests : BaseTests
     public void Ecc_GenerateKeyMaterial_WhenTwoCurvesHaveTheSize_Throws()
     {
         var exception = Assert.Throws<ArgumentException>(() =>
-            Ecc(Brainpool256).GenerateKeyMaterial(Params(256), Protect)
+            Generate(Ecc(Brainpool256), Params(256), out _)
         );
 
         Assert.StartsWith(
@@ -247,15 +253,11 @@ public class SecretKeyTypeDescriptorTests : BaseTests
     [Fact]
     public void Ecc_GenerateKeyMaterial_WhenTheCurveSelectsAmongCurvesOfOneSize_GeneratesOnIt()
     {
-        byte[]? pkcs8 = null;
-        SecretKeyMaterialProtector protect = bytes =>
-        {
-            pkcs8 = bytes.ToArray();
-            return "protected";
-        };
-
-        var material = Ecc(Brainpool256)
-            .GenerateKeyMaterial(Params(256, curve: "brainpoolP256r1"), protect);
+        var material = Generate(
+            Ecc(Brainpool256),
+            Params(256, curve: "brainpoolP256r1"),
+            out var pkcs8
+        );
 
         using var ecdsa = ECDsa.Create();
         ecdsa.ImportPkcs8PrivateKey(pkcs8, out _);
@@ -271,17 +273,20 @@ public class SecretKeyTypeDescriptorTests : BaseTests
     [Fact]
     public void Symmetric_GenerateKeyMaterial_RevealsMaterial()
     {
-        var material = Symmetric().GenerateKeyMaterial(Params(256), Protect);
-        Assert.Equal("protected", material.ProtectedKeyMaterial);
+        var material = Generate(Symmetric(), Params(256), out var keyMaterial);
+        Assert.Equal(32, keyMaterial.Length);
         Assert.Equal(256, material.KeySizeBits);
-        Assert.False(string.IsNullOrEmpty(material.SecretMaterial));
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(keyMaterial, BinaryTextFormat.Base64UrlStrict),
+            material.SecretMaterial
+        );
     }
 
     [Fact]
     public void Ecc_GenerateKeyMaterial_ByCurveName_UsesCurveSize()
     {
-        var material = Ecc().GenerateKeyMaterial(Params(384, curve: "P-384"), Protect);
-        Assert.Equal("protected", material.ProtectedKeyMaterial);
+        var material = Generate(Ecc(), Params(384, curve: "P-384"), out var keyMaterial);
+        Assert.NotEmpty(keyMaterial);
         Assert.Equal(384, material.KeySizeBits);
         Assert.Null(material.SecretMaterial);
     }
@@ -289,14 +294,7 @@ public class SecretKeyTypeDescriptorTests : BaseTests
     [Fact]
     public void Rsa_GenerateKeyMaterial_StoresThePrivateKeysSubjectPublicKeyInfo()
     {
-        byte[]? pkcs8 = null;
-        SecretKeyMaterialProtector protect = bytes =>
-        {
-            pkcs8 = bytes.ToArray();
-            return "protected";
-        };
-
-        var material = Rsa().GenerateKeyMaterial(Params(2048), protect);
+        var material = Generate(Rsa(), Params(2048), out var pkcs8);
 
         using var rsa = RSA.Create();
         rsa.ImportPkcs8PrivateKey(pkcs8, out _);
@@ -310,14 +308,7 @@ public class SecretKeyTypeDescriptorTests : BaseTests
     [Fact]
     public void Ecc_GenerateKeyMaterial_StoresThePrivateKeysSubjectPublicKeyInfo()
     {
-        byte[]? pkcs8 = null;
-        SecretKeyMaterialProtector protect = bytes =>
-        {
-            pkcs8 = bytes.ToArray();
-            return "protected";
-        };
-
-        var material = Ecc().GenerateKeyMaterial(Params(256, curve: "P-256"), protect);
+        var material = Generate(Ecc(), Params(256, curve: "P-256"), out var pkcs8);
 
         using var ecdsa = ECDsa.Create();
         ecdsa.ImportPkcs8PrivateKey(pkcs8, out _);
@@ -331,6 +322,6 @@ public class SecretKeyTypeDescriptorTests : BaseTests
     [Fact]
     public void Symmetric_GenerateKeyMaterial_HasNoPublicKey()
     {
-        Assert.Null(Symmetric().GenerateKeyMaterial(Params(256), Protect).PublicKey);
+        Assert.Null(Generate(Symmetric(), Params(256), out _).PublicKey);
     }
 }
