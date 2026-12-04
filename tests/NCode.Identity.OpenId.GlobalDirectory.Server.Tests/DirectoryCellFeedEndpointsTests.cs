@@ -91,10 +91,19 @@ public sealed class DirectoryCellFeedEndpointsTests : IAsyncLifetime
         CancellationToken cancellationToken = default
     )
     {
+        var clientId = GlobalDirectoryProtocol.CellClientIdPrefix + cell;
+        await AuthenticateClientAsync(clientId, cancellationToken);
+    }
+
+    private async ValueTask AuthenticateClientAsync(
+        string clientId,
+        CancellationToken cancellationToken = default
+    )
+    {
         var services = (App ?? throw new InvalidOperationException()).Services;
         var token = await DirectoryServerTestOptions.CreateTokenAsync(
             services,
-            GlobalDirectoryProtocol.CellClientIdPrefix + cell,
+            clientId,
             cancellationToken: cancellationToken
         );
         Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -158,6 +167,9 @@ public sealed class DirectoryCellFeedEndpointsTests : IAsyncLifetime
         var response = await Client.GetAsync(FeedPath(CellName));
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(WebOptions);
+        var detail = problem.GetProperty("detail").GetString();
+        Assert.Equal("Only the control-plane cell lists the directory's records.", detail);
     }
 
     [Fact]
@@ -208,6 +220,25 @@ public sealed class DirectoryCellFeedEndpointsTests : IAsyncLifetime
         Assert.Equal(JsonValueKind.String, feed.GetProperty("readWhen").ValueKind);
         Assert.Equal(JsonValueKind.Null, otherFeed.GetProperty("sequence").ValueKind);
         Assert.Equal(JsonValueKind.Null, otherFeed.GetProperty("readWhen").ValueKind);
+    }
+
+    [Fact]
+    public async Task ListChanges_WhenTheCallerIsNotACell_RecordsNoRead()
+    {
+        await AddCellsAsync();
+        await AuthenticateClientAsync("operator");
+
+        var changes = await Client.GetAsync($"{ChangesPath}?after=7");
+
+        Assert.Equal(HttpStatusCode.OK, changes.StatusCode);
+        var services = (App ?? throw new InvalidOperationException()).Services;
+        var factory = services.GetRequiredService<IDbContextFactory<DirectoryDbContext>>();
+        await using var dbContext = await factory.CreateDbContextAsync();
+        var cells = await dbContext.Set<CellRecord>().AsNoTracking().ToListAsync();
+        Assert.Contains(cells, cell => cell.Name == CellName);
+        Assert.Contains(cells, cell => cell.Name == OtherCellName);
+        Assert.All(cells, cell => Assert.Null(cell.FeedSequence));
+        Assert.All(cells, cell => Assert.Null(cell.FeedReadWhen));
     }
 
     [Fact]
