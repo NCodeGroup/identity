@@ -128,11 +128,16 @@ public class CellFeedPositionTests
 
         platform.Router.Stop(PlatformHarness.CellBName);
 
-        var cell = await GetCellAsync(administrator, PlatformHarness.CellBName, timeout.Token);
-        var latestSequence = TryGetFeedValue(cell, "latestSequence");
-        Assert.NotNull(latestSequence);
-
-        platform.Router.Start(PlatformHarness.CellBName);
+        try
+        {
+            var cell = await GetCellAsync(administrator, PlatformHarness.CellBName, timeout.Token);
+            var latestSequence = TryGetFeedValue(cell, "latestSequence");
+            Assert.NotNull(latestSequence);
+        }
+        finally
+        {
+            platform.Router.Start(PlatformHarness.CellBName);
+        }
     }
 
     [Fact]
