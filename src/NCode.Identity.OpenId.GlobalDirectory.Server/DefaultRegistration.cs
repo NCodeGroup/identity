@@ -30,15 +30,16 @@ public static class DefaultRegistration
         /// <summary>
         /// Registers the directory server's store as the <see cref="ITenantDirectory"/>, <see cref="ITeamDirectory"/>,
         /// <see cref="ICellDirectory"/>, <see cref="IPlatformDirectory"/> and
-        /// <see cref="IReplicatedDocumentDirectory"/> that <see cref="DirectoryEndpoints"/> serves, and binds
-        /// <see cref="DirectoryServerOptions"/> strictly from the <c>DirectoryServer</c> section, which must name the
-        /// issuer, the control-plane cell and that cell's root tenant and is validated when the host starts. The host
-        /// registers the <see cref="Microsoft.EntityFrameworkCore.IDbContextFactory{TContext}"/> of
-        /// <see cref="DirectoryDbContext"/>, the OpenID client library, whose <c>IIssuerAccessTokenValidator</c> and
-        /// key rings the directory's own tokens use, the JWT library, an <c>IExpiringKeySet</c> and an
-        /// <c>IPublicJwksReader</c>. The directory issues and validates the bearer tokens itself. The host's
-        /// <c>AllowedHosts</c> is validated when the host starts: it must list the deployment's host names and not be
-        /// empty or contain <c>*</c>, unless <c>LocalDevelopment:Enabled</c> is true.
+        /// <see cref="IReplicatedDocumentDirectory"/> that <see cref="DirectoryEndpoints"/> serves, registers the
+        /// recorder of each cell's read of the change feed, and binds <see cref="DirectoryServerOptions"/> strictly
+        /// from the <c>DirectoryServer</c> section, which must name the issuer, the control-plane cell and that cell's
+        /// root tenant and is validated when the host starts. The host registers the
+        /// <see cref="Microsoft.EntityFrameworkCore.IDbContextFactory{TContext}"/> of <see cref="DirectoryDbContext"/>,
+        /// the OpenID client library, whose <c>IIssuerAccessTokenValidator</c> and key rings the directory's own tokens
+        /// use, the JWT library, an <c>IExpiringKeySet</c> and an <c>IPublicJwksReader</c>. The directory issues and
+        /// validates the bearer tokens itself. The host's <c>AllowedHosts</c> is validated when the host starts: it
+        /// must list the deployment's host names and not be empty or contain <c>*</c>, unless
+        /// <c>LocalDevelopment:Enabled</c> is true.
         /// </summary>
         /// <param name="configuration">
         /// The <see cref="IConfiguration"/> holding the <c>DirectoryServer</c> section.
@@ -102,6 +103,7 @@ public static class DefaultRegistration
             serviceCollection.TryAddSingleton<ICellClientKeyStore>(serviceProvider =>
                 serviceProvider.GetRequiredService<DefaultDirectoryStore>()
             );
+            serviceCollection.TryAddSingleton<ICellFeedReadRecorder, DefaultCellFeedReadRecorder>();
             serviceCollection.TryAddSingleton<IPlatformDirectory>(serviceProvider =>
                 serviceProvider.GetRequiredService<DefaultDirectoryStore>()
             );

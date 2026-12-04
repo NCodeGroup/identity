@@ -256,7 +256,7 @@ Accept: application/json
 GET {{host}}/api/cells
 Accept: application/json
 
-### Get a cell
+### Get a cell, with its position on the global directory's change feed (control-plane cell, GlobalAdmin)
 GET {{host}}/api/cells/REPLACE_WITH_cellName
 Accept: application/json
 

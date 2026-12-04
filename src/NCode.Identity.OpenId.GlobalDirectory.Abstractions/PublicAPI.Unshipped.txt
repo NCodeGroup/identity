@@ -27,6 +27,13 @@ NCode.Identity.OpenId.GlobalDirectory.CellDescriptor.Name.get -> string!
 NCode.Identity.OpenId.GlobalDirectory.CellDescriptor.Name.init -> void
 NCode.Identity.OpenId.GlobalDirectory.CellDescriptor.Region.get -> string!
 NCode.Identity.OpenId.GlobalDirectory.CellDescriptor.Region.init -> void
+NCode.Identity.OpenId.GlobalDirectory.CellFeedPosition
+NCode.Identity.OpenId.GlobalDirectory.CellFeedPosition.LatestSequence.get -> long
+NCode.Identity.OpenId.GlobalDirectory.CellFeedPosition.LatestSequence.init -> void
+NCode.Identity.OpenId.GlobalDirectory.CellFeedPosition.ReadWhen.get -> System.DateTimeOffset?
+NCode.Identity.OpenId.GlobalDirectory.CellFeedPosition.ReadWhen.init -> void
+NCode.Identity.OpenId.GlobalDirectory.CellFeedPosition.Sequence.get -> long?
+NCode.Identity.OpenId.GlobalDirectory.CellFeedPosition.Sequence.init -> void
 NCode.Identity.OpenId.GlobalDirectory.CellKinds
 NCode.Identity.OpenId.GlobalDirectory.CellOptions
 NCode.Identity.OpenId.GlobalDirectory.CellOptions.CellOptions() -> void
@@ -93,6 +100,7 @@ NCode.Identity.OpenId.GlobalDirectory.DirectoryUnavailableException.DirectoryUna
 NCode.Identity.OpenId.GlobalDirectory.DirectoryUnavailableException.DirectoryUnavailableException(string! message, System.Exception! innerException) -> void
 NCode.Identity.OpenId.GlobalDirectory.GlobalDirectoryProtocol
 NCode.Identity.OpenId.GlobalDirectory.ICellDirectory
+NCode.Identity.OpenId.GlobalDirectory.ICellDirectory.GetFeedPositionOrDefaultAsync(string! name, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.GlobalDirectory.CellFeedPosition?>
 NCode.Identity.OpenId.GlobalDirectory.ICellDirectory.GetOrDefaultAsync(string! name, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.GlobalDirectory.CellDescriptor?>
 NCode.Identity.OpenId.GlobalDirectory.ICellDirectory.ListAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<NCode.Identity.OpenId.GlobalDirectory.CellDescriptor!>!>
 NCode.Identity.OpenId.GlobalDirectory.ICellDirectory.RegisterAsync(NCode.Identity.OpenId.GlobalDirectory.CellRegistration! registration, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask

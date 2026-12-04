@@ -177,6 +177,18 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
 
     private static DirectoryPage<CellTenant> CreateEmptyPage() => new() { Items = [] };
 
+    private void SetupFeedPosition(CellFeedPosition? position) =>
+        MockCellDirectory
+            .Setup(x => x.GetFeedPositionOrDefaultAsync("cell-b", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(position)
+            .Verifiable();
+
+    private void SetupGetCell(CellDescriptor? descriptor) =>
+        MockCellDirectory
+            .Setup(x => x.GetOrDefaultAsync("cell-b", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(descriptor)
+            .Verifiable();
+
     #endregion
 
     #region ListCellsAsync Tests
@@ -216,6 +228,7 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
                 Assert.Equal("us-west", first.Region);
                 Assert.Equal(CellKinds.Shared, first.Kind);
                 Assert.True(first.IsControlPlane);
+                Assert.Null(first.Feed);
             },
             second =>
             {
@@ -223,6 +236,7 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
                 Assert.Equal("eu-west", second.Region);
                 Assert.Equal(CellKinds.Dedicated, second.Kind);
                 Assert.False(second.IsControlPlane);
+                Assert.Null(second.Feed);
             }
         );
     }
@@ -286,17 +300,125 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
             IsRegistered = true,
             IsRetired = true,
         };
-        MockCellDirectory
-            .Setup(x => x.GetOrDefaultAsync("cell-b", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(descriptor)
-            .Verifiable();
+        SetupGetCell(descriptor);
+        var position = new CellFeedPosition
+        {
+            Sequence = 7,
+            ReadWhen = new DateTimeOffset(2026, 5, 1, 12, 0, 0, TimeSpan.Zero),
+            LatestSequence = 9,
+        };
+        SetupFeedPosition(position);
         var httpContext = CreateHttpContext(authenticated: true);
 
         var result = await Handler.GetCellAsync(httpContext, "cell-b", CancellationToken.None);
 
         var json = Assert.IsType<JsonHttpResult<CellResource>>(result);
-        Assert.True(json.Value!.IsRetired);
-        Assert.True(json.Value.IsRegistered);
+        var resource = json.Value!;
+        Assert.True(resource.IsRetired);
+        Assert.True(resource.IsRegistered);
+        var feed = resource.Feed!;
+        Assert.Equal(7, feed.Sequence);
+        Assert.Equal(9, feed.LatestSequence);
+    }
+
+    [Fact]
+    public async Task GetCellAsync_WhenTheCellHasReadTheFeed_ReturnsItsFeedPosition()
+    {
+        SetupAuthorization(succeeds: true);
+        var descriptor = CreateDescriptor("cell-b", "eu-west", CellKinds.Shared);
+        SetupGetCell(descriptor);
+        var readWhen = new DateTimeOffset(2026, 5, 1, 12, 0, 0, TimeSpan.Zero);
+        var position = new CellFeedPosition
+        {
+            Sequence = 7,
+            ReadWhen = readWhen,
+            LatestSequence = 9,
+        };
+        SetupFeedPosition(position);
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.GetCellAsync(httpContext, "cell-b", CancellationToken.None);
+
+        var json = Assert.IsType<JsonHttpResult<CellResource>>(result);
+        var feed = json.Value!.Feed!;
+        Assert.Equal(7, feed.Sequence);
+        Assert.Equal(readWhen, feed.ReadWhen);
+        Assert.Equal(9, feed.LatestSequence);
+    }
+
+    [Fact]
+    public async Task GetCellAsync_WhenTheCellHasNotReadTheFeed_ReturnsAFeedWithoutASequenceOrReadTime()
+    {
+        SetupAuthorization(succeeds: true);
+        var descriptor = CreateDescriptor("cell-b", "eu-west", CellKinds.Shared);
+        SetupGetCell(descriptor);
+        var position = new CellFeedPosition { LatestSequence = 9 };
+        SetupFeedPosition(position);
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.GetCellAsync(httpContext, "cell-b", CancellationToken.None);
+
+        var json = Assert.IsType<JsonHttpResult<CellResource>>(result);
+        var feed = json.Value!.Feed!;
+        Assert.Null(feed.Sequence);
+        Assert.Null(feed.ReadWhen);
+        Assert.Equal(9, feed.LatestSequence);
+    }
+
+    [Fact]
+    public async Task GetCellAsync_WhenTheCellIsTheControlPlane_ReturnsNoFeedWithoutReadingIt()
+    {
+        SetupAuthorization(succeeds: true);
+        var descriptor = CreateDescriptor(
+            "cell-b",
+            "eu-west",
+            CellKinds.Shared,
+            isControlPlane: true
+        );
+        SetupGetCell(descriptor);
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.GetCellAsync(httpContext, "cell-b", CancellationToken.None);
+
+        var json = Assert.IsType<JsonHttpResult<CellResource>>(result);
+        Assert.Null(json.Value!.Feed);
+    }
+
+    [Fact]
+    public async Task GetCellAsync_WhenTheDirectoryReportsNoFeedPosition_ReturnsNoFeed()
+    {
+        SetupAuthorization(succeeds: true);
+        var descriptor = CreateDescriptor("cell-b", "eu-west", CellKinds.Shared);
+        SetupGetCell(descriptor);
+        SetupFeedPosition(null);
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.GetCellAsync(httpContext, "cell-b", CancellationToken.None);
+
+        var json = Assert.IsType<JsonHttpResult<CellResource>>(result);
+        Assert.Null(json.Value!.Feed);
+    }
+
+    [Fact]
+    public async Task GetCellAsync_WhenTheFeedPositionIsUnavailable_Returns503WithRetryAfter()
+    {
+        SetupAuthorization(succeeds: true);
+        var descriptor = CreateDescriptor("cell-b", "eu-west", CellKinds.Shared);
+        SetupGetCell(descriptor);
+        MockCellDirectory
+            .Setup(x => x.GetFeedPositionOrDefaultAsync("cell-b", It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new DirectoryUnavailableException("The directory is down."))
+            .Verifiable();
+        var httpContext = CreateHttpContext(authenticated: true);
+
+        var result = await Handler.GetCellAsync(httpContext, "cell-b", CancellationToken.None);
+
+        var problem = Assert.IsType<ProblemHttpResult>(result);
+        Assert.Equal(StatusCodes.Status503ServiceUnavailable, problem.StatusCode);
+        Assert.Equal(
+            $"{GlobalDirectoryProtocol.UnavailableRetryAfterSeconds}",
+            httpContext.Response.Headers.RetryAfter.ToString()
+        );
     }
 
     [Fact]
@@ -778,12 +900,35 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
     {
         var descriptor = CreateDescriptor("cell-a", "us-west", CellKinds.Shared, true);
 
-        var resource = Handler.ToCellResource(descriptor);
+        var resource = Handler.ToCellResource(descriptor, null);
 
         Assert.Equal("cell-a", resource.Name);
         Assert.Equal("us-west", resource.Region);
         Assert.Equal(CellKinds.Shared, resource.Kind);
         Assert.True(resource.IsControlPlane);
+        Assert.Null(resource.Feed);
+    }
+
+    #endregion
+
+    #region ToCellFeedResource Tests
+
+    [Fact]
+    public void ToCellFeedResource_Always_CopiesThePosition()
+    {
+        var readWhen = new DateTimeOffset(2026, 5, 1, 12, 0, 0, TimeSpan.Zero);
+        var position = new CellFeedPosition
+        {
+            Sequence = 7,
+            ReadWhen = readWhen,
+            LatestSequence = 9,
+        };
+
+        var resource = Handler.ToCellFeedResource(position);
+
+        Assert.Equal(7, resource.Sequence);
+        Assert.Equal(readWhen, resource.ReadWhen);
+        Assert.Equal(9, resource.LatestSequence);
     }
 
     #endregion

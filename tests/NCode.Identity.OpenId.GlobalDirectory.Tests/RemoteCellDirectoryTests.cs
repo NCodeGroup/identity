@@ -200,4 +200,73 @@ public class RemoteCellDirectoryTests : RemoteDirectoryTestBase
     }
 
     #endregion
+
+    #region GetFeedPositionOrDefaultAsync Tests
+
+    [Fact]
+    public async Task GetFeedPositionOrDefaultAsync_WhenTheCellIsUnknown_ReturnsNull()
+    {
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.NotFound);
+        var directory = new RemoteCellDirectory(CreateClient(handler));
+
+        var result = await directory.GetFeedPositionOrDefaultAsync(
+            "cell-a",
+            CancellationToken.None
+        );
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetFeedPositionOrDefaultAsync_WhenTheCellHasRead_ReadsThePosition()
+    {
+        const string body =
+            """{"sequence":5,"readWhen":"2026-01-02T03:04:05+00:00","latestSequence":9}""";
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.OK, body);
+        var directory = new RemoteCellDirectory(CreateClient(handler));
+
+        var result = await directory.GetFeedPositionOrDefaultAsync(
+            "cell-a",
+            CancellationToken.None
+        );
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Get, request.Method);
+        Assert.Equal("/directory/v1/cells/cell-a/feed", request.RequestUri!.AbsolutePath);
+        Assert.NotNull(result);
+        Assert.Equal(5, result.Sequence);
+        Assert.Equal(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero), result.ReadWhen);
+        Assert.Equal(9, result.LatestSequence);
+    }
+
+    [Fact]
+    public async Task GetFeedPositionOrDefaultAsync_WhenTheCellHasNotRead_ReadsNoSequence()
+    {
+        const string body = """{"sequence":null,"readWhen":null,"latestSequence":0}""";
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.OK, body);
+        var directory = new RemoteCellDirectory(CreateClient(handler));
+
+        var result = await directory.GetFeedPositionOrDefaultAsync(
+            "cell-a",
+            CancellationToken.None
+        );
+
+        Assert.NotNull(result);
+        Assert.Null(result.Sequence);
+        Assert.Null(result.ReadWhen);
+        Assert.Equal(0, result.LatestSequence);
+    }
+
+    [Fact]
+    public async Task GetFeedPositionOrDefaultAsync_WhenTheDirectoryFails_ThrowsDirectoryUnavailable()
+    {
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.InternalServerError);
+        var directory = new RemoteCellDirectory(CreateClient(handler));
+
+        await Assert.ThrowsAsync<DirectoryUnavailableException>(async () =>
+            await directory.GetFeedPositionOrDefaultAsync("cell-a", CancellationToken.None)
+        );
+    }
+
+    #endregion
 }

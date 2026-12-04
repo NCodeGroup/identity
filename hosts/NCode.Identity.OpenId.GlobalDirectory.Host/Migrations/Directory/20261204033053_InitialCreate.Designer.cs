@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
 {
     [DbContext(typeof(DirectoryDbContext))]
-    [Migration("20261204002129_InitialCreate")]
+    [Migration("20261204033053_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -33,6 +33,12 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
 
                     b.Property<string>("ClientJwksJson")
                         .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("FeedReadWhen")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("FeedSequence")
+                        .HasColumnType("bigint");
 
                     b.Property<bool>("IsControlPlane")
                         .HasColumnType("boolean");

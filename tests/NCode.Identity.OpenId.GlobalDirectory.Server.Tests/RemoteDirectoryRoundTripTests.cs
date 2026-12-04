@@ -598,6 +598,43 @@ public class RemoteDirectoryRoundTripTests : IAsyncLifetime
 
     #endregion
 
+    #region Cell Feed Tests
+
+    [Fact]
+    public async Task GetFeedPositionOrDefaultAsync_WhenACellReadsTheFeed_ReportsTheSequenceItSent()
+    {
+        await ActAsAsync(OtherCellName);
+        var otherCell = new CellDescriptor
+        {
+            Name = OtherCellName,
+            Region = Region,
+            Kind = CellKinds.Shared,
+            ManagementUrl = "https://b.example/",
+        };
+        await ReportCellAsync(otherCell, CancellationToken.None);
+        await Teams.ListChangesAsync(0, 10, CancellationToken.None);
+
+        await ActAsAsync(CellName);
+        var position = await Cells.GetFeedPositionOrDefaultAsync(
+            OtherCellName,
+            CancellationToken.None
+        );
+
+        Assert.NotNull(position);
+        Assert.Equal(0, position.Sequence);
+        Assert.NotNull(position.ReadWhen);
+    }
+
+    [Fact]
+    public async Task GetFeedPositionOrDefaultAsync_WhenTheCellIsUnknown_ReturnsNull()
+    {
+        var position = await Cells.GetFeedPositionOrDefaultAsync("unknown", CancellationToken.None);
+
+        Assert.Null(position);
+    }
+
+    #endregion
+
     #region Team And Platform Tests
 
     [Fact]

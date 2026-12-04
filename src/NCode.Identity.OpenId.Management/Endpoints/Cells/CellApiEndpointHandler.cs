@@ -32,9 +32,10 @@ DELETE api/cells/{name}
 
 /// <summary>
 /// Provides the API endpoints that list, read, register and retire the cells of the platform, and list the tenants that
-/// the global directory reserves for or places in a cell. The directory owns the registry, so the routes are mapped
-/// only on the control-plane cell. The list answers any caller that the management caller gate authenticated from a
-/// management access token, which it reads from <see cref="IManagementCallerFeature"/>; reading, registering and
+/// the global directory reserves for or places in a cell. Reading a cell also reports how far it has read the global
+/// directory's change feed, unless it is the control-plane cell. The directory owns the registry, so the routes are
+/// mapped only on the control-plane cell. The list answers any caller that the management caller gate authenticated
+/// from a management access token, which it reads from <see cref="IManagementCallerFeature"/>; reading, registering and
 /// retiring a cell, and listing its tenants, are authorized at the platform node. No route returns a cell's management
 /// URL.
 /// </summary>
@@ -123,9 +124,16 @@ internal class CellApiEndpointHandler(
     /// cell's management URL.
     /// </summary>
     /// <param name="descriptor">The <see cref="CellDescriptor"/> to map.</param>
+    /// <param name="feedPosition">The cell's <see cref="CellFeedPosition"/> on the global directory's change feed, or
+    /// <c>null</c> when the response carries none.</param>
     /// <returns>The mapped <see cref="CellResource"/>.</returns>
-    internal virtual CellResource ToCellResource(CellDescriptor descriptor) =>
-        new()
+    internal virtual CellResource ToCellResource(
+        CellDescriptor descriptor,
+        CellFeedPosition? feedPosition
+    )
+    {
+        var feed = feedPosition is null ? null : ToCellFeedResource(feedPosition);
+        return new CellResource
         {
             Name = descriptor.Name,
             Region = descriptor.Region,
@@ -133,6 +141,21 @@ internal class CellApiEndpointHandler(
             IsControlPlane = descriptor.IsControlPlane,
             IsRegistered = descriptor.IsRegistered,
             IsRetired = descriptor.IsRetired,
+            Feed = feed,
+        };
+    }
+
+    /// <summary>
+    /// Maps a <see cref="CellFeedPosition"/> to its <see cref="CellFeedResource"/> representation.
+    /// </summary>
+    /// <param name="position">The <see cref="CellFeedPosition"/> to map.</param>
+    /// <returns>The mapped <see cref="CellFeedResource"/>.</returns>
+    internal virtual CellFeedResource ToCellFeedResource(CellFeedPosition position) =>
+        new()
+        {
+            Sequence = position.Sequence,
+            ReadWhen = position.ReadWhen,
+            LatestSequence = position.LatestSequence,
         };
 
     /// <summary>
@@ -154,7 +177,7 @@ internal class CellApiEndpointHandler(
         try
         {
             var descriptors = await CellDirectory.ListAsync(cancellationToken);
-            var cells = descriptors.Select(ToCellResource).ToList();
+            var cells = descriptors.Select(descriptor => ToCellResource(descriptor, null)).ToList();
             return TypedResults.Json(cells);
         }
         catch (DirectoryUnavailableException)
@@ -164,14 +187,17 @@ internal class CellApiEndpointHandler(
     }
 
     /// <summary>
-    /// Gets a cell of the platform, whether it is retired or not.
+    /// Gets a cell of the platform, whether it is retired or not, with its position on the global directory's change
+    /// feed unless it is the control-plane cell.
     /// </summary>
     /// <param name="httpContext">The <see cref="HttpContext"/> for the current request.</param>
     /// <param name="name">The name of the cell.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> that may be used to cancel the asynchronous operation.</param>
-    /// <response code="200">The cell.</response>
+    /// <response code="200">The cell, with its position on the global directory's change feed unless it is the
+    /// control-plane cell.</response>
     /// <response code="404">No cell has the name.</response>
     /// <response code="503">The global directory cannot be reached; the response carries Retry-After.</response>
+    // See ADR-1537.
     [EndpointName("api/cells/get")]
     internal virtual async ValueTask<IResult> GetCellAsync(
         HttpContext httpContext,
@@ -195,7 +221,16 @@ internal class CellApiEndpointHandler(
             if (descriptor is null)
                 return ManagementProblems.ResourceNotFound();
 
-            var resource = ToCellResource(descriptor);
+            CellFeedPosition? feedPosition = null;
+
+            // The control-plane cell writes the change feed and reads none, so it has no position on it.
+            if (!descriptor.IsControlPlane)
+                feedPosition = await CellDirectory.GetFeedPositionOrDefaultAsync(
+                    name,
+                    cancellationToken
+                );
+
+            var resource = ToCellResource(descriptor, feedPosition);
             return TypedResults.Json(resource);
         }
         catch (DirectoryUnavailableException)
