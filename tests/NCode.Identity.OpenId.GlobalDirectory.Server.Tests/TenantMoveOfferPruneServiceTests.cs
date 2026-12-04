@@ -57,6 +57,24 @@ public sealed class TenantMoveOfferPruneServiceTests : IDisposable
             .Verifiable(Times.Once);
     }
 
+    private void SetupPrunedLogged()
+    {
+        MockLogger.Setup(x => x.IsEnabled(LogLevel.Information)).Returns(true).Verifiable();
+#pragma warning disable CA1873 // The arguments are matchers of a mock setup, not log arguments.
+        MockLogger
+            .Setup(x =>
+                x.Log(
+                    LogLevel.Information,
+                    It.Is<EventId>(eventId => eventId.Id == EventIds.MoveOffersPruned),
+                    It.IsAny<It.IsAnyType>(),
+                    It.IsAny<Exception>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()
+                )
+            )
+#pragma warning restore CA1873
+            .Verifiable(Times.Once);
+    }
+
     #region ExecuteAsync Tests
 
     [Fact]
@@ -136,6 +154,19 @@ public sealed class TenantMoveOfferPruneServiceTests : IDisposable
             .Setup(x => x.PruneExpiredAsync(cancellationToken))
             .ReturnsAsync(2)
             .Verifiable(Times.Once);
+        SetupPrunedLogged();
+
+        await Service.PruneAsync(cancellationToken);
+    }
+
+    [Fact]
+    public async Task PruneAsync_WhenNoOfferExpired_LogsNothing()
+    {
+        var cancellationToken = CancellationToken.None;
+        MockPruner
+            .Setup(x => x.PruneExpiredAsync(cancellationToken))
+            .ReturnsAsync(0)
+            .Verifiable(Times.Once);
 
         await Service.PruneAsync(cancellationToken);
     }
@@ -149,6 +180,19 @@ public sealed class TenantMoveOfferPruneServiceTests : IDisposable
             .Returns(() =>
                 ValueTask.FromException<int>(new InvalidOperationException("unreachable"))
             )
+            .Verifiable(Times.Once);
+        SetupFailureLogged();
+
+        await Service.PruneAsync(cancellationToken);
+    }
+
+    [Fact]
+    public async Task PruneAsync_WhenThePruneTimesOut_LogsTheFailure()
+    {
+        var cancellationToken = CancellationToken.None;
+        MockPruner
+            .Setup(x => x.PruneExpiredAsync(cancellationToken))
+            .Returns(() => ValueTask.FromException<int>(new OperationCanceledException()))
             .Verifiable(Times.Once);
         SetupFailureLogged();
 

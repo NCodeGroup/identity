@@ -31,4 +31,9 @@ internal static class EventIds
     /// next interval.
     /// </summary>
     public const int MoveOfferPruneFailed = Base + 3;
+
+    /// <summary>
+    /// Identifies the information that the directory deleted the tenant move offers that expired.
+    /// </summary>
+    public const int MoveOffersPruned = Base + 4;
 }

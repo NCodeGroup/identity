@@ -9,7 +9,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Server.Logging;
 /// <summary>
 /// Provides source-generated, strongly-typed log messages for the <c>NCode.Identity.OpenId.GlobalDirectory.Server</c>
 /// package: each client assertion that the directory's token endpoint refuses, each read of the change feed that the
-/// directory could not record and each prune of the expired tenant move offers that failed.
+/// directory could not record, each prune of the expired tenant move offers that failed and each prune that deleted
+/// them.
 /// </summary>
 [ExcludeFromCodeCoverage]
 internal static partial class Log
@@ -43,4 +44,11 @@ internal static partial class Log
         Message = "The directory could not prune the expired tenant move offers"
     )]
     internal static partial void MoveOfferPruneFailed(this ILogger logger, Exception exception);
+
+    [LoggerMessage(
+        EventId = EventIds.MoveOffersPruned,
+        Level = LogLevel.Information,
+        Message = "The directory deleted {Count} expired tenant move offers"
+    )]
+    internal static partial void MoveOffersPruned(this ILogger logger, int count);
 }

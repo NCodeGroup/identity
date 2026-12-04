@@ -56,7 +56,11 @@ internal sealed class TenantMoveOfferPruneService(
     {
         try
         {
-            await Pruner.PruneExpiredAsync(cancellationToken);
+            var count = await Pruner.PruneExpiredAsync(cancellationToken);
+            if (count > 0)
+            {
+                Logger.MoveOffersPruned(count);
+            }
         }
         // A timeout throws OperationCanceledException with the token untouched; only a cancelled token is shutdown.
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
