@@ -305,6 +305,7 @@ The records are grouped by area; within an area they are in number order.
 | [1479](./1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md) | A protocol client's and a BFF's keys can be held in a key management service | Accepted |
 | [1539](./1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md) | The key model is a package pair of NCode.Jose, and secrets management stays in NCode.Identity and builds on it | Accepted |
 | [1540](./1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md) | A secret key's private material stays encrypted in memory under a per-process AES-GCM key behind the key model's seam | Accepted |
+| [1542](./1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md) | Each key management service has a remote-key provider package in NCode.Jose and a key-wrapper package in NCode.Identity | Accepted |
 
 ### JOSE, JWT, COSE and the protocol client
 
