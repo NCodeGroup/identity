@@ -79,6 +79,7 @@ async function settle(store: AppStore): Promise<void> {
 
 type ManagementTag = {
   readonly type:
+    | 'Cell'
     | 'Tenant'
     | 'Team'
     | 'Client'
@@ -2459,10 +2460,36 @@ describe('managementApi cell endpoints', () => {
     );
     const store = createStore();
 
-    await store.dispatch(managementApi.endpoints.getCellScope.initiate());
+    await store.dispatch(managementApi.endpoints.getCellScope.initiate({ cell: undefined }));
 
     expect(captured[0]?.url).toBe('https://api.test/api/cell');
     expect(captured[0]?.method).toBe('GET');
+  });
+
+  it('getCellScope GETs a named cell through its forwarder', async () => {
+    const captured = mockFetch(
+      jsonResponse({ name: 'eu-1', region: 'eu', kind: 'shared', hasManagementTenant: true }),
+    );
+    const store = createStore();
+
+    await store.dispatch(managementApi.endpoints.getCellScope.initiate({ cell: 'eu-1' }));
+
+    expect(captured[0]?.url).toBe('https://api.test/cells/eu-1/api/cell');
+    expect(captured[0]?.method).toBe('GET');
+  });
+
+  it('getCellScope tags a named cell with its URI-encoded name', async () => {
+    mockFetch(
+      jsonResponse({ name: 'e:u 1', region: 'eu', kind: 'shared', hasManagementTenant: true }),
+    );
+    const store = createStore();
+
+    await store.dispatch(managementApi.endpoints.getCellScope.initiate({ cell: 'e:u 1' }));
+
+    expect(invalidatedBy(store, [{ type: 'Cell', id: 'cell-scope:e%3Au%201' }])).toEqual([
+      'getCellScope',
+    ]);
+    expect(invalidatedBy(store, [{ type: 'Cell', id: 'cell-scope' }])).toEqual([]);
   });
 
   it('listCellTenants GETs the cell tenants', async () => {
@@ -2542,6 +2569,63 @@ describe('managementApi cell endpoints', () => {
 
     expect(captured[0]?.url).toBe('https://api.test/api/cells/eu-1');
     expect(captured[0]?.method).toBe('GET');
+  });
+
+  it("listCellPlacements GETs the cell's tenants from the directory", async () => {
+    const captured = mockFetch(jsonResponse({ items: [] }));
+    const store = createStore();
+
+    await store.dispatch(managementApi.endpoints.listCellPlacements.initiate({ name: 'eu-1' }));
+
+    expect(captured[0]?.url).toBe('https://api.test/api/cells/eu-1/tenants');
+    expect(captured[0]?.method).toBe('GET');
+  });
+
+  it('listCellPlacements reads the next page with the continuation token', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = (input as Request).url;
+        calls.push(url);
+        return url.includes('cursor=t1')
+          ? jsonResponse({ items: [{ tenantId: 'globex', state: 'placed' }] })
+          : jsonResponse({
+              items: [{ tenantId: 'acme', state: 'placed' }],
+              continuationToken: 't1',
+            });
+      }),
+    );
+    const store = createStore();
+    const arg = { name: 'eu-1' };
+
+    await store.dispatch(managementApi.endpoints.listCellPlacements.initiate(arg));
+    const next = await store.dispatch(
+      managementApi.endpoints.listCellPlacements.initiate(arg, { direction: 'forward' }),
+    );
+
+    expect(calls).toEqual([
+      'https://api.test/api/cells/eu-1/tenants',
+      'https://api.test/api/cells/eu-1/tenants?cursor=t1',
+    ]);
+    expect(next.hasNextPage).toBe(false);
+    expect(pagedItems(next.data)).toHaveLength(2);
+  });
+
+  it('listCellPlacements is refreshed by the cell and by each tenant it lists', async () => {
+    mockFetch(jsonResponse({ items: [{ tenantId: 'acme', state: 'placed' }] }));
+    const store = createStore();
+
+    await store.dispatch(managementApi.endpoints.listCellPlacements.initiate({ name: 'eu-1' }));
+
+    expect(invalidatedBy(store, [{ type: 'Cell', id: 'eu-1' }])).toEqual(['listCellPlacements']);
+    expect(invalidatedBy(store, [{ type: 'Tenant', id: 'platform:acme' }])).toEqual([
+      'listCellPlacements',
+    ]);
+    expect(invalidatedBy(store, [{ type: 'Tenant', id: 'platform:LIST' }])).toEqual([
+      'listCellPlacements',
+    ]);
+    expect(invalidatedBy(store, [{ type: 'Tenant', id: 'platform:other' }])).toEqual([]);
   });
 
   it('registerCell PUTs the registration', async () => {

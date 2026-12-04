@@ -7,6 +7,7 @@ import {
   HOME_ROUTE,
   parseRoute,
   platformRoute,
+  platformCellRoute,
   PLATFORM_SURFACES,
   resolveRoute,
   routePath,
@@ -125,6 +126,10 @@ describe('routePath', () => {
       '/cells/e%2Fu%201/tenants/a%2Fb%20c/grants',
     );
   });
+
+  it('formats the page of a cell with the cell percent-encoded as a single segment', () => {
+    expect(routePath(platformCellRoute('e/u 1'))).toBe('/cells/e%2Fu%201');
+  });
 });
 
 describe('TENANT_SURFACES', () => {
@@ -136,6 +141,16 @@ describe('TENANT_SURFACES', () => {
 describe('teamRoute', () => {
   it('rejects a blank team id', () => {
     expect(() => teamRoute('  ')).toThrow(/non-empty/);
+  });
+});
+
+describe('platformCellRoute', () => {
+  it('rejects a blank cell', () => {
+    expect(() => platformCellRoute(' ')).toThrow('A cell must be a non-empty string.');
+  });
+
+  it('carries the cell it is given', () => {
+    expect(platformCellRoute('eu-1')).toEqual({ kind: 'platformCell', cell: 'eu-1' });
   });
 });
 
@@ -204,6 +219,11 @@ describe('parseRoute', () => {
     );
   });
 
+  it('parses a cell path as the cell of the platform', () => {
+    expect(parseRoute('/cells/eu-1')).toEqual(platformCellRoute('eu-1'));
+    expect(parseRoute('/cells/eu-1/')).toEqual(platformCellRoute('eu-1'));
+  });
+
   it('parses /home as the caller home', () => {
     expect(parseRoute('/home')).toEqual(HOME_ROUTE);
   });
@@ -249,7 +269,7 @@ describe('parseRoute', () => {
     ['a blank cell', '/cells/%20/tenants/acme/clients'],
     ['an empty cell', '/cells//tenants/acme/clients'],
     ['a malformed cell percent-encoding', '/cells/%E0%A4%A/tenants/acme/clients'],
-    ['a cell without a tenant', '/cells/eu-1'],
+    ['a blank cell without a tenant', '/cells/%20'],
     ['a cell with no tenant id', '/cells/eu-1/tenants'],
     ['a cell with a team path', '/cells/eu-1/teams/acme/tenants'],
     ['a cell with a platform surface', '/cells/eu-1/settings'],
@@ -283,6 +303,10 @@ describe('resolveRoute', () => {
 describe('routeScope', () => {
   it('derives the platform scope from a platform route', () => {
     expect(routeScope(platformRoute('settings'))).toEqual(PLATFORM_SCOPE);
+  });
+
+  it('derives the platform scope from the route of a cell', () => {
+    expect(routeScope(platformCellRoute('eu-1'))).toEqual(PLATFORM_SCOPE);
   });
 
   it('derives the team scope from a team route', () => {

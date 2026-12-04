@@ -391,6 +391,11 @@ its first read, whether or not the cell answers. A read time that ages shows a c
 fresh read behind the newest sequence a cell that fails to apply. The control-plane cell, which writes the feed, carries
 none.
 
+The platform console's Cells page opens each cell at `/cells/{name}`, which shows the cell, whether it answers the
+console, its position on the change feed and, page by page, the tenants `GET /api/cells/{name}/tenants` lists. A placed
+tenant of a cell that `ManagementConsole:Cells` names links into its own pages; a reserved tenant, and every tenant of a
+cell the console's configuration does not name, has no link.
+
 **Verify:** the directory reports ready and the control-plane cell starts and reports ready. A cell's token request
 signed with its key ring, at the directory's token endpoint, returns a token for the directory. Creating a tenant in a
 cell reserves its identifier in the directory and places it in the cell, and fails with `503` while the directory is
