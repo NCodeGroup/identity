@@ -159,6 +159,7 @@
         <Project Path="tests/NCode.Identity.OpenId.Persistence.EntityFramework.Accounts.Tests/NCode.Identity.OpenId.Persistence.EntityFramework.Accounts.Tests.csproj" />
         <Project Path="tests/NCode.Identity.OpenId.Persistence.EntityFramework.Tests/NCode.Identity.OpenId.Persistence.EntityFramework.Tests.csproj" />
         <Project Path="tests/NCode.Identity.OpenId.Persistence.TestSupport/NCode.Identity.OpenId.Persistence.TestSupport.csproj" />
+        <Project Path="tests/NCode.Jose.Secrets.Abstractions.Tests/NCode.Jose.Secrets.Abstractions.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.Abstractions.Tests/NCode.Identity.Secrets.Abstractions.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.Persistence.Tests/NCode.Identity.Secrets.Persistence.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.Persistence.TestSupport/NCode.Identity.Secrets.Persistence.TestSupport.csproj" />
