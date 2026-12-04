@@ -1,12 +1,12 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Identity.OpenId.Settings;
 using Xunit;
@@ -124,7 +124,10 @@ public class TokenEndpointResourceServerPolicyTests
         };
         request.Headers.TryAddWithoutValidation(
             HostApplicationFactory.MutualTlsCertificateHeaderName,
-            Convert.ToBase64String(certificate.Export(X509ContentType.Cert))
+            BinaryTextEncoding.EncodeToString(
+                certificate.Export(X509ContentType.Cert),
+                BinaryTextFormat.Base64
+            )
         );
         return request;
     }
@@ -139,7 +142,9 @@ public class TokenEndpointResourceServerPolicyTests
     }
 
     private static JsonElement DecodeJwtPayload(string jwt) =>
-        JsonElement.Parse(Base64Url.DecodeFromChars(jwt.Split('.')[1]));
+        JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(jwt.Split('.')[1], BinaryTextFormat.Base64UrlStrict)
+        );
 
     [Fact]
     public async Task PostToken_WhenTheResourceServerCapsTheLifetime_TheTokenExpiresSooner()

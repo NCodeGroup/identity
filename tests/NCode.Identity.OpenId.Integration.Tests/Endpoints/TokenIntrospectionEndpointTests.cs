@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -218,7 +217,12 @@ public class TokenIntrospectionEndpointTests
     }
 
     private static JsonElement DecodeSegment(string jwt, int index) =>
-        JsonElement.Parse(Base64Url.DecodeFromChars(jwt.Split('.')[index]));
+        JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(
+                jwt.Split('.')[index],
+                BinaryTextFormat.Base64UrlStrict
+            )
+        );
 
     #endregion
 
@@ -946,8 +950,14 @@ public class TokenIntrospectionEndpointTests
                             ["use"] = "enc",
                             ["alg"] = "RSA-OAEP-256",
                             ["kid"] = "it-introspection-enc",
-                            ["n"] = Base64Url.EncodeToString(parameters.Modulus),
-                            ["e"] = Base64Url.EncodeToString(parameters.Exponent),
+                            ["n"] = BinaryTextEncoding.EncodeToString(
+                                parameters.Modulus,
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
+                            ["e"] = BinaryTextEncoding.EncodeToString(
+                                parameters.Exponent,
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
                         },
                     },
                 },

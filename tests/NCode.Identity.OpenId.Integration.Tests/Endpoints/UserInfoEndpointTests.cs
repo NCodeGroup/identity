@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -109,7 +108,11 @@ public class UserInfoEndpointTests
     }
 
     private static JsonElement DecodeSegment(string segment) =>
-        JsonElement.Parse(SecureEncoding.UTF8.GetString(Base64Url.DecodeFromChars(segment)));
+        JsonElement.Parse(
+            SecureEncoding.UTF8.GetString(
+                BinaryTextEncoding.DecodeToArray(segment, BinaryTextFormat.Base64UrlStrict)
+            )
+        );
 
     // Verifies an RS256 JWS against the tenant's published JWKS and returns its payload.
     private static async ValueTask<JsonElement> VerifyWithTenantJwksAsync(
@@ -134,12 +137,21 @@ public class UserInfoEndpointTests
         using var rsa = RSA.Create(
             new RSAParameters
             {
-                Modulus = Base64Url.DecodeFromChars(jwk.GetProperty("n").GetString()),
-                Exponent = Base64Url.DecodeFromChars(jwk.GetProperty("e").GetString()),
+                Modulus = BinaryTextEncoding.DecodeToArray(
+                    jwk.GetProperty("n").GetString(),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+                Exponent = BinaryTextEncoding.DecodeToArray(
+                    jwk.GetProperty("e").GetString(),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
             }
         );
         var signingInput = SecureEncoding.ASCII.GetBytes($"{segments[0]}.{segments[1]}");
-        var signature = Base64Url.DecodeFromChars(segments[2]);
+        var signature = BinaryTextEncoding.DecodeToArray(
+            segments[2],
+            BinaryTextFormat.Base64UrlStrict
+        );
         Assert.True(
             rsa.VerifyData(
                 signingInput,
@@ -165,8 +177,14 @@ public class UserInfoEndpointTests
                     ["kty"] = "RSA",
                     ["kid"] = "client-enc",
                     ["use"] = "enc",
-                    ["n"] = Base64Url.EncodeToString(parameters.Modulus),
-                    ["e"] = Base64Url.EncodeToString(parameters.Exponent),
+                    ["n"] = BinaryTextEncoding.EncodeToString(
+                        parameters.Modulus,
+                        BinaryTextFormat.Base64UrlStrict
+                    ),
+                    ["e"] = BinaryTextEncoding.EncodeToString(
+                        parameters.Exponent,
+                        BinaryTextFormat.Base64UrlStrict
+                    ),
                 },
             },
         };
