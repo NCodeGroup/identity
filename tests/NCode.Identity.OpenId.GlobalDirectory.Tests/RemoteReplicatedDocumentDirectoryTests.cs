@@ -118,14 +118,14 @@ public class RemoteReplicatedDocumentDirectoryTests : RemoteDirectoryTestBase
     public async Task ListRevisionsAsync_WhenCalled_ReturnsTheRevisions()
     {
         var body =
-            """{"revisions":[{"kind":"platform-authority","key":"","revision":4}],"continuation":"platform-authority:"}""";
+            """{"items":[{"kind":"platform-authority","key":"","revision":4}],"continuation":"platform-authority:"}""";
         var handler = StubHttpMessageHandler.Respond(HttpStatusCode.OK, body);
         var directory = new RemoteReplicatedDocumentDirectory(CreateClient(handler));
 
         var result = await directory.ListRevisionsAsync("a:b", 50, CancellationToken.None);
 
         Assert.Equal("platform-authority:", result.Continuation);
-        var item = Assert.Single(result.Revisions);
+        var item = Assert.Single(result.Items);
         Assert.Equal(ReplicatedDocumentKinds.PlatformAuthority, item.Kind);
         Assert.Equal(4, item.Revision);
         var request = Assert.Single(handler.Requests);

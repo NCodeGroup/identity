@@ -113,6 +113,14 @@ public class ControlPlaneTenantDirectoryTests
             CancellationToken cancellationToken
         ) => throw Unavailable();
 
+        /// <inheritdoc />
+        public ValueTask<DirectoryPage<CellTenant>?> ListCellTenantsOrDefaultAsync(
+            string cell,
+            string? continuation,
+            int limit,
+            CancellationToken cancellationToken
+        ) => throw Unavailable();
+
         private static DirectoryUnavailableException Unavailable() =>
             new("The directory cannot be reached.");
     }

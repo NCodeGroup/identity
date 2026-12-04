@@ -404,6 +404,94 @@ public class RemoteTenantDirectoryTests : RemoteDirectoryTestBase
 
     #endregion
 
+    #region ListCellTenantsOrDefaultAsync Tests
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_WhenTheDirectoryAnswersOk_GetsTheCellTenantsRouteAndReturnsThePage()
+    {
+        const string body =
+            """{"items":[{"tenantId":"tenant-1","issuer":"https://op.example/tenant-1","teamId":"team-1","state":"placed","retiredIssuers":["https://op.example/old"]}],"continuation":"tenant-1"}""";
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.OK, body);
+        var directory = new RemoteTenantDirectory(CreateClient(handler));
+
+        var result = await directory.ListCellTenantsOrDefaultAsync(
+            "cell-b",
+            "tenant-0",
+            50,
+            CancellationToken.None
+        );
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Get, request.Method);
+        Assert.Equal(
+            "https://directory.example.test/directory/v1/cells/cell-b/tenants?limit=50&after=tenant-0",
+            request.RequestUri?.AbsoluteUri
+        );
+        Assert.NotNull(result);
+        Assert.Equal("tenant-1", result.Continuation);
+        var tenant = Assert.Single(result.Items);
+        Assert.Equal("tenant-1", tenant.TenantId);
+        Assert.Equal("https://op.example/tenant-1", tenant.Issuer);
+        Assert.Equal("team-1", tenant.TeamId);
+        Assert.Equal(CellTenantStates.Placed, tenant.State);
+        Assert.Equal(["https://op.example/old"], tenant.RetiredIssuers);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_WhenNoContinuationIsGiven_SendsNoAfter()
+    {
+        const string body = """{"items":[],"continuation":null}""";
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.OK, body);
+        var directory = new RemoteTenantDirectory(CreateClient(handler));
+
+        await directory.ListCellTenantsOrDefaultAsync(
+            "cell-b",
+            continuation: null,
+            10,
+            CancellationToken.None
+        );
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(
+            "https://directory.example.test/directory/v1/cells/cell-b/tenants?limit=10",
+            request.RequestUri?.AbsoluteUri
+        );
+    }
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_WhenTheDirectoryAnswersNotFound_ReturnsNull()
+    {
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.NotFound);
+        var directory = new RemoteTenantDirectory(CreateClient(handler));
+
+        var result = await directory.ListCellTenantsOrDefaultAsync(
+            "cell-b",
+            continuation: null,
+            10,
+            CancellationToken.None
+        );
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task ListCellTenantsOrDefaultAsync_WhenTheDirectoryAnswersServiceUnavailable_ThrowsDirectoryUnavailable()
+    {
+        var handler = StubHttpMessageHandler.Respond(HttpStatusCode.ServiceUnavailable);
+        var directory = new RemoteTenantDirectory(CreateClient(handler));
+
+        await Assert.ThrowsAsync<DirectoryUnavailableException>(async () =>
+            await directory.ListCellTenantsOrDefaultAsync(
+                "cell-b",
+                continuation: null,
+                10,
+                CancellationToken.None
+            )
+        );
+    }
+
+    #endregion
+
     #region GetRetiredIssuerHolderOrDefaultAsync Tests
 
     [Fact]

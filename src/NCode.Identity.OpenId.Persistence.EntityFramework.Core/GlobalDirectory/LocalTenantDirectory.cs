@@ -13,7 +13,8 @@ namespace NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory
 /// <summary>
 /// Provides the <see cref="ITenantDirectory"/> of a cell that runs on its own. It answers from the cell's own tables:
 /// the retired tenant identifiers and issuers, the tenant rows and the tenant count of each team. The tenant row is the
-/// placement, so placing and releasing a tenant write nothing. Every call is its own atomic operation: it opens an
+/// placement, so placing and releasing a tenant write nothing, and it lists the cell's own tenants, each placed, with
+/// the team of each and the issuers it gave up. Every call is its own atomic operation: it opens an
 /// <see cref="OpenIdDbContext"/> of its own and commits its writes before it returns, so retiring a tenant is durable
 /// whether or not the caller saves anything else.
 /// </summary>
@@ -316,6 +317,82 @@ internal sealed class LocalTenantDirectory(
             Cell = CellOptions.Name,
             Region = CellOptions.Region,
         };
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<DirectoryPage<CellTenant>?> ListCellTenantsOrDefaultAsync(
+        string cell,
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(cell);
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+
+        // A cell that runs on its own holds only its own tenants.
+        if (!string.Equals(cell, CellOptions.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        using var unscoped = AmbientTenantAccessor.BeginUnscoped(UnscopedReason);
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = dbContext.Tenants.AsNoTracking();
+        if (continuation is not null)
+        {
+            var normalizedContinuation = Normalize(continuation);
+            query = query.Where(entity =>
+                entity.NormalizedTenantId.CompareTo(normalizedContinuation) > 0
+            );
+        }
+
+        var rows = await query
+            .OrderBy(entity => entity.NormalizedTenantId)
+            .Select(entity => new
+            {
+                entity.TenantId,
+                entity.NormalizedTenantId,
+                entity.Issuer,
+                entity.Team.TeamId,
+            })
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = rows.Count > limit;
+        var count = hasMore ? limit : rows.Count;
+        var pageRows = rows.Take(count).ToList();
+        var tenantIds = pageRows.Select(row => row.TenantId).ToList();
+
+        var retiredIssuers = await dbContext
+            .RetiredIssuers.AsNoTracking()
+            .Where(entity => tenantIds.Contains(entity.TenantId))
+            .OrderBy(entity => entity.NormalizedIssuer)
+            .Select(entity => new { entity.TenantId, entity.Issuer })
+            .ToListAsync(cancellationToken);
+        var retiredIssuersByTenant = retiredIssuers.ToLookup(
+            entity => entity.TenantId,
+            entity => entity.Issuer,
+            StringComparer.Ordinal
+        );
+
+        var items = new List<CellTenant>(count);
+        foreach (var row in pageRows)
+        {
+            var item = new CellTenant
+            {
+                TenantId = row.TenantId,
+                Issuer = row.Issuer,
+                TeamId = row.TeamId,
+                State = CellTenantStates.Placed,
+                RetiredIssuers = [.. retiredIssuersByTenant[row.TenantId]],
+            };
+            items.Add(item);
+        }
+
+        var next = hasMore ? pageRows[^1].NormalizedTenantId : null;
+        return new DirectoryPage<CellTenant> { Items = items, Continuation = next };
     }
 
     /// <inheritdoc />
