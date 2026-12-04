@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -56,10 +57,11 @@ public sealed class AkpSecretKeyTypeDescriptor(
         TryResolveAlgorithm(parameters, out _, out var error) ? null : error;
 
     /// <inheritdoc />
-    public GeneratedSecretKeyMaterial GenerateKeyMaterial(
+    public GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
         SecretKeyGenerationParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         if (!TryResolveAlgorithm(parameters, out var algorithm, out var error))
         {
@@ -67,21 +69,34 @@ public sealed class AkpSecretKeyTypeDescriptor(
         }
 
         using var key = MLDsa.GenerateKey(algorithm);
-        var pkcs8 = key.ExportPkcs8PrivateKey();
-        try
+        ExportPkcs8PrivateKey(key, ref keyMaterial);
+        return new GeneratedSecretKeyMaterial
         {
-            return new GeneratedSecretKeyMaterial
+            KeySizeBits = algorithm.PublicKeySizeInBytes * 8,
+            SecretEncoding = SecretEncodings.Pkcs8,
+            SecretMaterial = null,
+            PublicKey = ExportBase64UrlSubjectPublicKeyInfo(key),
+        };
+    }
+
+    /// <summary>
+    /// Exports the <c>PKCS#8</c> private key of the specified key to the destination, asking the writer for a larger
+    /// span until the export succeeds.
+    /// </summary>
+    private static void ExportPkcs8PrivateKey<TWriter>(MLDsa key, ref TWriter destination)
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        var byteCount = 4096;
+        while (true)
+        {
+            var span = destination.GetSpan(byteCount);
+            if (key.TryExportPkcs8PrivateKey(span, out var bytesWritten))
             {
-                ProtectedKeyMaterial = protect(pkcs8),
-                KeySizeBits = algorithm.PublicKeySizeInBytes * 8,
-                SecretEncoding = SecretEncodings.Pkcs8,
-                SecretMaterial = null,
-                PublicKey = ExportBase64UrlSubjectPublicKeyInfo(key),
-            };
-        }
-        finally
-        {
-            CryptographicOperations.ZeroMemory(pkcs8);
+                destination.Advance(bytesWritten);
+                return;
+            }
+
+            byteCount = checked(byteCount * 2);
         }
     }
 
@@ -108,10 +123,11 @@ public sealed class AkpSecretKeyTypeDescriptor(
     }
 
     /// <inheritdoc />
-    public ImportedSecretKeyMaterial ImportPublicKeyMaterial(
+    public ImportedSecretKeyMaterial ImportPublicKeyMaterial<TWriter>(
         SecretKeyImportParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         var subjectPublicKeyInfo = parameters.Format switch
         {
@@ -124,9 +140,11 @@ public sealed class AkpSecretKeyTypeDescriptor(
         };
 
         using var key = MLDsa.ImportSubjectPublicKeyInfo(subjectPublicKeyInfo);
+        var span = keyMaterial.GetSpan(subjectPublicKeyInfo.Length);
+        subjectPublicKeyInfo.CopyTo(span);
+        keyMaterial.Advance(subjectPublicKeyInfo.Length);
         return new ImportedSecretKeyMaterial
         {
-            ProtectedKeyMaterial = protect(subjectPublicKeyInfo),
             KeySizeBits = key.Algorithm.PublicKeySizeInBytes * 8,
             SecretEncoding = SecretEncodings.Spki,
         };

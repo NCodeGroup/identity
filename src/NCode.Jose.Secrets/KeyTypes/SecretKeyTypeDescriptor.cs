@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
 using NCode.Buffers;
@@ -12,10 +13,10 @@ namespace NCode.Identity.Secrets.KeyTypes;
 
 /// <summary>
 /// Provides the common base for <see cref="ISecretKeyTypeDescriptor"/> implementations, deriving the
-/// asymmetric/public-key flags from the descriptor's <see cref="KeyClrType"/> and sharing the <c>PKCS#8</c>
-/// export-and-protect routine used by the asymmetric generators. This base takes no dependencies, so a custom key type
-/// that constructs its own <see cref="SecretKey"/> can derive from it directly; a descriptor that needs the low-level
-/// construction primitives derives from <see cref="AsymmetricSecretKeyTypeDescriptor"/> (which injects the
+/// asymmetric/public-key flags from the descriptor's <see cref="KeyClrType"/> and sharing the <c>PKCS#8</c> export
+/// routine used by the asymmetric generators. This base takes no dependencies, so a custom key type that constructs its
+/// own <see cref="SecretKey"/> can derive from it directly; a descriptor that needs the low-level construction
+/// primitives derives from <see cref="AsymmetricSecretKeyTypeDescriptor"/> (which injects the
 /// <see cref="ISecretKeyFactory"/>) instead.
 /// </summary>
 [PublicAPI]
@@ -43,16 +44,18 @@ public abstract class SecretKeyTypeDescriptor : ISecretKeyTypeDescriptor
     public abstract string? ValidateGeneration(SecretKeyGenerationParameters parameters);
 
     /// <inheritdoc />
-    public abstract GeneratedSecretKeyMaterial GenerateKeyMaterial(
+    public abstract GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
         SecretKeyGenerationParameters parameters,
-        SecretKeyMaterialProtector protect
-    );
+        ref TWriter keyMaterial
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct;
 
     /// <inheritdoc />
-    public virtual ImportedSecretKeyMaterial ImportPublicKeyMaterial(
+    public virtual ImportedSecretKeyMaterial ImportPublicKeyMaterial<TWriter>(
         SecretKeyImportParameters parameters,
-        SecretKeyMaterialProtector protect
-    ) =>
+        ref TWriter keyMaterial
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct =>
         throw new NotSupportedException(
             $"The '{KeyType}' key type does not support importing public key material."
         );
@@ -68,24 +71,25 @@ public abstract class SecretKeyTypeDescriptor : ISecretKeyTypeDescriptor
     public virtual ExportedPublicKey? ExportPublicKey(SecretKey secretKey) => null;
 
     /// <summary>
-    /// Exports the <c>PKCS#8</c> private key of the specified asymmetric algorithm into a rented sensitive buffer and
-    /// protects it via <paramref name="protect"/>, growing the buffer until the export succeeds, and exports the public
-    /// half as <c>SubjectPublicKeyInfo</c>.
+    /// Exports the <c>PKCS#8</c> private key of the specified asymmetric algorithm to <paramref name="keyMaterial"/>,
+    /// asking the writer for a larger span until the export succeeds, and exports the public half as
+    /// <c>SubjectPublicKeyInfo</c>.
     /// </summary>
-    protected static GeneratedSecretKeyMaterial ExportProtectedPkcs8(
+    protected static GeneratedSecretKeyMaterial ExportPkcs8<TWriter>(
         AsymmetricAlgorithm algorithm,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         var byteCount = 4096;
         while (true)
         {
-            using var _ = BufferFactory.Rent(byteCount, isSensitive: true, out Span<byte> span);
+            var span = keyMaterial.GetSpan(byteCount);
             if (algorithm.TryExportPkcs8PrivateKey(span, out var bytesWritten))
             {
+                keyMaterial.Advance(bytesWritten);
                 return new GeneratedSecretKeyMaterial
                 {
-                    ProtectedKeyMaterial = protect(span[..bytesWritten]),
                     KeySizeBits = algorithm.KeySize,
                     SecretEncoding = SecretEncodings.Pkcs8,
                     SecretMaterial = null,

@@ -44,9 +44,9 @@ internal sealed class EccSecretKeyTypeDescriptor(
         TryResolveCurve(parameters, out _, out var error) ? null : error;
 
     /// <inheritdoc />
-    public override GeneratedSecretKeyMaterial GenerateKeyMaterial(
+    public override GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
         SecretKeyGenerationParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
     {
         if (!TryResolveCurve(parameters, out var specification, out var error))
@@ -55,7 +55,7 @@ internal sealed class EccSecretKeyTypeDescriptor(
         }
 
         using var ecdsa = ECDsa.Create(specification.Curve);
-        return ExportProtectedPkcs8(ecdsa, protect);
+        return ExportPkcs8(ecdsa, ref keyMaterial);
     }
 
     /// <inheritdoc />

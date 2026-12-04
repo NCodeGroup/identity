@@ -41,13 +41,13 @@ internal sealed class RsaSecretKeyTypeDescriptor(ISecretKeyFactory secretKeyFact
             : null;
 
     /// <inheritdoc />
-    public override GeneratedSecretKeyMaterial GenerateKeyMaterial(
+    public override GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
         SecretKeyGenerationParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
     {
         using var rsa = RSA.Create(parameters.KeySizeBits);
-        return ExportProtectedPkcs8(rsa, protect);
+        return ExportPkcs8(rsa, ref keyMaterial);
     }
 
     /// <inheritdoc />
