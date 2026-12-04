@@ -7,10 +7,9 @@
 ## Context
 
 Every `SecretKey` that holds private material, the default RSA, EC, AKP and symmetric keys and the EdDSA package's OKP
-keys, holds it protected by an `IDataProtector` from `NCode.Extensions.DataProtection`, whose default
-`DefaultSecretKeyDataProtectorFactory` wraps an `EphemeralDataProtectionProvider`, and unprotects it for each use. That
-carries ASP.NET Core Data Protection into the key model and the EdDSA package; `NCode.Identity.Jose` also references
-`Microsoft.AspNetCore.DataProtection`, which none of its code uses.
+keys, holds it for the key's lifetime and reads it for each use. ASP.NET Core Data Protection's `IDataProtector`,
+through `NCode.Extensions.DataProtection` under an `EphemeralDataProtectionProvider`, can protect it, at the cost of
+carrying ASP.NET Core Data Protection into the key model and the EdDSA package.
 
 Data Protection's span interface, `ISpanDataProtector`, ships only in a Data Protection release that is not an LTS
 release, and the family targets LTS releases only
@@ -37,8 +36,8 @@ random key made once per process, and no package of the product references ASP.N
    is alive for an operation, which the platform's cryptographic library holds and zeroes on its own terms.
 3. **The seam.** `ISecretKeyMaterialProtector` in `NCode.Jose.Secrets.Abstractions`, namespace
    `NCode.Jose.Secrets.KeyMaterial`, is what every key type, key type descriptor and the key factory take in place of
-   `IDataProtector`; the `SecretKeyMaterialProtector` delegate goes, and a caller rents the plaintext destination as
-   sensitive. Its members:
+   `IDataProtector`; a key type descriptor writes the key material it generates or imports to a writer its caller
+   supplies, and a caller rents a plaintext destination as sensitive. Its members:
    - `int GetProtectedLength(int plaintextLength)`
    - `int Protect(ReadOnlySpan<byte> plaintext, Span<byte> destination)`, returning the bytes written
    - `int GetPlaintextLength(int protectedLength)`
@@ -88,10 +87,10 @@ random key made once per process, and no package of the product references ASP.N
   — the key model's packages
 - [project-template ADR-0155](project-template/0155-dotnet-code-targets-only-lts-releases-and-prose-names-no-dotnet-version.md)
   — LTS targets only
-- [`DefaultSecretKeyDataProtectorFactory`](../../src/NCode.Jose.Secrets/KeyMaterial/DefaultSecretKeyDataProtectorFactory.cs)
-  — the Data Protection default
-- [`DataProtectorExtensions`](../../src/NCode.Jose.Secrets/KeyMaterial/DataProtectorExtensions.cs) — the protector's
-  span helpers
+- [`ISecretKeyMaterialProtector`](../../src/NCode.Jose.Secrets.Abstractions/KeyMaterial/ISecretKeyMaterialProtector.cs)
+  — the seam
+- [`DefaultSecretKeyMaterialProtector`](../../src/NCode.Jose.Secrets/KeyMaterial/DefaultSecretKeyMaterialProtector.cs) —
+  the AES-256-GCM default
 - [`DefaultOkpSecretKey`](../../src/NCode.Identity.Jose.EdDsa/Keys/DefaultOkpSecretKey.cs) — an OKP key's protected
   material
 - [`BffPayloadProtector`](../../src/NCode.Identity.Bff/Sessions/BffPayloadProtector.cs) — the `AesGcm` use

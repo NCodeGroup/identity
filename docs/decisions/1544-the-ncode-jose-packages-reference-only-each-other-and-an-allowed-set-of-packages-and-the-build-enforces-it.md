@@ -14,10 +14,7 @@ hold such rules with MSBuild targets in [`Directory.Build.targets`](../../Direct
 after `ResolveReferences` (`RejectLoggingGeneratorReplacement`, `RejectOpenTelemetryOutsideItsPackage`), and
 [`build/tests/build-guards.tests.ps1`](../../build/tests/build-guards.tests.ps1) proves them.
 
-Beyond each other, the stack's projects reference the packages decision 2 allows, `NCode.Identity.Registration`, and
-`Microsoft.AspNetCore.DataProtection` and `NCode.Extensions.DataProtection`, which
-[ADR-1540](1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md)
-removes.
+Beyond each other, the stack's projects reference the packages decision 2 allows and `NCode.Identity.Registration`.
 
 ## Decision
 

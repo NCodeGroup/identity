@@ -51,9 +51,10 @@ EdDSA and the X25519 and X448 key agreements are implemented clean-room in the o
    key and an optional certificate. Its internal has-private and public-only implementations are reached through DI
    ([project-template ADR-0105](project-template/0105-the-canonical-implementation-is-named-defaultfoo.md)). Its public
    material is SPKI DER written through the buffer writer
-   ([ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)), and
-   the private seed is held data-protected and exported only by `ExportPrivateKey`. The descriptor generates keys,
-   imports and exports JWK and PEM, and reads stored PKCS#8 and SPKI (RFC 8410, OIDs `1.3.101.110` to `1.3.101.113`).
+   ([ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)),
+   and the private seed is held encrypted in memory and exported only by `ExportPrivateKey`. The descriptor generates
+   keys, imports and exports JWK and PEM, and reads stored PKCS#8 and SPKI (RFC 8410, OIDs `1.3.101.110` to
+   `1.3.101.113`).
 7. **The curve table is closed, and every curve has one use.** The internal `OkpCurves` table holds exactly the curves
    RFC 8032 and RFC 7748 define, so it is provably closed. Each entry is an internal `OkpCurve` of its kind: an
    `EdwardsOkpCurve` that signs (`Ed25519Curve`, `Ed448Curve`) or a `MontgomeryOkpCurve` that agrees (`X25519Curve`,
