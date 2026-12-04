@@ -77,7 +77,10 @@ internal sealed class DefaultSecretKeyMaterialProtector : ISecretKeyMaterialProt
     /// <inheritdoc />
     public int GetPlaintextLength(int protectedLength)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(protectedLength, OverheadBytes);
+        ArgumentOutOfRangeException.ThrowIfNegative(protectedLength);
+
+        if (protectedLength < OverheadBytes)
+            throw new CryptographicException("The protected key material is malformed.");
 
         return protectedLength - OverheadBytes;
     }

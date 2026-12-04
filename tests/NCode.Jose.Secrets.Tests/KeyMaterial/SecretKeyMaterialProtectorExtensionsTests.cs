@@ -82,6 +82,17 @@ public class SecretKeyMaterialProtectorExtensionsTests : BaseTests
         });
     }
 
+    [Fact]
+    public void RentUnprotected_WhenTheProtectedDataIsTruncated_ThrowsCryptographicException()
+    {
+        var protectedData = new byte[10];
+
+        Assert.ThrowsAny<CryptographicException>(() =>
+        {
+            using var lease = SecretKeyMaterialProtector.RentUnprotected(protectedData, out _);
+        });
+    }
+
     #endregion
 
     #region Unprotect Tests
@@ -105,6 +116,17 @@ public class SecretKeyMaterialProtectorExtensionsTests : BaseTests
         var plaintext = CreatePlaintext();
         var protectedData = ProtectToArray(plaintext);
         protectedData[20] ^= 0x01;
+        var keyMaterial = BufferFactory.CreateArrayBufferWriter();
+
+        Assert.ThrowsAny<CryptographicException>(() =>
+            SecretKeyMaterialProtector.Unprotect(protectedData, ref keyMaterial)
+        );
+    }
+
+    [Fact]
+    public void Unprotect_WhenTheProtectedDataIsTruncated_ThrowsCryptographicException()
+    {
+        var protectedData = new byte[10];
         var keyMaterial = BufferFactory.CreateArrayBufferWriter();
 
         Assert.ThrowsAny<CryptographicException>(() =>

@@ -37,6 +37,9 @@ public interface ISecretKeyMaterialProtector
     /// </summary>
     /// <param name="protectedLength">The length, in bytes, of the protected data.</param>
     /// <returns>The length, in bytes, of the plaintext.</returns>
+    /// <exception cref="CryptographicException">The protected data is shorter than the protector's
+    /// overhead.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The protected length is negative.</exception>
     int GetPlaintextLength(int protectedLength);
 
     /// <summary>

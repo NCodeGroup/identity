@@ -110,13 +110,25 @@ public class DefaultSecretKeyMaterialProtectorTests
     #region GetPlaintextLength Tests
 
     [Fact]
-    public void GetPlaintextLength_WhenShorterThanTheNonceAndTag_Throws()
+    public void GetPlaintextLength_WhenShorterThanTheNonceAndTag_ThrowsCryptographicException()
     {
         using var protector = new DefaultSecretKeyMaterialProtector();
 
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        Assert.Throws<CryptographicException>(() =>
             protector.GetPlaintextLength(OverheadBytes - 1)
         );
+    }
+
+    [Fact]
+    public void GetPlaintextLength_WhenNegative_Throws()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            protector.GetPlaintextLength(-1)
+        );
+
+        Assert.Equal("protectedLength", exception.ParamName);
     }
 
     #endregion
