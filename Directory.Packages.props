@@ -112,7 +112,6 @@
     <PackageVersion Include="NCode.Collections.Providers" Version="1.0.0" />
     <PackageVersion Include="NCode.Collections.Providers.Abstractions" Version="1.0.0" />
     <PackageVersion Include="NCode.Disposables" Version="5.3.0" />
-    <PackageVersion Include="NCode.Extensions.DataProtection" Version="1.0.1" />
     <PackageVersion Include="NCode.Mediator" Version="1.0.0" />
     <PackageVersion Include="NCode.Mediator.Abstractions" Version="1.0.0" />
     <PackageVersion Include="NCode.PasswordGenerator" Version="1.0.1" />
