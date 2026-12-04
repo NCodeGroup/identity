@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
@@ -126,7 +125,10 @@ public class DefaultSecretSerializerTests : BaseTests
             reference,
             publicKey: subjectPublicKeyInfo.IsEmpty
                 ? null
-                : Base64Url.EncodeToString(subjectPublicKeyInfo),
+                : BinaryTextEncoding.EncodeToString(
+                    subjectPublicKeyInfo,
+                    BinaryTextFormat.Base64UrlStrict
+                ),
             algorithm: algorithm,
             use: use
         );
@@ -224,7 +226,10 @@ public class DefaultSecretSerializerTests : BaseTests
 
     private static string Sha256Text(string secret) =>
         "$ncode-sha256$"
-        + Base64Url.EncodeToString(SHA256.HashData(SecureEncoding.UTF8.GetBytes(secret)));
+        + BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(secret)),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     #region DeserializeSecret KeyId Tests
 
@@ -459,7 +464,7 @@ public class DefaultSecretSerializerTests : BaseTests
             SecretTypes.Symmetric,
             SecretEncodings.SymmetricRaw,
             keyMaterial.Length * 8,
-            Base64Url.EncodeToString(keyMaterial)
+            BinaryTextEncoding.EncodeToString(keyMaterial, BinaryTextFormat.Base64UrlStrict)
         );
 
         Assert.Throws<CryptographicException>(() =>
@@ -481,7 +486,7 @@ public class DefaultSecretSerializerTests : BaseTests
             SecretTypes.Rsa,
             SecretEncodings.Spki,
             rsa.KeySize,
-            Base64Url.EncodeToString(spki)
+            BinaryTextEncoding.EncodeToString(spki, BinaryTextFormat.Base64UrlStrict)
         );
 
         var secretKey = Serializer.DeserializePublicSecret(persisted);
@@ -521,7 +526,10 @@ public class DefaultSecretSerializerTests : BaseTests
             SecretEncodings.Pkcs8,
             rsa.KeySize,
             CreateEnvelope(protector, "secret-1", rsa.ExportPkcs8PrivateKey()),
-            publicKey: Base64Url.EncodeToString(rsa.ExportSubjectPublicKeyInfo())
+            publicKey: BinaryTextEncoding.EncodeToString(
+                rsa.ExportSubjectPublicKeyInfo(),
+                BinaryTextFormat.Base64UrlStrict
+            )
         );
 
         var secretKey = Serializer.DeserializePublicSecret(persisted);

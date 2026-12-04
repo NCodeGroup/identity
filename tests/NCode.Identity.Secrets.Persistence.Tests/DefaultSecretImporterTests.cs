@@ -1,10 +1,10 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.DataProtection;
+using NCode.Buffers;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
@@ -80,7 +80,10 @@ public class DefaultSecretImporterTests
         Assert.Equal(SecretEncodings.Spki, persisted.SecretEncoding);
         Assert.Equal(
             rsa.ExportSubjectPublicKeyInfo(),
-            Base64Url.DecodeFromChars(persisted.EncodedValue)
+            BinaryTextEncoding.DecodeToArray(
+                persisted.EncodedValue,
+                BinaryTextFormat.Base64UrlStrict
+            )
         );
     }
 
@@ -108,7 +111,13 @@ public class DefaultSecretImporterTests
         var persisted = Importer.ImportSecret(request);
 
         Assert.Equal(SecretEncodings.X509, persisted.SecretEncoding);
-        Assert.Equal(certificate.RawData, Base64Url.DecodeFromChars(persisted.EncodedValue));
+        Assert.Equal(
+            certificate.RawData,
+            BinaryTextEncoding.DecodeToArray(
+                persisted.EncodedValue,
+                BinaryTextFormat.Base64UrlStrict
+            )
+        );
     }
 
     [Fact]
