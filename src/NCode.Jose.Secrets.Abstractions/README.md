@@ -1,10 +1,10 @@
 # NCode.Jose.Secrets.Abstractions
 
-The contracts of the key model that the JOSE, JWT, COSE and CWT libraries sign, encrypt and agree with: `SecretKey`
-and its kinds (`RsaSecretKey`, `EccSecretKey`, `SymmetricSecretKey`, `AkpSecretKey`), key generation and import
-parameters, `ISecretKeyFactory`, `ISecretKeyCollection` and its providers, the key type and curve catalogs
-(`ISecretKeyTypeCatalog`, `IEccCurveCatalog`), the remote-key contracts (`IRemoteSecretKey`, `IRemoteKeyProvider`,
-`IRemoteKeyResolver` and their catalogs), and the `SecretsLibrary` marker.
+The contracts of the key model that the JOSE, JWT, COSE and CWT libraries sign, encrypt and agree with: `SecretKey` and
+its kinds (`RsaSecretKey`, `EccSecretKey`, `SymmetricSecretKey`, `AkpSecretKey`), key generation and import parameters,
+`ISecretKeyFactory`, `ISecretKeyCollection` and its providers, the key type and curve catalogs (`ISecretKeyTypeCatalog`,
+`IEccCurveCatalog`), the remote-key contracts (`IRemoteSecretKey`, `IRemoteKeyProvider`, `IRemoteKeyResolver` and their
+catalogs), and the `SecretsLibrary` marker.
 
 ## Registration
 
