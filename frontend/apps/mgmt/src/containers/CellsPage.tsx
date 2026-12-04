@@ -44,12 +44,19 @@ function parseJwks(text: string): { readonly jwks: Record<string, unknown> } | {
 
 const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
 
+/** Props of {@link CellsPage}. */
+export type CellsPageProps = {
+  /** Opens the page of the cell with this name. */
+  readonly onOpenCell: (name: string) => void;
+};
+
 /**
  * Container: the platform's cells. It lists every cell the control plane knows, names each configured console cell the
  * list does not contain, registers a cell with the global directory from its name, region, kind and public JWKS, and
- * retires a cell after a confirmation, showing the server's refusal when the cell still holds tenants.
+ * retires a cell after a confirmation, showing the server's refusal when the cell still holds tenants. A row opens the
+ * cell's own page.
  */
-export function CellsPage() {
+export function CellsPage({ onOpenCell }: CellsPageProps) {
   const { data, isLoading, error } = useListCellsQuery();
   const cells = data ?? [];
   const runtime = useAppSelector((state) => state.config.runtime);
@@ -147,7 +154,13 @@ export function CellsPage() {
           </TableHead>
           <TableBody>
             {cells.map((cell) => (
-              <TableRow key={cell.name} data-testid={`cell-row-${cell.name}`}>
+              <TableRow
+                key={cell.name}
+                hover
+                sx={{ cursor: 'pointer' }}
+                onClick={() => onOpenCell(cell.name)}
+                data-testid={`cell-row-${cell.name}`}
+              >
                 <TableCell>{cell.name}</TableCell>
                 <TableCell>{cell.region}</TableCell>
                 <TableCell>{cell.kind}</TableCell>
@@ -159,7 +172,8 @@ export function CellsPage() {
                     <Button
                       color="error"
                       size="small"
-                      onClick={() => {
+                      onClick={(event) => {
+                        event.stopPropagation();
                         setRetireError(undefined);
                         setRetiring(cell.name);
                       }}

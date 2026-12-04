@@ -12,6 +12,7 @@ import { announceSessionEnded, submitLogout } from './session.js';
 import { useConsoleRoute, navigateTo } from './navigation.js';
 import {
   HOME_ROUTE,
+  platformCellRoute,
   platformRoute,
   routeScope,
   teamRoute,
@@ -47,6 +48,9 @@ const PlatformEncryptionKeysPage = lazy(() =>
 const CellsPage = lazy(() =>
   import('./containers/CellsPage.js').then((m) => ({ default: m.CellsPage })),
 );
+const CellPage = lazy(() =>
+  import('./containers/CellPage.js').then((m) => ({ default: m.CellPage })),
+);
 const MachineClientsPage = lazy(() =>
   import('./containers/MachineClientsPage.js').then((m) => ({ default: m.MachineClientsPage })),
 );
@@ -76,11 +80,12 @@ const surfaceFallback = <CircularProgress aria-label="Loading" data-testid="surf
  * active management scope (the platform, team or tenant security boundary) and, within it, the active surface. The home
  * lists the places the caller holds authority (ADR-1465); once that access is known, a caller without platform
  * authority is sent home from a platform route, and the team and tenant back controls lead to a place the caller can
- * open. In the platform scope that is the teams, the platform's machine clients, its users, its settings or its
- * encryption keys; within a team it is the team's tenants, child teams, machine clients, settings, access, encryption
- * keys or usage; within a tenant it is clients, resource servers, grants, users, or one of the tenant's own surfaces:
- * secrets, encryption keys, settings, access, or usage (ADR-1255). All data fetching lives in the child containers;
- * this component only maps the route to a surface and tab changes to navigation.
+ * open. In the platform scope that is the teams, the platform's machine clients, its users, its settings, its
+ * encryption keys, its cells or a registered cell's page; within a team it is the team's tenants, child teams, machine
+ * clients, settings, access, encryption keys or usage; within a tenant it is clients, resource servers, grants, users,
+ * or one of the tenant's own surfaces: secrets, encryption keys, settings, access, or usage (ADR-1255). All data
+ * fetching lives in the child containers; this component only maps the route to a surface and tab changes to
+ * navigation.
  */
 export function App() {
   const user = useAppSelector((state) => state.session.user);
@@ -155,6 +160,9 @@ export function App() {
       {...(route.kind === 'team'
         ? { onExitScope: () => navigateTo(teamBack.route), exitLabel: teamBack.label }
         : {})}
+      {...(route.kind === 'platformCell'
+        ? { onExitScope: () => navigateTo(platformRoute('cells')), exitLabel: 'Cells' }
+        : {})}
       {...(route.kind === 'tenant'
         ? { onExitScope: () => navigateTo(tenantBack.route), exitLabel: tenantBack.label }
         : {})}
@@ -169,10 +177,10 @@ export function App() {
         <Suspense fallback={surfaceFallback}>
           <CellAdminsPage />
         </Suspense>
-      ) : route.kind === 'platform' ? (
+      ) : route.kind === 'platform' || route.kind === 'platformCell' ? (
         <>
           <Tabs
-            value={route.surface}
+            value={route.kind === 'platform' ? route.surface : 'cells'}
             onChange={(_event, value: PlatformSurface) => navigateTo(platformRoute(value))}
             sx={{ mb: 2 }}
           >
@@ -190,7 +198,9 @@ export function App() {
             )}
           </Tabs>
           <Suspense fallback={surfaceFallback}>
-            {route.surface === 'teams' ? (
+            {route.kind === 'platformCell' ? (
+              <CellPage key={route.cell} name={route.cell} onOpenTenant={openTenant} />
+            ) : route.surface === 'teams' ? (
               <TeamsPage onOpenTeam={openTeam} />
             ) : route.surface === 'clients' ? (
               <MachineClientsPage owner={{ kind: 'platform' }} />
@@ -199,7 +209,7 @@ export function App() {
             ) : route.surface === 'settings' ? (
               <PlatformSettingsPage />
             ) : route.surface === 'cells' ? (
-              <CellsPage />
+              <CellsPage onOpenCell={(name) => navigateTo(platformCellRoute(name))} />
             ) : (
               <PlatformEncryptionKeysPage />
             )}
