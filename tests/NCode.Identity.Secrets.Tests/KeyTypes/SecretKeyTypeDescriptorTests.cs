@@ -1,9 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
+using NCode.Buffers;
 using NCode.Extensions.DataProtection;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -303,7 +303,7 @@ public class SecretKeyTypeDescriptorTests : BaseTests
         Assert.NotNull(material.PublicKey);
         Assert.Equal(
             rsa.ExportSubjectPublicKeyInfo(),
-            Base64Url.DecodeFromChars(material.PublicKey)
+            BinaryTextEncoding.DecodeToArray(material.PublicKey, BinaryTextFormat.Base64UrlStrict)
         );
     }
 
@@ -324,7 +324,7 @@ public class SecretKeyTypeDescriptorTests : BaseTests
         Assert.NotNull(material.PublicKey);
         Assert.Equal(
             ecdsa.ExportSubjectPublicKeyInfo(),
-            Base64Url.DecodeFromChars(material.PublicKey)
+            BinaryTextEncoding.DecodeToArray(material.PublicKey, BinaryTextFormat.Base64UrlStrict)
         );
     }
 
