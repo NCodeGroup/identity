@@ -6,6 +6,8 @@ import type { BffRuntimeConfig } from '@ncodegroup/identity-config';
 import { App } from './App.js';
 // Each surface is a lazily loaded chunk (ADR-1151). Loading the modules first lets each lazy surface resolve from the
 // module cache, so a test waits for the surface's data and render rather than a cold transform of its chunk.
+import './containers/CellPage.js';
+import './containers/CellsPage.js';
 import './containers/ClientsPage.js';
 import './containers/ConnectionsPage.js';
 import './containers/GrantsPage.js';
@@ -947,6 +949,68 @@ describe('App (cells)', () => {
 
     expect(await screen.findByText('No cells exist yet.')).toBeInTheDocument();
     expect(screen.getByTestId('platform-tab-cells')).toBeInTheDocument();
+  });
+
+  function stubPlatformCellApi() {
+    const euCell = {
+      name: 'eu-1',
+      region: 'eu',
+      kind: 'shared',
+      isControlPlane: false,
+      isRegistered: true,
+      isRetired: false,
+      feed: { sequence: 7, readWhen: '2026-05-01T10:00:00Z', latestSequence: 7 },
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = (input as Request).url;
+        if (url.endsWith('/api/cells/eu-1/tenants')) {
+          return jsonResponse({ items: [] });
+        }
+        if (url.endsWith('/api/cells/eu-1')) {
+          return jsonResponse(euCell);
+        }
+        if (url.endsWith('/api/cells')) {
+          return jsonResponse([euCell]);
+        }
+        const directory = directoryResponse(url);
+        if (directory) {
+          return directory;
+        }
+        throw new Error(`Unexpected fetch: ${url}`);
+      }),
+    );
+  }
+
+  it('opens a cell of the platform from a deep link', async () => {
+    stubPlatformCellApi();
+    window.history.replaceState(null, '', '/cells/eu-1');
+
+    renderApp();
+
+    expect(await screen.findByTestId('cell-feed')).toBeInTheDocument();
+    expect(screen.getByTestId('cell-not-configured')).toBeInTheDocument();
+    expect(screen.getByTestId('platform-tab-cells')).toHaveAttribute('aria-selected', 'true');
+    expect(window.location.pathname).toBe('/cells/eu-1');
+  });
+
+  it('opens a cell from the Cells page and exits back to it', async () => {
+    stubPlatformCellApi();
+    window.history.replaceState(null, '', '/cells');
+
+    renderApp();
+
+    fireEvent.click(await screen.findByTestId('cell-row-eu-1'));
+
+    expect(await screen.findByTestId('cell-feed')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/cells/eu-1');
+    expect(screen.getByTestId('exit-scope')).toHaveTextContent('Cells');
+
+    fireEvent.click(screen.getByTestId('exit-scope'));
+
+    expect(await screen.findByTestId('cell-row-eu-1')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/cells');
   });
 
   it('sends a platform console away from a cell route', async () => {
