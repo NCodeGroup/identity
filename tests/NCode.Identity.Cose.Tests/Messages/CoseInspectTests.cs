@@ -1,11 +1,14 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
+
 namespace NCode.Identity.Cose.Tests.Messages;
 
 public class CoseInspectTests
 {
-    private static byte[] Hex(string hex) => Convert.FromHexString(hex);
+    private static byte[] Hex(string hex) =>
+        BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper);
 
     private static string FailureCode(
         CoseTestHost host,

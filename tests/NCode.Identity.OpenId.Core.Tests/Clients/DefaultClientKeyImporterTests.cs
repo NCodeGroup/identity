@@ -1,13 +1,13 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Jose;
 using NCode.Identity.Jose.Algorithms;
@@ -73,8 +73,14 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
         var jwk = new JsonObject
         {
             ["kty"] = "RSA",
-            ["n"] = Base64Url.EncodeToString(parameters.Modulus),
-            ["e"] = Base64Url.EncodeToString(parameters.Exponent),
+            ["n"] = BinaryTextEncoding.EncodeToString(
+                parameters.Modulus,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["e"] = BinaryTextEncoding.EncodeToString(
+                parameters.Exponent,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         if (kid is not null)
             jwk["kid"] = kid;
@@ -89,8 +95,14 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
             ["kty"] = "EC",
             ["kid"] = kid,
             ["crv"] = "P-256",
-            ["x"] = Base64Url.EncodeToString(parameters.Q.X),
-            ["y"] = Base64Url.EncodeToString(parameters.Q.Y),
+            ["x"] = BinaryTextEncoding.EncodeToString(
+                parameters.Q.X,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["y"] = BinaryTextEncoding.EncodeToString(
+                parameters.Q.Y,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
     }
 

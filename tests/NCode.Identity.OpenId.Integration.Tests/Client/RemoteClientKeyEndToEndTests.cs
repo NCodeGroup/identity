@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
@@ -114,8 +113,11 @@ public class RemoteClientKeyEndToEndTests
     {
         var parameters = key.ExportParameters(false);
         var json =
-            $$"""{"crv":"P-256","kty":"EC","x":"{{Base64Url.EncodeToString(parameters.Q.X)}}","y":"{{Base64Url.EncodeToString(parameters.Q.Y)}}"}""";
-        return Base64Url.EncodeToString(SHA256.HashData(SecureEncoding.UTF8.GetBytes(json)));
+            $$"""{"crv":"P-256","kty":"EC","x":"{{BinaryTextEncoding.EncodeToString(parameters.Q.X, BinaryTextFormat.Base64UrlStrict)}}","y":"{{BinaryTextEncoding.EncodeToString(parameters.Q.Y, BinaryTextFormat.Base64UrlStrict)}}"}""";
+        return BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(json)),
+            BinaryTextFormat.Base64UrlStrict
+        );
     }
 
     #endregion

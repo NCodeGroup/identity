@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
@@ -10,6 +9,7 @@ using System.Text.Json;
 using System.Web;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
@@ -59,8 +59,14 @@ public class EncryptedTokenEndToEndTests
             ["use"] = "enc",
             ["alg"] = "RSA-OAEP-256",
             ["kid"] = EncryptionKeyId,
-            ["n"] = Base64Url.EncodeToString(parameters.Modulus!),
-            ["e"] = Base64Url.EncodeToString(parameters.Exponent!),
+            ["n"] = BinaryTextEncoding.EncodeToString(
+                parameters.Modulus!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["e"] = BinaryTextEncoding.EncodeToString(
+                parameters.Exponent!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         var jwks = new Dictionary<string, object> { ["keys"] = new[] { jwk } };
         return JsonSerializer.Serialize(jwks);
@@ -277,7 +283,9 @@ public class EncryptedTokenEndToEndTests
     {
         var segments = token.Split('.');
         Assert.Equal(5, segments.Length);
-        var header = JsonElement.Parse(Base64Url.DecodeFromChars(segments[0]));
+        var header = JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(segments[0], BinaryTextFormat.Base64UrlStrict)
+        );
         return header;
     }
 

@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -64,7 +63,12 @@ public class KeyCustodyAndRecoveryTests
 
     private static JsonElement DecodeJwtPart(string token, int index) =>
         JsonElement.Parse(
-            SecureEncoding.UTF8.GetString(Base64Url.DecodeFromChars(token.Split('.')[index]))
+            SecureEncoding.UTF8.GetString(
+                BinaryTextEncoding.DecodeToArray(
+                    token.Split('.')[index],
+                    BinaryTextFormat.Base64UrlStrict
+                )
+            )
         );
 
     private static async ValueTask<List<SecretView>> GetSecretsAsync(

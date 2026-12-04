@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Text.Json;
 using NCode.Buffers;
 using NCode.Identity.Jose.SdJwt.Digests;
@@ -12,7 +11,10 @@ namespace NCode.Identity.Jose.SdJwt.Tests;
 public class DisclosureTests
 {
     private static string EncodeJson(string json) =>
-        Base64Url.EncodeToString(SecureEncoding.UTF8.GetBytes(json));
+        BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes(json),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     #region Parse Tests
 

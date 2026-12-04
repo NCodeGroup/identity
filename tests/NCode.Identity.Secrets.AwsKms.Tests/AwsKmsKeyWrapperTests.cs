@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Amazon.KeyManagementService;
 using Amazon.KeyManagementService.Model;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Secrets.AwsKms.Facades;
 using NCode.Identity.Secrets.AwsKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
@@ -85,7 +85,10 @@ public class AwsKmsKeyWrapperTests : BaseTests
         {
             WrapperName = KeyWrapperNames.AwsKms,
             KeyId = keyId,
-            Ciphertext = Base64Url.EncodeToString(ciphertext),
+            Ciphertext = BinaryTextEncoding.EncodeToString(
+                ciphertext,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
 
     // The factory runs the operation of the provider with the client mock, as it runs it with a client of the region.
@@ -223,10 +226,16 @@ public class AwsKmsKeyWrapperTests : BaseTests
         Assert.Equal(EncryptionAlgorithmSpec.SYMMETRIC_DEFAULT, request.Algorithm);
         var contextEntry = Assert.Single(request.EncryptionContext);
         Assert.Equal(ExpectedContextKey, contextEntry.Key);
-        Assert.Equal(Base64Url.EncodeToString(context), contextEntry.Value);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(context, BinaryTextFormat.Base64UrlStrict),
+            contextEntry.Value
+        );
         Assert.Equal(KeyWrapperNames.AwsKms, wrappedKey.WrapperName);
         Assert.Equal(KeyArn, wrappedKey.KeyId);
-        Assert.Equal(Base64Url.EncodeToString(ciphertext), wrappedKey.Ciphertext);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(ciphertext, BinaryTextFormat.Base64UrlStrict),
+            wrappedKey.Ciphertext
+        );
     }
 
     [Fact]
@@ -294,7 +303,10 @@ public class AwsKmsKeyWrapperTests : BaseTests
         Assert.Equal(key, request.Data);
         var contextEntry = Assert.Single(request.EncryptionContext);
         Assert.Equal(ExpectedContextKey, contextEntry.Key);
-        Assert.Equal(Base64Url.EncodeToString(context), contextEntry.Value);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(context, BinaryTextFormat.Base64UrlStrict),
+            contextEntry.Value
+        );
         Assert.Equal(KeyWrapperNames.AwsKms, wrappedKey.WrapperName);
         Assert.Equal(OtherRegionKeyArn, wrappedKey.KeyId);
     }
@@ -538,7 +550,10 @@ public class AwsKmsKeyWrapperTests : BaseTests
         Assert.Equal(EncryptionAlgorithmSpec.SYMMETRIC_DEFAULT, request.Algorithm);
         var contextEntry = Assert.Single(request.EncryptionContext);
         Assert.Equal(ExpectedContextKey, contextEntry.Key);
-        Assert.Equal(Base64Url.EncodeToString(context), contextEntry.Value);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(context, BinaryTextFormat.Base64UrlStrict),
+            contextEntry.Value
+        );
         Assert.Equal(plaintext.Length, destination.WrittenCount);
         Assert.Equal(plaintext, destination.WrittenSpan.ToArray());
     }

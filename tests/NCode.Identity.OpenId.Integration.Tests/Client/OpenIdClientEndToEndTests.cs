@@ -1,10 +1,10 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
@@ -37,8 +37,14 @@ public class OpenIdClientEndToEndTests
             ["use"] = "sig",
             ["alg"] = "PS256",
             ["kid"] = KeyId,
-            ["n"] = Base64Url.EncodeToString(parameters.Modulus!),
-            ["e"] = Base64Url.EncodeToString(parameters.Exponent!),
+            ["n"] = BinaryTextEncoding.EncodeToString(
+                parameters.Modulus!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["e"] = BinaryTextEncoding.EncodeToString(
+                parameters.Exponent!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         var jwks = new Dictionary<string, object> { ["keys"] = new[] { jwk } };
         return JsonSerializer.Serialize(jwks);

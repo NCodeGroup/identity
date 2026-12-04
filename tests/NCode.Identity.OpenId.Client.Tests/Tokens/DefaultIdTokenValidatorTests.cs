@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Globalization;
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
@@ -104,7 +103,10 @@ public class DefaultIdTokenValidatorTests : BaseTests, IAsyncLifetime
             "Ed448" => Shake256.HashData(ascii, 114),
             _ => SHA256.HashData(ascii),
         };
-        return Base64Url.EncodeToString(hash.AsSpan(0, hash.Length / 2));
+        return BinaryTextEncoding.EncodeToString(
+            hash.AsSpan(0, hash.Length / 2),
+            BinaryTextFormat.Base64UrlStrict
+        );
     }
 
     public Task InitializeAsync() => Task.CompletedTask;

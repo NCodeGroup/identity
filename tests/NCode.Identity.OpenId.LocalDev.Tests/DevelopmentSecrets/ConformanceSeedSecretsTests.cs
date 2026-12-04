@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Text.Json;
 using NCode.Buffers;
 using NCode.Identity.OpenId.LocalDev.DevelopmentSecrets;
@@ -144,7 +143,10 @@ public class ConformanceSeedSecretsTests : IDisposable
         var fileName = ConformanceSeedSecrets.GetClientSecretFileName("client2");
         var fileText = ReadFile(fileName);
         var fileBytes = SecureEncoding.UTF8.GetBytes(fileText);
-        var expected = Base64Url.EncodeToString(fileBytes);
+        var expected = BinaryTextEncoding.EncodeToString(
+            fileBytes,
+            BinaryTextFormat.Base64UrlStrict
+        );
         var variable = ConformanceSeedSecrets.GetClientSecretVariable("client2");
         Assert.Equal(expected, environment[variable]);
     }

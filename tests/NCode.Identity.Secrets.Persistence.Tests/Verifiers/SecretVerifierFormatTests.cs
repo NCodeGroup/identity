@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.Secrets.Keys;
@@ -19,7 +18,11 @@ public class SecretVerifierFormatTests
     private static byte[] OtherSecret { get; } = "the-client-secreT"u8.ToArray();
 
     private static string Sha256Text(byte[] secret) =>
-        "$ncode-sha256$" + Base64Url.EncodeToString(SHA256.HashData(secret));
+        "$ncode-sha256$"
+        + BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(secret),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     private static string Pbkdf2Text(byte[] secret, int iterations, int saltLength, int keyLength)
     {
@@ -31,7 +34,7 @@ public class SecretVerifierFormatTests
             HashAlgorithmName.SHA256,
             keyLength
         );
-        return $"$ncode-pbkdf2-sha256${iterations}${Base64Url.EncodeToString(salt)}${Base64Url.EncodeToString(key)}";
+        return $"$ncode-pbkdf2-sha256${iterations}${BinaryTextEncoding.EncodeToString(salt, BinaryTextFormat.Base64UrlStrict)}${BinaryTextEncoding.EncodeToString(key, BinaryTextFormat.Base64UrlStrict)}";
     }
 
     private static DefaultSecretVerifierSchemeCatalog Catalog { get; } =
@@ -111,7 +114,7 @@ public class SecretVerifierFormatTests
         Assert.Equal("ncode-pbkdf2-sha256", segments[1]);
         Assert.Equal("1000", segments[2]);
 
-        var salt = Base64Url.DecodeFromChars(segments[3]);
+        var salt = BinaryTextEncoding.DecodeToArray(segments[3], BinaryTextFormat.Base64UrlStrict);
         Assert.Equal(Pbkdf2SecretVerifierScheme.SaltByteCount, salt.Length);
         var expectedKey = Rfc2898DeriveBytes.Pbkdf2(
             Secret,
@@ -120,7 +123,10 @@ public class SecretVerifierFormatTests
             HashAlgorithmName.SHA256,
             Pbkdf2SecretVerifierScheme.DerivedKeyByteCount
         );
-        Assert.Equal(expectedKey, Base64Url.DecodeFromChars(segments[4]));
+        Assert.Equal(
+            expectedKey,
+            BinaryTextEncoding.DecodeToArray(segments[4], BinaryTextFormat.Base64UrlStrict)
+        );
     }
 
     [Fact]
@@ -178,8 +184,14 @@ public class SecretVerifierFormatTests
     [Fact]
     public void TryParse_WhenTheDigestHasTheWrongLength_ReturnsFalse()
     {
-        AssertRefused("$ncode-sha256$" + Base64Url.EncodeToString(new byte[31]));
-        AssertRefused("$ncode-sha256$" + Base64Url.EncodeToString(new byte[33]));
+        AssertRefused(
+            "$ncode-sha256$"
+                + BinaryTextEncoding.EncodeToString(new byte[31], BinaryTextFormat.Base64UrlStrict)
+        );
+        AssertRefused(
+            "$ncode-sha256$"
+                + BinaryTextEncoding.EncodeToString(new byte[33], BinaryTextFormat.Base64UrlStrict)
+        );
     }
 
     [Theory]
@@ -191,8 +203,11 @@ public class SecretVerifierFormatTests
     [InlineData("99999999999")]
     public void TryParse_WhenThePbkdf2IterationsAreInvalid_ReturnsFalse(string iterations)
     {
-        var salt = Base64Url.EncodeToString(new byte[16]);
-        var key = Base64Url.EncodeToString(new byte[32]);
+        var salt = BinaryTextEncoding.EncodeToString(
+            new byte[16],
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var key = BinaryTextEncoding.EncodeToString(new byte[32], BinaryTextFormat.Base64UrlStrict);
 
         AssertRefused($"$ncode-pbkdf2-sha256${iterations}${salt}${key}");
     }
@@ -207,8 +222,14 @@ public class SecretVerifierFormatTests
         int keyLength
     )
     {
-        var salt = Base64Url.EncodeToString(new byte[saltLength]);
-        var key = Base64Url.EncodeToString(new byte[keyLength]);
+        var salt = BinaryTextEncoding.EncodeToString(
+            new byte[saltLength],
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var key = BinaryTextEncoding.EncodeToString(
+            new byte[keyLength],
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         AssertRefused($"$ncode-pbkdf2-sha256$1000${salt}${key}");
     }

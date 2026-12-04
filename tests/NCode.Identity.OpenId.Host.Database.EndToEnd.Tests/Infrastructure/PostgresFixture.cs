@@ -4,6 +4,7 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Persistence.EntityFramework;
 using NCode.Identity.OpenId.Persistence.EntityFramework.Accounts;
 using NCode.Identity.OpenId.Persistence.EntityFramework.Core;
@@ -57,7 +58,10 @@ public sealed class PostgresFixture : IAsyncLifetime
         await container.StartAsync();
 
         var ownerConnectionString = container.GetConnectionString();
-        var runtimePassword = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+        var runtimePassword = BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(16),
+            BinaryTextFormat.HexLower
+        );
         await CreateRuntimeRoleAsync(
             ownerConnectionString,
             runtimePassword,

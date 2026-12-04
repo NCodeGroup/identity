@@ -1,11 +1,11 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Persistence.Tenants;
@@ -222,7 +222,10 @@ public class TokenEndpointClientCredentialsTests
     private static JsonElement DecodeJwtPayload(string jwt)
     {
         var payloadSegment = jwt.Split('.')[1];
-        var payloadBytes = Base64Url.DecodeFromChars(payloadSegment);
+        var payloadBytes = BinaryTextEncoding.DecodeToArray(
+            payloadSegment,
+            BinaryTextFormat.Base64UrlStrict
+        );
         return JsonElement.Parse(payloadBytes);
     }
 }

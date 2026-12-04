@@ -88,11 +88,13 @@ become text, only through a strict encoding.
     one-character remainder and non-zero trailing bits, and encodes the same text it accepts. Its members take char and
     UTF-8 text, decode into a caller's span, a writer or a rental, and return a `string` or a `byte[]` only for a public
     value. A `Try…` member returns `false` only for a short destination; invalid text throws `FormatException` with the
-    destination zeroed, and each call site maps it to its own error. `BannedSymbols.Buffers.txt` bans every member of
+    destination zeroed, and each call site maps it to its own error. `BannedSymbols.Encoding.txt` bans every member of
     `System.Buffers.Text.Base64Url` and `System.Buffers.Text.Base64`, every Base64 and hexadecimal member of
-    `System.Convert`, `BinaryTextFormat.Base64Url`, which accepts padding and whitespace, and
-    `RandomNumberGenerator.GetBytes(int)`, in every project that is not a test project, and no type suppresses `RS0030`
-    for them.
+    `System.Convert` and `BinaryTextFormat.Base64Url`, which accepts padding and whitespace, in every project, tests
+    included, and no type suppresses `RS0030` for them. Tests are bound too, so a fixture never builds or accepts
+    base64url text the product refuses: a test that checks that non-canonical text is refused, such as text with
+    padding, whitespace or non-zero trailing bits, writes that text as a literal. `BannedSymbols.Buffers.txt` bans
+    `RandomNumberGenerator.GetBytes(int)` in every project that is not a test project.
 
 ### Implementation notes
 
@@ -131,8 +133,9 @@ become text, only through a strict encoding.
 - A new use of a lenient encoding fails the build with `RS0030`; the two allowed text-result calls rely on review.
 - A bare buffer source in code that is not a test fails the build with `RS0030`.
 - A base64url value with padding, whitespace, a one-character remainder or non-zero trailing bits is refused wherever
-  the family reads one, and a call to the .NET Base64, base64url or hexadecimal members or to
-  `RandomNumberGenerator.GetBytes(int)` in code that is not a test fails the build with `RS0030`.
+  the family reads one. A call to the .NET Base64, base64url or hexadecimal members in any project, tests included,
+  fails the build with `RS0030`, and so does a call to `RandomNumberGenerator.GetBytes(int)` in code that is not a
+  test.
 - A test that needs UTF-16 or a byte-order mark constructs a strict encoding itself.
 
 ## References

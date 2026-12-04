@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
@@ -55,7 +54,7 @@ public class ReplicatedAuthorityTests
     private static JsonElement DecodeJwtPart(string token, int index)
     {
         var part = token.Split('.')[index];
-        var bytes = Base64Url.DecodeFromChars(part);
+        var bytes = BinaryTextEncoding.DecodeToArray(part, BinaryTextFormat.Base64UrlStrict);
         return JsonElement.Parse(SecureEncoding.UTF8.GetString(bytes));
     }
 

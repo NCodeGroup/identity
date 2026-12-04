@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -55,8 +54,14 @@ public sealed class KeycloakProvider : IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
-        var userPassword = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(24));
-        var adminSecret = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(24));
+        var userPassword = BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(24),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var adminSecret = BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(24),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         // The build context is copied to the output: a CI build maps source paths, so the project directory can't be
         // found from them.
@@ -134,7 +139,7 @@ public sealed class KeycloakProvider : IAsyncDisposable
             return "none";
 
         var claims = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(
-            Base64Url.DecodeFromChars(payload),
+            BinaryTextEncoding.DecodeToArray(payload, BinaryTextFormat.Base64UrlStrict),
             JsonSerializerOptions.Web
         );
         string[] names =
@@ -229,7 +234,10 @@ public sealed class KeycloakProvider : IAsyncDisposable
         };
         tokenRequest.Headers.Authorization = new AuthenticationHeaderValue(
             "Basic",
-            Convert.ToBase64String(SecureEncoding.UTF8.GetBytes($"{AdminClientId}:{AdminSecret}"))
+            BinaryTextEncoding.EncodeToString(
+                SecureEncoding.UTF8.GetBytes($"{AdminClientId}:{AdminSecret}"),
+                BinaryTextFormat.Base64
+            )
         );
 
         using var tokenResponse = await client.SendAsync(tokenRequest, cancellationToken);

@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -32,8 +31,14 @@ public class TokenEndpointClientJwksUriTests
             ["use"] = "sig",
             ["alg"] = "RS256",
             ["kid"] = KeyId,
-            ["n"] = Base64Url.EncodeToString(parameters.Modulus!),
-            ["e"] = Base64Url.EncodeToString(parameters.Exponent!),
+            ["n"] = BinaryTextEncoding.EncodeToString(
+                parameters.Modulus!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["e"] = BinaryTextEncoding.EncodeToString(
+                parameters.Exponent!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         var jwks = new Dictionary<string, object> { ["keys"] = new[] { jwk } };
         return JsonSerializer.Serialize(jwks);
@@ -58,8 +63,14 @@ public class TokenEndpointClientJwksUriTests
             ["exp"] = now.AddMinutes(5).ToUnixTimeSeconds(),
         };
 
-        var encodedHeader = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(header));
-        var encodedPayload = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(payload));
+        var encodedHeader = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(header),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var encodedPayload = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(payload),
+            BinaryTextFormat.Base64UrlStrict
+        );
         var signingInput = $"{encodedHeader}.{encodedPayload}";
 
         var signature = privateKey.SignData(
@@ -68,7 +79,7 @@ public class TokenEndpointClientJwksUriTests
             RSASignaturePadding.Pkcs1
         );
 
-        return $"{signingInput}.{Base64Url.EncodeToString(signature)}";
+        return $"{signingInput}.{BinaryTextEncoding.EncodeToString(signature, BinaryTextFormat.Base64UrlStrict)}";
     }
 
     private static FormUrlEncodedContent ClientAssertionBody(string assertion) =>

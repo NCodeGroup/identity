@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
@@ -151,8 +150,9 @@ public class ReplicatedManagementTokenValidatorTests : BaseTests
 
     private static string CreateTokenWithKeyId(string keyId)
     {
-        var header = Base64Url.EncodeToString(
-            SecureEncoding.UTF8.GetBytes($$"""{"alg":"ES256","kid":"{{keyId}}"}""")
+        var header = BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes($$"""{"alg":"ES256","kid":"{{keyId}}"}"""),
+            BinaryTextFormat.Base64UrlStrict
         );
         return $"{header}.payload.signature";
     }

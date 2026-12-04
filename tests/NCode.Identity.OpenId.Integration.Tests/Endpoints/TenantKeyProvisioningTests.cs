@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
@@ -401,7 +400,10 @@ public class TenantKeyProvisioningTests
     private static void AssertRsaKey(JsonElement key, int modulusBits)
     {
         Assert.Equal("RSA", key.GetProperty("kty").GetString());
-        var modulus = Base64Url.DecodeFromChars(key.GetProperty("n").GetString());
+        var modulus = BinaryTextEncoding.DecodeToArray(
+            key.GetProperty("n").GetString(),
+            BinaryTextFormat.Base64UrlStrict
+        );
         Assert.Equal(modulusBits / 8, modulus.Length);
     }
 
@@ -426,7 +428,9 @@ public class TenantKeyProvisioningTests
     }
 
     private static JsonElement DecodeJwtHeader(string jwt) =>
-        JsonElement.Parse(Base64Url.DecodeFromChars(jwt.Split('.')[0]));
+        JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(jwt.Split('.')[0], BinaryTextFormat.Base64UrlStrict)
+        );
 
     // One operation per signing list of the platform's settings: an "add" replaces the list with the value, a "remove"
     // drops it so the default applies again.

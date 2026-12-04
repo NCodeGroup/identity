@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers.Binary;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using NCode.Buffers;
@@ -37,7 +36,7 @@ public sealed class ExpiringKeysTests
         var key = ExpiringKeys.Create("purpose", "tenant-1", Component);
 
         Assert.Equal(
-            $"purpose:{{tenant-1}}:{Base64Url.EncodeToString(SHA256.HashData(input))}",
+            $"purpose:{{tenant-1}}:{BinaryTextEncoding.EncodeToString(SHA256.HashData(input), BinaryTextFormat.Base64UrlStrict)}",
             key
         );
     }

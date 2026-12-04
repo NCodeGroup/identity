@@ -33,7 +33,10 @@ public class TokenEndpointClientAuthenticationTests
     {
         // RFC 6749 section 2.3.1 form-urlencodes the client id and secret before the Basic encoding.
         var raw = $"{WebUtility.UrlEncode(clientId)}:{WebUtility.UrlEncode(clientSecret)}";
-        var encoded = Convert.ToBase64String(SecureEncoding.UTF8.GetBytes(raw));
+        var encoded = BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes(raw),
+            BinaryTextFormat.Base64
+        );
         return new AuthenticationHeaderValue("Basic", encoded);
     }
 

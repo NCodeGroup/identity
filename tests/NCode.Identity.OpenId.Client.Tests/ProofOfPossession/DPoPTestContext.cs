@@ -4,6 +4,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Credentials;
@@ -83,7 +84,10 @@ internal sealed class DPoPTestContext : IAsyncDisposable
     private static JsonElement DecodeSegment(string jwt, int index)
     {
         var jsonElement = JsonElement.Parse(
-            System.Buffers.Text.Base64Url.DecodeFromChars(jwt.Split('.')[index])
+            BinaryTextEncoding.DecodeToArray(
+                jwt.Split('.')[index],
+                BinaryTextFormat.Base64UrlStrict
+            )
         );
         return jsonElement;
     }

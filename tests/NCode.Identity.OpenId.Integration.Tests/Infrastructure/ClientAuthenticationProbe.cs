@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -136,8 +135,14 @@ public static class ClientAuthenticationProbe
             ["exp"] = now.AddMinutes(5).ToUnixTimeSeconds(),
         };
 
-        var encodedHeader = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(header));
-        var encodedPayload = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(payload));
+        var encodedHeader = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(header),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var encodedPayload = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(payload),
+            BinaryTextFormat.Base64UrlStrict
+        );
         var signingInput = $"{encodedHeader}.{encodedPayload}";
 
         var signature = HMACSHA256.HashData(
@@ -145,6 +150,6 @@ public static class ClientAuthenticationProbe
             SecureEncoding.ASCII.GetBytes(signingInput)
         );
 
-        return $"{signingInput}.{Base64Url.EncodeToString(signature)}";
+        return $"{signingInput}.{BinaryTextEncoding.EncodeToString(signature, BinaryTextFormat.Base64UrlStrict)}";
     }
 }

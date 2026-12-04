@@ -211,7 +211,10 @@ public sealed class DefaultJwtValidatorTests : IAsyncLifetime, IDisposable
     private static string CreateUnsecuredToken()
     {
         static string Encode(string json) =>
-            System.Buffers.Text.Base64Url.EncodeToString(SecureEncoding.UTF8.GetBytes(json));
+            BinaryTextEncoding.EncodeToString(
+                SecureEncoding.UTF8.GetBytes(json),
+                BinaryTextFormat.Base64UrlStrict
+            );
 
         var header = Encode("{\"alg\":\"none\",\"typ\":\"JWT\"}");
         var payload = Encode($"{{\"iss\":\"{Issuer}\",\"sub\":\"attacker\"}}");

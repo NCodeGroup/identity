@@ -119,7 +119,7 @@ public sealed class LocalAccountStoreTests : IDisposable
         public List<string> VerifiedHashes { get; } = [];
 
         public string HashPassword(ReadOnlySpan<byte> password) =>
-            "plain:" + Convert.ToBase64String(password);
+            "plain:" + BinaryTextEncoding.EncodeToString(password, BinaryTextFormat.Base64);
 
         public PasswordVerificationResult VerifyHashedPassword(
             string hashedPassword,

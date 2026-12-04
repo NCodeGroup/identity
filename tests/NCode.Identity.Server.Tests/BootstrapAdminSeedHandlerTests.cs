@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -40,7 +39,10 @@ public class BootstrapAdminSeedHandlerTests : SecretProtectionTestBase
 
     // The option holds the Base64Url of the secret's UTF-8 bytes.
     private static string EncodedSecret { get; } =
-        Base64Url.EncodeToString(SecureEncoding.UTF8.GetBytes(SecretText));
+        BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes(SecretText),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     private BootstrapAdminSeedHandler CreateHandler(
         BootstrapAdminOptions bootstrapOptions,

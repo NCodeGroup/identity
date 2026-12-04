@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Algorithms.KeyManagement;
 using NCode.Identity.Jose.Credentials;
@@ -16,7 +17,6 @@ using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
-using Base64Url = System.Buffers.Text.Base64Url;
 using JoseException = NCode.Identity.Jose.Exceptions.JoseException;
 
 namespace NCode.Identity.Jose.Tests.Algorithms.KeyManagement;
@@ -428,7 +428,10 @@ public class ContributedKeyTypeEcdhTests : BaseTests
             [XkpKeyType.PublicMember] = Assert.IsType<string>(
                 ((Dictionary<string, object>)header["epk"])[XkpKeyType.PublicMember]
             ),
-            [XkpKeyType.PrivateMember] = Base64Url.EncodeToString(new byte[32]),
+            [XkpKeyType.PrivateMember] = BinaryTextEncoding.EncodeToString(
+                new byte[32],
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         // Read without the contributed type's rules, 'sk' is not private: only those rules can refuse it.
         Assert.False(new JsonWebKey(epk.Deserialize<JsonElement>()).ContainsPrivateKeyMaterial);
@@ -462,8 +465,14 @@ public class ContributedKeyTypeEcdhTests : BaseTests
             {
                 ["kty"] = "EC",
                 ["crv"] = "P-256",
-                ["x"] = Base64Url.EncodeToString(parameters.Q.X),
-                ["y"] = Base64Url.EncodeToString(parameters.Q.Y),
+                ["x"] = BinaryTextEncoding.EncodeToString(
+                    parameters.Q.X,
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+                ["y"] = BinaryTextEncoding.EncodeToString(
+                    parameters.Q.Y,
+                    BinaryTextFormat.Base64UrlStrict
+                ),
             },
         };
 

@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -95,20 +94,31 @@ public class DefaultDPoPProofServiceTests : BaseTests
         };
 
     private static JsonElement DecodeSegment(string proof, int index) =>
-        JsonElement.Parse(Base64Url.DecodeFromChars(proof.Split('.')[index]));
+        JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(
+                proof.Split('.')[index],
+                BinaryTextFormat.Base64UrlStrict
+            )
+        );
 
     // Hand-builds an ES256-signed proof so a test can emit headers the service itself never produces.
     private static string BuildEs256Proof(ECDsa ecdsa, object header, object payload)
     {
-        var encodedHeader = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(header));
-        var encodedPayload = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(payload));
+        var encodedHeader = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(header),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var encodedPayload = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(payload),
+            BinaryTextFormat.Base64UrlStrict
+        );
         var signingInput = $"{encodedHeader}.{encodedPayload}";
         var signature = ecdsa.SignData(
             SecureEncoding.ASCII.GetBytes(signingInput),
             HashAlgorithmName.SHA256,
             DSASignatureFormat.IeeeP1363FixedFieldConcatenation
         );
-        return $"{signingInput}.{Base64Url.EncodeToString(signature)}";
+        return $"{signingInput}.{BinaryTextEncoding.EncodeToString(signature, BinaryTextFormat.Base64UrlStrict)}";
     }
 
     private static Dictionary<string, object> CreateEcJwk(ECDsa ecdsa, bool includePrivate)
@@ -118,11 +128,20 @@ public class DefaultDPoPProofServiceTests : BaseTests
         {
             ["kty"] = "EC",
             ["crv"] = "P-256",
-            ["x"] = Base64Url.EncodeToString(parameters.Q.X!),
-            ["y"] = Base64Url.EncodeToString(parameters.Q.Y!),
+            ["x"] = BinaryTextEncoding.EncodeToString(
+                parameters.Q.X!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["y"] = BinaryTextEncoding.EncodeToString(
+                parameters.Q.Y!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         if (includePrivate)
-            jwk["d"] = Base64Url.EncodeToString(parameters.D!);
+            jwk["d"] = BinaryTextEncoding.EncodeToString(
+                parameters.D!,
+                BinaryTextFormat.Base64UrlStrict
+            );
         return jwk;
     }
 
@@ -202,8 +221,9 @@ public class DefaultDPoPProofServiceTests : BaseTests
         Assert.Equal(HttpUri, payload.GetProperty("htu").GetString());
         Assert.Equal(StartTime.ToUnixTimeSeconds(), payload.GetProperty("iat").GetInt64());
         Assert.Equal(
-            Base64Url.EncodeToString(
-                SHA256.HashData(SecureEncoding.ASCII.GetBytes("access-token"))
+            BinaryTextEncoding.EncodeToString(
+                SHA256.HashData(SecureEncoding.ASCII.GetBytes("access-token")),
+                BinaryTextFormat.Base64UrlStrict
             ),
             payload.GetProperty("ath").GetString()
         );
@@ -562,13 +582,23 @@ public class DefaultDPoPProofServiceTests : BaseTests
             ["jwk"] = new Dictionary<string, object>
             {
                 ["kty"] = "RSA",
-                ["n"] = Base64Url.EncodeToString(parameters.Modulus!),
-                ["e"] = Base64Url.EncodeToString(parameters.Exponent!),
+                ["n"] = BinaryTextEncoding.EncodeToString(
+                    parameters.Modulus!,
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+                ["e"] = BinaryTextEncoding.EncodeToString(
+                    parameters.Exponent!,
+                    BinaryTextFormat.Base64UrlStrict
+                ),
             },
         };
-        var encodedHeader = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(header));
-        var encodedPayload = Base64Url.EncodeToString(
-            JsonSerializer.SerializeToUtf8Bytes(CreatePayload())
+        var encodedHeader = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(header),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var encodedPayload = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(CreatePayload()),
+            BinaryTextFormat.Base64UrlStrict
         );
         var signingInput = $"{encodedHeader}.{encodedPayload}";
         var signature = rsa.SignData(
@@ -576,7 +606,8 @@ public class DefaultDPoPProofServiceTests : BaseTests
             HashAlgorithmName.SHA256,
             RSASignaturePadding.Pkcs1
         );
-        var proof = $"{signingInput}.{Base64Url.EncodeToString(signature)}";
+        var proof =
+            $"{signingInput}.{BinaryTextEncoding.EncodeToString(signature, BinaryTextFormat.Base64UrlStrict)}";
 
         AssertRejected(proof, CreateParameters(allowedAlgorithms: "RS256"), "key size");
     }

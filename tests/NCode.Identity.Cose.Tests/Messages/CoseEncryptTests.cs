@@ -3,6 +3,7 @@
 
 using System.Buffers;
 using System.Security.Cryptography;
+using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cose.Cbor;
 using NCode.Identity.Cose.Messages;
@@ -113,7 +114,10 @@ public class CoseEncryptTests
             new CoseEncodingOptions()
         );
 
-        Assert.Equal(CoseVectors.V12Encrypt, Convert.ToHexString(encoded));
+        Assert.Equal(
+            CoseVectors.V12Encrypt,
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
+        );
         var decrypted = host.Serializer.Decrypt(
             encoded,
             Parameters([CoseAlgorithmIdentifiers.Direct], key)
@@ -141,7 +145,10 @@ public class CoseEncryptTests
             new CoseEncodingOptions()
         );
 
-        Assert.Equal(CoseVectors.V13EncryptKeyWrap, Convert.ToHexString(encoded));
+        Assert.Equal(
+            CoseVectors.V13EncryptKeyWrap,
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
+        );
         var decrypted = host.Serializer.Decrypt(
             encoded,
             Parameters([CoseAlgorithmIdentifiers.A128Kw], key)

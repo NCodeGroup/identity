@@ -1,10 +1,10 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.DataProtection;
+using NCode.Buffers;
 using NCode.Extensions.DataProtection;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -54,7 +54,7 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         public string Protect(ReadOnlySpan<byte> material)
         {
             Captured = material.ToArray();
-            return Convert.ToBase64String(material);
+            return BinaryTextEncoding.EncodeToString(material, BinaryTextFormat.Base64);
         }
     }
 
@@ -66,9 +66,13 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         using var rsa = RSA.Create(2048);
         var parameters = rsa.ExportParameters(includePrivateParameters: false);
         var jwk = $$"""
-            {"kty":"RSA","n":"{{Base64Url.EncodeToString(
-                parameters.Modulus!
-            )}}","e":"{{Base64Url.EncodeToString(parameters.Exponent!)}}"}
+            {"kty":"RSA","n":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Modulus!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}","e":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Exponent!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}"}
             """;
 
         var capture = new CapturingProtector();
@@ -121,7 +125,10 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
             DateTimeOffset.UtcNow,
             DateTimeOffset.UtcNow.AddDays(1)
         );
-        var base64Der = Convert.ToBase64String(certificate.Export(X509ContentType.Cert));
+        var base64Der = BinaryTextEncoding.EncodeToString(
+            certificate.Export(X509ContentType.Cert),
+            BinaryTextFormat.Base64
+        );
 
         var capture = new CapturingProtector();
         var material = Rsa()
@@ -144,11 +151,16 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         using var rsa = RSA.Create(2048);
         var parameters = rsa.ExportParameters(includePrivateParameters: true);
         var jwk = $$"""
-            {"kty":"RSA","n":"{{Base64Url.EncodeToString(
-                parameters.Modulus!
-            )}}","e":"{{Base64Url.EncodeToString(
-                parameters.Exponent!
-            )}}","d":"{{Base64Url.EncodeToString(parameters.D!)}}"}
+            {"kty":"RSA","n":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Modulus!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}","e":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Exponent!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}","d":"{{BinaryTextEncoding.EncodeToString(
+                parameters.D!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}"}
             """;
 
         Assert.Throws<ArgumentException>(() =>
@@ -170,11 +182,16 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         using var rsa = RSA.Create(2048);
         var parameters = rsa.ExportParameters(includePrivateParameters: true);
         var jwk = $$"""
-            {"kty":"RSA","n":"{{Base64Url.EncodeToString(
-                parameters.Modulus!
-            )}}","e":"{{Base64Url.EncodeToString(
-                parameters.Exponent!
-            )}}","p":"{{Base64Url.EncodeToString(parameters.P!)}}"}
+            {"kty":"RSA","n":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Modulus!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}","e":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Exponent!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}","p":"{{BinaryTextEncoding.EncodeToString(
+                parameters.P!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}"}
             """;
 
         Assert.Throws<ArgumentException>(() =>
@@ -218,8 +235,14 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
     {
         using var rsa = RSA.Create(2048);
         var original = rsa.ExportParameters(includePrivateParameters: false);
-        var expectedModulus = Base64Url.EncodeToString(original.Modulus!);
-        var expectedExponent = Base64Url.EncodeToString(original.Exponent!);
+        var expectedModulus = BinaryTextEncoding.EncodeToString(
+            original.Modulus!,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var expectedExponent = BinaryTextEncoding.EncodeToString(
+            original.Exponent!,
+            BinaryTextFormat.Base64UrlStrict
+        );
         var pem = rsa.ExportSubjectPublicKeyInfoPem();
 
         var descriptor = Rsa();
@@ -282,9 +305,13 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var parameters = ecdsa.ExportParameters(includePrivateParameters: false);
         var jwk = $$"""
-            {"kty":"EC","crv":"P-256","x":"{{Base64Url.EncodeToString(
-                parameters.Q.X!
-            )}}","y":"{{Base64Url.EncodeToString(parameters.Q.Y!)}}"}
+            {"kty":"EC","crv":"P-256","x":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Q.X!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}","y":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Q.Y!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}"}
             """;
 
         var capture = new CapturingProtector();
@@ -307,8 +334,14 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
     {
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var original = ecdsa.ExportParameters(includePrivateParameters: false);
-        var expectedX = Base64Url.EncodeToString(original.Q.X!);
-        var expectedY = Base64Url.EncodeToString(original.Q.Y!);
+        var expectedX = BinaryTextEncoding.EncodeToString(
+            original.Q.X!,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var expectedY = BinaryTextEncoding.EncodeToString(
+            original.Q.Y!,
+            BinaryTextFormat.Base64UrlStrict
+        );
         var pem = ecdsa.ExportSubjectPublicKeyInfoPem();
 
         var descriptor = Ecc();
@@ -350,9 +383,13 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         using var rsa = RSA.Create(2048);
         var parameters = rsa.ExportParameters(includePrivateParameters: false);
         var jwk = $$"""
-            {"kty":"RSA","n":"{{Base64Url.EncodeToString(
-                parameters.Modulus!
-            )}}","e":"{{Base64Url.EncodeToString(parameters.Exponent!)}}"}
+            {"kty":"RSA","n":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Modulus!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}","e":"{{BinaryTextEncoding.EncodeToString(
+                parameters.Exponent!,
+                BinaryTextFormat.Base64UrlStrict
+            )}}"}
             """;
 
         Assert.Throws<ArgumentException>(() =>
@@ -381,8 +418,14 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
     private static string EccJwk(ECDsa key, string x5cMember)
     {
         var parameters = key.ExportParameters(includePrivateParameters: false);
-        var x = Base64Url.EncodeToString(parameters.Q.X!);
-        var y = Base64Url.EncodeToString(parameters.Q.Y!);
+        var x = BinaryTextEncoding.EncodeToString(
+            parameters.Q.X!,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var y = BinaryTextEncoding.EncodeToString(
+            parameters.Q.Y!,
+            BinaryTextFormat.Base64UrlStrict
+        );
         return $$"""{"kty":"EC","crv":"P-256","x":"{{x}}","y":"{{y}}"{{x5cMember}}}""";
     }
 
@@ -404,9 +447,7 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         using var leaf = CreateEccCertificate(key);
         using var issuer = CreateEccCertificate(ECDsa.Create(ECCurve.NamedCurves.nistP256));
         var x5c =
-            $$""","x5c":["{{Convert.ToBase64String(leaf.RawData)}}","{{Convert.ToBase64String(
-                issuer.RawData
-            )}}"]""";
+            $$""","x5c":["{{BinaryTextEncoding.EncodeToString(leaf.RawData, BinaryTextFormat.Base64)}}","{{BinaryTextEncoding.EncodeToString(issuer.RawData, BinaryTextFormat.Base64)}}"]""";
 
         var descriptor = Ecc();
         var capture = new CapturingProtector();
@@ -428,7 +469,8 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         using var otherKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         using var other = CreateEccCertificate(otherKey);
-        var x5c = $$""","x5c":["{{Convert.ToBase64String(other.RawData)}}"]""";
+        var x5c =
+            $$""","x5c":["{{BinaryTextEncoding.EncodeToString(other.RawData, BinaryTextFormat.Base64)}}"]""";
 
         var exception = Assert.Throws<ArgumentException>(() =>
             ImportEccJwk(EccJwk(key, x5c), new CapturingProtector())

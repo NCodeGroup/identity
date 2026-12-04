@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Management.Contracts.Secrets;
@@ -757,7 +757,10 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
             SecretType = secretType,
             SecretEncoding = SecretEncodings.Spki,
             KeySizeBits = keySizeBits,
-            EncodedValue = Base64Url.EncodeToString(subjectPublicKeyInfo),
+            EncodedValue = BinaryTextEncoding.EncodeToString(
+                subjectPublicKeyInfo,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         }.Build();
 
     // A brainpoolP256r1 key has P-256's type and size, so only its curve shows that ES256 does not accept it.
@@ -889,7 +892,10 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
             SecretEncoding = SecretEncodings.Remote,
             KeySizeBits = 256,
             EncodedValue = "aws-kms:arn:aws:kms:us-west-2:111122223333:key/k",
-            PublicKey = Base64Url.EncodeToString(ecdsa.ExportSubjectPublicKeyInfo()),
+            PublicKey = BinaryTextEncoding.EncodeToString(
+                ecdsa.ExportSubjectPublicKeyInfo(),
+                BinaryTextFormat.Base64UrlStrict
+            ),
         }.Build();
     }
 

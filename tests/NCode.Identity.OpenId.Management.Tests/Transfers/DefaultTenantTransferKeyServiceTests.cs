@@ -1,11 +1,11 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using NCode.Buffers;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -117,7 +117,12 @@ public sealed class DefaultTenantTransferKeyServiceTests : IAsyncLifetime
 
         var transferKey = await Service.CreateAsync(CancellationToken.None);
 
-        Assert.Equal(16, Base64Url.DecodeFromChars(transferKey.KeyId).Length);
+        Assert.Equal(
+            16,
+            BinaryTextEncoding
+                .DecodeToArray(transferKey.KeyId, BinaryTextFormat.Base64UrlStrict)
+                .Length
+        );
         var jwk = transferKey.Jwk;
         Assert.Equal("EC", jwk.GetProperty("kty").GetString());
         Assert.Equal("P-256", jwk.GetProperty("crv").GetString());
@@ -198,11 +203,11 @@ public sealed class DefaultTenantTransferKeyServiceTests : IAsyncLifetime
         Assert.NotNull(parameters.D);
         Assert.Equal(
             transferKey.Jwk.GetProperty("x").GetString(),
-            Base64Url.EncodeToString(parameters.Q.X!)
+            BinaryTextEncoding.EncodeToString(parameters.Q.X!, BinaryTextFormat.Base64UrlStrict)
         );
         Assert.Equal(
             transferKey.Jwk.GetProperty("y").GetString(),
-            Base64Url.EncodeToString(parameters.Q.Y!)
+            BinaryTextEncoding.EncodeToString(parameters.Q.Y!, BinaryTextFormat.Base64UrlStrict)
         );
     }
 

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Collections.Frozen;
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
@@ -661,7 +660,10 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.NotNull(generated.Secret.PublicKey);
         Assert.Equal(
             writer.WrittenSpan.ToArray(),
-            Base64Url.DecodeFromChars(generated.Secret.PublicKey)
+            BinaryTextEncoding.DecodeToArray(
+                generated.Secret.PublicKey,
+                BinaryTextFormat.Base64UrlStrict
+            )
         );
     }
 
@@ -785,7 +787,14 @@ public class DefaultSecretGeneratorTests : BaseTests
 
         // The stored text is the digest of the revealed secret's UTF-8 bytes, never the secret itself.
         var text = ReadVerifierText(protector, persisted);
-        Assert.Equal("$ncode-sha256$" + Base64Url.EncodeToString(SHA256.HashData(expected)), text);
+        Assert.Equal(
+            "$ncode-sha256$"
+                + BinaryTextEncoding.EncodeToString(
+                    SHA256.HashData(expected),
+                    BinaryTextFormat.Base64UrlStrict
+                ),
+            text
+        );
         Assert.DoesNotContain(generated.SecretMaterial, text, StringComparison.Ordinal);
 
         var verifier = ReadVerifier(protector, persisted);
@@ -1155,7 +1164,10 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Equal(SecretTypes.Rsa, secret.SecretType);
         Assert.Equal(SecretEncodings.Remote, secret.SecretEncoding);
         Assert.Equal("aws-kms:key-1", secret.EncodedValue);
-        Assert.Equal(Base64Url.EncodeToString(spki), secret.PublicKey);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(spki, BinaryTextFormat.Base64UrlStrict),
+            secret.PublicKey
+        );
         Assert.Equal(2048, secret.KeySizeBits);
         Assert.Equal("RS256", secret.Algorithm);
         Assert.Equal("sig", secret.Use);
@@ -1181,7 +1193,10 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Equal(SecretTypes.Ecc, secret.SecretType);
         Assert.Equal(SecretEncodings.Remote, secret.SecretEncoding);
         Assert.Equal(256, secret.KeySizeBits);
-        Assert.Equal(Base64Url.EncodeToString(spki), secret.PublicKey);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(spki, BinaryTextFormat.Base64UrlStrict),
+            secret.PublicKey
+        );
     }
 
     [Fact]
@@ -1290,7 +1305,10 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Equal(SecretKeyUses.Encryption, secret.Use);
         Assert.Equal("RSA-OAEP-256", secret.Algorithm);
         Assert.Equal(SecretEncodings.Remote, secret.SecretEncoding);
-        Assert.Equal(Base64Url.EncodeToString(spki), secret.PublicKey);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(spki, BinaryTextFormat.Base64UrlStrict),
+            secret.PublicKey
+        );
     }
 
     [Theory]
@@ -1461,7 +1479,10 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Equal(SecretTypes.Rsa, secret.SecretType);
         Assert.Equal(SecretEncodings.Remote, secret.SecretEncoding);
         Assert.Equal("aws-kms:key-1", secret.EncodedValue);
-        Assert.Equal(Base64Url.EncodeToString(spki), secret.PublicKey);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(spki, BinaryTextFormat.Base64UrlStrict),
+            secret.PublicKey
+        );
         Assert.Equal(2048, secret.KeySizeBits);
         Assert.Equal("RS256", secret.Algorithm);
         Assert.Equal("sig", secret.Use);
@@ -1487,7 +1508,10 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Equal(SecretTypes.Ecc, secret.SecretType);
         Assert.Equal(SecretEncodings.Remote, secret.SecretEncoding);
         Assert.Equal(256, secret.KeySizeBits);
-        Assert.Equal(Base64Url.EncodeToString(spki), secret.PublicKey);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(spki, BinaryTextFormat.Base64UrlStrict),
+            secret.PublicKey
+        );
     }
 
     [Fact]
@@ -1504,7 +1528,10 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Equal(SecretKeyUses.Encryption, secret.Use);
         Assert.Equal("RSA-OAEP-256", secret.Algorithm);
         Assert.Equal(SecretEncodings.Remote, secret.SecretEncoding);
-        Assert.Equal(Base64Url.EncodeToString(spki), secret.PublicKey);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(spki, BinaryTextFormat.Base64UrlStrict),
+            secret.PublicKey
+        );
         Assert.Equal(SecretOrigins.Supplied, secret.Origin);
     }
 

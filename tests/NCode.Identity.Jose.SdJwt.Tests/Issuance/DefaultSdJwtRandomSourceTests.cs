@@ -1,7 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
+using NCode.Buffers;
 using NCode.Identity.Jose.SdJwt.Issuance;
 using NCode.Identity.Jose.SdJwt.Options;
 
@@ -30,7 +30,10 @@ public class DefaultSdJwtRandomSourceTests
         var salt = randomSource.NextSalt();
 
         Assert.Equal(length, salt.Length);
-        Assert.Equal(saltSizeBytes, Base64Url.DecodeFromChars(salt).Length);
+        Assert.Equal(
+            saltSizeBytes,
+            BinaryTextEncoding.DecodeToArray(salt, BinaryTextFormat.Base64UrlStrict).Length
+        );
     }
 
     [Fact]

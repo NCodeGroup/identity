@@ -228,7 +228,10 @@ public class DefaultAuthorizationResultExecutorTests : BaseTests
         var start = html.IndexOf(scriptStart, StringComparison.Ordinal) + scriptStart.Length;
         var end = html.IndexOf("</script>", start, StringComparison.Ordinal);
         var script = html[start..end];
-        var hash = Convert.ToBase64String(SHA256.HashData(SecureEncoding.UTF8.GetBytes(script)));
+        var hash = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(script)),
+            BinaryTextFormat.Base64
+        );
 
         var headers = httpContext.Response.Headers;
         Assert.Equal(

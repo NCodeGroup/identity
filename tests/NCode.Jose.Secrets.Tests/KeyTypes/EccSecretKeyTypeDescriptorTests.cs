@@ -1,9 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
+using NCode.Buffers;
 using NCode.Extensions.DataProtection;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -48,7 +48,10 @@ public class EccSecretKeyTypeDescriptorTests : BaseTests
     {
         var (x, y) = CreateP256Point();
 
-        var material = Import(Base64Url.EncodeToString(x), Base64Url.EncodeToString(y));
+        var material = Import(
+            BinaryTextEncoding.EncodeToString(x, BinaryTextFormat.Base64UrlStrict),
+            BinaryTextEncoding.EncodeToString(y, BinaryTextFormat.Base64UrlStrict)
+        );
 
         Assert.Equal(SecretEncodings.Spki, material.SecretEncoding);
         Assert.Equal(256, material.KeySizeBits);
@@ -58,7 +61,7 @@ public class EccSecretKeyTypeDescriptorTests : BaseTests
     public void ImportPublicKeyMaterial_WhenPointIsNotOnTheCurve_Throws()
     {
         var (x, _) = CreateP256Point();
-        var encodedX = Base64Url.EncodeToString(x);
+        var encodedX = BinaryTextEncoding.EncodeToString(x, BinaryTextFormat.Base64UrlStrict);
 
         var exception = Assert.Throws<ArgumentException>(() => Import(encodedX, encodedX));
 
@@ -70,10 +73,13 @@ public class EccSecretKeyTypeDescriptorTests : BaseTests
     public void ImportPublicKeyMaterial_WhenACoordinateIsShorterThanTheField_Throws()
     {
         var (x, y) = CreateP256Point();
-        var shortX = Base64Url.EncodeToString(x.AsSpan(1));
+        var shortX = BinaryTextEncoding.EncodeToString(
+            x.AsSpan(1),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         var exception = Assert.Throws<ArgumentException>(() =>
-            Import(shortX, Base64Url.EncodeToString(y))
+            Import(shortX, BinaryTextEncoding.EncodeToString(y, BinaryTextFormat.Base64UrlStrict))
         );
 
         Assert.Contains("must each be 32 bytes", exception.Message);
@@ -84,10 +90,10 @@ public class EccSecretKeyTypeDescriptorTests : BaseTests
     public void ImportPublicKeyMaterial_WhenACoordinateIsLongerThanTheField_Throws()
     {
         var (x, y) = CreateP256Point();
-        var longY = Base64Url.EncodeToString([0, .. y]);
+        var longY = BinaryTextEncoding.EncodeToString([0, .. y], BinaryTextFormat.Base64UrlStrict);
 
         var exception = Assert.Throws<ArgumentException>(() =>
-            Import(Base64Url.EncodeToString(x), longY)
+            Import(BinaryTextEncoding.EncodeToString(x, BinaryTextFormat.Base64UrlStrict), longY)
         );
 
         Assert.Contains("must each be 32 bytes", exception.Message);

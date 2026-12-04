@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing.Patterns;
@@ -65,7 +64,10 @@ public sealed class InteractiveSessionCookieManagerTests : IDisposable
         [.. setCookie.Split(';').Skip(1).Select(x => x.Trim())];
 
     private static string ExpectedTenantSuffix(string tenantPath) =>
-        Base64Url.EncodeToString(SHA256.HashData(SecureEncoding.UTF8.GetBytes(tenantPath)));
+        BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(tenantPath)),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     #region AppendResponseCookie Tests
 

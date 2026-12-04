@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Formats.Asn1;
 using System.Net;
 using System.Numerics;
@@ -9,6 +8,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using Xunit;
 
@@ -207,7 +207,10 @@ public class TokenEndpointMutualTlsTests
     {
         var headerValue = forwardedCertificate is null
             ? null
-            : Convert.ToBase64String(forwardedCertificate.RawData);
+            : BinaryTextEncoding.EncodeToString(
+                forwardedCertificate.RawData,
+                BinaryTextFormat.Base64
+            );
         return BuildTokenRequest(clientId, headerValue);
     }
 
@@ -295,8 +298,11 @@ public class TokenEndpointMutualTlsTests
 
         // Traefik's passTLSClientCert (pem: true) forwards each certificate of the presented chain as base64 DER,
         // comma-separated, the client's own first.
-        var leaf = Convert.ToBase64String(certificate.RawData);
-        var other = Convert.ToBase64String(otherCertificate.RawData);
+        var leaf = BinaryTextEncoding.EncodeToString(certificate.RawData, BinaryTextFormat.Base64);
+        var other = BinaryTextEncoding.EncodeToString(
+            otherCertificate.RawData,
+            BinaryTextFormat.Base64
+        );
         var client = CreateClient(factory);
         using var request = BuildTokenRequest(clientId, $"{leaf},{other}");
         using var response = await client.SendAsync(request);
@@ -380,11 +386,20 @@ public class TokenEndpointMutualTlsTests
             ["kty"] = "RSA",
             ["use"] = "sig",
             ["kid"] = "it-mtls-jwks-key",
-            ["n"] = Base64Url.EncodeToString(parameters.Modulus!),
-            ["e"] = Base64Url.EncodeToString(parameters.Exponent!),
+            ["n"] = BinaryTextEncoding.EncodeToString(
+                parameters.Modulus!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["e"] = BinaryTextEncoding.EncodeToString(
+                parameters.Exponent!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         if (includeCertificate)
-            jwk["x5c"] = new[] { Convert.ToBase64String(certificate.RawData) };
+            jwk["x5c"] = new[]
+            {
+                BinaryTextEncoding.EncodeToString(certificate.RawData, BinaryTextFormat.Base64),
+            };
         return JsonSerializer.Serialize(
             new Dictionary<string, object> { ["keys"] = new[] { jwk } }
         );
@@ -513,8 +528,11 @@ public class TokenEndpointMutualTlsTests
         );
 
         // The forwarded chain is the client's own certificate first, then the intermediate that issued it.
-        var leaf = Convert.ToBase64String(certificate.RawData);
-        var issuing = Convert.ToBase64String(intermediate.RawData);
+        var leaf = BinaryTextEncoding.EncodeToString(certificate.RawData, BinaryTextFormat.Base64);
+        var issuing = BinaryTextEncoding.EncodeToString(
+            intermediate.RawData,
+            BinaryTextFormat.Base64
+        );
         var client = CreateClient(factory);
         using var request = BuildTokenRequest(clientId, $"{leaf},{issuing}");
         using var response = await client.SendAsync(request);

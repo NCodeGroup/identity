@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
@@ -15,8 +14,9 @@ public class TokenHashTests : BaseTests
     private static HashFunctionDelegate Sha256 { get; } = SHA256.TryHashData;
 
     private static string ExpectedHash(string value) =>
-        Base64Url.EncodeToString(
-            SHA256.HashData(SecureEncoding.ASCII.GetBytes(value)).AsSpan(0, 16)
+        BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.ASCII.GetBytes(value)).AsSpan(0, 16),
+            BinaryTextFormat.Base64UrlStrict
         );
 
     #region Span Overload Tests

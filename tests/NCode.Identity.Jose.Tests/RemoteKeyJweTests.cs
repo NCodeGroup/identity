@@ -3,6 +3,7 @@
 
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Jose.Exceptions;
@@ -298,7 +299,10 @@ public class RemoteKeyJweTests : BaseTests
             CancellationToken.None
         );
         var segments = token.Split('.');
-        segments[1] = System.Buffers.Text.Base64Url.EncodeToString(new byte[255]);
+        segments[1] = BinaryTextEncoding.EncodeToString(
+            new byte[255],
+            BinaryTextFormat.Base64UrlStrict
+        );
         var tampered = string.Join('.', segments);
 
         await Assert.ThrowsAsync<JoseEncryptionException>(async () =>

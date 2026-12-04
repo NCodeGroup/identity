@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.Auditing.Streams;
 using NCode.Identity.OpenId.Authentication.Logging;
@@ -205,7 +206,8 @@ public sealed class DefaultAuditStreamDelivererTests : BaseTests
         DateTimeOffset? expiryTime
     )
     {
-        var protectedValue = "fake." + Convert.ToBase64String(bytes);
+        var protectedValue =
+            "fake." + BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64);
         Protector.Contexts[protectedValue] = SecretProtectionContext.ForAuditStreamSigningSecret(
             secretId
         );

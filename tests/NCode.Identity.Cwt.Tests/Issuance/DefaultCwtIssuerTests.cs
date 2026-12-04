@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.Cose;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cwt.Issuance;
@@ -207,7 +208,10 @@ public class DefaultCwtIssuerTests
 
         var token = await host.Issuer.IssueAsync(parameters, CancellationToken.None);
 
-        Assert.Equal("D83D", Convert.ToHexString(token.AsSpan(0, 2)));
+        Assert.Equal(
+            "D83D",
+            BinaryTextEncoding.EncodeToString(token.AsSpan(0, 2), BinaryTextFormat.HexUpper)
+        );
         Assert.Equal(
             CoseMessageType.Sign1,
             host.Serializer.Inspect(token.AsMemory(2), null).MessageType

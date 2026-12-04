@@ -3,6 +3,7 @@
 
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using NCode.Buffers;
 
 namespace NCode.Identity.OpenId.Core.Tests.ClientCertificates;
 
@@ -143,7 +144,7 @@ internal static class TestCertificates
     }
 
     public static string ToBase64Der(X509Certificate2 certificate) =>
-        Convert.ToBase64String(certificate.RawData);
+        BinaryTextEncoding.EncodeToString(certificate.RawData, BinaryTextFormat.Base64);
 
     public static IReadOnlyList<string> ServerAuthenticationOnly { get; } =
     [ServerAuthenticationOid];

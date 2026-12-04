@@ -47,7 +47,7 @@ public sealed record ManagementTokenRequest(string ClientId, string ClientSecret
             {
                 Authorization = new AuthenticationHeaderValue(
                     "Basic",
-                    Convert.ToBase64String(credentials)
+                    BinaryTextEncoding.EncodeToString(credentials, BinaryTextFormat.Base64)
                 ),
             },
             Content = new FormUrlEncodedContent(

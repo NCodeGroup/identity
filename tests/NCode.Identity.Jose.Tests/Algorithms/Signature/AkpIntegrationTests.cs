@@ -3,6 +3,7 @@
 
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
+using NCode.Buffers;
 using NCode.Extensions.DataProtection;
 using NCode.Identity.Jose.Algorithms.Signature;
 using NCode.Identity.Jwk;
@@ -23,7 +24,7 @@ public class AkpIntegrationTests
     #region Helpers
 
     private static SecretKeyMaterialProtector Protect { get; } =
-        bytes => Convert.ToBase64String(bytes);
+        bytes => BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64);
 
     private static AkpSecretKeyTypeDescriptor CreateDescriptor() =>
         new(new IdentityDataProtectorFactory());
@@ -56,7 +57,10 @@ public class AkpIntegrationTests
 
         Assert.Equal(SecretEncodings.Pkcs8, generated.SecretEncoding);
 
-        var pkcs8 = Convert.FromBase64String(generated.ProtectedKeyMaterial);
+        var pkcs8 = BinaryTextEncoding.DecodeToArray(
+            generated.ProtectedKeyMaterial,
+            BinaryTextFormat.Base64
+        );
         var metadata = new KeyMetadata { KeyId = "kid-test", Use = "sig" };
         var secretKey = descriptor.DeserializeKeyMaterial(metadata, SecretEncodings.Pkcs8, pkcs8);
 
@@ -81,7 +85,10 @@ public class AkpIntegrationTests
 
         Assert.Equal(SecretEncodings.Spki, imported.SecretEncoding);
 
-        var spki = Convert.FromBase64String(imported.ProtectedKeyMaterial);
+        var spki = BinaryTextEncoding.DecodeToArray(
+            imported.ProtectedKeyMaterial,
+            BinaryTextFormat.Base64
+        );
         var metadata = new KeyMetadata { KeyId = "kid-test", Use = "sig" };
         var secretKey = descriptor.DeserializeKeyMaterial(metadata, SecretEncodings.Spki, spki);
         return Assert.IsType<AkpSecretKey>(secretKey, exactMatch: false);
@@ -265,12 +272,15 @@ public class AkpIntegrationTests
         var privateKey = descriptor.DeserializeKeyMaterial(
             metadata,
             SecretEncodings.Pkcs8,
-            Convert.FromBase64String(generated.ProtectedKeyMaterial)
+            BinaryTextEncoding.DecodeToArray(
+                generated.ProtectedKeyMaterial,
+                BinaryTextFormat.Base64
+            )
         );
         var publicKey = descriptor.DeserializeKeyMaterial(
             metadata,
             SecretEncodings.Spki,
-            System.Buffers.Text.Base64Url.DecodeFromChars(generated.PublicKey)
+            BinaryTextEncoding.DecodeToArray(generated.PublicKey, BinaryTextFormat.Base64UrlStrict)
         );
 
         var asymmetricPrivateKey = Assert.IsType<AsymmetricSecretKey>(

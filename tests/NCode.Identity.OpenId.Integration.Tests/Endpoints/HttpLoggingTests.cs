@@ -31,7 +31,10 @@ public sealed class HttpLoggingTests
         "Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware";
 
     private static string BasicParameter { get; } =
-        Convert.ToBase64String(SecureEncoding.UTF8.GetBytes($"log-probe:{BasicSecret}"));
+        BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes($"log-probe:{BasicSecret}"),
+            BinaryTextFormat.Base64
+        );
 
     private static Dictionary<string, string?> DebugLogging { get; } =
         new() { ["Logging:LogLevel:Default"] = "Debug", ["Logging:LogLevel:Microsoft"] = "Debug" };

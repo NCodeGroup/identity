@@ -1,9 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -107,11 +107,17 @@ public sealed class DefaultSecretPublicKeyConverterTests : IAsyncLifetime
         Assert.Equal("RSA", resource.Jwk.GetProperty("kty").GetString());
         Assert.Equal(KeyId, resource.Jwk.GetProperty("kid").GetString());
         Assert.Equal(
-            Base64Url.EncodeToString(parameters.Modulus!),
+            BinaryTextEncoding.EncodeToString(
+                parameters.Modulus!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
             resource.Jwk.GetProperty("n").GetString()
         );
         Assert.Equal(
-            Base64Url.EncodeToString(parameters.Exponent!),
+            BinaryTextEncoding.EncodeToString(
+                parameters.Exponent!,
+                BinaryTextFormat.Base64UrlStrict
+            ),
             resource.Jwk.GetProperty("e").GetString()
         );
         Assert.False(resource.Jwk.TryGetProperty("d", out _));

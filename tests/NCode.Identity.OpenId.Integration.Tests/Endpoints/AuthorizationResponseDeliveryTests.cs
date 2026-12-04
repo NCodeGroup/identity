@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Text.Json;
 using System.Web;
@@ -58,7 +57,9 @@ public class AuthorizationResponseDeliveryTests(HostApplicationFactory factory)
         Assert.Equal(3, segments.Length);
 
         return JsonElement.Parse(
-            SecureEncoding.UTF8.GetString(Base64Url.DecodeFromChars(segments[1]))
+            SecureEncoding.UTF8.GetString(
+                BinaryTextEncoding.DecodeToArray(segments[1], BinaryTextFormat.Base64UrlStrict)
+            )
         );
     }
 

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
+using NCode.Buffers;
 using NCode.Identity.Secrets.KeyWrapping;
 
 namespace NCode.Identity.Secrets.Persistence.Protection;
@@ -118,7 +118,12 @@ public class EphemeralKeyWrapperTests
         Assert.Equal(KeyWrapperNames.Ephemeral, provider.Name);
         Assert.Equal(KeyWrapperNames.Ephemeral, wrappedKey.WrapperName);
         Assert.Equal(AesGcmKeyWrap.FingerprintLength, wrappedKey.KeyId.Length);
-        Assert.Equal(SHA256.HashSizeInBytes, Base64Url.DecodeFromChars(wrappedKey.KeyId).Length);
+        Assert.Equal(
+            SHA256.HashSizeInBytes,
+            BinaryTextEncoding
+                .DecodeToArray(wrappedKey.KeyId, BinaryTextFormat.Base64UrlStrict)
+                .Length
+        );
     }
 
     [Fact]
@@ -140,13 +145,16 @@ public class EphemeralKeyWrapperTests
         var wrappedKey = await provider.WrapAsync(CreateKey(), context, CancellationToken.None);
         var destination = new ArrayBufferWriter<byte>();
 
-        var bytes = Base64Url.DecodeFromChars(wrappedKey.Ciphertext);
+        var bytes = BinaryTextEncoding.DecodeToArray(
+            wrappedKey.Ciphertext,
+            BinaryTextFormat.Base64UrlStrict
+        );
         bytes[SecretProtectionFormat.NonceSizeBytes] ^= 0x01;
         var tamperedKey = new WrappedKey
         {
             WrapperName = wrappedKey.WrapperName,
             KeyId = wrappedKey.KeyId,
-            Ciphertext = Base64Url.EncodeToString(bytes),
+            Ciphertext = BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict),
         };
 
         await Assert.ThrowsAnyAsync<CryptographicException>(async () =>

@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
@@ -21,8 +20,9 @@ public class JsonWebKeyContributedTypeTests
         var jwk = CreateXkp("""{"kty":"XKP","pub":"AQID","kid":"a"}""");
 
         var canonical = """{"kty":"XKP","pub":"AQID"}""";
-        var expected = Base64Url.EncodeToString(
-            SHA256.HashData(SecureEncoding.UTF8.GetBytes(canonical))
+        var expected = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(canonical)),
+            BinaryTextFormat.Base64UrlStrict
         );
 
         Assert.Equal(expected, jwk.ComputeThumbprint());
@@ -71,8 +71,9 @@ public class JsonWebKeyContributedTypeTests
         var jwk = JsonWebKey.Parse("""{"kty":"AKP","alg":"ML-DSA-44","pub":"AQID"}""");
 
         var canonical = """{"alg":"ML-DSA-44","kty":"AKP","pub":"AQID"}""";
-        var expected = Base64Url.EncodeToString(
-            SHA256.HashData(SecureEncoding.UTF8.GetBytes(canonical))
+        var expected = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(canonical)),
+            BinaryTextFormat.Base64UrlStrict
         );
 
         Assert.Equal(expected, jwk.ComputeThumbprint());

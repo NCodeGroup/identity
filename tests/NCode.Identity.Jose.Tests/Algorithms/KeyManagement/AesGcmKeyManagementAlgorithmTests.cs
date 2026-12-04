@@ -6,9 +6,9 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Jose;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms.KeyManagement;
 using NCode.Identity.Secrets.Keys;
-using Base64Url = System.Buffers.Text.Base64Url;
 using JoseException = NCode.Identity.Jose.Exceptions.JoseException;
 
 namespace NCode.Identity.Jose.Tests.Algorithms.KeyManagement;
@@ -96,11 +96,17 @@ public class AesGcmKeyManagementAlgorithmTests : BaseTests
         Assert.Equal(cekSizeBytes, encryptedCekWriter.WrittenCount);
 
         var encodedNonce = Assert.IsType<string>(Assert.Contains("iv", headerForWrap));
-        var nonceSizeBytes = Base64Url.GetMaxDecodedLength(encodedNonce.Length);
+        var nonceSizeBytes = BinaryTextEncoding.GetMaxDecodedLength(
+            encodedNonce.Length,
+            BinaryTextFormat.Base64UrlStrict
+        );
         Assert.Equal(96 >> 3, nonceSizeBytes);
 
         var encodedTag = Assert.IsType<string>(Assert.Contains("tag", headerForWrap));
-        var tagSizeBytes = Base64Url.GetMaxDecodedLength(encodedTag.Length);
+        var tagSizeBytes = BinaryTextEncoding.GetMaxDecodedLength(
+            encodedTag.Length,
+            BinaryTextFormat.Base64UrlStrict
+        );
         Assert.Equal(128 >> 3, tagSizeBytes);
 
         var controlAlgorithm = new AesGcmKeyWrapManagement(kekSizeBits);
@@ -146,7 +152,10 @@ public class AesGcmKeyManagementAlgorithmTests : BaseTests
     {
         var iv = new byte[1];
         var tag = new byte[1];
-        var header = new JsonObject { ["iv"] = Base64Url.EncodeToString(iv) };
+        var header = new JsonObject
+        {
+            ["iv"] = BinaryTextEncoding.EncodeToString(iv, BinaryTextFormat.Base64UrlStrict),
+        };
 
         var headerForUnwrap = header.Deserialize<JsonElement>();
 
@@ -164,7 +173,10 @@ public class AesGcmKeyManagementAlgorithmTests : BaseTests
         var tag = new byte[1];
         var header = new JsonObject
         {
-            ["iv"] = new string('!', Base64Url.GetEncodedLength(96 >> 3)),
+            ["iv"] = new string(
+                '!',
+                BinaryTextEncoding.GetEncodedLength(96 >> 3, BinaryTextFormat.Base64UrlStrict)
+            ),
         };
 
         var headerForUnwrap = header.Deserialize<JsonElement>();
@@ -184,7 +196,10 @@ public class AesGcmKeyManagementAlgorithmTests : BaseTests
     {
         var iv = new byte[96 >> 3];
         var tag = new byte[1];
-        var header = new JsonObject { ["iv"] = Base64Url.EncodeToString(iv) };
+        var header = new JsonObject
+        {
+            ["iv"] = BinaryTextEncoding.EncodeToString(iv, BinaryTextFormat.Base64UrlStrict),
+        };
 
         var headerForUnwrap = header.Deserialize<JsonElement>();
 
@@ -202,8 +217,8 @@ public class AesGcmKeyManagementAlgorithmTests : BaseTests
         var tag = new byte[1];
         var header = new JsonObject
         {
-            ["iv"] = Base64Url.EncodeToString(iv),
-            ["tag"] = Base64Url.EncodeToString(tag),
+            ["iv"] = BinaryTextEncoding.EncodeToString(iv, BinaryTextFormat.Base64UrlStrict),
+            ["tag"] = BinaryTextEncoding.EncodeToString(tag, BinaryTextFormat.Base64UrlStrict),
         };
 
         var headerForUnwrap = header.Deserialize<JsonElement>();
@@ -222,8 +237,11 @@ public class AesGcmKeyManagementAlgorithmTests : BaseTests
         var tag = new byte[1];
         var header = new JsonObject
         {
-            ["iv"] = Base64Url.EncodeToString(iv),
-            ["tag"] = new string('!', Base64Url.GetEncodedLength(128 >> 3)),
+            ["iv"] = BinaryTextEncoding.EncodeToString(iv, BinaryTextFormat.Base64UrlStrict),
+            ["tag"] = new string(
+                '!',
+                BinaryTextEncoding.GetEncodedLength(128 >> 3, BinaryTextFormat.Base64UrlStrict)
+            ),
         };
 
         var headerForUnwrap = header.Deserialize<JsonElement>();
@@ -262,7 +280,7 @@ public class AesGcmKeyManagementAlgorithmTests : BaseTests
         var tag = new byte[128 >> 3];
         var header = new JsonObject
         {
-            ["iv"] = Base64Url.EncodeToString(iv),
+            ["iv"] = BinaryTextEncoding.EncodeToString(iv, BinaryTextFormat.Base64UrlStrict),
             ["tag"] = new string('A', 21),
         };
 

@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Secrets;
@@ -38,7 +39,10 @@ public class CoseEncrypt0Tests
             new CoseEncodingOptions()
         );
 
-        Assert.Equal(CoseVectors.V11Encrypt0, Convert.ToHexString(encoded));
+        Assert.Equal(
+            CoseVectors.V11Encrypt0,
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
+        );
         var decrypted = host.Serializer.Decrypt(encoded, Parameters(key));
         Assert.Equal(Content, decrypted.Content.ToArray());
         Assert.Equal(CoseMessageType.Encrypt0, decrypted.MessageType);

@@ -97,6 +97,12 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
   enforces it with `RS0030`. A test that needs UTF-16 or a byte-order mark builds a strict encoding, such as
   `new UnicodeEncoding(bigEndian: false, byteOrderMark: true, throwOnInvalidBytes: true)`. See
   [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md).
+- ✅ **Tests build binary text through `BinaryTextEncoding` too.** A test encodes and decodes its Base64, base64url and
+  hexadecimal fixtures only through `BinaryTextEncoding` (`NCode.Buffers`), and base64url only in
+  `BinaryTextFormat.Base64UrlStrict`, so it never builds or accepts text the product refuses; the build enforces it
+  with `RS0030`. A test that checks that non-canonical text is refused, such as padding, whitespace or non-zero
+  trailing bits, writes that text as a literal. See
+  [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md).
 - ✅ **No decision-record citations in `///` doc comments in tests either.** Put the citation on a `//` line after the
   doc comment (`// See ADR-1201.`), as production code does
   ([`csharp-production.instructions.md`](csharp-production.instructions.md) §10); the `doc comment citations` stage of

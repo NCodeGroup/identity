@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
+using NCode.Buffers;
 
 namespace NCode.Identity.Secrets.KeyWrapping;
 
@@ -56,7 +56,7 @@ public class WrappedKeyCiphertextTests
     public void Decode_ValidText_WritesBytesAndReturnsCount()
     {
         var bytes = RandomNumberGenerator.GetBytes(32);
-        var text = Base64Url.EncodeToString(bytes);
+        var text = BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict);
         var destination = new byte[WrappedKeyCiphertext.GetByteCount(text)];
 
         var result = WrappedKeyCiphertext.Decode(text, destination);
@@ -123,7 +123,10 @@ public class WrappedKeyCiphertextTests
     [Fact]
     public void Decode_DestinationTooShort_ThrowsArgumentException()
     {
-        var text = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
+        var text = BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(32),
+            BinaryTextFormat.Base64UrlStrict
+        );
         var destination = new byte[31];
 
         var exception = Assert.Throws<ArgumentException>(() =>
@@ -137,7 +140,7 @@ public class WrappedKeyCiphertextTests
     public void Decode_WriterValidText_WritesBytesAndAdvances()
     {
         var bytes = RandomNumberGenerator.GetBytes(32);
-        var text = Base64Url.EncodeToString(bytes);
+        var text = BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict);
         var writer = new ArrayBufferWriter<byte>();
 
         WrappedKeyCiphertext.Decode(text, ref writer);

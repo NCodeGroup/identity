@@ -1,6 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
+
 namespace NCode.Identity.Cose.Tests.Messages;
 
 public class CoseMapTests
@@ -22,7 +24,10 @@ public class CoseMapTests
         var encoded = host.Serializer.EncodeMap(map);
         var decoded = host.Serializer.DecodeMap(encoded);
 
-        Assert.Equal("A401617818180320026161" + "01", Convert.ToHexString(encoded));
+        Assert.Equal(
+            "A401617818180320026161" + "01",
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
+        );
         Assert.Equal(4, decoded.Count);
         Assert.True(decoded[-1].TryGetInt64(out var second));
         Assert.Equal(2, second);

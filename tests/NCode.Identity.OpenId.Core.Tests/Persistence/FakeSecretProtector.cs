@@ -3,6 +3,7 @@
 
 using System.Buffers;
 using System.Security.Cryptography;
+using NCode.Buffers;
 using NCode.Identity.Secrets.Persistence.Protection;
 
 namespace NCode.Identity.OpenId.Core.Tests.Persistence;
@@ -31,7 +32,7 @@ internal sealed class FakeSecretProtector(SecretOwner owner) : ISecretProtector
     )
         where TWriter : IBufferWriter<char>, allows ref struct
     {
-        var value = Prefix + Convert.ToBase64String(plaintext);
+        var value = Prefix + BinaryTextEncoding.EncodeToString(plaintext, BinaryTextFormat.Base64);
         Contexts[value] = context;
 
         var span = destination.GetSpan(value.Length);
@@ -50,7 +51,10 @@ internal sealed class FakeSecretProtector(SecretOwner owner) : ISecretProtector
         if (!Contexts.TryGetValue(key, out var recorded) || recorded != context)
             throw new CryptographicException("The value was not protected for this context.");
 
-        var bytes = Convert.FromBase64String(key[Prefix.Length..]);
+        var bytes = BinaryTextEncoding.DecodeToArray(
+            key.AsSpan(Prefix.Length),
+            BinaryTextFormat.Base64
+        );
         var span = destination.GetSpan(bytes.Length);
         bytes.CopyTo(span);
         destination.Advance(bytes.Length);

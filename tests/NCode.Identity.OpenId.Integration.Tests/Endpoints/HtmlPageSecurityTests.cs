@@ -95,7 +95,10 @@ public class HtmlPageSecurityTests
         Assert.True(endIndex >= 0, html);
 
         var script = html[scriptIndex..endIndex];
-        return Convert.ToBase64String(SHA256.HashData(SecureEncoding.UTF8.GetBytes(script)));
+        return BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(script)),
+            BinaryTextFormat.Base64
+        );
     }
 
     #endregion

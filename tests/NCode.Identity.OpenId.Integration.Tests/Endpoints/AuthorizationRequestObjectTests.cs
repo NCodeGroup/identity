@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -78,8 +77,14 @@ public sealed class AuthorizationRequestObjectTests : IDisposable
                             ["kty"] = "RSA",
                             ["kid"] = "client-sig",
                             ["use"] = "sig",
-                            ["n"] = Base64Url.EncodeToString(parameters.Modulus),
-                            ["e"] = Base64Url.EncodeToString(parameters.Exponent),
+                            ["n"] = BinaryTextEncoding.EncodeToString(
+                                parameters.Modulus,
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
+                            ["e"] = BinaryTextEncoding.EncodeToString(
+                                parameters.Exponent,
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
                         },
                     },
                 },
@@ -220,7 +225,10 @@ public sealed class AuthorizationRequestObjectTests : IDisposable
         var credentials = Uri.EscapeDataString(clientId) + ":" + Uri.EscapeDataString(clientSecret);
         request.Headers.Authorization = new AuthenticationHeaderValue(
             "Basic",
-            Convert.ToBase64String(SecureEncoding.UTF8.GetBytes(credentials))
+            BinaryTextEncoding.EncodeToString(
+                SecureEncoding.UTF8.GetBytes(credentials),
+                BinaryTextFormat.Base64
+            )
         );
         request.Content = new FormUrlEncodedContent([
             new("request", requestObject),
@@ -510,7 +518,9 @@ public sealed class AuthorizationRequestObjectTests : IDisposable
         Assert.Null(parameters["state"]);
         var jwt = parameters["response"];
         Assert.False(string.IsNullOrEmpty(jwt), location.ToString());
-        var payload = JsonElement.Parse(Base64Url.DecodeFromChars(jwt.Split('.')[1]));
+        var payload = JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(jwt.Split('.')[1], BinaryTextFormat.Base64UrlStrict)
+        );
         Assert.Equal(
             OpenIdProtocol.ErrorCodes.InvalidRequestJwt,
             payload.GetProperty("error").GetString()

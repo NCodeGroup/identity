@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Cryptography;
@@ -215,8 +214,11 @@ public class TokenClientDPoPEndToEndTests
     {
         var parameters = key.ExportParameters(false);
         var json =
-            $$"""{"crv":"P-256","kty":"EC","x":"{{Base64Url.EncodeToString(parameters.Q.X)}}","y":"{{Base64Url.EncodeToString(parameters.Q.Y)}}"}""";
-        return Base64Url.EncodeToString(SHA256.HashData(SecureEncoding.UTF8.GetBytes(json)));
+            $$"""{"crv":"P-256","kty":"EC","x":"{{BinaryTextEncoding.EncodeToString(parameters.Q.X, BinaryTextFormat.Base64UrlStrict)}}","y":"{{BinaryTextEncoding.EncodeToString(parameters.Q.Y, BinaryTextFormat.Base64UrlStrict)}}"}""";
+        return BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(json)),
+            BinaryTextFormat.Base64UrlStrict
+        );
     }
 
     private static JsonElement DecodePayload(string? jwt)
@@ -226,7 +228,9 @@ public class TokenClientDPoPEndToEndTests
         Assert.Equal(3, segments.Length);
 
         return JsonElement.Parse(
-            SecureEncoding.UTF8.GetString(Base64Url.DecodeFromChars(segments[1]))
+            SecureEncoding.UTF8.GetString(
+                BinaryTextEncoding.DecodeToArray(segments[1], BinaryTextFormat.Base64UrlStrict)
+            )
         );
     }
 

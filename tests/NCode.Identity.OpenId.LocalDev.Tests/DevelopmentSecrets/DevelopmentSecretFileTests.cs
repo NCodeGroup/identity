@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using NCode.Buffers;
 using NCode.Identity.OpenId.LocalDev.DevelopmentSecrets;
 
@@ -50,7 +49,10 @@ public class DevelopmentSecretFileTests : IDisposable
         var text = File.ReadAllText(path, SecureEncoding.UTF8);
 
         Assert.Equal(43, text.Length);
-        Assert.Equal(32, Base64Url.DecodeFromChars(text).Length);
+        Assert.Equal(
+            32,
+            BinaryTextEncoding.DecodeToArray(text, BinaryTextFormat.Base64UrlStrict).Length
+        );
     }
 
     [Fact]

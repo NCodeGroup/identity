@@ -942,10 +942,10 @@ than inlining the rationale.
   included — no `Newtonsoft.Json` (use `System.Text.Json`), no sync-over-async, no `JsonDocument.Parse` — and from
   [`BannedSymbols.txt`](../../BannedSymbols.txt), this repository's own list for shipping code: no legacy
   `JwtSecurityTokenHandler` / `JwtSecurityToken` (use `JsonWebTokenHandler`) and no throwing Unix-time factories. Add
-  house rules to that file as they emerge. `BannedSymbols.Encoding.txt` bans lenient text encodings in every project,
-  tests included, and `BannedSymbols.Buffers.txt` bans the bare buffer sources and the .NET Base64, base64url and
-  hexadecimal members in every project but the test projects, and `BannedSymbols.PropertyBag.txt` bans the property-bag
-  factories in every project, tests included
+  house rules to that file as they emerge. `BannedSymbols.Encoding.txt` bans lenient text encodings and the .NET Base64,
+  base64url and hexadecimal members in every project, tests included, `BannedSymbols.Buffers.txt` bans the bare buffer
+  sources in every project but the test projects, and `BannedSymbols.PropertyBag.txt` bans the property-bag factories in
+  every project, tests included
   ([ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 - ⏳ **Warnings-as-errors in every project, tests and hosts included, and NuGet vulnerability advisories (`NU190x`) as
   errors in CI** — template [Build](csharp.instructions.md#build) and
@@ -1262,10 +1262,10 @@ says for a pre-release project.
   bits and writes the same unpadded text it reads. `EncodeToString` and `DecodeToArray` serve a public value only; a
   secret goes through `RentDecoded`/`RentEncoded`, through `TryDecode`/`TryEncode` into a sensitive buffer, or through
   `WriteDecoded`/`WriteEncoded` to a sensitive writer. A `Try…` member returns `false` only for a short destination:
-  invalid text throws `FormatException`, which the call site maps to its own error. `BannedSymbols.Buffers.txt` fails
+  invalid text throws `FormatException`, which the call site maps to its own error. `BannedSymbols.Encoding.txt` fails
   the build (`RS0030`) on every member of `System.Buffers.Text.Base64Url` and `System.Buffers.Text.Base64`, on every
-  Base64 and hexadecimal member of `System.Convert` and on `BinaryTextFormat.Base64Url` in every project but the test
-  projects, and no type suppresses it. See
+  Base64 and hexadecimal member of `System.Convert` and on `BinaryTextFormat.Base64Url` in every project, tests
+  included, and no type suppresses it. See
   [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md).
 - ✅ **Encode and decode text only through a strict encoding.** Use `SecureEncoding.UTF8` / `SecureEncoding.ASCII`
   (`NCode.Buffers`), which throw on invalid input, never `Encoding.UTF8`, `Encoding.ASCII` or `Encoding.Default`, which

@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using Microsoft.AspNetCore.DataProtection;
+using NCode.Buffers;
 
 namespace NCode.Identity.OpenId.Persistence.EntityFramework.Stores;
 
@@ -137,7 +137,7 @@ public sealed class DefaultPageCursorProtectorTests
         var position = CreatePosition();
 
         var cursor = protector.Protect(Collection, position);
-        var bytes = Base64Url.DecodeFromChars(cursor);
+        var bytes = BinaryTextEncoding.DecodeToArray(cursor, BinaryTextFormat.Base64UrlStrict);
         var index = bytes.AsSpan().IndexOf(position.AsSpan());
 
         Assert.True(index < 0);

@@ -4,6 +4,7 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
@@ -73,7 +74,10 @@ public class MutualTlsClientEndToEndTests
         serviceCollection
             .AddHttpClient(
                 OpenIdClientDefaults.MutualTlsHttpClientNamePrefix
-                    + Convert.ToHexString(SHA256.HashData(certificate.RawData))
+                    + BinaryTextEncoding.EncodeToString(
+                        SHA256.HashData(certificate.RawData),
+                        BinaryTextFormat.HexUpper
+                    )
             )
             .ConfigurePrimaryHttpMessageHandler(() =>
                 new ForwardedClientCertificateHandler(certificate.RawData)
@@ -128,7 +132,7 @@ public class MutualTlsClientEndToEndTests
         {
             request.Headers.TryAddWithoutValidation(
                 HostApplicationFactory.MutualTlsCertificateHeaderName,
-                Convert.ToBase64String(rawData)
+                BinaryTextEncoding.EncodeToString(rawData, BinaryTextFormat.Base64)
             );
             return base.SendAsync(request, cancellationToken);
         }

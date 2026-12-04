@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -308,7 +307,7 @@ public sealed class DefaultSetupTokenServiceTests : IDisposable
         var token = Assert.IsType<string>(logged["SetupToken"]);
         Assert.Equal(
             DefaultSetupTokenService.GeneratedTokenByteLength,
-            Base64Url.DecodeFromChars(token).Length
+            BinaryTextEncoding.DecodeToArray(token, BinaryTextFormat.Base64UrlStrict).Length
         );
         Assert.Equal(SHA256.HashSizeInBytes, row.TokenHash?.Length);
         Assert.Equal(Hash(token), row.TokenHash);

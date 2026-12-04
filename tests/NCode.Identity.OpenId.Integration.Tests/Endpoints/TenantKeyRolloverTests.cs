@@ -1,13 +1,13 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Events;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
@@ -262,7 +262,9 @@ public class TenantKeyRolloverTests
         factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     private static JsonElement DecodeJwtHeader(string jwt) =>
-        JsonElement.Parse(Base64Url.DecodeFromChars(jwt.Split('.')[0]));
+        JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(jwt.Split('.')[0], BinaryTextFormat.Base64UrlStrict)
+        );
 
     /// <summary>
     /// A <see cref="BootstrapAdminApplicationFactory"/> whose host also sends its audit events to a recorder.

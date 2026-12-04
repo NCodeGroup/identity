@@ -40,11 +40,10 @@ public class CellManagementTokenValidatorTests : BaseTests
         );
 
     private static string Base64Url(string text) =>
-        Convert
-            .ToBase64String(SecureEncoding.UTF8.GetBytes(text))
-            .TrimEnd('=')
-            .Replace('+', '-')
-            .Replace('/', '_');
+        BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes(text),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     private static DefaultHttpContext CreateHttpContext(string? issuer, string scheme = "DPoP")
     {

@@ -400,7 +400,10 @@ public class DefaultLocalAccountEmailCodesTests : BaseTests
             DefaultLocalAccountEmailCodes.DecoySendsKeyPurpose,
             TenantId,
             Purpose,
-            Convert.ToHexString(SHA256.HashData(SecureEncoding.UTF8.GetBytes(loweredIdentifier)))
+            BinaryTextEncoding.EncodeToString(
+                SHA256.HashData(SecureEncoding.UTF8.GetBytes(loweredIdentifier)),
+                BinaryTextFormat.HexUpper
+            )
         );
 
     private static DateTimeOffset DecoyExpiry { get; } =

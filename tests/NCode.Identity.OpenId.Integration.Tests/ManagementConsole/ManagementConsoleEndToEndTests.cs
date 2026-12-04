@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Cryptography;
@@ -9,6 +8,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Bff;
 using NCode.Identity.ManagementConsole;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
@@ -31,8 +31,14 @@ public class ManagementConsoleEndToEndTests
     private static string CreateClientJwks(ECDsa key)
     {
         var parameters = key.ExportParameters(includePrivateParameters: false);
-        var x = Base64Url.EncodeToString(parameters.Q.X!);
-        var y = Base64Url.EncodeToString(parameters.Q.Y!);
+        var x = BinaryTextEncoding.EncodeToString(
+            parameters.Q.X!,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var y = BinaryTextEncoding.EncodeToString(
+            parameters.Q.Y!,
+            BinaryTextFormat.Base64UrlStrict
+        );
         return $$"""{"keys":[{"kty":"EC","crv":"P-256","x":"{{x}}","y":"{{y}}","kid":"mgmt-client","use":"sig","alg":"ES256"}]}""";
     }
 
@@ -205,7 +211,10 @@ public class ManagementConsoleEndToEndTests
         var proof = Assert.IsType<string>(call.DPoPProof);
         var proofSegments = proof.Split('.');
         Assert.Equal(3, proofSegments.Length);
-        var payloadBytes = Base64Url.DecodeFromChars(proofSegments[1]);
+        var payloadBytes = BinaryTextEncoding.DecodeToArray(
+            proofSegments[1],
+            BinaryTextFormat.Base64UrlStrict
+        );
         var payload = JsonElement.Parse(payloadBytes);
         var htu = payload.GetProperty("htu").GetString();
         Assert.Equal("http://localhost/api/me", htu);

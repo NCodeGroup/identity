@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -503,13 +502,22 @@ public class ClientRegistrationEndpointTests
             ["kty"] = "RSA",
             ["use"] = "sig",
             ["alg"] = "RS256",
-            ["n"] = Base64Url.EncodeToString(parameters.Modulus),
-            ["e"] = Base64Url.EncodeToString(parameters.Exponent),
+            ["n"] = BinaryTextEncoding.EncodeToString(
+                parameters.Modulus,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            ["e"] = BinaryTextEncoding.EncodeToString(
+                parameters.Exponent,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         if (keyId is not null)
             jwk["kid"] = keyId;
         if (includePrivateExponent)
-            jwk["d"] = Base64Url.EncodeToString(parameters.D);
+            jwk["d"] = BinaryTextEncoding.EncodeToString(
+                parameters.D,
+                BinaryTextFormat.Base64UrlStrict
+            );
         return jwk;
     }
 
@@ -1139,8 +1147,14 @@ public class ClientRegistrationEndpointTests
             ["exp"] = now.AddMinutes(5).ToUnixTimeSeconds(),
         };
 
-        var encodedHeader = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(header));
-        var encodedPayload = Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(payload));
+        var encodedHeader = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(header),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var encodedPayload = BinaryTextEncoding.EncodeToString(
+            JsonSerializer.SerializeToUtf8Bytes(payload),
+            BinaryTextFormat.Base64UrlStrict
+        );
         var signingInput = $"{encodedHeader}.{encodedPayload}";
         var signature = privateKey.SignData(
             SecureEncoding.ASCII.GetBytes(signingInput),
@@ -1148,7 +1162,7 @@ public class ClientRegistrationEndpointTests
             RSASignaturePadding.Pkcs1
         );
 
-        return $"{signingInput}.{Base64Url.EncodeToString(signature)}";
+        return $"{signingInput}.{BinaryTextEncoding.EncodeToString(signature, BinaryTextFormat.Base64UrlStrict)}";
     }
 
     [Fact]

@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Jose;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms.KeyManagement;
 using NCode.Identity.Jose.Exceptions;
 using NCode.Identity.Secrets.Keys;
@@ -206,7 +207,10 @@ public class RsaOaepKeyManagementAlgorithmTests : BaseTests
             encryptedCekWriter.WrittenSpan.ToArray(),
             RSAEncryptionPadding.CreateOaep(hashAlgorithmName)
         );
-        Assert.Equal(Convert.ToBase64String(cek), Convert.ToBase64String(decrypted));
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(cek, BinaryTextFormat.Base64),
+            BinaryTextEncoding.EncodeToString(decrypted, BinaryTextFormat.Base64)
+        );
     }
 
     [Theory]

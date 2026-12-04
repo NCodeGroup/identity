@@ -5568,9 +5568,10 @@ Until the first stable release, the [Unreleased] section describes the product a
   encodes the same text. Every JOSE, SD-JWT and client-assertion segment, every JWK and COSE key member, the JWE header
   members, `dpop_jkt`, the secret envelopes, the key wraps, the root key files, the verifiers, the stored password
   hashes, the page cursors and the configured client secrets are decoded through it, and a call to the .NET `Base64Url`,
-  `Base64` or the Base64 and hexadecimal members of `Convert` in code that is not a test fails the build
-  ([#889](https://github.com/NCodeGroup/identity/issues/889), [#892](https://github.com/NCodeGroup/identity/issues/892),
-  [#971](https://github.com/NCodeGroup/identity/issues/971),
+  `Base64` or the Base64 and hexadecimal members of `Convert` in any project, tests included, fails the build, so no
+  test builds or accepts base64url text the product refuses ([#889](https://github.com/NCodeGroup/identity/issues/889),
+  [#892](https://github.com/NCodeGroup/identity/issues/892), [#971](https://github.com/NCodeGroup/identity/issues/971),
+  [#972](https://github.com/NCodeGroup/identity/issues/972),
   [ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 
 - **Decrypted JOSE payloads are zeroed when released.** A decrypted JWE payload, a payload serialized or compressed

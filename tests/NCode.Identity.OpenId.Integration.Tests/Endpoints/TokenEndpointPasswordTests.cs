@@ -1,13 +1,13 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -153,8 +153,14 @@ public class TokenEndpointPasswordTests
                             ["kty"] = "RSA",
                             ["kid"] = "client-enc",
                             ["use"] = "enc",
-                            ["n"] = Base64Url.EncodeToString(publicParameters.Modulus),
-                            ["e"] = Base64Url.EncodeToString(publicParameters.Exponent),
+                            ["n"] = BinaryTextEncoding.EncodeToString(
+                                publicParameters.Modulus,
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
+                            ["e"] = BinaryTextEncoding.EncodeToString(
+                                publicParameters.Exponent,
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
                         },
                     },
                 },
@@ -199,7 +205,9 @@ public class TokenEndpointPasswordTests
         var signed = await joseSerializer.DecodeAsync(encrypted, clientKey, CancellationToken.None);
         var segments = signed.Split('.');
         Assert.Equal(3, segments.Length);
-        var signedHeader = JsonElement.Parse(Base64Url.DecodeFromChars(segments[0]));
+        var signedHeader = JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(segments[0], BinaryTextFormat.Base64UrlStrict)
+        );
         Assert.Equal("RS256", signedHeader.GetProperty("alg").GetString());
         var payload = DecodeJwtPayload(signed);
         Assert.Equal(clientId, payload.GetProperty("aud").GetString());
@@ -208,7 +216,10 @@ public class TokenEndpointPasswordTests
     private static JsonElement DecodeJwtPayload(string jwt)
     {
         var payloadSegment = jwt.Split('.')[1];
-        var payloadBytes = Base64Url.DecodeFromChars(payloadSegment);
+        var payloadBytes = BinaryTextEncoding.DecodeToArray(
+            payloadSegment,
+            BinaryTextFormat.Base64UrlStrict
+        );
         return JsonElement.Parse(payloadBytes);
     }
 

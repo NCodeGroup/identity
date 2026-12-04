@@ -3,6 +3,7 @@
 
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using NCode.Buffers;
 
 namespace NCode.Identity.OpenId.Persistence.EntityFramework;
 
@@ -50,7 +51,7 @@ public class SurrogateKeyOrderingTests
     private static string ToBigEndianHex(Guid key)
     {
         var bytes = key.ToByteArray(bigEndian: true);
-        return Convert.ToHexString(bytes);
+        return BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.HexUpper);
     }
 
     private static List<Guid> CreateExpectedOrder(IEnumerable<Guid> keys)

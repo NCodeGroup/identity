@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Globalization;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
@@ -39,8 +38,8 @@ public sealed class DefaultPasswordHasherTests
         );
 
         var iterationsText = iterations.ToString(CultureInfo.InvariantCulture);
-        var saltText = Base64Url.EncodeToString(salt);
-        var keyText = Base64Url.EncodeToString(key);
+        var saltText = BinaryTextEncoding.EncodeToString(salt, BinaryTextFormat.Base64UrlStrict);
+        var keyText = BinaryTextEncoding.EncodeToString(key, BinaryTextFormat.Base64UrlStrict);
         return string.Concat("$ncode-pbkdf2-sha256$", iterationsText, "$", saltText, "$", keyText);
     }
 
@@ -55,8 +54,8 @@ public sealed class DefaultPasswordHasherTests
         );
 
         var iterationsText = iterations.ToString(CultureInfo.InvariantCulture);
-        var saltText = Base64Url.EncodeToString(salt);
-        var keyText = Base64Url.EncodeToString(key);
+        var saltText = BinaryTextEncoding.EncodeToString(salt, BinaryTextFormat.Base64UrlStrict);
+        var keyText = BinaryTextEncoding.EncodeToString(key, BinaryTextFormat.Base64UrlStrict);
         return string.Concat("$ncode-pbkdf2-sha256$", iterationsText, "$", saltText, "$", keyText);
     }
 

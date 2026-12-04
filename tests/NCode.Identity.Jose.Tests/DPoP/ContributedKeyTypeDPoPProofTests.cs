@@ -1,12 +1,12 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Primitives;
+using NCode.Buffers;
 using NCode.Collections.Providers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Credentials;
@@ -208,10 +208,14 @@ public class ContributedKeyTypeDPoPProofTests : BaseTests
             new JsonObject
             {
                 [JsonWebKeyParameterNames.KeyType] = XkpKeyType.JwkKeyType.Name,
-                [XkpKeyType.PublicMember] = Base64Url.EncodeToString(
-                    secretKey.SubjectPublicKeyInfo
+                [XkpKeyType.PublicMember] = BinaryTextEncoding.EncodeToString(
+                    secretKey.SubjectPublicKeyInfo,
+                    BinaryTextFormat.Base64UrlStrict
                 ),
-                [XkpKeyType.PrivateMember] = Base64Url.EncodeToString(secretKey.Pkcs8PrivateKey),
+                [XkpKeyType.PrivateMember] = BinaryTextEncoding.EncodeToString(
+                    secretKey.Pkcs8PrivateKey,
+                    BinaryTextFormat.Base64UrlStrict
+                ),
             }
         );
         // Read without the contributed type's rules, 'sk' is not private: only those rules can refuse it.

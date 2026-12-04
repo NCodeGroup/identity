@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
@@ -9,6 +8,7 @@ using System.Text.Json;
 using System.Web;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
@@ -286,7 +286,10 @@ public class LogoutTokenValidatorEndToEndTests
         Assert.True(result.IsValid, result.FailureReason);
         Assert.Equal(HostApplicationFactory.TestServerIssuer, result.Issuer);
         var logoutTokenPayload = JsonElement.Parse(
-            Base64Url.DecodeFromChars(logoutToken.Split('.')[1])
+            BinaryTextEncoding.DecodeToArray(
+                logoutToken.Split('.')[1],
+                BinaryTextFormat.Base64UrlStrict
+            )
         );
         Assert.Equal(GetString(logoutTokenPayload, JoseClaimNames.Payload.Jti), result.TokenId);
         Assert.Equal(GetString(idTokenPayload, JoseClaimNames.Payload.Sub), result.Subject);

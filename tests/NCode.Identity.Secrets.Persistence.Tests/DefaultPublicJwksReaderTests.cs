@@ -4,6 +4,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.Persistence.Verifiers;
@@ -55,7 +56,7 @@ public class DefaultPublicJwksReaderTests : IDisposable
     }
 
     private static string Base64Url(byte[] value) =>
-        Convert.ToBase64String(value).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        BinaryTextEncoding.EncodeToString(value, BinaryTextFormat.Base64UrlStrict);
 
     private static JsonElement Set(params string[] keys) =>
         JsonElement.Parse($"{{\"keys\":[{string.Join(",", keys)}]}}");

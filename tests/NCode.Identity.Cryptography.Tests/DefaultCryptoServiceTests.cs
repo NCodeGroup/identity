@@ -50,7 +50,7 @@ public class DefaultCryptoServiceTests
 
         var result = Service.EncodeBinary(data, BinaryEncodings.Base64);
 
-        Assert.Equal(Convert.ToBase64String(data), result);
+        Assert.Equal(BinaryTextEncoding.EncodeToString(data, BinaryTextFormat.Base64), result);
     }
 
     [Fact]
@@ -143,7 +143,10 @@ public class DefaultCryptoServiceTests
             "SHA384" => SHA384.HashData(data),
             _ => SHA512.HashData(data),
         };
-        Assert.Equal(Convert.ToHexString(expected), result);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(expected, BinaryTextFormat.HexUpper),
+            result
+        );
     }
 
     [Fact]
@@ -167,7 +170,10 @@ public class DefaultCryptoServiceTests
 
         var result = Service.HashValue(data, HashAlgorithmName.SHA256, BinaryEncodings.Hex);
 
-        var expected = Convert.ToHexString(SHA256.HashData(SecureEncoding.UTF8.GetBytes(data)));
+        var expected = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(data)),
+            BinaryTextFormat.HexUpper
+        );
         Assert.Equal(expected, result);
     }
 
@@ -178,7 +184,10 @@ public class DefaultCryptoServiceTests
 
         var result = Service.HashValue(data, HashAlgorithmName.SHA256, BinaryEncodings.Hex);
 
-        var expected = Convert.ToHexString(SHA256.HashData(SecureEncoding.UTF8.GetBytes(data)));
+        var expected = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(data)),
+            BinaryTextFormat.HexUpper
+        );
         Assert.Equal(expected, result);
     }
 
@@ -194,7 +203,10 @@ public class DefaultCryptoServiceTests
 
         var result = Service.HashValue(data, HashAlgorithmName.SHA256, BinaryEncodings.Hex, utf16);
 
-        var expected = Convert.ToHexString(SHA256.HashData(utf16.GetBytes(data)));
+        var expected = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(utf16.GetBytes(data)),
+            BinaryTextFormat.HexUpper
+        );
         Assert.Equal(expected, result);
     }
 

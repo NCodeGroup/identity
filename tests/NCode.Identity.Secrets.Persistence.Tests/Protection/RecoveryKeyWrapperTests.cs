@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.Secrets.Persistence.Options;
@@ -101,7 +100,7 @@ public class RecoveryKeyWrapperTests : IDisposable
         var result = Wrap(wrapper, masterKey);
 
         var unwrapped = privateKey.Decrypt(
-            Base64Url.DecodeFromChars(result),
+            BinaryTextEncoding.DecodeToArray(result, BinaryTextFormat.Base64UrlStrict),
             RSAEncryptionPadding.OaepSHA256
         );
         Assert.Equal(masterKey, unwrapped);
@@ -159,7 +158,7 @@ public class RecoveryKeyWrapperTests : IDisposable
         var result = Wrap(wrapper, masterKey);
 
         var unwrapped = privateKey.Decrypt(
-            Base64Url.DecodeFromChars(result),
+            BinaryTextEncoding.DecodeToArray(result, BinaryTextFormat.Base64UrlStrict),
             RSAEncryptionPadding.OaepSHA256
         );
         Assert.Equal(masterKey, unwrapped);
@@ -173,7 +172,10 @@ public class RecoveryKeyWrapperTests : IDisposable
 
         var result = wrapper.GetWrappedLength();
 
-        Assert.Equal(Base64Url.GetEncodedLength(3072 / 8), result);
+        Assert.Equal(
+            BinaryTextEncoding.GetEncodedLength(3072 / 8, BinaryTextFormat.Base64UrlStrict),
+            result
+        );
     }
 
     #endregion
@@ -197,7 +199,7 @@ public class RecoveryKeyWrapperTests : IDisposable
         Assert.Equal(wrapper.RecoveryKeyId, wrapped.KeyId);
         Assert.Equal(wrapper.GetWrappedLength(), wrapped.Ciphertext.Length);
         var unwrapped = privateKey.Decrypt(
-            Base64Url.DecodeFromChars(wrapped.Ciphertext),
+            BinaryTextEncoding.DecodeToArray(wrapped.Ciphertext, BinaryTextFormat.Base64UrlStrict),
             RSAEncryptionPadding.OaepSHA256
         );
         Assert.Equal(masterKey, unwrapped);
@@ -262,8 +264,9 @@ public class RecoveryKeyWrapperTests : IDisposable
     {
         using var privateKey = RSA.Create(3072);
         using var wrapper = RecoveryKeyWrapper.FromPem(privateKey.ExportSubjectPublicKeyInfoPem());
-        var expected = Base64Url.EncodeToString(
-            SHA256.HashData(privateKey.ExportSubjectPublicKeyInfo())
+        var expected = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(privateKey.ExportSubjectPublicKeyInfo()),
+            BinaryTextFormat.Base64UrlStrict
         );
 
         var result = wrapper.RecoveryKeyId;

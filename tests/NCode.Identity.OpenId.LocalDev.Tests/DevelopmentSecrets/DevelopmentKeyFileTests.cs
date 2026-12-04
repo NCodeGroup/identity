@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
@@ -119,8 +118,20 @@ public class DevelopmentKeyFileTests : IDisposable
         var jwks = DevelopmentKeyFile.ReadPublicJwks(path);
 
         var jwk = JsonElement.Parse(jwks).GetProperty("keys")[0];
-        Assert.Equal(expected.Q.X, Base64Url.DecodeFromChars(jwk.GetProperty("x").GetString()));
-        Assert.Equal(expected.Q.Y, Base64Url.DecodeFromChars(jwk.GetProperty("y").GetString()));
+        Assert.Equal(
+            expected.Q.X,
+            BinaryTextEncoding.DecodeToArray(
+                jwk.GetProperty("x").GetString(),
+                BinaryTextFormat.Base64UrlStrict
+            )
+        );
+        Assert.Equal(
+            expected.Q.Y,
+            BinaryTextEncoding.DecodeToArray(
+                jwk.GetProperty("y").GetString(),
+                BinaryTextFormat.Base64UrlStrict
+            )
+        );
     }
 
     [Fact]

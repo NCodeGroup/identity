@@ -51,3 +51,35 @@ M:System.IO.BinaryWriter.#ctor(System.IO.Stream);Pass NCode.Buffers.SecureEncodi
 M:System.Net.Http.StringContent.#ctor(System.String);Pass NCode.Buffers.SecureEncoding.UTF8 (ADR-1266).
 M:System.Net.Http.StringContent.#ctor(System.String,System.Net.Http.Headers.MediaTypeHeaderValue);Pass NCode.Buffers.SecureEncoding.UTF8 (ADR-1266).
 M:System.Xml.XmlReader.Create(System.IO.Stream,System.Xml.XmlReaderSettings);Wrap the stream in a StreamReader over NCode.Buffers.SecureEncoding.UTF8 (ADR-1266).
+# Binary text is encoded, decoded, validated and sized only through NCode.Buffers.BinaryTextEncoding, and base64url only in BinaryTextFormat.Base64UrlStrict, which refuses padding, whitespace, a one-character remainder and non-zero trailing bits, in every project, tests included (RS0030, ADR-1266).
+T:System.Buffers.Text.Base64Url;Use BinaryTextEncoding with BinaryTextFormat.Base64UrlStrict (ADR-1266).
+T:System.Buffers.Text.Base64;Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.FromBase64CharArray(System.Char[],System.Int32,System.Int32);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.FromBase64String(System.String);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToBase64CharArray(System.Byte[],System.Int32,System.Int32,System.Char[],System.Int32);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToBase64CharArray(System.Byte[],System.Int32,System.Int32,System.Char[],System.Int32,System.Base64FormattingOptions);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToBase64String(System.Byte[]);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToBase64String(System.Byte[],System.Base64FormattingOptions);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToBase64String(System.Byte[],System.Int32,System.Int32);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToBase64String(System.Byte[],System.Int32,System.Int32,System.Base64FormattingOptions);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToBase64String(System.ReadOnlySpan{System.Byte},System.Base64FormattingOptions);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.TryFromBase64Chars(System.ReadOnlySpan{System.Char},System.Span{System.Byte},System.Int32@);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.TryFromBase64String(System.String,System.Span{System.Byte},System.Int32@);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.TryToBase64Chars(System.ReadOnlySpan{System.Byte},System.Span{System.Char},System.Int32@,System.Base64FormattingOptions);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.FromHexString(System.String);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.FromHexString(System.ReadOnlySpan{System.Char});Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.FromHexString(System.ReadOnlySpan{System.Byte});Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.FromHexString(System.String,System.Span{System.Byte},System.Int32@,System.Int32@);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.FromHexString(System.ReadOnlySpan{System.Char},System.Span{System.Byte},System.Int32@,System.Int32@);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.FromHexString(System.ReadOnlySpan{System.Byte},System.Span{System.Byte},System.Int32@,System.Int32@);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToHexString(System.Byte[]);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToHexString(System.Byte[],System.Int32,System.Int32);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToHexString(System.ReadOnlySpan{System.Byte});Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.TryToHexString(System.ReadOnlySpan{System.Byte},System.Span{System.Char},System.Int32@);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.TryToHexString(System.ReadOnlySpan{System.Byte},System.Span{System.Byte},System.Int32@);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToHexStringLower(System.Byte[]);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToHexStringLower(System.Byte[],System.Int32,System.Int32);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.ToHexStringLower(System.ReadOnlySpan{System.Byte});Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.TryToHexStringLower(System.ReadOnlySpan{System.Byte},System.Span{System.Char},System.Int32@);Use BinaryTextEncoding (ADR-1266).
+M:System.Convert.TryToHexStringLower(System.ReadOnlySpan{System.Byte},System.Span{System.Byte},System.Int32@);Use BinaryTextEncoding (ADR-1266).
+F:NCode.Buffers.BinaryTextFormat.Base64Url;Use BinaryTextFormat.Base64UrlStrict, which refuses padding and whitespace (ADR-1266).

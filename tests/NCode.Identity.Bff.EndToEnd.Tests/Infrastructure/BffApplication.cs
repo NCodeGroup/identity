@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -164,8 +163,9 @@ public sealed class BffApplication : IAsyncDisposable
                     if (result.Token is not { } token)
                         return Results.StatusCode(result.StatusCode);
 
-                    var fingerprint = Base64Url.EncodeToString(
-                        SHA256.HashData(SecureEncoding.UTF8.GetBytes(token.Value))
+                    var fingerprint = BinaryTextEncoding.EncodeToString(
+                        SHA256.HashData(SecureEncoding.UTF8.GetBytes(token.Value)),
+                        BinaryTextFormat.Base64UrlStrict
                     );
                     return Results.Json(new { tokenType = token.TokenType, fingerprint });
                 }

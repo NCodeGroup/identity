@@ -1,13 +1,16 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
+
 namespace NCode.Identity.Jwt;
 
 public class UnverifiedJwtTests
 {
     private static string Encode(string json) =>
-        System.Buffers.Text.Base64Url.EncodeToString(
-            NCode.Buffers.SecureEncoding.UTF8.GetBytes(json)
+        BinaryTextEncoding.EncodeToString(
+            SecureEncoding.UTF8.GetBytes(json),
+            BinaryTextFormat.Base64UrlStrict
         );
 
     private static string Compact(string payloadJson) =>

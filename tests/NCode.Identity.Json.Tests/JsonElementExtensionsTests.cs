@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Text.Json;
+using NCode.Buffers;
 
 namespace NCode.Identity.Json.Tests;
 
@@ -300,7 +300,7 @@ public class JsonElementExtensionsTests
         byte[] expected = [1, 2, 3, 4, 5];
         var dictionary = new Dictionary<string, object?>
         {
-            [key] = Convert.ToBase64String(expected),
+            [key] = BinaryTextEncoding.EncodeToString(expected, BinaryTextFormat.Base64),
         };
         var jsonElement = JsonSerializer.SerializeToElement(dictionary);
 
@@ -318,7 +318,7 @@ public class JsonElementExtensionsTests
         byte[] expected = [0xFB, 0xFF, 0xBF];
         var dictionary = new Dictionary<string, object?>
         {
-            [key] = Base64Url.EncodeToString(expected),
+            [key] = BinaryTextEncoding.EncodeToString(expected, BinaryTextFormat.Base64UrlStrict),
         };
         var jsonElement = JsonSerializer.SerializeToElement(dictionary);
 

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers.Binary;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.Bff.Sessions;
@@ -32,7 +31,12 @@ public class BffStoreKeysTests : BaseTests
         var layout = new List<byte>();
         AddLengthPrefixed(layout, issuer);
         AddLengthPrefixed(layout, subject);
-        var expected = "bff:sub:" + Base64Url.EncodeToString(SHA256.HashData(layout.ToArray()));
+        var expected =
+            "bff:sub:"
+            + BinaryTextEncoding.EncodeToString(
+                SHA256.HashData(layout.ToArray()),
+                BinaryTextFormat.Base64UrlStrict
+            );
 
         var result = BffStoreKeys.SubjectIndex(issuer, subject);
 

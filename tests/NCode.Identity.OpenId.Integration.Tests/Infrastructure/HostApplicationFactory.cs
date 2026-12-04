@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -122,7 +121,11 @@ public class HostApplicationFactory : WebApplicationFactory<HostApiMarker>
     // same master keys, so they share one root key. The hosts also share the factory's key ring, which that root key
     // protects. The factory's LocalDevelopment:Enabled allows an inline key; this one is generated per run and never
     // committed.
-    private string RootKey { get; } = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
+    private string RootKey { get; } =
+        BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(32),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
     /// <summary>
     /// Gets or sets the platform's own settings document, persisted before the host starts so the platform materializes
@@ -795,7 +798,10 @@ public class HostApplicationFactory : WebApplicationFactory<HostApiMarker>
             SecretType = SecretTypes.Rsa,
             SecretEncoding = NCode.Identity.Secrets.SecretEncodings.X509,
             KeySizeBits = keySizeBits,
-            EncodedValue = Base64Url.EncodeToString(certificateBytes),
+            EncodedValue = BinaryTextEncoding.EncodeToString(
+                certificateBytes,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         }.Build();
     }
 
@@ -923,7 +929,10 @@ public class HostApplicationFactory : WebApplicationFactory<HostApiMarker>
             SecretType = SecretTypes.Rsa,
             SecretEncoding = NCode.Identity.Secrets.SecretEncodings.X509,
             KeySizeBits = keySizeBits,
-            EncodedValue = Base64Url.EncodeToString(certificateBytes),
+            EncodedValue = BinaryTextEncoding.EncodeToString(
+                certificateBytes,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         }.Build();
 
         var settings = new Dictionary<string, object>(additionalSettings)
@@ -1467,11 +1476,18 @@ public class HostApplicationFactory : WebApplicationFactory<HostApiMarker>
             cancellationToken
         );
 
-        var codeVerifier = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        var codeChallenge = Base64Url.EncodeToString(
-            SHA256.HashData(SecureEncoding.UTF8.GetBytes(codeVerifier))
+        var codeVerifier = BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(32),
+            BinaryTextFormat.Base64UrlStrict
         );
-        var state = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16));
+        var codeChallenge = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(codeVerifier)),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var state = BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(16),
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         var authorizeParameters = new Dictionary<string, string>
         {
