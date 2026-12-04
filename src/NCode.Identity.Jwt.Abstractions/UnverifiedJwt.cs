@@ -3,8 +3,8 @@
 
 using System.Text.Json;
 using JetBrains.Annotations;
+using NCode.Buffers;
 using NCode.Identity.Jose;
-using NCode.Identity.Json;
 
 namespace NCode.Identity.Jwt;
 
@@ -64,10 +64,11 @@ public static class UnverifiedJwt
         try
         {
             var segment = span[ranges[segmentIndex]];
-            using var lease = StrictBase64Url.RentDecoded(
+            using var lease = BinaryTextEncoding.RentDecoded(
                 segment,
+                BinaryTextFormat.Base64UrlStrict,
                 isSensitive: false,
-                out ReadOnlySpan<byte> bytes
+                out Span<byte> bytes
             );
             var json = JsonElement.Parse(bytes);
             if (
