@@ -314,8 +314,8 @@ public static class DirectoryEndpoints
 
     /// <summary>
     /// Maps the cell routes: registering a cell's client keys, retiring a cell, a cell's own descriptor report, listing
-    /// the cells, reading one cell and listing a cell's tenants. Each route declares the problem documents that it can
-    /// answer.
+    /// the cells, reading one cell, listing a cell's tenants and reading a cell's feed position at <c>{name}/feed</c>.
+    /// Each route declares the problem documents that it can answer.
     /// </summary>
     /// <param name="group">The <see cref="RouteGroupBuilder"/> of <c>/directory/v1/cells</c>.</param>
     private static void MapCells(RouteGroupBuilder group)
@@ -342,6 +342,10 @@ public static class DirectoryEndpoints
         group
             .MapGet("{name}/tenants", ListCellTenantsAsync)
             .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        group
+            .MapGet("{name}/feed", GetCellFeedAsync)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
@@ -1047,15 +1051,22 @@ public static class DirectoryEndpoints
     /// Lists the entries of the team change feed that follow a sequence number, in sequence order. The sequence number
     /// is raised to zero and the page size is clamped to a range of one to the maximum page size, so an out-of-range
     /// query value is bounded and never rejected. A page holds changes whose documents total at most
-    /// <see cref="DirectoryLimits.MaxChangePageBytes"/>, and at least one change.
+    /// <see cref="DirectoryLimits.MaxChangePageBytes"/>, and at least one change. The read is recorded on the calling
+    /// cell's record: the sequence number the cell sent and the time of the read, which the control-plane cell reads as
+    /// the cell's position on the feed.
     /// </summary>
+    /// <param name="httpContext">The <see cref="HttpContext"/> that carries the authenticated calling cell.</param>
     /// <param name="directory">The <see cref="ITeamDirectory"/> that holds the change feed.</param>
+    /// <param name="recorder">The <see cref="ICellFeedReadRecorder"/> that records the cell's read.</param>
     /// <param name="after">The sequence number after which the listing starts.</param>
     /// <param name="limit">The requested page size.</param>
     /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
     /// <returns><c>200 OK</c> with the changes, which are empty when none follows the sequence number.</returns>
+    // See ADR-1537.
     private static async ValueTask<IResult> ListChangesAsync(
+        HttpContext httpContext,
         ITeamDirectory directory,
+        [FromServices] ICellFeedReadRecorder recorder,
         [FromQuery] long? after,
         [FromQuery] int? limit,
         CancellationToken cancellationToken
@@ -1069,6 +1080,10 @@ public static class DirectoryEndpoints
             boundedLimit,
             cancellationToken
         );
+
+        if (DirectoryCaller.GetCell(httpContext.User) is { } cell)
+            await recorder.RecordReadAsync(cell, boundedAfter, cancellationToken);
+
         return TypedResults.Ok(changes);
     }
 
@@ -1733,6 +1748,35 @@ public static class DirectoryEndpoints
             cancellationToken
         );
         return page is null ? NotFound(UnknownCellDetail) : TypedResults.Ok(page);
+    }
+
+    /// <summary>
+    /// Reads how far a cell has read the change feed: the sequence it sent and the time of its last read, with the
+    /// newest sequence of the feed, which the control-plane cell reads to show the cell's position.
+    /// </summary>
+    /// <param name="name">The cell name from the route.</param>
+    /// <param name="httpContext">The <see cref="HttpContext"/> that carries the authenticated calling cell.</param>
+    /// <param name="options">The <see cref="DirectoryServerOptions"/> that name the control-plane cell.</param>
+    /// <param name="directory">The <see cref="ICellDirectory"/> that holds the registrations.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns>
+    /// <c>200 OK</c> with the cell's feed position; <c>403 Forbidden</c> when the caller is not the control-plane cell;
+    /// or <c>404 Not Found</c> when the directory holds no record of the cell.
+    /// </returns>
+    // See ADR-1537.
+    private static async ValueTask<IResult> GetCellFeedAsync(
+        string name,
+        HttpContext httpContext,
+        IOptions<DirectoryServerOptions> options,
+        ICellDirectory directory,
+        CancellationToken cancellationToken
+    )
+    {
+        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
+            return forbidden;
+
+        var position = await directory.GetFeedPositionOrDefaultAsync(name, cancellationToken);
+        return position is null ? NotFound(UnknownCellDetail) : TypedResults.Ok(position);
     }
 
     #endregion
