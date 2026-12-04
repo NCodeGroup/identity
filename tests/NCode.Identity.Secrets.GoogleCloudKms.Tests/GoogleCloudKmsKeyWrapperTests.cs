@@ -33,7 +33,7 @@ public class GoogleCloudKmsKeyWrapperTests : BaseTests
 
     private static KeyAccess Access { get; } = new(ServiceAccountEmail, "tenant:acme");
 
-    private Mock<IGoogleCloudKmsClientFactory> ClientFactory { get; }
+    private Mock<IGoogleCloudKmsKeyAccessClientFactory> ClientFactory { get; }
 
     private Mock<KeyManagementServiceClient> Client { get; }
 
@@ -43,7 +43,7 @@ public class GoogleCloudKmsKeyWrapperTests : BaseTests
 
     public GoogleCloudKmsKeyWrapperTests()
     {
-        ClientFactory = CreateStrictMock<IGoogleCloudKmsClientFactory>();
+        ClientFactory = CreateStrictMock<IGoogleCloudKmsKeyAccessClientFactory>();
         Client = CreateStrictMock<KeyManagementServiceClient>();
     }
 
