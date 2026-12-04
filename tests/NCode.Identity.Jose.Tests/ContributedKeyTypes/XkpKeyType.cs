@@ -1,11 +1,11 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using NCode.Buffers;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -115,8 +115,9 @@ internal sealed class XkpSecretKeyTypeDescriptor(ISecretKeyFactory secretKeyFact
         new()
         {
             [JsonWebKeyParameterNames.KeyType] = XkpKeyType.JwkKeyType.Name,
-            [XkpKeyType.PublicMember] = Base64Url.EncodeToString(
-                ((XkpSecretKey)secretKey).SubjectPublicKeyInfo
+            [XkpKeyType.PublicMember] = BinaryTextEncoding.EncodeToString(
+                ((XkpSecretKey)secretKey).SubjectPublicKeyInfo,
+                BinaryTextFormat.Base64UrlStrict
             ),
         };
 

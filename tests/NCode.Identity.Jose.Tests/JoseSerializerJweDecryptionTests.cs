@@ -3,6 +3,7 @@
 
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Jose.Exceptions;
@@ -116,8 +117,14 @@ public sealed class JoseSerializerJweDecryptionTests : IAsyncLifetime, IDisposab
     private static string ReplaceSegment(string token, int index, Func<byte[], byte[]> change)
     {
         var segments = token.Split('.');
-        var bytes = System.Buffers.Text.Base64Url.DecodeFromChars(segments[index]);
-        segments[index] = System.Buffers.Text.Base64Url.EncodeToString(change(bytes));
+        var bytes = BinaryTextEncoding.DecodeToArray(
+            segments[index],
+            BinaryTextFormat.Base64UrlStrict
+        );
+        segments[index] = BinaryTextEncoding.EncodeToString(
+            change(bytes),
+            BinaryTextFormat.Base64UrlStrict
+        );
         return string.Join('.', segments);
     }
 
