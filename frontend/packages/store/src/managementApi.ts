@@ -18,6 +18,7 @@ import {
   type CallerResource,
   type CellResource,
   type CellScopeResource,
+  type CellTenantResource,
   type ClientOwner,
   type ClientResource,
   type CollectionResource,
@@ -433,6 +434,25 @@ export const managementApi = createApi({
     getCell: build.query<CellResource, { name: string }>({
       query: ({ name }) => `api/cells/${encodeURIComponent(name)}`,
       providesTags: (_result, _error, { name }) => [{ type: 'Cell', id: name }],
+    }),
+    // The tenants the global directory reserves for or places in one cell, a page at a time, whether or not the cell
+    // answers; each tenant's own tag lives in the platform scope.
+    listCellPlacements: build.infiniteQuery<
+      CollectionResource<CellTenantResource>,
+      { name: string },
+      string
+    >({
+      infiniteQueryOptions: collectionPages,
+      query: ({ queryArg: { name }, pageParam }) =>
+        withParams(`api/cells/${encodeURIComponent(name)}/tenants`, cursorParams(pageParam)),
+      providesTags: (result, _error, { name }) => [
+        { type: 'Cell' as const, id: name },
+        { type: 'Tenant' as const, id: platformTag(LIST_TAG) },
+        ...pagedItems(result).map((t) => ({
+          type: 'Tenant' as const,
+          id: platformTag(t.tenantId),
+        })),
+      ],
     }),
     registerCell: build.mutation<CellResource, { name: string; body: RegisterCellRequest }>({
       query: ({ name, body }) => ({
@@ -1648,6 +1668,7 @@ export const {
   useAddCellAdminMutation,
   useRemoveCellAdminMutation,
   useGetCellQuery,
+  useListCellPlacementsInfiniteQuery,
   useRegisterCellMutation,
   useRetireCellMutation,
   useListTeamsInfiniteQuery,

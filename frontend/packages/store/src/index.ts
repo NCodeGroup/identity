@@ -33,6 +33,7 @@ export {
   useAddCellAdminMutation,
   useRemoveCellAdminMutation,
   useGetCellQuery,
+  useListCellPlacementsInfiniteQuery,
   useRegisterCellMutation,
   useRetireCellMutation,
   useListTeamsInfiniteQuery,
