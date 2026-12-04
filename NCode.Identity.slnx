@@ -169,6 +169,7 @@
         <Project Path="tests/NCode.Jose.Secrets.Tests/NCode.Jose.Secrets.Tests.csproj" />
         <Project Path="tests/NCode.Jose.Secrets.AwsKms.Tests/NCode.Jose.Secrets.AwsKms.Tests.csproj" />
         <Project Path="tests/NCode.Jose.Secrets.AzureKeyVault.Tests/NCode.Jose.Secrets.AzureKeyVault.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.Secrets.GoogleCloudKms.Tests/NCode.Jose.Secrets.GoogleCloudKms.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.AwsKms.Tests/NCode.Identity.Secrets.AwsKms.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.AzureKeyVault.Tests/NCode.Identity.Secrets.AzureKeyVault.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.GoogleCloudKms.Tests/NCode.Identity.Secrets.GoogleCloudKms.Tests.csproj" />
