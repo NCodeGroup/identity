@@ -49,7 +49,7 @@
     </PackageReference>
   </ItemGroup>
 
-  <!-- Bans disallowed APIs (RS0030) on top of build/BannedSymbols.txt, which build/ProjectTemplate.props adds to every project: BannedSymbols.Encoding.txt in every project (ADR-1266), BannedSymbols.PropertyBag.txt in every project (ADR-1518), BannedSymbols.Buffers.txt in every project that is not a test project, which also bans the .NET Base64, base64url and hexadecimal members, so binary text goes only through NCode.Buffers' BinaryTextEncoding (ADR-1266), BannedSymbols.txt on shipping code only (ADR-1127). -->
+  <!-- Bans disallowed APIs (RS0030) on top of build/BannedSymbols.txt, which build/ProjectTemplate.props adds to every project: BannedSymbols.Encoding.txt in every project, which bans the lenient text encodings and the .NET Base64, base64url and hexadecimal members, so text and binary text go only through NCode.Buffers' SecureEncoding and BinaryTextEncoding (ADR-1266), BannedSymbols.PropertyBag.txt in every project (ADR-1518), BannedSymbols.Buffers.txt in every project that is not a test project (ADR-1266), BannedSymbols.txt on shipping code only (ADR-1127). -->
   <ItemGroup>
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Encoding.txt" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.PropertyBag.txt" />
