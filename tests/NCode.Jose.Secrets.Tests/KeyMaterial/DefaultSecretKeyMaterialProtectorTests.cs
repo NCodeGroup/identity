@@ -41,9 +41,10 @@ public class DefaultSecretKeyMaterialProtectorTests
         var plaintext = CreatePlaintext();
 
         var protectedData = Protect(protector, plaintext);
+        var plaintextIndex = protectedData.AsSpan().IndexOf(plaintext);
 
         Assert.Equal(plaintext.Length + OverheadBytes, protectedData.Length);
-        Assert.Equal(-1, protectedData.AsSpan().IndexOf(plaintext));
+        Assert.Equal(-1, plaintextIndex);
     }
 
     [Fact]
@@ -54,8 +55,10 @@ public class DefaultSecretKeyMaterialProtectorTests
 
         var first = Protect(protector, plaintext);
         var second = Protect(protector, plaintext);
+        var firstNonce = first.AsSpan(0, 12).ToArray();
+        var secondNonce = second.AsSpan(0, 12).ToArray();
 
-        Assert.NotEqual(first.AsSpan(0, 12).ToArray(), second.AsSpan(0, 12).ToArray());
+        Assert.NotEqual(firstNonce, secondNonce);
         Assert.NotEqual(first, second);
     }
 
@@ -66,7 +69,11 @@ public class DefaultSecretKeyMaterialProtectorTests
         var plaintext = CreatePlaintext();
         var destination = new byte[plaintext.Length + OverheadBytes - 1];
 
-        Assert.Throws<ArgumentException>(() => protector.Protect(plaintext, destination));
+        var exception = Assert.Throws<ArgumentException>(() =>
+            protector.Protect(plaintext, destination)
+        );
+
+        Assert.Equal("destination", exception.ParamName);
     }
 
     [Fact]
@@ -102,7 +109,11 @@ public class DefaultSecretKeyMaterialProtectorTests
     {
         using var protector = new DefaultSecretKeyMaterialProtector();
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => protector.GetProtectedLength(-1));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            protector.GetProtectedLength(-1)
+        );
+
+        Assert.Equal("plaintextLength", exception.ParamName);
     }
 
     #endregion

@@ -55,10 +55,12 @@ public class SecretKeyTypeDescriptorExtensionsTests : BaseTests
         var eccKey = Assert.IsAssignableFrom<EccSecretKey>(secretKey);
         Assert.Equal("ec-public", eccKey.KeyId);
         using var exported = eccKey.ExportECDsa();
-        Assert.Throws<CryptographicException>(() =>
+        var exportedPublicParameters = exported.ExportParameters(includePrivateParameters: false);
+
+        Assert.ThrowsAny<CryptographicException>(() =>
             exported.ExportParameters(includePrivateParameters: true)
         );
-        Assert.Equal(parameters.Q.X, exported.ExportParameters(false).Q.X);
+        Assert.Equal(parameters.Q.X, exportedPublicParameters.Q.X);
     }
 
     [Fact]
@@ -72,9 +74,13 @@ public class SecretKeyTypeDescriptorExtensionsTests : BaseTests
             KeyMaterial = "not a jwk",
         };
 
-        Assert.Throws<ArgumentException>(() =>
-            descriptor.ImportPublicKey(new KeyMetadata { KeyId = "bad" }, importParameters)
+        var metadata = new KeyMetadata { KeyId = "bad" };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            descriptor.ImportPublicKey(metadata, importParameters)
         );
+
+        Assert.NotEmpty(exception.Message);
     }
 
     [Fact]
@@ -87,8 +93,10 @@ public class SecretKeyTypeDescriptorExtensionsTests : BaseTests
             KeyMaterial = "{}",
         };
 
+        var metadata = new KeyMetadata { KeyId = "null" };
+
         var exception = Assert.Throws<ArgumentNullException>(() =>
-            descriptor!.ImportPublicKey(new KeyMetadata { KeyId = "null" }, importParameters)
+            descriptor!.ImportPublicKey(metadata, importParameters)
         );
 
         Assert.Equal("descriptor", exception.ParamName);

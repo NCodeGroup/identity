@@ -24,12 +24,17 @@ public sealed class DefaultOkpSecretKeyTests : IAsyncDisposable
     private RecordingSecretKeyMaterialProtector Protector { get; }
     private ServiceProvider ServiceProvider { get; }
 
+    private static ServiceProvider CreateDefaultServiceProvider()
+    {
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddSecretsLibrary();
+        return serviceCollection.BuildServiceProvider();
+    }
+
     // The default protector is internal to NCode.Jose.Secrets, so a first provider resolves it for the recorder to wrap.
     public DefaultOkpSecretKeyTests()
     {
-        var defaultServiceCollection = new ServiceCollection();
-        defaultServiceCollection.AddSecretsLibrary();
-        DefaultServiceProvider = defaultServiceCollection.BuildServiceProvider();
+        DefaultServiceProvider = CreateDefaultServiceProvider();
         var inner = DefaultServiceProvider.GetRequiredService<ISecretKeyMaterialProtector>();
         Protector = new RecordingSecretKeyMaterialProtector(inner);
 
@@ -60,23 +65,25 @@ public sealed class DefaultOkpSecretKeyTests : IAsyncDisposable
         var pkcs8 = OkpKeyEncoder.BuildPkcs8(curve, seed);
         var catalog = ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>();
         Assert.True(catalog.TryGet(OkpSecretKey.TypeName, out var descriptor));
-        var secretKey = Assert.IsAssignableFrom<OkpSecretKey>(
-            descriptor.DeserializeKeyMaterial(
-                new KeyMetadata { KeyId = "okp" },
-                SecretEncodings.Pkcs8,
-                pkcs8
-            )
+        var metadata = new KeyMetadata { KeyId = "okp" };
+        var deserialized = descriptor.DeserializeKeyMaterial(
+            metadata,
+            SecretEncodings.Pkcs8,
+            pkcs8
         );
+        var secretKey = Assert.IsAssignableFrom<OkpSecretKey>(deserialized);
 
         var exported = BufferFactory.CreateArrayBufferWriter();
         secretKey.ExportPrivateKey(ref exported);
+        var exportedPrivateKey = exported.WrittenSpan.ToArray();
 
         var recordedPlaintext = Assert.Single(Protector.Plaintexts);
         Assert.Equal(seed, recordedPlaintext);
         var recordedProtected = Assert.Single(Protector.Protected);
+        var seedIndex = recordedProtected.AsSpan().IndexOf(seed);
         Assert.Equal(seed.Length + ProtectionOverheadBytes, recordedProtected.Length);
-        Assert.Equal(-1, recordedProtected.AsSpan().IndexOf(seed));
-        Assert.Equal(seed, exported.WrittenSpan.ToArray());
+        Assert.Equal(-1, seedIndex);
+        Assert.Equal(seed, exportedPrivateKey);
         Assert.Equal(1, Protector.UnprotectCount);
     }
 

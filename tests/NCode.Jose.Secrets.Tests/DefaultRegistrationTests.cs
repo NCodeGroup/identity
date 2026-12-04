@@ -34,8 +34,14 @@ public sealed class DefaultRegistrationTests : BaseTests
         await using var serviceProvider = serviceCollection.BuildServiceProvider();
 
         var protector = serviceProvider.GetRequiredService<ISecretKeyMaterialProtector>();
+        var descriptor = Assert.Single(
+            serviceCollection,
+            x => x.ServiceType == typeof(ISecretKeyMaterialProtector)
+        );
 
         Assert.IsType<DefaultSecretKeyMaterialProtector>(protector);
+        Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
+        Assert.Equal(typeof(DefaultSecretKeyMaterialProtector), descriptor.ImplementationType);
     }
 
     // See ADR-1540.
