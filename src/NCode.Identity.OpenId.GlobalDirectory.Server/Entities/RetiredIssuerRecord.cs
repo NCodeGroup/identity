@@ -29,4 +29,9 @@ public sealed class RetiredIssuerRecord
     /// Gets or sets the identifier of the tenant that retired the issuer.
     /// </summary>
     public required string TenantId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the value of <see cref="TenantId"/> normalized so that lookups are case-insensitive.
+    /// </summary>
+    public required string NormalizedTenantId { get; set; }
 }

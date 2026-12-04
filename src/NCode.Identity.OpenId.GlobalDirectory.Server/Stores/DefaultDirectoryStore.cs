@@ -1249,6 +1249,7 @@ internal sealed class DefaultDirectoryStore(
             Issuer = issuer,
             NormalizedIssuer = normalizedIssuer,
             TenantId = tenantId,
+            NormalizedTenantId = Normalize(tenantId),
         };
         dbContext.RetiredIssuers.Add(retiredIssuer);
     }

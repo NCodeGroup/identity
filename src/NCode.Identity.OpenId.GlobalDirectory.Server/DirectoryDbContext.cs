@@ -151,12 +151,16 @@ public sealed class DirectoryDbContext(DbContextOptions<DirectoryDbContext> opti
         {
             builder.Property(entity => entity.Id).ValueGeneratedNever();
             builder.HasIndex(entity => entity.NormalizedIssuer).IsUnique();
+            builder.HasIndex(entity => entity.NormalizedTenantId);
             builder.Property(entity => entity.Issuer).HasMaxLength(DirectoryLimits.MaxIssuerLength);
             builder
                 .Property(entity => entity.NormalizedIssuer)
                 .HasMaxLength(DirectoryLimits.MaxIssuerLength);
             builder
                 .Property(entity => entity.TenantId)
+                .HasMaxLength(DirectoryLimits.MaxIdentifierLength);
+            builder
+                .Property(entity => entity.NormalizedTenantId)
                 .HasMaxLength(DirectoryLimits.MaxIdentifierLength);
         });
 
