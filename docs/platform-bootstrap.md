@@ -396,6 +396,10 @@ console, its position on the change feed and, page by page, the tenants `GET /ap
 tenant of a cell that `ManagementConsole:Cells` names links into its own pages; a reserved tenant, and every tenant of a
 cell the console's configuration does not name, has no link.
 
+The platform console's Directory tab, at `/directory` and shown only to a platform administrator, lists the same move
+offers, retired tenant identifiers and retired team identifiers page by page, each list on its own, and shows a list as
+unavailable while the directory does not answer.
+
 **Verify:** the directory reports ready and the control-plane cell starts and reports ready. A cell's token request
 signed with its key ring, at the directory's token endpoint, returns a token for the directory. Creating a tenant in a
 cell reserves its identifier in the directory and places it in the cell, and fails with `503` while the directory is

@@ -10,6 +10,7 @@ import './containers/CellPage.js';
 import './containers/CellsPage.js';
 import './containers/ClientsPage.js';
 import './containers/ConnectionsPage.js';
+import './containers/DirectoryPage.js';
 import './containers/GrantsPage.js';
 import './containers/HomePage.js';
 import './containers/MachineClientsPage.js';
@@ -1032,6 +1033,60 @@ describe('App (cells)', () => {
   });
 });
 
+describe('App (directory)', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+  });
+
+  function stubDirectoryApi() {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = (input as Request).url;
+        if (
+          url.endsWith('/api/directory/tenant-move-offers') ||
+          url.endsWith('/api/directory/retired-tenant-ids') ||
+          url.endsWith('/api/directory/retired-team-ids')
+        ) {
+          return jsonResponse({ items: [] });
+        }
+        if (url.endsWith('/api/cells')) {
+          return jsonResponse([]);
+        }
+        const directory = directoryResponse(url);
+        if (directory) {
+          return directory;
+        }
+        throw new Error(`Unexpected fetch: ${url}`);
+      }),
+    );
+  }
+
+  it('opens the global directory of the platform from a deep link', async () => {
+    stubDirectoryApi();
+    window.history.replaceState(null, '', '/directory');
+
+    renderApp();
+
+    expect(await screen.findByTestId('directory-move-offers')).toBeInTheDocument();
+    expect(screen.getByTestId('platform-tab-directory')).toHaveAttribute('aria-selected', 'true');
+    expect(window.location.pathname).toBe('/directory');
+  });
+
+  it('switches to the Directory tab from the Cells tab', async () => {
+    stubDirectoryApi();
+    window.history.replaceState(null, '', '/cells');
+
+    renderApp();
+
+    fireEvent.click(await screen.findByTestId('platform-tab-directory'));
+
+    expect(await screen.findByTestId('directory-move-offers')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/directory');
+  });
+});
+
 describe('App (caller access)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -1083,6 +1138,50 @@ describe('App (caller access)', () => {
     expect(await screen.findByTestId('team-row-globex')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/home');
     expect(screen.queryByTestId('exit-scope')).not.toBeInTheDocument();
+  });
+
+  /** Stubs a caller without platform authority whose answer to any path under `forbiddenPath` is `403`. */
+  function stubCallerWithout(forbiddenPath: string) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = (input as Request).url;
+        if (url.includes(forbiddenPath)) {
+          return Promise.resolve(new Response(null, { status: 403 }));
+        }
+        const directory = directoryResponse(url, {
+          isPlatformAdministrator: false,
+          teams: [acmeTeam, globexTeam],
+          tenants: [],
+        });
+        if (directory) {
+          return directory;
+        }
+        throw new Error(`Unexpected fetch: ${url}`);
+      }),
+    );
+  }
+
+  it('sends a caller without platform authority from the directory to its home', async () => {
+    stubCallerWithout('/api/directory/');
+    window.history.replaceState(null, '', '/directory');
+
+    renderApp();
+
+    expect(await screen.findByTestId('team-row-globex')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/home');
+    expect(screen.queryByTestId('platform-tab-directory')).not.toBeInTheDocument();
+  });
+
+  it('sends a caller without platform authority from the cells to its home', async () => {
+    stubCallerWithout('/api/cells');
+    window.history.replaceState(null, '', '/cells');
+
+    renderApp();
+
+    expect(await screen.findByTestId('team-row-globex')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/home');
+    expect(screen.queryByTestId('platform-tab-cells')).not.toBeInTheDocument();
   });
 
   it("leads a team administrator's team back to its home", async () => {

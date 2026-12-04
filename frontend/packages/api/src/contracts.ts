@@ -272,6 +272,34 @@ export type CellTenantResource = {
   readonly retiredIssuers: readonly string[];
 };
 
+/**
+ * Mirror of `TenantMoveOfferResource`, an unexpired offer the global directory holds to move a tenant from one cell to
+ * another.
+ */
+export type TenantMoveOfferResource = {
+  readonly tenantId: string;
+  readonly fromCell: string;
+  readonly toCell: string;
+  readonly createdWhen: string;
+  readonly expiresWhen: string;
+};
+
+/**
+ * Mirror of `RetiredTenantIdResource`, a tenant identifier the global directory retired and never reissues;
+ * `retiredIssuers` are every issuer the tenant gave up, by a change of issuer or by its retirement.
+ */
+export type RetiredTenantIdResource = {
+  readonly tenantId: string;
+  readonly retiredWhen: string;
+  readonly retiredIssuers: readonly string[];
+};
+
+/** Mirror of `RetiredTeamIdResource`, a team identifier the global directory retired and never reissues. */
+export type RetiredTeamIdResource = {
+  readonly teamId: string;
+  readonly retiredWhen: string;
+};
+
 /** Mirror of `CellScopeResource`: the cell that answers, as its own console sees it. */
 export type CellScopeResource = {
   readonly name: string;

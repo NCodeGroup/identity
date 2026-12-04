@@ -1,4 +1,5 @@
 import type { CellResource } from '@ncodegroup/identity-api';
+import { localTime } from './directoryFormat.js';
 
 /**
  * A cell's position on the global directory's change feed (ADR-1537 decision 4): the control-plane cell writes the
@@ -66,5 +67,5 @@ export function describeCellFeed(status: CellFeedStatus): string {
 }
 
 function readTime(readWhen: string | null): string {
-  return readWhen === null ? 'at an unknown time' : new Date(readWhen).toLocaleString();
+  return readWhen === null ? 'at an unknown time' : localTime(readWhen);
 }
