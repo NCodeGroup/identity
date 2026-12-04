@@ -402,3 +402,14 @@ NCode.Identity.Secrets.RemoteKeys.RemoteKeyResolution.Bind(string! keyId) -> NCo
 NCode.Identity.Secrets.RemoteKeys.RemoteKeyResolution.Provider.get -> NCode.Identity.Secrets.RemoteKeys.IRemoteKeyProvider!
 NCode.Identity.Secrets.RemoteKeys.RemoteKeyResolution.Provider.init -> void
 NCode.Identity.Secrets.RemoteKeys.RemoteKeyResolution.RemoteKeyResolution() -> void
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector.GetPlaintextLength(int protectedLength) -> int
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector.GetProtectedLength(int plaintextLength) -> int
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector.Protect(System.ReadOnlySpan<byte> plaintext, System.Span<byte> destination) -> int
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector.Unprotect(System.ReadOnlySpan<byte> protectedData, System.Span<byte> destination) -> int
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!)
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!).Protect(System.ReadOnlySpan<byte> plaintext) -> System.ReadOnlyMemory<byte>
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!).RentUnprotected(System.ReadOnlySpan<byte> protectedData, out System.ReadOnlySpan<byte> plaintext) -> System.IDisposable!
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!).Unprotect<TWriter>(System.ReadOnlySpan<byte> protectedData, ref TWriter destination) -> void
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!).UnprotectPkcs8PrivateKey<T>(System.ReadOnlySpan<byte> protectedPkcs8PrivateKey, System.Func<T!>! algorithmFactory) -> T!
