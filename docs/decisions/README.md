@@ -112,6 +112,7 @@ The records are grouped by area; within an area they are in number order.
 | [1503](./1503-http-logging-writes-a-body-only-for-an-endpoint-that-opts-in-and-never-for-one-that-carries-credentials.md) | HTTP logging writes a body only for an endpoint that opts in, and never for one that carries credentials | Accepted |
 | [1508](./1508-a-decision-record-is-rewritten-when-its-decision-changes-and-relates-only-to-template-records.md) | A decision record is rewritten when its decision changes and relates only to template records | Accepted |
 | [1515](./1515-doc-comments-fill-their-lines-to-120-columns-and-the-definition-of-done-checks-the-paragraphs-a-change-touches.md) | Doc comments fill their lines to 120 columns, and the Definition of Done checks the paragraphs a change touches | Accepted |
+| [1538](./1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md) | The JOSE stack is the NCode.Jose product, and its packages are named for the specifications they implement | Accepted |
 
 ### Deployment and local development
 
