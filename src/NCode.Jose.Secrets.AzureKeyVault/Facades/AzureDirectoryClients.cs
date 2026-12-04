@@ -11,9 +11,8 @@ namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
 
 /// <summary>
 /// Owns the <see cref="DefaultAzureCredential"/> that requests tokens for a Microsoft Entra directory, or for the
-/// deployment's own identity, together with
-/// the <see cref="CryptographyClient"/> and <see cref="KeyClient"/> instances that use it, each configured by
-/// <see cref="AzureKeyVaultClientOptions"/>.
+/// deployment's own identity, together with the <see cref="CryptographyClient"/> and <see cref="KeyClient"/> instances
+/// that use it, each configured by <see cref="AzureKeyVaultClientOptions"/>.
 /// </summary>
 /// <remarks>
 /// A client downloads its key on first use and then wraps locally with that key version for its whole lifetime, so a
@@ -62,8 +61,8 @@ public sealed class AzureDirectoryClients
     }
 
     /// <summary>
-    /// Gets the client for a key. The same client is returned for every call with the same key version identifier,
-    /// and a new client for each call with a versionless identifier.
+    /// Gets the client for a key. The same client is returned for every call with the same key version identifier, and
+    /// a new client for each call with a versionless identifier.
     /// </summary>
     /// <param name="keyId">The identifier of a Key Vault or Managed HSM key, with or without a version.</param>
     /// <returns>The <see cref="CryptographyClient"/> that performs cryptographic operations with the key.</returns>
@@ -87,7 +86,8 @@ public sealed class AzureDirectoryClients
     /// <summary>
     /// Gets the client for the keys of a vault. The same client is returned for every call with the same vault.
     /// </summary>
-    /// <param name="vaultUri">The URI of a Key Vault or Managed HSM, such as <c>https://contoso.vault.azure.net</c>.</param>
+    /// <param name="vaultUri">The URI of a Key Vault or Managed HSM, such as
+    /// <c>https://contoso.vault.azure.net</c>.</param>
     /// <returns>The <see cref="KeyClient"/> that creates, reads and disables the keys of the vault.</returns>
     public KeyClient GetKeyClient(Uri vaultUri) =>
         KeyClients.GetOrAdd(
@@ -105,7 +105,8 @@ public sealed class AzureDirectoryClients
     /// Gets the client for the keys of a vault that never retries a request, for a call that creates a key. The same
     /// client is returned for every call with the same vault.
     /// </summary>
-    /// <param name="vaultUri">The URI of a Key Vault or Managed HSM, such as <c>https://contoso.vault.azure.net</c>.</param>
+    /// <param name="vaultUri">The URI of a Key Vault or Managed HSM, such as
+    /// <c>https://contoso.vault.azure.net</c>.</param>
     /// <returns>The <see cref="KeyClient"/> that creates the keys of the vault.</returns>
     public KeyClient GetKeyClientWithoutRetry(Uri vaultUri) =>
         KeyClientsWithoutRetry.GetOrAdd(

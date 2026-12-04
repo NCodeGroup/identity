@@ -25,17 +25,18 @@ public static class SecretsLibraryRegistration
     extension(IServiceBuilder<SecretsLibrary> builder)
     {
         /// <summary>
-        /// Registers the Google Cloud Key Management Service <see cref="IRemoteKeyProvider"/>, which holds the keys
-        /// of tenants and of client key rings, creates tenant keys that never leave the service, signs, decrypts and
-        /// agrees with them, and destroys them, together with the
-        /// <see cref="IRemoteKeyDescriptorSource"/> that describes the provider and maps each JOSE algorithm to
-        /// the crypto key version algorithm of the service. The <c>SecretProtection:RemoteKeyProviders:GoogleCloudKms</c> section binds
-        /// <see cref="GoogleCloudKmsRemoteKeyProviderOptions"/> strictly and is validated when the host starts.
-        /// Without a key ring the provider creates and lists no keys and still reads, signs with, decrypts with and
-        /// destroys keys by their names. No client is created before the first key is created, signed with,
-        /// decrypted with or destroyed. Credentials come from Application Default Credentials, never from configuration.
+        /// Registers the Google Cloud Key Management Service <see cref="IRemoteKeyProvider"/>, which holds the keys of
+        /// tenants and of client key rings, creates tenant keys that never leave the service, signs, decrypts and
+        /// agrees with them, and destroys them, together with the <see cref="IRemoteKeyDescriptorSource"/> that
+        /// describes the provider and maps each JOSE algorithm to the crypto key version algorithm of the service. The
+        /// <c>SecretProtection:RemoteKeyProviders:GoogleCloudKms</c> section binds
+        /// <see cref="GoogleCloudKmsRemoteKeyProviderOptions"/> strictly and is validated when the host starts. Without
+        /// a key ring the provider creates and lists no keys and still reads, signs with, decrypts with and destroys
+        /// keys by their names. No client is created before the first key is created, signed with, decrypted with or
+        /// destroyed. Credentials come from Application Default Credentials, never from configuration.
         /// </summary>
-        /// <param name="configuration">The <see cref="IConfiguration"/> holding the <c>SecretProtection:RemoteKeyProviders:GoogleCloudKms</c> section.</param>
+        /// <param name="configuration">The <see cref="IConfiguration"/> holding the
+        /// <c>SecretProtection:RemoteKeyProviders:GoogleCloudKms</c> section.</param>
         /// <returns>The same <see cref="IServiceBuilder{T}"/> so that calls can be chained.</returns>
         [PublicAPI]
         public IServiceBuilder<SecretsLibrary> AddGoogleCloudKmsRemoteKeyProvider(
@@ -85,11 +86,12 @@ public static class SecretsLibraryRegistration
 
         /// <summary>
         /// Registers the Google Cloud Key Management Service <see cref="IRemoteKeyProvider"/> and its
-        /// <see cref="IRemoteKeyDescriptorSource"/> as <c>AddGoogleCloudKmsRemoteKeyProvider</c> does, but
-        /// only when the <c>SecretProtection:RemoteKeyProviders:GoogleCloudKms</c> section exists. A section
-        /// without a key ring registers a provider that creates no keys.
+        /// <see cref="IRemoteKeyDescriptorSource"/> as <c>AddGoogleCloudKmsRemoteKeyProvider</c> does, but only when
+        /// the <c>SecretProtection:RemoteKeyProviders:GoogleCloudKms</c> section exists. A section without a key ring
+        /// registers a provider that creates no keys.
         /// </summary>
-        /// <param name="configuration">The <see cref="IConfiguration"/> that may hold the <c>SecretProtection:RemoteKeyProviders:GoogleCloudKms</c> section.</param>
+        /// <param name="configuration">The <see cref="IConfiguration"/> that may hold the
+        /// <c>SecretProtection:RemoteKeyProviders:GoogleCloudKms</c> section.</param>
         /// <returns>The same <see cref="IServiceBuilder{T}"/> so that calls can be chained.</returns>
         [PublicAPI]
         public IServiceBuilder<SecretsLibrary> AddGoogleCloudKmsRemoteKeyProviderIfConfigured(

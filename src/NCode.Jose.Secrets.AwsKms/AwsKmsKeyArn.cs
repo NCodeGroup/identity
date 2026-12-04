@@ -25,7 +25,8 @@ public static partial class AwsKmsKeyArn
     /// Determines whether the specified value is the ARN of a KMS key or of a KMS alias.
     /// </summary>
     /// <param name="value">The value to check.</param>
-    /// <returns><see langword="true"/> if the value is a KMS key or alias ARN; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if the value is a KMS key or alias ARN; otherwise,
+    /// <see langword="false"/>.</returns>
     public static bool IsValid([NotNullWhen(true)] string? value) =>
         value is not null && Pattern().IsMatch(value);
 

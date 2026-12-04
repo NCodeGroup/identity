@@ -9,8 +9,8 @@ namespace NCode.Identity.Secrets.AwsKms.Facades;
 
 /// <summary>
 /// Provides the default implementation of <see cref="IAwsKmsKeyAccessClientFactory"/>: a call without access uses the
-/// client of <see cref="IAwsKmsClientFactory"/>, and a call with access uses one client for each region and access, held
-/// by a <see cref="KeyAccessClientCache{TClient}"/>.
+/// client of <see cref="IAwsKmsClientFactory"/>, and a call with access uses one client for each region and access,
+/// held by a <see cref="KeyAccessClientCache{TClient}"/>.
 /// </summary>
 /// <remarks>
 /// A role that the holder of the key grants through an identity gets its own <see cref="AssumedRoleKmsClient"/>, whose

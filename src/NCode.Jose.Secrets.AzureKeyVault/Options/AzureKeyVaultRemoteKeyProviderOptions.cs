@@ -6,8 +6,8 @@ using JetBrains.Annotations;
 namespace NCode.Identity.Secrets.AzureKeyVault.Options;
 
 /// <summary>
-/// Contains the options for the Azure Key Vault remote key provider, bound from the
-/// <see cref="DefaultSectionName"/> configuration section.
+/// Contains the options for the Azure Key Vault remote key provider, bound from the <see cref="DefaultSectionName"/>
+/// configuration section.
 /// </summary>
 // See ADR-1471.
 [PublicAPI]

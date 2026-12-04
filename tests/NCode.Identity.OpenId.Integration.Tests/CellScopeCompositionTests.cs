@@ -14,9 +14,9 @@ using Xunit;
 namespace NCode.Identity.OpenId.Integration.Tests;
 
 /// <summary>
-/// Proves that the identity server's configuration registers the Valkey and key management service adapters and scopes them to
-/// its cell, whichever host composes the server with them: every Valkey key starts with the cell's name, and a KMS adapter allows
-/// only the cell's cloud regions.
+/// Proves that the identity server's configuration registers the Valkey and key management service adapters and scopes
+/// them to its cell, whichever host composes the server with them: every Valkey key starts with the cell's name, and a
+/// KMS adapter allows only the cell's cloud regions.
 /// </summary>
 // See ADR-1164 and ADR-1235.
 public class CellScopeCompositionTests

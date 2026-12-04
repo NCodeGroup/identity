@@ -25,14 +25,15 @@ public static class DefaultRegistration
     extension(IServiceBuilder<SecretPersistenceLibrary> builder)
     {
         /// <summary>
-        /// Registers the Google Cloud Key Management Service <see cref="IKeyWrapper"/>, which a deployment selects as its root key wrapper with <c>SecretProtection:RootKeyProvider</c> = <c>google-cloud-kms</c>, and which wraps master keys
-        /// with a symmetric encryption key that never leaves the service. The
+        /// Registers the Google Cloud Key Management Service <see cref="IKeyWrapper"/>, which a deployment selects as
+        /// its root key wrapper with <c>SecretProtection:RootKeyProvider</c> = <c>google-cloud-kms</c>, and which wraps
+        /// master keys with a symmetric encryption key that never leaves the service. The
         /// <c>SecretProtection:RootKeyProviders:GoogleCloudKms</c> section binds
         /// <see cref="GoogleCloudKmsKeyWrapperOptions"/> strictly. The provider stays inert until the
         /// <c>SecretProtection:RootKeyProvider</c> setting selects <c>google-cloud-kms</c>, and no client is created
         /// before the first key is wrapped or unwrapped. Credentials come from Application Default Credentials, never
-        /// from configuration. It also limits the remote key provider of <c>NCode.Jose.Secrets.GoogleCloudKms</c> to the
-        /// key residency.
+        /// from configuration. It also limits the remote key provider of <c>NCode.Jose.Secrets.GoogleCloudKms</c> to
+        /// the key residency.
         /// </summary>
         /// <param name="configuration">The <see cref="IConfiguration"/> holding the <c>SecretProtection:RootKeyProviders:GoogleCloudKms</c> section.</param>
         /// <returns>The same <see cref="IServiceBuilder{T}"/> so that calls can be chained.</returns>

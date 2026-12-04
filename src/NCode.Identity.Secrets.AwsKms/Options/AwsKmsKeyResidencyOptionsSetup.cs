@@ -7,9 +7,8 @@ using NCode.Identity.Secrets.Options;
 namespace NCode.Identity.Secrets.AwsKms.Options;
 
 /// <summary>
-/// Limits the AWS Key Management Service key wrapper and the remote key provider of <c>NCode.Jose.Secrets.AwsKms</c>
-/// to the cloud regions that
-/// <see cref="KeyResidencyOptions.CloudRegions"/> names, by replacing
+/// Limits the AWS Key Management Service key wrapper and the remote key provider of <c>NCode.Jose.Secrets.AwsKms</c> to
+/// the cloud regions that <see cref="KeyResidencyOptions.CloudRegions"/> names, by replacing
 /// <see cref="AwsKmsKeyWrapperOptions.AllowedRegions"/> and <see cref="AwsKmsRemoteKeyProviderOptions.AllowedRegions"/>
 /// with them. When it names no region, each list stays as configured.
 /// </summary>

@@ -21,9 +21,10 @@ internal static class GoogleCloudKmsCallSettings
     private static TimeSpan MaxBackoff { get; } = TimeSpan.FromSeconds(4);
 
     /// <summary>
-    /// Gets the settings of a call that is safe to repeat, such as signing, reading a public key, reading a crypto
-    /// key version or destroying a crypto key version. The call is retried when Cloud KMS answers <see cref="StatusCode.ResourceExhausted"/>,
-    /// <see cref="StatusCode.Unavailable"/> or <see cref="StatusCode.DeadlineExceeded"/>.
+    /// Gets the settings of a call that is safe to repeat, such as signing, reading a public key, reading a crypto key
+    /// version or destroying a crypto key version. The call is retried when Cloud KMS answers
+    /// <see cref="StatusCode.ResourceExhausted"/>, <see cref="StatusCode.Unavailable"/> or
+    /// <see cref="StatusCode.DeadlineExceeded"/>.
     /// </summary>
     public static CallSettings Retrying { get; } =
         CallSettings.FromRetry(

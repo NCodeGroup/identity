@@ -7,8 +7,8 @@ using NCode.Identity.Secrets.KeyWrapping;
 namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
 
 /// <summary>
-/// Provides the default implementation of <see cref="IAzureKeyVaultKeyAccessClientFactory"/>: a call without access uses
-/// the client of <see cref="IAzureKeyVaultClientFactory"/>, and a call with access uses one
+/// Provides the default implementation of <see cref="IAzureKeyVaultKeyAccessClientFactory"/>: a call without access
+/// uses the client of <see cref="IAzureKeyVaultClientFactory"/>, and a call with access uses one
 /// <see cref="AzureDirectoryClients"/> for each Microsoft Entra directory that the access names, held by a
 /// <see cref="KeyAccessClientCache{TClient}"/>.
 /// </summary>

@@ -23,8 +23,8 @@ namespace NCode.Identity.Secrets.AwsKms;
 /// <remarks>
 /// <para>
 /// AWS KMS has no versions of an asymmetric key, so every key the provider creates is a new KMS key in the configured
-/// region, tagged with its owner, secret, algorithm, group and deployment. The identifier of a key is its ARN, and every call that
-/// uses the key goes to the region that the ARN names.
+/// region, tagged with its owner, secret, algorithm, group and deployment. The identifier of a key is its ARN, and
+/// every call that uses the key goes to the region that the ARN names.
 /// </para>
 /// <para>
 /// The provider refuses a public key that is not a key of the requested usage and specification for the requested

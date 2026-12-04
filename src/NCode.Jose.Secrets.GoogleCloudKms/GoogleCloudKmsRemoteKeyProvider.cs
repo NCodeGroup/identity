@@ -35,14 +35,14 @@ namespace NCode.Identity.Secrets.GoogleCloudKms;
 /// <para>
 /// A version of a hardware key is generated asynchronously, so reading the public key of a version polls the version
 /// until it is enabled, with a delay that doubles from 250 milliseconds to 4 seconds, for 60 seconds at most. Creating
-/// a key returns the version name as soon as the service reports it, so the caller can destroy the version when a
-/// later step fails.
+/// a key returns the version name as soon as the service reports it, so the caller can destroy the version when a later
+/// step fails.
 /// </para>
 /// <para>
 /// Every request and response carries CRC32C checksums, so a value corrupted in transit is detected. A response that
-/// fails its check fails with an <see cref="IOException"/>, because the call can be retried. Reads, signing,
-/// decryption and destruction are retried by the client library with jittered back-off; a call that creates a crypto
-/// key or a crypto key version is made once and never retried. A ciphertext that the service refuses fails with a
+/// fails its check fails with an <see cref="IOException"/>, because the call can be retried. Reads, signing, decryption
+/// and destruction are retried by the client library with jittered back-off; a call that creates a crypto key or a
+/// crypto key version is made once and never retried. A ciphertext that the service refuses fails with a
 /// <see cref="CryptographicException"/>. Cloud KMS agrees no keys, so the provider holds no key agreement key. Logs and
 /// messages carry identifiers only, never the signing input, a digest, a signature, a ciphertext or a content key.
 /// </para>
@@ -209,8 +209,8 @@ internal class GoogleCloudKmsRemoteKeyProvider(
     /// algorithm of the request names a digest that Cloud KMS does not accept.
     /// </exception>
     /// <exception cref="IOException">
-    /// Thrown when the service does not confirm the integrity of the request and response, or reports that another
-    /// key version made the signature.
+    /// Thrown when the service does not confirm the integrity of the request and response, or reports that another key
+    /// version made the signature.
     /// </exception>
     /// <exception cref="CryptographicException">
     /// Thrown when the signature does not fit in the buffer.

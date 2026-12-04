@@ -38,7 +38,8 @@ public static partial class GoogleCloudKmsKeyName
     /// Determines whether the specified value is the resource name of a Cloud KMS key ring.
     /// </summary>
     /// <param name="value">The value to check.</param>
-    /// <returns><see langword="true"/> if the value is a key ring resource name; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if the value is a key ring resource name; otherwise,
+    /// <see langword="false"/>.</returns>
     public static bool IsKeyRingName([NotNullWhen(true)] string? value) =>
         value is not null && KeyRingPattern().IsMatch(value);
 
@@ -46,7 +47,8 @@ public static partial class GoogleCloudKmsKeyName
     /// Determines whether the specified value is the resource name of a Cloud KMS crypto key, without a version.
     /// </summary>
     /// <param name="value">The value to check.</param>
-    /// <returns><see langword="true"/> if the value is a crypto key resource name; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if the value is a crypto key resource name; otherwise,
+    /// <see langword="false"/>.</returns>
     public static bool IsCryptoKeyName([NotNullWhen(true)] string? value) =>
         value is not null && CryptoKeyPattern().IsMatch(value);
 
@@ -54,7 +56,8 @@ public static partial class GoogleCloudKmsKeyName
     /// Determines whether the specified value is the resource name of a Cloud KMS crypto key version.
     /// </summary>
     /// <param name="value">The value to check.</param>
-    /// <returns><see langword="true"/> if the value is a crypto key version resource name; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if the value is a crypto key version resource name; otherwise,
+    /// <see langword="false"/>.</returns>
     public static bool IsCryptoKeyVersionName([NotNullWhen(true)] string? value) =>
         value is not null && CryptoKeyVersionPattern().IsMatch(value);
 

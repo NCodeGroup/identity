@@ -14,14 +14,14 @@ namespace NCode.Identity.Secrets.AwsKms.Facades;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A client resolves its credentials through the default chain of the AWS SDK (a web identity token, a
-/// shared profile, container credentials or instance credentials) on its first request, so creating a client never
-/// fails for lack of credentials; the first call that uses one does.
+/// A client resolves its credentials through the default chain of the AWS SDK (a web identity token, a shared profile,
+/// container credentials or instance credentials) on its first request, so creating a client never fails for lack of
+/// credentials; the first call that uses one does.
 /// </para>
 /// <para>
 /// Entries for a region are created with <see cref="LazyThreadSafetyMode.PublicationOnly"/>, so a failure to create a
-/// client is not cached. Callers that race to create the same entry can each build a client, and only the client that is
-/// stored is kept: the others are never stored, so <see cref="Dispose"/> cannot dispose them.
+/// client is not cached. Callers that race to create the same entry can each build a client, and only the client that
+/// is stored is kept: the others are never stored, so <see cref="Dispose"/> cannot dispose them.
 /// </para>
 /// </remarks>
 // See ADR-1235 and ADR-1414.

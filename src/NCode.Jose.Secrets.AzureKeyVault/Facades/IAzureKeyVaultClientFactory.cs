@@ -38,7 +38,8 @@ public interface IAzureKeyVaultClientFactory
     /// serves every call with the same vault.
     /// </summary>
     /// <typeparam name="TResult">The type of the result of the operation.</typeparam>
-    /// <param name="vaultUri">The URI of a Key Vault or Managed HSM, such as <c>https://contoso.vault.azure.net</c>.</param>
+    /// <param name="vaultUri">The URI of a Key Vault or Managed HSM, such as
+    /// <c>https://contoso.vault.azure.net</c>.</param>
     /// <param name="operation">The operation to run with the <see cref="KeyClient"/> that creates, reads and disables
     /// the keys of the vault.</param>
     /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
@@ -55,7 +56,8 @@ public interface IAzureKeyVaultClientFactory
     /// and a second key is never created. The same client serves every call with the same vault.
     /// </summary>
     /// <typeparam name="TResult">The type of the result of the operation.</typeparam>
-    /// <param name="vaultUri">The URI of a Key Vault or Managed HSM, such as <c>https://contoso.vault.azure.net</c>.</param>
+    /// <param name="vaultUri">The URI of a Key Vault or Managed HSM, such as
+    /// <c>https://contoso.vault.azure.net</c>.</param>
     /// <param name="operation">The operation to run with the <see cref="KeyClient"/> that creates the keys of the
     /// vault.</param>
     /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>

@@ -30,12 +30,11 @@ namespace NCode.Identity.Secrets.AzureKeyVault;
 /// <para>
 /// A signing key is created for signing and verifying only and a decryption key for unwrapping a content key only,
 /// tagged with its owner, secret, algorithm, group and deployment, and lists the enabled key versions of its
-/// deployment. Key Vault signs
-/// a digest, so the provider refuses a row that names no digest algorithm. Key Vault agrees no keys, so the provider
-/// holds no key agreement key. The provider refuses a public key that is
-/// missing or is not an RSA or an ECC key with a <see cref="CryptographicException"/>, and a response that names
-/// another key version or another algorithm than requested with an <see cref="IOException"/>, because the call can be
-/// retried. Logs and messages carry identifiers only, never a digest, a signature or a content key.
+/// deployment. Key Vault signs a digest, so the provider refuses a row that names no digest algorithm. Key Vault agrees
+/// no keys, so the provider holds no key agreement key. The provider refuses a public key that is missing or is not an
+/// RSA or an ECC key with a <see cref="CryptographicException"/>, and a response that names another key version or
+/// another algorithm than requested with an <see cref="IOException"/>, because the call can be retried. Logs and
+/// messages carry identifiers only, never a digest, a signature or a content key.
 /// </para>
 /// </remarks>
 // See ADR-1471.
@@ -92,8 +91,8 @@ internal class AzureKeyVaultRemoteKeyProvider(
     /// Thrown when the configured vault URI is not set.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// Thrown when the algorithm of <paramref name="request"/> is not for an RSA or an ECC key, or an ECC key without
-    /// a curve.
+    /// Thrown when the algorithm of <paramref name="request"/> is not for an RSA or an ECC key, or an ECC key without a
+    /// curve.
     /// </exception>
     /// <exception cref="CryptographicException">
     /// Thrown when the service creates a key whose identifier is not that of a key version.

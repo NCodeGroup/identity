@@ -27,17 +27,16 @@ public static class SecretsLibraryRegistration
         /// <summary>
         /// Registers the AWS Key Management Service <see cref="IRemoteKeyProvider"/>, which holds the keys of tenants
         /// and of client key rings, creates tenant keys that never leave the service, signs, decrypts and agrees with
-        /// them, and schedules tenant keys for deletion, together with the
-        /// <see cref="IRemoteKeyDescriptorSource"/> that describes the provider and maps each JOSE algorithm to the
-        /// key specification and algorithm of the service. The
-        /// <c>SecretProtection:RemoteKeyProviders:AwsKms</c> section binds
+        /// them, and schedules tenant keys for deletion, together with the <see cref="IRemoteKeyDescriptorSource"/>
+        /// that describes the provider and maps each JOSE algorithm to the key specification and algorithm of the
+        /// service. The <c>SecretProtection:RemoteKeyProviders:AwsKms</c> section binds
         /// <see cref="AwsKmsRemoteKeyProviderOptions"/> strictly and is validated when the host starts. Without a
-        /// region the provider creates and lists no keys and still reads, signs with, decrypts with and destroys
-        /// keys by their ARNs. No client is created before the first key is created, signed with,
-        /// decrypted with or destroyed. Credentials come from the default credential chain of the AWS SDK, never from
-        /// configuration.
+        /// region the provider creates and lists no keys and still reads, signs with, decrypts with and destroys keys
+        /// by their ARNs. No client is created before the first key is created, signed with, decrypted with or
+        /// destroyed. Credentials come from the default credential chain of the AWS SDK, never from configuration.
         /// </summary>
-        /// <param name="configuration">The <see cref="IConfiguration"/> holding the <c>SecretProtection:RemoteKeyProviders:AwsKms</c> section.</param>
+        /// <param name="configuration">The <see cref="IConfiguration"/> holding the
+        /// <c>SecretProtection:RemoteKeyProviders:AwsKms</c> section.</param>
         /// <returns>The same <see cref="IServiceBuilder{T}"/> so that calls can be chained.</returns>
         [PublicAPI]
         public IServiceBuilder<SecretsLibrary> AddAwsKmsRemoteKeyProvider(
@@ -83,11 +82,12 @@ public static class SecretsLibraryRegistration
 
         /// <summary>
         /// Registers the AWS Key Management Service <see cref="IRemoteKeyProvider"/> and its
-        /// <see cref="IRemoteKeyDescriptorSource"/> as <c>AddAwsKmsRemoteKeyProvider</c> does, but only when
-        /// the <c>SecretProtection:RemoteKeyProviders:AwsKms</c> section exists. A section without a region registers
-        /// a provider that creates no keys.
+        /// <see cref="IRemoteKeyDescriptorSource"/> as <c>AddAwsKmsRemoteKeyProvider</c> does, but only when the
+        /// <c>SecretProtection:RemoteKeyProviders:AwsKms</c> section exists. A section without a region registers a
+        /// provider that creates no keys.
         /// </summary>
-        /// <param name="configuration">The <see cref="IConfiguration"/> that may hold the <c>SecretProtection:RemoteKeyProviders:AwsKms</c> section.</param>
+        /// <param name="configuration">The <see cref="IConfiguration"/> that may hold the
+        /// <c>SecretProtection:RemoteKeyProviders:AwsKms</c> section.</param>
         /// <returns>The same <see cref="IServiceBuilder{T}"/> so that calls can be chained.</returns>
         [PublicAPI]
         public IServiceBuilder<SecretsLibrary> AddAwsKmsRemoteKeyProviderIfConfigured(

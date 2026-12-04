@@ -7,8 +7,8 @@ using NCode.Identity.Secrets.KeyWrapping;
 namespace NCode.Identity.Secrets.GoogleCloudKms.Facades;
 
 /// <summary>
-/// Runs calls with the Google Cloud Key Management Service client for an access, so the code that wraps and unwraps keys
-/// can be tested without calling Google Cloud.
+/// Runs calls with the Google Cloud Key Management Service client for an access, so the code that wraps and unwraps
+/// keys can be tested without calling Google Cloud.
 /// </summary>
 // See ADR-1414 and ADR-1542.
 internal interface IGoogleCloudKmsKeyAccessClientFactory

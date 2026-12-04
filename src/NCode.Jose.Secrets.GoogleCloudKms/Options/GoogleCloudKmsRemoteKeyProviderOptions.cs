@@ -28,8 +28,8 @@ public sealed class GoogleCloudKmsRemoteKeyProviderOptions
 
     /// <summary>
     /// Gets or sets the Cloud KMS locations, such as <c>us-central1</c>, in which the provider may create keys. A
-    /// <see cref="KeyRing"/> in a location that is not listed is refused. When it is empty, any location is allowed.
-    /// A host may replace this list through post-configuration of these options.
+    /// <see cref="KeyRing"/> in a location that is not listed is refused. When it is empty, any location is allowed. A
+    /// host may replace this list through post-configuration of these options.
     /// </summary>
     public List<string> AllowedLocations { get; set; } = [];
 

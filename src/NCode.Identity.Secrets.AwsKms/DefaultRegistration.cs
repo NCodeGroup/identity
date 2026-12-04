@@ -25,13 +25,14 @@ public static class DefaultRegistration
     extension(IServiceBuilder<SecretPersistenceLibrary> builder)
     {
         /// <summary>
-        /// Registers the AWS Key Management Service <see cref="IKeyWrapper"/>, which a deployment selects as its root key wrapper with <c>SecretProtection:RootKeyProvider</c> = <c>aws-kms</c>, and which wraps master keys with a
-        /// symmetric encryption key that never leaves the service. The <c>SecretProtection:RootKeyProviders:AwsKms</c>
-        /// section binds <see cref="AwsKmsKeyWrapperOptions"/> strictly. The provider stays inert until the
-        /// <c>SecretProtection:RootKeyProvider</c> setting selects <c>aws-kms</c>, and no client is created before
-        /// the first key is wrapped or unwrapped. Credentials come from the default credential chain of the AWS SDK,
-        /// never from configuration. It also limits the remote key provider of <c>NCode.Jose.Secrets.AwsKms</c> to the
-        /// key residency.
+        /// Registers the AWS Key Management Service <see cref="IKeyWrapper"/>, which a deployment selects as its root
+        /// key wrapper with <c>SecretProtection:RootKeyProvider</c> = <c>aws-kms</c>, and which wraps master keys with
+        /// a symmetric encryption key that never leaves the service. The
+        /// <c>SecretProtection:RootKeyProviders:AwsKms</c> section binds <see cref="AwsKmsKeyWrapperOptions"/>
+        /// strictly. The provider stays inert until the <c>SecretProtection:RootKeyProvider</c> setting selects
+        /// <c>aws-kms</c>, and no client is created before the first key is wrapped or unwrapped. Credentials come from
+        /// the default credential chain of the AWS SDK, never from configuration. It also limits the remote key
+        /// provider of <c>NCode.Jose.Secrets.AwsKms</c> to the key residency.
         /// </summary>
         /// <param name="configuration">The <see cref="IConfiguration"/> holding the <c>SecretProtection:RootKeyProviders:AwsKms</c> section.</param>
         /// <returns>The same <see cref="IServiceBuilder{T}"/> so that calls can be chained.</returns>

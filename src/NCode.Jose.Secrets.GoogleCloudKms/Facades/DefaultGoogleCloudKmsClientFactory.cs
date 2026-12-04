@@ -12,10 +12,10 @@ namespace NCode.Identity.Secrets.GoogleCloudKms.Facades;
 /// <see cref="KeyManagementServiceClient"/> for the deployment, created on first use and shared by every caller.
 /// </summary>
 /// <remarks>
-/// The client resolves Application Default Credentials (the file named by the
-/// <c>GOOGLE_APPLICATION_CREDENTIALS</c> environment variable, such as an <c>external_account</c> configuration, or
-/// the GKE metadata server) when it is created, so the first call fails when no credentials are found. A failure is
-/// not cached, so the next call tries again.
+/// The client resolves Application Default Credentials (the file named by the <c>GOOGLE_APPLICATION_CREDENTIALS</c>
+/// environment variable, such as an <c>external_account</c> configuration, or the GKE metadata server) when it is
+/// created, so the first call fails when no credentials are found. A failure is not cached, so the next call tries
+/// again.
 /// </remarks>
 // See ADR-1542.
 [PublicAPI]

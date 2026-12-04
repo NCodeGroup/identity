@@ -8,8 +8,8 @@ using JetBrains.Annotations;
 namespace NCode.Identity.Secrets.AzureKeyVault;
 
 /// <summary>
-/// Contains the rules for the identifier of a key in Azure Key Vault or Managed HSM: whether a value is one, and whether
-/// it names a key version.
+/// Contains the rules for the identifier of a key in Azure Key Vault or Managed HSM: whether a value is one, and
+/// whether it names a key version.
 /// </summary>
 // See ADR-1542.
 [PublicAPI]
@@ -40,7 +40,8 @@ public static partial class AzureKeyVaultKeyId
     /// Determines whether the specified value is the identifier of a Key Vault or Managed HSM key version.
     /// </summary>
     /// <param name="value">The value to check.</param>
-    /// <returns><see langword="true"/> if the value is a key version identifier; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if the value is a key version identifier; otherwise,
+    /// <see langword="false"/>.</returns>
     public static bool IsKeyVersionId([NotNullWhen(true)] string? value) =>
         value is not null && KeyVersionPattern().IsMatch(value);
 

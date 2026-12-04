@@ -16,10 +16,9 @@ namespace NCode.Identity.Secrets.GoogleCloudKms.Facades;
 /// </summary>
 /// <remarks>
 /// A service account that the holder of the key grants through an identity gets its own client, whose credential
-/// impersonates the service account with the Application Default Credentials as the source, so the service account
-/// must grant the source the Service Account Token Creator role. The SDK refreshes the impersonated tokens. A failure
-/// to create the client is not cached. The cache keeps a client for a service account once a call through it
-/// succeeds.
+/// impersonates the service account with the Application Default Credentials as the source, so the service account must
+/// grant the source the Service Account Token Creator role. The SDK refreshes the impersonated tokens. A failure to
+/// create the client is not cached. The cache keeps a client for a service account once a call through it succeeds.
 /// </remarks>
 // See ADR-1414 and ADR-1542.
 [ExcludeFromCodeCoverage(
