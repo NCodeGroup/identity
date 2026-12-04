@@ -160,6 +160,11 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<string>("NormalizedTenantId")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
                     b.Property<string>("TenantId")
                         .IsRequired()
                         .HasMaxLength(63)
@@ -169,6 +174,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
 
                     b.HasIndex("NormalizedIssuer")
                         .IsUnique();
+
+                    b.HasIndex("NormalizedTenantId");
 
                     b.ToTable("RetiredIssuers");
                 });
@@ -196,6 +203,9 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                         .HasMaxLength(63)
                         .HasColumnType("character varying(63)");
 
+                    b.Property<DateTimeOffset?>("RetiredWhen")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<long>("Sequence")
                         .HasColumnType("bigint");
 
@@ -218,6 +228,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                     b.HasIndex("NormalizedTeamId")
                         .IsUnique();
 
+                    b.HasIndex("State", "NormalizedTeamId");
+
                     b.ToTable("Teams");
                 });
 
@@ -238,6 +250,11 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
                         .HasColumnType("character varying(31)");
 
                     b.Property<string>("NormalizedTenantId")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
+                    b.Property<string>("TenantId")
                         .IsRequired()
                         .HasMaxLength(63)
                         .HasColumnType("character varying(63)");
@@ -306,6 +323,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Host.Migrations.Directory
 
                     b.HasIndex("NormalizedTenantId")
                         .IsUnique();
+
+                    b.HasIndex("State", "NormalizedTenantId");
 
                     b.ToTable("Tenants");
                 });
