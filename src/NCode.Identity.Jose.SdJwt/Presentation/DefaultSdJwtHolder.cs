@@ -3,6 +3,7 @@
 
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using NCode.Buffers;
 using NCode.Identity.Jose.Exceptions;
 using NCode.Identity.Jose.SdJwt.Digests;
 using NCode.Identity.Jose.SdJwt.Options;
@@ -203,10 +204,11 @@ internal class DefaultSdJwtHolder(
         var encodedPayload = compactJwt.Segments[JwsPayloadSegment].Span;
         try
         {
-            using var lease = StrictBase64Url.RentDecoded(
+            using var lease = BinaryTextEncoding.RentDecoded(
                 encodedPayload,
+                BinaryTextFormat.Base64UrlStrict,
                 isSensitive: false,
-                out ReadOnlySpan<byte> utf8Json
+                out Span<byte> utf8Json
             );
 
             var payload = JsonElement.Parse(utf8Json);
