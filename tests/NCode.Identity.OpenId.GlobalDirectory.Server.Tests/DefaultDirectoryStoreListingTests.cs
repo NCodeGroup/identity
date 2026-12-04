@@ -13,26 +13,23 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
 
     private async ValueTask RegisterCellsAsync(CancellationToken cancellationToken = default)
     {
-        await ReportCellAsync(
-            new CellDescriptor
-            {
-                Name = CellName,
-                Region = CellRegion,
-                Kind = CellKinds.Shared,
-                ManagementUrl = "https://cell-a.example/",
-            },
-            cancellationToken
-        );
-        await ReportCellAsync(
-            new CellDescriptor
-            {
-                Name = TargetCellName,
-                Region = CellRegion,
-                Kind = CellKinds.Shared,
-                ManagementUrl = "https://cell-b.example/",
-            },
-            cancellationToken
-        );
+        var cellA = new CellDescriptor
+        {
+            Name = CellName,
+            Region = CellRegion,
+            Kind = CellKinds.Shared,
+            ManagementUrl = "https://cell-a.example/",
+        };
+        await ReportCellAsync(cellA, cancellationToken);
+
+        var cellB = new CellDescriptor
+        {
+            Name = TargetCellName,
+            Region = CellRegion,
+            Kind = CellKinds.Shared,
+            ManagementUrl = "https://cell-b.example/",
+        };
+        await ReportCellAsync(cellB, cancellationToken);
     }
 
     private async ValueTask OfferMoveAsync(
@@ -53,11 +50,11 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
         string tenantId,
         string? issuer = null,
         CancellationToken cancellationToken = default
-    ) =>
-        await Tenants.RetireAsync(
-            new TenantRetirement { TenantId = tenantId, Issuer = issuer },
-            cancellationToken
-        );
+    )
+    {
+        var retirement = new TenantRetirement { TenantId = tenantId, Issuer = issuer };
+        await Tenants.RetireAsync(retirement, cancellationToken);
+    }
 
     #region ListMoveOffersAsync Tests
 
@@ -75,8 +72,10 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
         Assert.Equal("Tenant-1", item.TenantId);
         Assert.Equal(CellName, item.FromCell);
         Assert.Equal(TargetCellName, item.ToCell);
-        Assert.Equal(TimeProvider.GetUtcNow(), item.CreatedWhen);
-        Assert.Equal(TimeProvider.GetUtcNow().AddHours(1), item.ExpiresWhen);
+        var now = TimeProvider.GetUtcNow();
+        var expiresWhen = now.AddHours(1);
+        Assert.Equal(now, item.CreatedWhen);
+        Assert.Equal(expiresWhen, item.ExpiresWhen);
     }
 
     [Fact]
@@ -205,9 +204,11 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
     [Fact]
     public async Task ListMoveOffersAsync_WhenTheLimitIsBelowOne_Throws()
     {
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
+        var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
             await Tenants.ListMoveOffersAsync(null, 0, CancellationToken.None)
         );
+
+        Assert.Equal("limit", exception.ParamName);
     }
 
     #endregion
@@ -228,8 +229,9 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
 
         Assert.Null(page.Continuation);
         var item = Assert.Single(page.Items);
+        var now = TimeProvider.GetUtcNow();
         Assert.Equal(TenantId, item.TenantId);
-        Assert.Equal(TimeProvider.GetUtcNow(), item.RetiredWhen);
+        Assert.Equal(now, item.RetiredWhen);
         Assert.Equal([Issuer], item.RetiredIssuers);
     }
 
@@ -237,15 +239,13 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
     public async Task ListRetiredTenantIdsAsync_WhenTheTenantChangedItsIssuerAndWasRetired_ListsEveryIssuerItGaveUp()
     {
         await ReserveAndPlaceAsync(TenantId, Issuer);
-        var change = await Tenants.ChangeIssuerAsync(
-            new TenantIssuerChange
-            {
-                TenantId = TenantId,
-                PreviousIssuer = Issuer,
-                Issuer = FreeIssuer,
-            },
-            CancellationToken.None
-        );
+        var issuerChange = new TenantIssuerChange
+        {
+            TenantId = TenantId,
+            PreviousIssuer = Issuer,
+            Issuer = FreeIssuer,
+        };
+        var change = await Tenants.ChangeIssuerAsync(issuerChange, CancellationToken.None);
         Assert.True(change.IsReserved);
         await RetireTenantAsync(TenantId);
 
@@ -265,7 +265,8 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
 
         var firstPage = await Tenants.ListRetiredTenantIdsAsync(null, 2, CancellationToken.None);
 
-        Assert.Equal([TenantId, OtherTenantId], firstPage.Items.Select(x => x.TenantId));
+        var firstTenantIds = firstPage.Items.Select(x => x.TenantId);
+        Assert.Equal([TenantId, OtherTenantId], firstTenantIds);
         Assert.Equal(OtherTenantId, firstPage.Continuation);
 
         var secondPage = await Tenants.ListRetiredTenantIdsAsync(
@@ -274,16 +275,19 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
             CancellationToken.None
         );
 
-        Assert.Equal([ThirdTenantId], secondPage.Items.Select(x => x.TenantId));
+        var secondTenantIds = secondPage.Items.Select(x => x.TenantId);
+        Assert.Equal([ThirdTenantId], secondTenantIds);
         Assert.Null(secondPage.Continuation);
     }
 
     [Fact]
     public async Task ListRetiredTenantIdsAsync_WhenTheLimitIsBelowOne_Throws()
     {
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
+        var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
             await Tenants.ListRetiredTenantIdsAsync(null, 0, CancellationToken.None)
         );
+
+        Assert.Equal("limit", exception.ParamName);
     }
 
     #endregion
@@ -303,8 +307,9 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
 
         Assert.Null(page.Continuation);
         var item = Assert.Single(page.Items);
+        var now = TimeProvider.GetUtcNow();
         Assert.Equal("team-retired", item.TeamId);
-        Assert.Equal(TimeProvider.GetUtcNow(), item.RetiredWhen);
+        Assert.Equal(now, item.RetiredWhen);
     }
 
     [Fact]
@@ -317,8 +322,9 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
         var page = await Teams.ListRetiredTeamIdsAsync(null, 10, CancellationToken.None);
 
         var item = Assert.Single(page.Items);
+        var now = TimeProvider.GetUtcNow();
         Assert.Equal("team-1", item.TeamId);
-        Assert.Equal(TimeProvider.GetUtcNow(), item.RetiredWhen);
+        Assert.Equal(now, item.RetiredWhen);
     }
 
     [Fact]
@@ -330,7 +336,8 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
 
         var firstPage = await Teams.ListRetiredTeamIdsAsync(null, 2, CancellationToken.None);
 
-        Assert.Equal(["team-1", "team-2"], firstPage.Items.Select(x => x.TeamId));
+        var firstTeamIds = firstPage.Items.Select(x => x.TeamId);
+        Assert.Equal(["team-1", "team-2"], firstTeamIds);
         Assert.Equal("team-2", firstPage.Continuation);
 
         var secondPage = await Teams.ListRetiredTeamIdsAsync(
@@ -339,16 +346,19 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
             CancellationToken.None
         );
 
-        Assert.Equal([ThirdTeamId], secondPage.Items.Select(x => x.TeamId));
+        var secondTeamIds = secondPage.Items.Select(x => x.TeamId);
+        Assert.Equal([ThirdTeamId], secondTeamIds);
         Assert.Null(secondPage.Continuation);
     }
 
     [Fact]
     public async Task ListRetiredTeamIdsAsync_WhenTheLimitIsBelowOne_Throws()
     {
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
+        var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
             await Teams.ListRetiredTeamIdsAsync(null, 0, CancellationToken.None)
         );
+
+        Assert.Equal("limit", exception.ParamName);
     }
 
     #endregion

@@ -190,7 +190,8 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
         lock (Gate)
         {
             Tenants.Remove(retirement.TenantId);
-            RetiredTenantIds.TryAdd(retirement.TenantId, TimeProvider.System.GetUtcNow());
+            var now = TimeProvider.System.GetUtcNow();
+            RetiredTenantIds.TryAdd(retirement.TenantId, now);
 
             if (retirement.Issuer is { } issuer)
             {
@@ -359,13 +360,12 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
                 })
                 .ToList();
 
-            return ValueTask.FromResult(
-                new DirectoryPage<TenantMoveOffer>
-                {
-                    Items = page,
-                    Continuation = hasMore ? page[^1].TenantId.ToLowerInvariant() : null,
-                }
-            );
+            var result = new DirectoryPage<TenantMoveOffer>
+            {
+                Items = page,
+                Continuation = hasMore ? page[^1].TenantId.ToLowerInvariant() : null,
+            };
+            return ValueTask.FromResult(result);
         }
     }
 
@@ -411,13 +411,12 @@ public sealed class InMemoryTenantDirectory : ITenantDirectory
                 })
                 .ToList();
 
-            return ValueTask.FromResult(
-                new DirectoryPage<RetiredTenantId>
-                {
-                    Items = page,
-                    Continuation = hasMore ? page[^1].TenantId.ToLowerInvariant() : null,
-                }
-            );
+            var result = new DirectoryPage<RetiredTenantId>
+            {
+                Items = page,
+                Continuation = hasMore ? page[^1].TenantId.ToLowerInvariant() : null,
+            };
+            return ValueTask.FromResult(result);
         }
     }
 

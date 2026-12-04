@@ -29,6 +29,8 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
     private const string MoveOffersPath = "/directory/v1/tenant-move-offers";
     private const string RetiredTenantIdsPath = "/directory/v1/retired-tenant-ids";
     private const string RetiredTeamIdsPath = "/directory/v1/retired-team-ids";
+    private const string ForbiddenDetail =
+        "Only the control-plane cell lists the directory's records.";
 
     private static JsonSerializerOptions WebOptions { get; } = new(JsonSerializerDefaults.Web);
 
@@ -46,9 +48,12 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
 
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
-        builder.Configuration.AddInMemoryCollection(
-            DirectoryServerTestOptions.Create(ControlPlaneCell, "root", ServerIssuer)
+        var configuration = DirectoryServerTestOptions.Create(
+            ControlPlaneCell,
+            "root",
+            ServerIssuer
         );
+        builder.Configuration.AddInMemoryCollection(configuration);
         builder.Services.AddDbContextFactory<DirectoryDbContext>(options =>
             options.UseSqlite(Connection)
         );
@@ -106,17 +111,14 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         await using var dbContext = await factory.CreateDbContextAsync(cancellationToken);
         foreach (var name in new[] { CellName, OtherCellName })
         {
-            dbContext
-                .Set<CellRecord>()
-                .Add(
-                    new CellRecord
-                    {
-                        Name = name,
-                        Region = "us",
-                        Kind = CellKinds.Shared,
-                        ClientJwksJson = """{"keys":[]}""",
-                    }
-                );
+            var cell = new CellRecord
+            {
+                Name = name,
+                Region = "us",
+                Kind = CellKinds.Shared,
+                ClientJwksJson = """{"keys":[]}""",
+            };
+            dbContext.Set<CellRecord>().Add(cell);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -132,20 +134,46 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var services = (App ?? throw new InvalidOperationException()).Services;
         var factory = services.GetRequiredService<IDbContextFactory<DirectoryDbContext>>();
         await using var dbContext = await factory.CreateDbContextAsync(cancellationToken);
-        dbContext
-            .Set<TenantMoveOfferRecord>()
-            .Add(
-                new TenantMoveOfferRecord
-                {
-                    Id = Guid.CreateVersion7(),
-                    NormalizedTenantId = tenantId.ToLowerInvariant(),
-                    TenantId = tenantId,
-                    FromCell = CellName,
-                    ToCell = OtherCellName,
-                    CreatedWhen = now,
-                    ExpiresWhen = now + expiresIn,
-                }
-            );
+        var offer = new TenantMoveOfferRecord
+        {
+            Id = Guid.CreateVersion7(),
+            NormalizedTenantId = tenantId.ToLowerInvariant(),
+            TenantId = tenantId,
+            FromCell = CellName,
+            ToCell = OtherCellName,
+            CreatedWhen = now,
+            ExpiresWhen = now + expiresIn,
+        };
+        dbContext.Set<TenantMoveOfferRecord>().Add(offer);
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private async ValueTask AddOffersAsync(
+        int count,
+        TimeSpan expiresIn,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var now = DateTimeOffset.UtcNow;
+        var services = (App ?? throw new InvalidOperationException()).Services;
+        var factory = services.GetRequiredService<IDbContextFactory<DirectoryDbContext>>();
+        await using var dbContext = await factory.CreateDbContextAsync(cancellationToken);
+        for (var index = 0; index < count; index++)
+        {
+            var tenantId = $"tenant-{index:D4}";
+            var offer = new TenantMoveOfferRecord
+            {
+                Id = Guid.CreateVersion7(),
+                NormalizedTenantId = tenantId,
+                TenantId = tenantId,
+                FromCell = CellName,
+                ToCell = OtherCellName,
+                CreatedWhen = now,
+                ExpiresWhen = now + expiresIn,
+            };
+            dbContext.Set<TenantMoveOfferRecord>().Add(offer);
+        }
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }
@@ -160,33 +188,27 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var services = (App ?? throw new InvalidOperationException()).Services;
         var factory = services.GetRequiredService<IDbContextFactory<DirectoryDbContext>>();
         await using var dbContext = await factory.CreateDbContextAsync(cancellationToken);
-        dbContext
-            .Set<TenantRecord>()
-            .Add(
-                new TenantRecord
-                {
-                    Id = Guid.CreateVersion7(),
-                    TenantId = tenantId,
-                    NormalizedTenantId = tenantId,
-                    State = TenantRecord.StateRetired,
-                    CreatedWhen = retiredWhen.AddDays(-1),
-                    ModifiedWhen = retiredWhen,
-                }
-            );
+        var tenant = new TenantRecord
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = tenantId,
+            NormalizedTenantId = tenantId,
+            State = TenantRecord.StateRetired,
+            CreatedWhen = retiredWhen.AddDays(-1),
+            ModifiedWhen = retiredWhen,
+        };
+        dbContext.Set<TenantRecord>().Add(tenant);
         foreach (var retiredIssuer in retiredIssuers ?? [])
         {
-            dbContext
-                .Set<RetiredIssuerRecord>()
-                .Add(
-                    new RetiredIssuerRecord
-                    {
-                        Id = Guid.CreateVersion7(),
-                        Issuer = retiredIssuer,
-                        NormalizedIssuer = retiredIssuer,
-                        TenantId = tenantId,
-                        NormalizedTenantId = tenantId,
-                    }
-                );
+            var issuerRecord = new RetiredIssuerRecord
+            {
+                Id = Guid.CreateVersion7(),
+                Issuer = retiredIssuer,
+                NormalizedIssuer = retiredIssuer,
+                TenantId = tenantId,
+                NormalizedTenantId = tenantId,
+            };
+            dbContext.Set<RetiredIssuerRecord>().Add(issuerRecord);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -202,19 +224,16 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var services = (App ?? throw new InvalidOperationException()).Services;
         var factory = services.GetRequiredService<IDbContextFactory<DirectoryDbContext>>();
         await using var dbContext = await factory.CreateDbContextAsync(cancellationToken);
-        dbContext
-            .Set<TeamRecord>()
-            .Add(
-                new TeamRecord
-                {
-                    Id = Guid.CreateVersion7(),
-                    TeamId = teamId,
-                    NormalizedTeamId = teamId,
-                    NormalizedPath = $"/{teamId}/",
-                    State = state,
-                    RetiredWhen = retiredWhen,
-                }
-            );
+        var team = new TeamRecord
+        {
+            Id = Guid.CreateVersion7(),
+            TeamId = teamId,
+            NormalizedTeamId = teamId,
+            NormalizedPath = $"/{teamId}/",
+            State = state,
+            RetiredWhen = retiredWhen,
+        };
+        dbContext.Set<TeamRecord>().Add(team);
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }
@@ -273,11 +292,14 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
 
         var json = await GetJsonAsync(MoveOffersPath);
 
-        var items = json.GetProperty("items");
-        var item = Assert.Single(items.EnumerateArray());
-        Assert.Equal("Tenant-One", item.GetProperty("tenantId").GetString());
-        Assert.Equal(CellName, item.GetProperty("fromCell").GetString());
-        Assert.Equal(OtherCellName, item.GetProperty("toCell").GetString());
+        var items = json.GetProperty("items").EnumerateArray().ToList();
+        var item = Assert.Single(items);
+        var tenantId = item.GetProperty("tenantId").GetString();
+        var fromCell = item.GetProperty("fromCell").GetString();
+        var toCell = item.GetProperty("toCell").GetString();
+        Assert.Equal("Tenant-One", tenantId);
+        Assert.Equal(CellName, fromCell);
+        Assert.Equal(OtherCellName, toCell);
         var createdWhen = item.GetProperty("createdWhen").GetDateTimeOffset();
         var expiresWhen = item.GetProperty("expiresWhen").GetDateTimeOffset();
         Assert.Equal(TimeSpan.FromHours(1), expiresWhen - createdWhen);
@@ -299,14 +321,42 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var path = $"{MoveOffersPath}?limit=2";
         var first = await GetPageAsync<TenantMoveOffer>(path);
         Assert.NotNull(first.Continuation);
-        var second = await GetPageAsync<TenantMoveOffer>(
-            $"{path}&after={Uri.EscapeDataString(first.Continuation)}"
-        );
+        var after = Uri.EscapeDataString(first.Continuation);
+        var second = await GetPageAsync<TenantMoveOffer>($"{path}&after={after}");
 
-        Assert.Equal(["tenant-a", "tenant-b"], first.Items.Select(item => item.TenantId));
+        var firstTenantIds = first.Items.Select(item => item.TenantId);
+        Assert.Equal(["tenant-a", "tenant-b"], firstTenantIds);
         var last = Assert.Single(second.Items);
         Assert.Equal("tenant-c", last.TenantId);
         Assert.Null(second.Continuation);
+    }
+
+    [Fact]
+    public async Task ListTenantMoveOffers_WhenTheLimitIsBelowOne_ListsOneOffer()
+    {
+        await AddCellsAsync();
+        await AddOfferAsync("tenant-a", TimeSpan.FromHours(1));
+        await AddOfferAsync("tenant-b", TimeSpan.FromHours(1));
+        await AuthenticateAsync(ControlPlaneCell);
+
+        var page = await GetPageAsync<TenantMoveOffer>($"{MoveOffersPath}?limit=0");
+
+        var item = Assert.Single(page.Items);
+        Assert.Equal("tenant-a", item.TenantId);
+        Assert.NotNull(page.Continuation);
+    }
+
+    [Fact]
+    public async Task ListTenantMoveOffers_WhenTheLimitIsAboveTheMaximum_ListsTheMaximum()
+    {
+        await AddCellsAsync();
+        await AddOffersAsync(1001, TimeSpan.FromHours(1));
+        await AuthenticateAsync(ControlPlaneCell);
+
+        var page = await GetPageAsync<TenantMoveOffer>($"{MoveOffersPath}?limit=1001");
+
+        Assert.Equal(1000, page.Items.Count);
+        Assert.NotNull(page.Continuation);
     }
 
     [Fact]
@@ -318,6 +368,9 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var response = await Client.GetAsync(MoveOffersPath);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(WebOptions);
+        var detail = problem.GetProperty("detail").GetString();
+        Assert.Equal(ForbiddenDetail, detail);
     }
 
     [Fact]
@@ -346,14 +399,18 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var items = json.GetProperty("items").EnumerateArray().ToList();
         Assert.Equal(2, items.Count);
         var first = items[0];
-        Assert.Equal("tenant-one", first.GetProperty("tenantId").GetString());
-        Assert.Equal(retiredWhen, first.GetProperty("retiredWhen").GetDateTimeOffset());
+        var firstTenantId = first.GetProperty("tenantId").GetString();
+        var firstRetiredWhen = first.GetProperty("retiredWhen").GetDateTimeOffset();
+        Assert.Equal("tenant-one", firstTenantId);
+        Assert.Equal(retiredWhen, firstRetiredWhen);
         var issuers = first.GetProperty("retiredIssuers").EnumerateArray().ToList();
         var issuer = Assert.Single(issuers);
         Assert.Equal("https://old.example/", issuer.GetString());
         var second = items[1];
-        Assert.Equal("tenant-two", second.GetProperty("tenantId").GetString());
-        Assert.Empty(second.GetProperty("retiredIssuers").EnumerateArray());
+        var secondTenantId = second.GetProperty("tenantId").GetString();
+        var secondIssuers = second.GetProperty("retiredIssuers").EnumerateArray().ToList();
+        Assert.Equal("tenant-two", secondTenantId);
+        Assert.Empty(secondIssuers);
     }
 
     [Fact]
@@ -368,11 +425,11 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var path = $"{RetiredTenantIdsPath}?limit=2";
         var first = await GetPageAsync<RetiredTenantId>(path);
         Assert.NotNull(first.Continuation);
-        var second = await GetPageAsync<RetiredTenantId>(
-            $"{path}&after={Uri.EscapeDataString(first.Continuation)}"
-        );
+        var after = Uri.EscapeDataString(first.Continuation);
+        var second = await GetPageAsync<RetiredTenantId>($"{path}&after={after}");
 
-        Assert.Equal(["tenant-a", "tenant-b"], first.Items.Select(item => item.TenantId));
+        var firstTenantIds = first.Items.Select(item => item.TenantId);
+        Assert.Equal(["tenant-a", "tenant-b"], firstTenantIds);
         var last = Assert.Single(second.Items);
         Assert.Equal("tenant-c", last.TenantId);
         Assert.Null(second.Continuation);
@@ -387,6 +444,9 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var response = await Client.GetAsync(RetiredTenantIdsPath);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(WebOptions);
+        var detail = problem.GetProperty("detail").GetString();
+        Assert.Equal(ForbiddenDetail, detail);
     }
 
     [Fact]
@@ -411,10 +471,12 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
 
         var json = await GetJsonAsync(RetiredTeamIdsPath);
 
-        var items = json.GetProperty("items");
-        var item = Assert.Single(items.EnumerateArray());
-        Assert.Equal("team-one", item.GetProperty("teamId").GetString());
-        Assert.Equal(retiredWhen, item.GetProperty("retiredWhen").GetDateTimeOffset());
+        var items = json.GetProperty("items").EnumerateArray().ToList();
+        var item = Assert.Single(items);
+        var teamId = item.GetProperty("teamId").GetString();
+        var itemRetiredWhen = item.GetProperty("retiredWhen").GetDateTimeOffset();
+        Assert.Equal("team-one", teamId);
+        Assert.Equal(retiredWhen, itemRetiredWhen);
     }
 
     [Fact]
@@ -429,11 +491,11 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var path = $"{RetiredTeamIdsPath}?limit=2";
         var first = await GetPageAsync<RetiredTeamId>(path);
         Assert.NotNull(first.Continuation);
-        var second = await GetPageAsync<RetiredTeamId>(
-            $"{path}&after={Uri.EscapeDataString(first.Continuation)}"
-        );
+        var after = Uri.EscapeDataString(first.Continuation);
+        var second = await GetPageAsync<RetiredTeamId>($"{path}&after={after}");
 
-        Assert.Equal(["team-a", "team-b"], first.Items.Select(item => item.TeamId));
+        var firstTeamIds = first.Items.Select(item => item.TeamId);
+        Assert.Equal(["team-a", "team-b"], firstTeamIds);
         var last = Assert.Single(second.Items);
         Assert.Equal("team-c", last.TeamId);
         Assert.Null(second.Continuation);
@@ -448,6 +510,9 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var response = await Client.GetAsync(RetiredTeamIdsPath);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(WebOptions);
+        var detail = problem.GetProperty("detail").GetString();
+        Assert.Equal(ForbiddenDetail, detail);
     }
 
     [Fact]
@@ -471,8 +536,10 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
         var app = App ?? throw new InvalidOperationException();
         var dataSource = app.Services.GetRequiredService<EndpointDataSource>();
 
+        var routeEndpoints = dataSource.Endpoints.OfType<RouteEndpoint>();
+
         var endpoint = Assert.Single(
-            dataSource.Endpoints.OfType<RouteEndpoint>(),
+            routeEndpoints,
             candidate =>
                 candidate.RoutePattern.RawText?.EndsWith(suffix, StringComparison.Ordinal) == true
         );

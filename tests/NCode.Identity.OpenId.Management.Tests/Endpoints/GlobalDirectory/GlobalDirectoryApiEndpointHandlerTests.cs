@@ -48,27 +48,31 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
 
     #region Helpers
 
-    private GlobalDirectoryApiEndpointHandler CreateHandler(bool isControlPlane) =>
-        new(
+    private GlobalDirectoryApiEndpointHandler CreateHandler(bool isControlPlane)
+    {
+        var cellOptions = new CellOptions { IsControlPlane = isControlPlane };
+        var options = Options.Create(cellOptions);
+        return new GlobalDirectoryApiEndpointHandler(
             MockTenantDirectory.Object,
             MockTeamDirectory.Object,
             TestPageCursorProtector.Instance,
             MockAuthorizationService.Object,
             MockCryptoService.Object,
-            Options.Create(new CellOptions { IsControlPlane = isControlPlane })
+            options
         );
+    }
 
     private static DefaultHttpContext CreateHttpContext(bool authenticated)
     {
-        var principal = authenticated
-            ? new ClaimsPrincipal(new ClaimsIdentity(authenticationType: "test"))
-            : new ClaimsPrincipal(new ClaimsIdentity());
+        var identity = authenticated
+            ? new ClaimsIdentity(authenticationType: "test")
+            : new ClaimsIdentity();
+        var principal = new ClaimsPrincipal(identity);
         var httpContext = new DefaultHttpContext { User = principal };
         if (authenticated)
         {
-            httpContext.Features.Set<IManagementCallerFeature>(
-                new DefaultManagementCallerFeature(principal)
-            );
+            var callerFeature = new DefaultManagementCallerFeature(principal);
+            httpContext.Features.Set<IManagementCallerFeature>(callerFeature);
         }
 
         httpContext.Features.Set<IOpenIdContextFeature>(
@@ -107,11 +111,14 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
             .ReturnsAsync(page)
             .Verifiable();
 
-    private void SetupListMoveOffersUnavailable() =>
+    private void SetupListMoveOffersUnavailable()
+    {
+        var exception = new DirectoryUnavailableException("The directory is down.");
         MockTenantDirectory
             .Setup(x => x.ListMoveOffersAsync(null, 50, It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new DirectoryUnavailableException("The directory is down."))
+            .ThrowsAsync(exception)
             .Verifiable();
+    }
 
     private void SetupListRetiredTenantIds(DirectoryPage<RetiredTenantId> page) =>
         MockTenantDirectory
@@ -119,11 +126,14 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
             .ReturnsAsync(page)
             .Verifiable();
 
-    private void SetupListRetiredTenantIdsUnavailable() =>
+    private void SetupListRetiredTenantIdsUnavailable()
+    {
+        var exception = new DirectoryUnavailableException("The directory is down.");
         MockTenantDirectory
             .Setup(x => x.ListRetiredTenantIdsAsync(null, 50, It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new DirectoryUnavailableException("The directory is down."))
+            .ThrowsAsync(exception)
             .Verifiable();
+    }
 
     private void SetupListRetiredTeamIds(DirectoryPage<RetiredTeamId> page) =>
         MockTeamDirectory
@@ -131,11 +141,14 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
             .ReturnsAsync(page)
             .Verifiable();
 
-    private void SetupListRetiredTeamIdsUnavailable() =>
+    private void SetupListRetiredTeamIdsUnavailable()
+    {
+        var exception = new DirectoryUnavailableException("The directory is down.");
         MockTeamDirectory
             .Setup(x => x.ListRetiredTeamIdsAsync(null, 50, It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new DirectoryUnavailableException("The directory is down."))
+            .ThrowsAsync(exception)
             .Verifiable();
+    }
 
     private static TenantMoveOffer CreateMoveOffer(string tenantId) =>
         new()
@@ -162,7 +175,7 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
             RetiredWhen = new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero),
         };
 
-    private static DirectoryPage<TenantMoveOffer> CreateEmptyMoveOfferPage() =>
+    private static DirectoryPage<TenantMoveOffer> EmptyMoveOfferPage { get; } =
         new() { Items = [] };
 
     #endregion
@@ -184,6 +197,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
 
         var problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(StatusCodes.Status401Unauthorized, problem.StatusCode);
+        var detail = problem.ProblemDetails.Detail;
+        Assert.Equal("Authentication is required.", detail);
     }
 
     [Fact]
@@ -201,6 +216,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
 
         var problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(StatusCodes.Status403Forbidden, problem.StatusCode);
+        var detail = problem.ProblemDetails.Detail;
+        Assert.Equal("The caller is not authorized for this operation.", detail);
     }
 
     [Fact]
@@ -227,15 +244,12 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     public async Task ListTenantMoveOffersAsync_WhenTheDirectoryListsAPage_ReturnsTheItemsAndAProtectedContinuationToken()
     {
         SetupAuthorization(succeeds: true);
-        SetupListMoveOffers(
-            continuation: null,
-            limit: 50,
-            page: new DirectoryPage<TenantMoveOffer>
-            {
-                Items = [CreateMoveOffer("tenant-1"), CreateMoveOffer("tenant-2")],
-                Continuation = "tenant-2",
-            }
-        );
+        var page = new DirectoryPage<TenantMoveOffer>
+        {
+            Items = [CreateMoveOffer("tenant-1"), CreateMoveOffer("tenant-2")],
+            Continuation = "tenant-2",
+        };
+        SetupListMoveOffers(continuation: null, limit: 50, page);
         var httpContext = CreateHttpContext(authenticated: true);
 
         var result = await Handler.ListTenantMoveOffersAsync(
@@ -249,7 +263,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
             result
         );
         var collection = Assert.IsType<CollectionResource<TenantMoveOfferResource>>(json.Value);
-        Assert.Equal(["tenant-1", "tenant-2"], collection.Items.Select(x => x.TenantId));
+        var tenantIds = collection.Items.Select(x => x.TenantId);
+        Assert.Equal(["tenant-1", "tenant-2"], tenantIds);
         var token = Assert.IsType<string>(collection.ContinuationToken);
         Assert.NotEqual("tenant-2", token);
         var continuation = DirectoryPageCursor.UnprotectOrDefault(
@@ -264,7 +279,7 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     public async Task ListTenantMoveOffersAsync_WhenTheLastPageIsListed_ReturnsNoContinuationToken()
     {
         SetupAuthorization(succeeds: true);
-        SetupListMoveOffers(continuation: null, limit: 50, page: CreateEmptyMoveOfferPage());
+        SetupListMoveOffers(continuation: null, limit: 50, page: EmptyMoveOfferPage);
         var httpContext = CreateHttpContext(authenticated: true);
 
         var result = await Handler.ListTenantMoveOffersAsync(
@@ -286,7 +301,7 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     public async Task ListTenantMoveOffersAsync_WhenTheCursorReads_PassesTheDirectoryContinuation()
     {
         SetupAuthorization(succeeds: true);
-        SetupListMoveOffers(continuation: "tenant-1", limit: 50, page: CreateEmptyMoveOfferPage());
+        SetupListMoveOffers(continuation: "tenant-1", limit: 50, page: EmptyMoveOfferPage);
         var cursor = DirectoryPageCursor.Protect(
             TestPageCursorProtector.Instance,
             MoveOffersCollection,
@@ -308,7 +323,7 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     public async Task ListTenantMoveOffersAsync_WhenTheCursorDoesNotRead_StartsTheList()
     {
         SetupAuthorization(succeeds: true);
-        SetupListMoveOffers(continuation: null, limit: 50, page: CreateEmptyMoveOfferPage());
+        SetupListMoveOffers(continuation: null, limit: 50, page: EmptyMoveOfferPage);
         var httpContext = CreateHttpContext(authenticated: true);
 
         var result = await Handler.ListTenantMoveOffersAsync(
@@ -325,7 +340,7 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     public async Task ListTenantMoveOffersAsync_WhenTheCursorWasIssuedForAnotherCollection_StartsTheList()
     {
         SetupAuthorization(succeeds: true);
-        SetupListMoveOffers(continuation: null, limit: 50, page: CreateEmptyMoveOfferPage());
+        SetupListMoveOffers(continuation: null, limit: 50, page: EmptyMoveOfferPage);
         var cursor = DirectoryPageCursor.Protect(
             TestPageCursorProtector.Instance,
             RetiredTenantIdsCollection,
@@ -347,7 +362,7 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     public async Task ListTenantMoveOffersAsync_WhenTheLimitIsAboveTheMaximum_AsksTheDirectoryForAHundred()
     {
         SetupAuthorization(succeeds: true);
-        SetupListMoveOffers(continuation: null, limit: 100, page: CreateEmptyMoveOfferPage());
+        SetupListMoveOffers(continuation: null, limit: 100, page: EmptyMoveOfferPage);
         var httpContext = CreateHttpContext(authenticated: true);
 
         var result = await Handler.ListTenantMoveOffersAsync(
@@ -370,11 +385,7 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     )
     {
         SetupAuthorization(succeeds: true);
-        SetupListMoveOffers(
-            continuation: null,
-            limit: expectedLimit,
-            page: CreateEmptyMoveOfferPage()
-        );
+        SetupListMoveOffers(continuation: null, limit: expectedLimit, page: EmptyMoveOfferPage);
         var httpContext = CreateHttpContext(authenticated: true);
 
         var result = await Handler.ListTenantMoveOffersAsync(
@@ -424,6 +435,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
 
         var problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(StatusCodes.Status401Unauthorized, problem.StatusCode);
+        var detail = problem.ProblemDetails.Detail;
+        Assert.Equal("Authentication is required.", detail);
     }
 
     [Fact]
@@ -441,6 +454,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
 
         var problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(StatusCodes.Status403Forbidden, problem.StatusCode);
+        var detail = problem.ProblemDetails.Detail;
+        Assert.Equal("The caller is not authorized for this operation.", detail);
     }
 
     [Fact]
@@ -467,13 +482,12 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     public async Task ListRetiredTenantIdsAsync_WhenTheDirectoryListsAPage_ReturnsTheItemsAndAProtectedContinuationToken()
     {
         SetupAuthorization(succeeds: true);
-        SetupListRetiredTenantIds(
-            new DirectoryPage<RetiredTenantId>
-            {
-                Items = [CreateRetiredTenantId("tenant-1"), CreateRetiredTenantId("tenant-2")],
-                Continuation = "tenant-2",
-            }
-        );
+        var page = new DirectoryPage<RetiredTenantId>
+        {
+            Items = [CreateRetiredTenantId("tenant-1"), CreateRetiredTenantId("tenant-2")],
+            Continuation = "tenant-2",
+        };
+        SetupListRetiredTenantIds(page);
         var httpContext = CreateHttpContext(authenticated: true);
 
         var result = await Handler.ListRetiredTenantIdsAsync(
@@ -487,7 +501,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
             result
         );
         var collection = Assert.IsType<CollectionResource<RetiredTenantIdResource>>(json.Value);
-        Assert.Equal(["tenant-1", "tenant-2"], collection.Items.Select(x => x.TenantId));
+        var tenantIds = collection.Items.Select(x => x.TenantId);
+        Assert.Equal(["tenant-1", "tenant-2"], tenantIds);
         var token = Assert.IsType<string>(collection.ContinuationToken);
         Assert.NotEqual("tenant-2", token);
         var continuation = DirectoryPageCursor.UnprotectOrDefault(
@@ -533,6 +548,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
 
         var problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(StatusCodes.Status401Unauthorized, problem.StatusCode);
+        var detail = problem.ProblemDetails.Detail;
+        Assert.Equal("Authentication is required.", detail);
     }
 
     [Fact]
@@ -550,6 +567,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
 
         var problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(StatusCodes.Status403Forbidden, problem.StatusCode);
+        var detail = problem.ProblemDetails.Detail;
+        Assert.Equal("The caller is not authorized for this operation.", detail);
     }
 
     [Fact]
@@ -576,13 +595,12 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     public async Task ListRetiredTeamIdsAsync_WhenTheDirectoryListsAPage_ReturnsTheItemsAndAProtectedContinuationToken()
     {
         SetupAuthorization(succeeds: true);
-        SetupListRetiredTeamIds(
-            new DirectoryPage<RetiredTeamId>
-            {
-                Items = [CreateRetiredTeamId("team-1"), CreateRetiredTeamId("team-2")],
-                Continuation = "team-2",
-            }
-        );
+        var page = new DirectoryPage<RetiredTeamId>
+        {
+            Items = [CreateRetiredTeamId("team-1"), CreateRetiredTeamId("team-2")],
+            Continuation = "team-2",
+        };
+        SetupListRetiredTeamIds(page);
         var httpContext = CreateHttpContext(authenticated: true);
 
         var result = await Handler.ListRetiredTeamIdsAsync(
@@ -594,7 +612,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
 
         var json = Assert.IsType<JsonHttpResult<CollectionResource<RetiredTeamIdResource>>>(result);
         var collection = Assert.IsType<CollectionResource<RetiredTeamIdResource>>(json.Value);
-        Assert.Equal(["team-1", "team-2"], collection.Items.Select(x => x.TeamId));
+        var teamIds = collection.Items.Select(x => x.TeamId);
+        Assert.Equal(["team-1", "team-2"], teamIds);
         var token = Assert.IsType<string>(collection.ContinuationToken);
         Assert.NotEqual("team-2", token);
         var continuation = DirectoryPageCursor.UnprotectOrDefault(
@@ -654,7 +673,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     [Fact]
     public void Map_OnTheControlPlane_MapsTheDirectoryRoutes()
     {
-        var routes = MapRoutes(CreateHandler(isControlPlane: true));
+        var handler = CreateHandler(isControlPlane: true);
+        var routes = MapRoutes(handler);
 
         Assert.Equal(
             [
@@ -669,7 +689,8 @@ public sealed class GlobalDirectoryApiEndpointHandlerTests : IDisposable
     [Fact]
     public void Map_OnAnotherCell_MapsNoRoute()
     {
-        var routes = MapRoutes(CreateHandler(isControlPlane: false));
+        var handler = CreateHandler(isControlPlane: false);
+        var routes = MapRoutes(handler);
 
         Assert.Empty(routes);
     }

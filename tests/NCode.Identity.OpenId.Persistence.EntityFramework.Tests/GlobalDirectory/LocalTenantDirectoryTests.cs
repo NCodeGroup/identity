@@ -617,7 +617,8 @@ public sealed class LocalTenantDirectoryTests : IDisposable
 
         await using var fresh = CreateFreshContext();
         var retiredTenant = Assert.Single(await fresh.RetiredTenants.ToListAsync());
-        Assert.Equal(TimeProvider.GetUtcNow(), retiredTenant.RetiredWhen);
+        var expected = TimeProvider.GetUtcNow();
+        Assert.Equal(expected, retiredTenant.RetiredWhen);
     }
 
     [Fact]
@@ -1051,7 +1052,7 @@ public sealed class LocalTenantDirectoryTests : IDisposable
     #region ListRetiredTenantIdsAsync Tests
 
     [Fact]
-    public async Task ListRetiredTenantIdsAsync_ListsTheRetiredTenantsWithTheirTimeAndRetiredIssuers()
+    public async Task ListRetiredTenantIdsAsync_Always_ListsTheRetiredTenantsWithTheirTimeAndRetiredIssuers()
     {
         SetupUnscoped();
         var firstRetiredWhen = TimeProvider.GetUtcNow();
@@ -1104,7 +1105,8 @@ public sealed class LocalTenantDirectoryTests : IDisposable
             CancellationToken.None
         );
 
-        Assert.Equal([TenantId, OtherTenantId], firstPage.Items.Select(x => x.TenantId));
+        var firstTenantIds = firstPage.Items.Select(x => x.TenantId);
+        Assert.Equal([TenantId, OtherTenantId], firstTenantIds);
         Assert.Equal(OtherTenantId, firstPage.Continuation);
 
         var secondPage = await Directory.ListRetiredTenantIdsAsync(
@@ -1113,7 +1115,8 @@ public sealed class LocalTenantDirectoryTests : IDisposable
             CancellationToken.None
         );
 
-        Assert.Equal(["tenant-3"], secondPage.Items.Select(x => x.TenantId));
+        var secondTenantIds = secondPage.Items.Select(x => x.TenantId);
+        Assert.Equal(["tenant-3"], secondTenantIds);
         Assert.Null(secondPage.Continuation);
     }
 

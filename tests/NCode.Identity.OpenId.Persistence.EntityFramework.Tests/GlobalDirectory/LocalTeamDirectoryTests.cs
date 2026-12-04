@@ -190,7 +190,8 @@ public sealed class LocalTeamDirectoryTests : IDisposable
 
         await using var fresh = CreateFreshContext();
         var retired = Assert.Single(await fresh.RetiredTeams.ToListAsync());
-        Assert.Equal(TimeProvider.GetUtcNow(), retired.RetiredWhen);
+        var expected = TimeProvider.GetUtcNow();
+        Assert.Equal(expected, retired.RetiredWhen);
     }
 
     [Fact]
@@ -393,7 +394,7 @@ public sealed class LocalTeamDirectoryTests : IDisposable
     #region ListRetiredTeamIdsAsync Tests
 
     [Fact]
-    public async Task ListRetiredTeamIdsAsync_ListsTheRetiredTeamsWithTheirTime()
+    public async Task ListRetiredTeamIdsAsync_Always_ListsTheRetiredTeamsWithTheirTime()
     {
         SetupUnscoped();
         var firstRetiredWhen = TimeProvider.GetUtcNow();
@@ -434,7 +435,8 @@ public sealed class LocalTeamDirectoryTests : IDisposable
             CancellationToken.None
         );
 
-        Assert.Equal([OtherTeamId, TeamId], firstPage.Items.Select(x => x.TeamId));
+        var firstTeamIds = firstPage.Items.Select(x => x.TeamId);
+        Assert.Equal([OtherTeamId, TeamId], firstTeamIds);
         Assert.Equal(TeamId, firstPage.Continuation);
 
         var secondPage = await Directory.ListRetiredTeamIdsAsync(
@@ -443,7 +445,8 @@ public sealed class LocalTeamDirectoryTests : IDisposable
             CancellationToken.None
         );
 
-        Assert.Equal(["zeta"], secondPage.Items.Select(x => x.TeamId));
+        var secondTeamIds = secondPage.Items.Select(x => x.TeamId);
+        Assert.Equal(["zeta"], secondTeamIds);
         Assert.Null(secondPage.Continuation);
     }
 

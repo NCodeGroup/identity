@@ -93,9 +93,12 @@ public class DirectoryListingsTests
 
         var offers = await ListItemsAsync(administrator, "tenant-move-offers", timeout.Token);
         var offer = Assert.Single(offers);
-        Assert.Equal(PlatformHarness.CellATenantId, offer.GetProperty("tenantId").GetString());
-        Assert.Equal(PlatformHarness.CellAName, offer.GetProperty("fromCell").GetString());
-        Assert.Equal(PlatformHarness.CellBName, offer.GetProperty("toCell").GetString());
+        var offerTenantId = offer.GetProperty("tenantId").GetString();
+        var offerFromCell = offer.GetProperty("fromCell").GetString();
+        var offerToCell = offer.GetProperty("toCell").GetString();
+        Assert.Equal(PlatformHarness.CellATenantId, offerTenantId);
+        Assert.Equal(PlatformHarness.CellAName, offerFromCell);
+        Assert.Equal(PlatformHarness.CellBName, offerToCell);
 
         var retiredTenants = await ListItemsAsync(
             administrator,
