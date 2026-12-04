@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using Xunit;
@@ -50,17 +49,20 @@ public class JsonWebKeyThumbprintTests
     {
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var parameters = ecdsa.ExportParameters(includePrivateParameters: false);
-        var x = Base64Url.EncodeToString(
-            parameters.Q.X ?? throw new InvalidOperationException("missing X")
+        var x = BinaryTextEncoding.EncodeToString(
+            parameters.Q.X ?? throw new InvalidOperationException("missing X"),
+            BinaryTextFormat.Base64UrlStrict
         );
-        var y = Base64Url.EncodeToString(
-            parameters.Q.Y ?? throw new InvalidOperationException("missing Y")
+        var y = BinaryTextEncoding.EncodeToString(
+            parameters.Q.Y ?? throw new InvalidOperationException("missing Y"),
+            BinaryTextFormat.Base64UrlStrict
         );
         var jwk = JsonWebKey.Parse($$"""{"kty":"EC","crv":"P-256","x":"{{x}}","y":"{{y}}"}""");
 
         var canonical = $$"""{"crv":"P-256","kty":"EC","x":"{{x}}","y":"{{y}}"}""";
-        var expected = Base64Url.EncodeToString(
-            SHA256.HashData(SecureEncoding.UTF8.GetBytes(canonical))
+        var expected = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(canonical)),
+            BinaryTextFormat.Base64UrlStrict
         );
 
         Assert.Equal(expected, jwk.ComputeThumbprint());
