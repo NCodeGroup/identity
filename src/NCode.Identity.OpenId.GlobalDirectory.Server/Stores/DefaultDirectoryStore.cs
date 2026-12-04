@@ -1268,48 +1268,33 @@ internal sealed class DefaultDirectoryStore(
 
         var now = TimeProvider.GetUtcNow();
         var after = continuation is null ? null : Normalize(continuation);
-        var kept = new List<TenantMoveOfferRecord>();
-        while (kept.Count <= limit)
+        var query = dbContext.TenantMoveOffers.AsNoTracking();
+        if (after is not null)
         {
-            var query = dbContext.TenantMoveOffers.AsNoTracking();
-            if (after is not null)
-            {
-                var cursor = after;
-                query = query.Where(entity => entity.NormalizedTenantId.CompareTo(cursor) > 0);
-            }
-
-            var batch = await query
-                .OrderBy(entity => entity.NormalizedTenantId)
-                .Take(limit + 1)
-                .ToListAsync(cancellationToken);
-
-            // SQLite cannot compare DateTimeOffset in SQL, so the expiry of each offer is compared here.
-            foreach (var row in batch)
-            {
-                if (kept.Count > limit)
-                {
-                    break;
-                }
-
-                if (row.ExpiresWhen > now)
-                {
-                    kept.Add(row);
-                }
-            }
-
-            if (batch.Count <= limit)
-            {
-                break;
-            }
-
-            after = batch[^1].NormalizedTenantId;
+            var cursor = after;
+            query = query.Where(entity => entity.NormalizedTenantId.CompareTo(cursor) > 0);
         }
 
-        var hasMore = kept.Count > limit;
-        var count = hasMore ? limit : kept.Count;
+        var batch = await query
+            .OrderBy(entity => entity.NormalizedTenantId)
+            .Take(limit + 1)
+            .ToListAsync(cancellationToken);
+
+        var hasMore = batch.Count > limit;
+        var count = hasMore ? limit : batch.Count;
+
+        // The expiry is compared after the read because the directory's model runs on SQLite in its tests, whose
+        // provider cannot compare DateTimeOffset in SQL. The table holds at most one offer per tenant (its unique
+        // index on NormalizedTenantId), so the batch never holds two offers for one tenant.
         var items = new List<TenantMoveOffer>(count);
-        foreach (var row in kept.Take(count))
+        for (var index = 0; index < count; index++)
         {
+            var row = batch[index];
+            if (row.ExpiresWhen <= now)
+            {
+                continue;
+            }
+
             var item = new TenantMoveOffer
             {
                 TenantId = row.TenantId,
@@ -1321,7 +1306,7 @@ internal sealed class DefaultDirectoryStore(
             items.Add(item);
         }
 
-        var next = hasMore ? kept[count - 1].NormalizedTenantId : null;
+        var next = hasMore ? batch[count - 1].NormalizedTenantId : null;
         return new DirectoryPage<TenantMoveOffer> { Items = items, Continuation = next };
     }
 

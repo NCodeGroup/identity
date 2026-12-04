@@ -121,7 +121,8 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
 
         var firstPage = await Tenants.ListMoveOffersAsync(null, 1, CancellationToken.None);
 
-        Assert.Equal([TenantId], firstPage.Items.Select(x => x.TenantId));
+        var firstTenantIds = firstPage.Items.Select(x => x.TenantId).ToList();
+        Assert.Equal([TenantId], firstTenantIds);
         Assert.Equal(TenantId, firstPage.Continuation);
 
         var secondPage = await Tenants.ListMoveOffersAsync(
@@ -130,7 +131,74 @@ public sealed class DefaultDirectoryStoreListingTests : DefaultDirectoryStoreTes
             CancellationToken.None
         );
 
-        Assert.Equal([ThirdTenantId], secondPage.Items.Select(x => x.TenantId));
+        Assert.Empty(secondPage.Items);
+        Assert.Equal(OtherTenantId, secondPage.Continuation);
+
+        var thirdPage = await Tenants.ListMoveOffersAsync(
+            secondPage.Continuation,
+            1,
+            CancellationToken.None
+        );
+
+        var thirdTenantIds = thirdPage.Items.Select(x => x.TenantId).ToList();
+        Assert.Equal([ThirdTenantId], thirdTenantIds);
+        Assert.Null(thirdPage.Continuation);
+    }
+
+    [Fact]
+    public async Task ListMoveOffersAsync_WhenAnOfferExpiresAtTheTimeOfTheCall_DoesNotListIt()
+    {
+        await RegisterCellsAsync();
+        await ReserveAndPlaceAsync(TenantId, Issuer);
+        await OfferMoveAsync(TenantId);
+        TimeProvider.Advance(TimeSpan.FromHours(1));
+
+        var page = await Tenants.ListMoveOffersAsync(null, 10, CancellationToken.None);
+
+        Assert.Empty(page.Items);
+        Assert.Null(page.Continuation);
+    }
+
+    [Fact]
+    public async Task ListMoveOffersAsync_WhenAnOfferExpiresOneTickAfterTheTimeOfTheCall_ListsIt()
+    {
+        await RegisterCellsAsync();
+        await ReserveAndPlaceAsync(TenantId, Issuer);
+        await OfferMoveAsync(TenantId);
+        TimeProvider.Advance(TimeSpan.FromHours(1) - TimeSpan.FromTicks(1));
+
+        var page = await Tenants.ListMoveOffersAsync(null, 10, CancellationToken.None);
+
+        var item = Assert.Single(page.Items);
+        Assert.Equal(TenantId, item.TenantId);
+        Assert.Null(page.Continuation);
+    }
+
+    [Fact]
+    public async Task ListMoveOffersAsync_WhenExpiredOffersFillTheBatch_ReturnsAShortPageWithAContinuation()
+    {
+        await RegisterCellsAsync();
+        await ReserveAndPlaceAsync(TenantId, Issuer);
+        await ReserveAndPlaceAsync(OtherTenantId, OtherIssuer);
+        await ReserveAndPlaceAsync(ThirdTenantId, FreeIssuer);
+        await OfferMoveAsync(TenantId);
+        await OfferMoveAsync(OtherTenantId);
+        TimeProvider.Advance(TimeSpan.FromHours(2));
+        await OfferMoveAsync(ThirdTenantId);
+
+        var firstPage = await Tenants.ListMoveOffersAsync(null, 2, CancellationToken.None);
+
+        Assert.Empty(firstPage.Items);
+        Assert.Equal(OtherTenantId, firstPage.Continuation);
+
+        var secondPage = await Tenants.ListMoveOffersAsync(
+            firstPage.Continuation,
+            2,
+            CancellationToken.None
+        );
+
+        var secondTenantIds = secondPage.Items.Select(x => x.TenantId).ToList();
+        Assert.Equal([ThirdTenantId], secondTenantIds);
         Assert.Null(secondPage.Continuation);
     }
 

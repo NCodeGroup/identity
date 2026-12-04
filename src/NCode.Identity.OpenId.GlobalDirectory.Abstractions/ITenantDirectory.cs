@@ -172,7 +172,8 @@ public interface ITenantDirectory
 
     /// <summary>
     /// Lists a page of the offers to move a tenant whose expiry is later than the time of the call, ordered by tenant
-    /// identifier.
+    /// identifier. A page can hold fewer offers than <c>limit</c>, or none, and still carry a continuation, so a caller
+    /// follows the continuation until it is <c>null</c>.
     /// </summary>
     /// <param name="continuation">The <see cref="DirectoryPage{TItem}.Continuation"/> of the previous page, or
     /// <c>null</c> for the first page.</param>
