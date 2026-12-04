@@ -14,7 +14,6 @@ using Moq;
 using NCode.Buffers;
 using NCode.Identity.Secrets.GoogleCloudKms.Facades;
 using NCode.Identity.Secrets.GoogleCloudKms.Options;
-using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.RemoteKeys;
 using Xunit;
 
@@ -154,7 +153,6 @@ public class GoogleCloudKmsRemoteKeyProviderTests : BaseTests
         ClientFactory
             .Setup(x =>
                 x.ExecuteAsync(
-                    (KeyAccess?)null,
                     It.IsAny<
                         Func<KeyManagementServiceClient, CancellationToken, ValueTask<TResult>>
                     >(),
@@ -163,7 +161,6 @@ public class GoogleCloudKmsRemoteKeyProviderTests : BaseTests
             )
             .Returns(
                 (
-                    KeyAccess? _,
                     Func<
                         KeyManagementServiceClient,
                         CancellationToken,
