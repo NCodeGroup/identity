@@ -4,25 +4,19 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using Amazon.KeyManagementService;
-using NCode.Identity.Secrets.KeyWrapping;
+using JetBrains.Annotations;
 
 namespace NCode.Identity.Secrets.AwsKms.Facades;
 
 /// <summary>
 /// Provides the default implementation of <see cref="IAwsKmsClientFactory"/>: one
-/// <see cref="AmazonKeyManagementServiceClient"/> for each region, created on first use and shared by every caller, and
-/// one client for each region and access, held by a <see cref="KeyAccessClientCache{TClient}"/>.
+/// <see cref="AmazonKeyManagementServiceClient"/> for each region, created on first use and shared by every caller.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A client without access resolves its credentials through the default chain of the AWS SDK (a web identity token, a
+/// A client resolves its credentials through the default chain of the AWS SDK (a web identity token, a
 /// shared profile, container credentials or instance credentials) on its first request, so creating a client never
 /// fails for lack of credentials; the first call that uses one does.
-/// </para>
-/// <para>
-/// A role that the holder of the key grants through an identity gets its own <see cref="AssumedRoleKmsClient"/>, whose
-/// credentials come from STS AssumeRole with the binding as the external ID. The cache keeps a client for an identity
-/// once a call through it succeeds.
 /// </para>
 /// <para>
 /// Entries for a region are created with <see cref="LazyThreadSafetyMode.PublicationOnly"/>, so a failure to create a
@@ -34,12 +28,9 @@ namespace NCode.Identity.Secrets.AwsKms.Facades;
 [ExcludeFromCodeCoverage(
     Justification = "Creates AWS SDK clients; a passthrough to AWSSDK.KeyManagementService."
 )]
-internal sealed class DefaultAwsKmsClientFactory(TimeProvider timeProvider)
-    : IAwsKmsClientFactory,
-        IDisposable
+[PublicAPI]
+public sealed class DefaultAwsKmsClientFactory : IAwsKmsClientFactory, IDisposable
 {
-    private static TimeSpan AssumedRoleIdleTimeout { get; } = TimeSpan.FromDays(1);
-
     private ConcurrentDictionary<
         string,
         Lazy<AmazonKeyManagementServiceClient>
@@ -50,35 +41,17 @@ internal sealed class DefaultAwsKmsClientFactory(TimeProvider timeProvider)
         Lazy<AmazonKeyManagementServiceClient>
     > NoRetryRegionClients { get; } = new(StringComparer.Ordinal);
 
-    private KeyAccessClientCache<AssumedRoleKmsClient> AssumedRoleClients { get; } =
-        new(timeProvider, AssumedRoleIdleTimeout);
-
     /// <inheritdoc />
     public ValueTask<TResult> ExecuteAsync<TResult>(
         string region,
-        KeyAccess? access,
         Func<IAmazonKeyManagementService, CancellationToken, ValueTask<TResult>> operation,
         CancellationToken cancellationToken
     )
     {
         ArgumentNullException.ThrowIfNull(operation);
 
-        if (access is null)
-        {
-            var regionClient = GetRegionClient(region);
-            return operation(regionClient, cancellationToken);
-        }
-
-        return AssumedRoleClients.UseAsync(
-            $"{region}|{access.Identity}|{access.Binding}",
-            _ =>
-            {
-                var assumedRole = AssumedRoleKmsClient.Create(region, access);
-                return ValueTask.FromResult(assumedRole);
-            },
-            (assumedRole, token) => operation(assumedRole.Client, token),
-            cancellationToken
-        );
+        var regionClient = GetRegionClient(region);
+        return operation(regionClient, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -125,7 +98,7 @@ internal sealed class DefaultAwsKmsClientFactory(TimeProvider timeProvider)
             .Value;
 
     /// <summary>
-    /// Disposes every client that has been created, with the credentials of each assumed role.
+    /// Disposes every client that has been created.
     /// </summary>
     public void Dispose()
     {
@@ -136,7 +109,5 @@ internal sealed class DefaultAwsKmsClientFactory(TimeProvider timeProvider)
                 lazy.Value.Dispose();
             }
         }
-
-        AssumedRoleClients.Dispose();
     }
 }
