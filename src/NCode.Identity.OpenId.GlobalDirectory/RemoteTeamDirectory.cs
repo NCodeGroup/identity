@@ -5,9 +5,10 @@ namespace NCode.Identity.OpenId.GlobalDirectory;
 
 /// <summary>
 /// Provides the <see cref="ITeamDirectory"/> of a cell that reaches the global directory service over HTTP. Each method
-/// is one call under <c>directory/v1/teams/</c>: <c>POST {teamId}/reserve</c>, <c>PUT {teamId}/document</c>,
-/// <c>POST {teamId}/release</c>, <c>POST {teamId}/retire</c>, <c>GET {teamId}/retired</c>, <c>GET {teamId}/document</c>
-/// and <c>GET changes?after=&amp;limit=</c>. A <c>409</c> answer to a reservation is a conflict result, and a
+/// is one call under <c>directory/v1/</c>: <c>POST teams/{teamId}/reserve</c>, <c>PUT teams/{teamId}/document</c>,
+/// <c>POST teams/{teamId}/release</c>, <c>POST teams/{teamId}/retire</c>, <c>GET teams/{teamId}/retired</c>,
+/// <c>GET teams/{teamId}/document</c>, <c>GET teams/changes?after=&amp;limit=</c> and
+/// <c>GET retired-team-ids?limit=&amp;after=</c>. A <c>409</c> answer to a reservation is a conflict result, and a
 /// <c>404</c> answer to a lookup means the team has no document or the identifier is not retired. Every failure of the
 /// directory is a <see cref="DirectoryUnavailableException"/>.
 /// </summary>
@@ -155,5 +156,30 @@ internal sealed class RemoteTeamDirectory(DirectoryHttpClient client) : ITeamDir
 
         response.EnsureSuccess("list the team changes");
         return response.Read<List<DirectoryChange>>();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<DirectoryPage<RetiredTeamId>> ListRetiredTeamIdsAsync(
+        string? continuation,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        var path = FormattableString.Invariant($"retired-team-ids?limit={limit}");
+        if (continuation is not null)
+        {
+            var escaped = Uri.EscapeDataString(continuation);
+            path = $"{path}&after={escaped}";
+        }
+
+        using var response = await Client.SendAsync(
+            HttpMethod.Get,
+            path,
+            body: null,
+            cancellationToken
+        );
+
+        response.EnsureSuccess("list the retired team identifiers");
+        return response.Read<DirectoryPage<RetiredTeamId>>();
     }
 }
