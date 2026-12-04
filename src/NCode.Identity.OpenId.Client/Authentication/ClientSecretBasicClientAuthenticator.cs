@@ -46,7 +46,7 @@ internal class ClientSecretBasicClientAuthenticator(IClientKeyRingProvider keyRi
             out Span<byte> bytes
         );
 
-        var base64Credentials = Convert.ToBase64String(bytes);
+        var base64Credentials = BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64);
         context.Request.Headers.Authorization = new AuthenticationHeaderValue(
             "Basic",
             base64Credentials
