@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -102,7 +101,10 @@ public sealed class AkpSecretKeyTypeDescriptor(
             using var _ = BufferFactory.Rent(byteCount, isSensitive: false, out Span<byte> span);
             if (key.TryExportSubjectPublicKeyInfo(span, out var bytesWritten))
             {
-                return Base64Url.EncodeToString(span[..bytesWritten]);
+                return BinaryTextEncoding.EncodeToString(
+                    span[..bytesWritten],
+                    BinaryTextFormat.Base64UrlStrict
+                );
             }
 
             byteCount = checked(byteCount * 2);
@@ -193,7 +195,10 @@ public sealed class AkpSecretKeyTypeDescriptor(
         {
             [JsonWebKeyParameterNames.KeyType] = JsonWebKeyTypeDescriptors.Akp.Name,
             [JsonWebKeyParameterNames.Algorithm] = akp.AlgorithmName,
-            [JsonWebKeyParameterNames.PublicKey] = Base64Url.EncodeToString(publicKey),
+            [JsonWebKeyParameterNames.PublicKey] = BinaryTextEncoding.EncodeToString(
+                publicKey,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
         AddIfPresent(jwk, JsonWebKeyParameterNames.KeyId, akp.Metadata.KeyId);
         AddIfPresent(jwk, JsonWebKeyParameterNames.PublicKeyUse, akp.Metadata.Use);
@@ -312,7 +317,7 @@ public sealed class AkpSecretKeyTypeDescriptor(
         byte[] publicKey;
         try
         {
-            publicKey = StrictBase64Url.Decode(pub);
+            publicKey = BinaryTextEncoding.DecodeToArray(pub, BinaryTextFormat.Base64UrlStrict);
         }
         catch (FormatException exception)
         {

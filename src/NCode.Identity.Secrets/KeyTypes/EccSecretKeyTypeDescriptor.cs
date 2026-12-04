@@ -1,12 +1,12 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using NCode.Buffers;
 using NCode.Identity.Json;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -171,10 +171,10 @@ internal sealed class EccSecretKeyTypeDescriptor(
             [JsonWebKeyParameterNames.KeyType] = JwkKeyType.Name,
             [JsonWebKeyParameterNames.Curve] = specification.CurveName,
             [JsonWebKeyParameterNames.X] = parameters.Q.X is { } x
-                ? Base64Url.EncodeToString(x)
+                ? BinaryTextEncoding.EncodeToString(x, BinaryTextFormat.Base64UrlStrict)
                 : throw new InvalidOperationException("The ECC key is missing its X coordinate."),
             [JsonWebKeyParameterNames.Y] = parameters.Q.Y is { } y
-                ? Base64Url.EncodeToString(y)
+                ? BinaryTextEncoding.EncodeToString(y, BinaryTextFormat.Base64UrlStrict)
                 : throw new InvalidOperationException("The ECC key is missing its Y coordinate."),
         };
     }
