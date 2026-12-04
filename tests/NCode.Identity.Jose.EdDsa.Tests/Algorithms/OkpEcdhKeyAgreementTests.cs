@@ -72,19 +72,16 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
 
     private OkpSecretKey GenerateKey(string curve, int keySizeBits)
     {
-        byte[] keyMaterial = [];
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
         var generated = Descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = keySizeBits, Curve = curve },
-            bytes =>
-            {
-                keyMaterial = bytes.ToArray();
-                return string.Empty;
-            }
+            ref keyMaterialWriter
         );
         var secretKey = Descriptor.DeserializeKeyMaterial(
             new KeyMetadata { KeyId = "recipient", Use = SecretKeyUses.Encryption },
             generated.SecretEncoding,
-            keyMaterial
+            keyMaterial.WrittenSpan
         );
         return Assert.IsType<OkpSecretKey>(secretKey, exactMatch: false);
     }
@@ -104,6 +101,7 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
 
     private OkpSecretKey ImportPublicKey(string curve, string x)
     {
+        var keyMaterial = BufferFactory.CreateArrayBufferWriter();
         var imported = Descriptor.ImportPublicKeyMaterial(
             new SecretKeyImportParameters
             {
@@ -115,17 +113,13 @@ public sealed class OkpEcdhKeyAgreementTests : IAsyncDisposable
                     ["x"] = x,
                 }.ToJsonString(),
             },
-            static publicKey =>
-                BinaryTextEncoding.EncodeToString(publicKey, BinaryTextFormat.Base64)
+            ref keyMaterial
         );
         return Assert.IsType<OkpSecretKey>(
             Descriptor.DeserializeKeyMaterial(
                 new KeyMetadata { KeyId = "recipient" },
                 imported.SecretEncoding,
-                BinaryTextEncoding.DecodeToArray(
-                    imported.ProtectedKeyMaterial,
-                    BinaryTextFormat.Base64
-                )
+                keyMaterial.WrittenSpan
             ),
             exactMatch: false
         );

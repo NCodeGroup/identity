@@ -3,7 +3,6 @@
 
 using System.Buffers;
 using System.Security.Cryptography;
-using Microsoft.Extensions.Logging.Abstractions;
 using NCode.Identity.Jose.Algorithms.KeyManagement;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -57,7 +56,7 @@ public class EccEcdhKeyAgreementTests : BaseTests
     private static EccSecretKey CreateBrainpoolKey()
     {
         var factory = new DefaultSecretKeyFactory(
-            new DefaultSecretKeyDataProtectorFactory(NullLoggerFactory.Instance),
+            SecretKeyMaterialProtector,
             new DefaultEccCurveCatalog([BrainpoolCurve])
         );
         using var key = ECDiffieHellman.Create(BrainpoolCurve.Curve);

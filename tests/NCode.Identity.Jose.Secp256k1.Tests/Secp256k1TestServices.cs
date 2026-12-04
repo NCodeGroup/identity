@@ -1,9 +1,11 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -81,17 +83,14 @@ public sealed class Secp256k1TestServices : IAsyncDisposable
     /// <returns>The private key.</returns>
     public EccSecretKey GenerateKey(string curve)
     {
-        byte[] pkcs8 = [];
+        using var pkcs8 = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> pkcs8Writer = pkcs8;
         var generated = Descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = 256, Curve = curve },
-            bytes =>
-            {
-                pkcs8 = bytes.ToArray();
-                return string.Empty;
-            }
+            ref pkcs8Writer
         );
         Assert.Equal(SecretEncodings.Pkcs8, generated.SecretEncoding);
-        return Deserialize(SecretEncodings.Pkcs8, pkcs8);
+        return Deserialize(SecretEncodings.Pkcs8, pkcs8.WrittenSpan);
     }
 
     /// <summary>
@@ -112,24 +111,20 @@ public sealed class Secp256k1TestServices : IAsyncDisposable
     /// <returns>The public key.</returns>
     public EccSecretKey ImportPublicJwk(JsonObject jwk)
     {
-        byte[] spki = [];
+        var spki = BufferFactory.CreateArrayBufferWriter();
         var imported = Descriptor.ImportPublicKeyMaterial(
             new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
                 KeyMaterial = jwk.ToJsonString(),
             },
-            bytes =>
-            {
-                spki = bytes.ToArray();
-                return string.Empty;
-            }
+            ref spki
         );
         Assert.Equal(SecretEncodings.Spki, imported.SecretEncoding);
-        return Deserialize(SecretEncodings.Spki, spki);
+        return Deserialize(SecretEncodings.Spki, spki.WrittenSpan);
     }
 
-    private EccSecretKey Deserialize(string encoding, byte[] keyMaterial) =>
+    private EccSecretKey Deserialize(string encoding, ReadOnlySpan<byte> keyMaterial) =>
         Assert.IsType<EccSecretKey>(
             Descriptor.DeserializeKeyMaterial(
                 new KeyMetadata { KeyId = "secp256k1-test", Use = SecretKeyUses.Signature },

@@ -75,8 +75,6 @@ NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial
 NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.GeneratedSecretKeyMaterial() -> void
 NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.KeySizeBits.get -> int
 NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.KeySizeBits.init -> void
-NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.ProtectedKeyMaterial.get -> string!
-NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.ProtectedKeyMaterial.init -> void
 NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.PublicKey.get -> string?
 NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.PublicKey.init -> void
 NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.SecretMaterial.get -> string?
@@ -117,7 +115,7 @@ NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeCatalog.Descriptors.get -> System.
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeCatalog.TryGet(string! keyType, out NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor? descriptor) -> bool
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeCatalog.TryGetByJwkKeyType(string! jwkKeyType, out NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor? descriptor) -> bool
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor
-NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.GenerateKeyMaterial(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtector! protect) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
+NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.GenerateKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.IsAsymmetric.get -> bool
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Identity.Jwk.JsonWebKeyTypeDescriptor?
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.KeyClrType.get -> System.Type!
@@ -137,7 +135,6 @@ NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters.Curve.init -> v
 NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters.KeySizeBits.get -> int
 NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters.KeySizeBits.init -> void
 NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters.SecretKeyGenerationParameters() -> void
-NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtector
 NCode.Identity.Secrets.SecretKeyTypes
 NCode.Identity.Secrets.SecretKeyUses
 NCode.Identity.Secrets.SecretsLibrary
@@ -168,14 +165,12 @@ NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial
 NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial.ImportedSecretKeyMaterial() -> void
 NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial.KeySizeBits.get -> int
 NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial.KeySizeBits.init -> void
-NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial.ProtectedKeyMaterial.get -> string!
-NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial.ProtectedKeyMaterial.init -> void
 NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial.SecretEncoding.get -> string!
 NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial.SecretEncoding.init -> void
 NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.SecretEncoding.get -> string!
 NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial.SecretEncoding.init -> void
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.ImportPublicKeyMaterial(NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtector! protect) -> NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
+NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Identity.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Identity.Secrets.Keys.SecretKey!
 virtual NCode.Identity.Secrets.Keys.SecretKey.AppendMembers(System.Text.StringBuilder! builder) -> void
 virtual NCode.Identity.Secrets.Keys.SecretKey.KeyId.get -> string?
@@ -402,3 +397,17 @@ NCode.Identity.Secrets.RemoteKeys.RemoteKeyResolution.Bind(string! keyId) -> NCo
 NCode.Identity.Secrets.RemoteKeys.RemoteKeyResolution.Provider.get -> NCode.Identity.Secrets.RemoteKeys.IRemoteKeyProvider!
 NCode.Identity.Secrets.RemoteKeys.RemoteKeyResolution.Provider.init -> void
 NCode.Identity.Secrets.RemoteKeys.RemoteKeyResolution.RemoteKeyResolution() -> void
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector.GetPlaintextLength(int protectedLength) -> int
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector.GetProtectedLength(int plaintextLength) -> int
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector.Protect(System.ReadOnlySpan<byte> plaintext, System.Span<byte> destination) -> int
+NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector.Unprotect(System.ReadOnlySpan<byte> protectedData, System.Span<byte> destination) -> int
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!)
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!).Protect(System.ReadOnlySpan<byte> plaintext) -> System.ReadOnlyMemory<byte>
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!).RentUnprotected(System.ReadOnlySpan<byte> protectedData, out System.ReadOnlySpan<byte> plaintext) -> System.IDisposable!
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!).Unprotect<TWriter>(System.ReadOnlySpan<byte> protectedData, ref TWriter destination) -> void
+NCode.Identity.Secrets.KeyMaterial.SecretKeyMaterialProtectorExtensions.extension(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector!).UnprotectPkcs8PrivateKey<T>(System.ReadOnlySpan<byte> protectedPkcs8PrivateKey, System.Func<T!>! algorithmFactory) -> T!
+NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptorExtensions
+NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptorExtensions.extension(NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor!)
+NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptorExtensions.extension(NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor!).ImportPublicKey(NCode.Identity.Secrets.Keys.KeyMetadata metadata, NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters) -> NCode.Identity.Secrets.Keys.SecretKey!

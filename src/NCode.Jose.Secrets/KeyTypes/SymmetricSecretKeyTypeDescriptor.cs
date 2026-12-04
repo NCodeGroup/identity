@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -39,9 +40,9 @@ internal sealed class SymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secretK
             : null;
 
     /// <inheritdoc />
-    public override GeneratedSecretKeyMaterial GenerateKeyMaterial(
+    public override GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
         SecretKeyGenerationParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
     {
         var keySizeBits = parameters.KeySizeBits;
@@ -54,21 +55,19 @@ internal sealed class SymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secretK
         }
 
         var keySizeBytes = keySizeBits >> 3;
-        using var _ = BufferFactory.RentRandom(
-            keySizeBytes,
-            isSensitive: true,
-            out Span<byte> span
-        );
+        var span = keyMaterial.GetSpan(keySizeBytes);
+        var key = span[..keySizeBytes];
+        RandomNumberGenerator.Fill(key);
 
         // Reveal-once plaintext for symmetric shared secrets (ADR-1050); asymmetric private keys stay null.
         var secretMaterial = BinaryTextEncoding.EncodeToString(
-            span,
+            key,
             BinaryTextFormat.Base64UrlStrict
         );
+        keyMaterial.Advance(keySizeBytes);
 
         return new GeneratedSecretKeyMaterial
         {
-            ProtectedKeyMaterial = protect(span),
             KeySizeBits = keySizeBits,
             SecretEncoding = SecretEncodings.SymmetricRaw,
             SecretMaterial = secretMaterial,

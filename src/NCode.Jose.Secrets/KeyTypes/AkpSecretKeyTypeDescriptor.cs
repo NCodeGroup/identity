@@ -1,14 +1,13 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using JetBrains.Annotations;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Json;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -23,18 +22,16 @@ namespace NCode.Identity.Secrets.KeyTypes;
 /// The built-in <see cref="ISecretKeyTypeDescriptor"/> for <c>AKP</c> (Algorithm Key Pair) keys backing post-quantum
 /// <c>ML-DSA</c> (FIPS 204 / RFC 9964) signatures. Generates key pairs, imports public <c>JWK</c>
 /// (<c>kty</c>=<c>AKP</c>) / <c>PEM</c> material, and deserializes stored <c>PKCS#8</c> / <c>SPKI</c> DER into
-/// <see cref="AkpSecretKey"/> instances, data-protecting the private key in memory.
+/// <see cref="AkpSecretKey"/> instances, which hold the private key protected in memory.
 /// </summary>
-/// <param name="dataProtectorFactory">
-/// The <see cref="IDataProtectorFactory{T}"/> used to protect and unprotect private keys at rest in memory.
-/// </param>
+/// <param name="secretKeyMaterialProtector">Protects the private key each key holds in memory.</param>
 // See ADR-1118.
 [PublicAPI]
 public sealed class AkpSecretKeyTypeDescriptor(
-    IDataProtectorFactory<SecretKey> dataProtectorFactory
+    ISecretKeyMaterialProtector secretKeyMaterialProtector
 ) : ISecretKeyTypeDescriptor
 {
-    private IDataProtector DataProtector { get; } = dataProtectorFactory.CreateDataProtector();
+    private ISecretKeyMaterialProtector Protector { get; } = secretKeyMaterialProtector;
 
     /// <inheritdoc />
     public string KeyType => AkpSecretKey.TypeName;
@@ -60,10 +57,11 @@ public sealed class AkpSecretKeyTypeDescriptor(
         TryResolveAlgorithm(parameters, out _, out var error) ? null : error;
 
     /// <inheritdoc />
-    public GeneratedSecretKeyMaterial GenerateKeyMaterial(
+    public GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
         SecretKeyGenerationParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         if (!TryResolveAlgorithm(parameters, out var algorithm, out var error))
         {
@@ -71,21 +69,34 @@ public sealed class AkpSecretKeyTypeDescriptor(
         }
 
         using var key = MLDsa.GenerateKey(algorithm);
-        var pkcs8 = key.ExportPkcs8PrivateKey();
-        try
+        ExportPkcs8PrivateKey(key, ref keyMaterial);
+        return new GeneratedSecretKeyMaterial
         {
-            return new GeneratedSecretKeyMaterial
+            KeySizeBits = algorithm.PublicKeySizeInBytes * 8,
+            SecretEncoding = SecretEncodings.Pkcs8,
+            SecretMaterial = null,
+            PublicKey = ExportBase64UrlSubjectPublicKeyInfo(key),
+        };
+    }
+
+    /// <summary>
+    /// Exports the <c>PKCS#8</c> private key of the specified key to the destination, asking the writer for a larger
+    /// span until the export succeeds.
+    /// </summary>
+    private static void ExportPkcs8PrivateKey<TWriter>(MLDsa key, ref TWriter destination)
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        var byteCount = Pkcs8ExportBuffer.InitialSize;
+        while (true)
+        {
+            var span = destination.GetSpan(byteCount);
+            if (key.TryExportPkcs8PrivateKey(span, out var bytesWritten))
             {
-                ProtectedKeyMaterial = protect(pkcs8),
-                KeySizeBits = algorithm.PublicKeySizeInBytes * 8,
-                SecretEncoding = SecretEncodings.Pkcs8,
-                SecretMaterial = null,
-                PublicKey = ExportBase64UrlSubjectPublicKeyInfo(key),
-            };
-        }
-        finally
-        {
-            CryptographicOperations.ZeroMemory(pkcs8);
+                destination.Advance(bytesWritten);
+                return;
+            }
+
+            byteCount = checked(byteCount * 2);
         }
     }
 
@@ -112,10 +123,11 @@ public sealed class AkpSecretKeyTypeDescriptor(
     }
 
     /// <inheritdoc />
-    public ImportedSecretKeyMaterial ImportPublicKeyMaterial(
+    public ImportedSecretKeyMaterial ImportPublicKeyMaterial<TWriter>(
         SecretKeyImportParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
+        where TWriter : IBufferWriter<byte>, allows ref struct
     {
         var subjectPublicKeyInfo = parameters.Format switch
         {
@@ -128,9 +140,11 @@ public sealed class AkpSecretKeyTypeDescriptor(
         };
 
         using var key = MLDsa.ImportSubjectPublicKeyInfo(subjectPublicKeyInfo);
+        var span = keyMaterial.GetSpan(subjectPublicKeyInfo.Length);
+        subjectPublicKeyInfo.CopyTo(span);
+        keyMaterial.Advance(subjectPublicKeyInfo.Length);
         return new ImportedSecretKeyMaterial
         {
-            ProtectedKeyMaterial = protect(subjectPublicKeyInfo),
             KeySizeBits = key.Algorithm.PublicKeySizeInBytes * 8,
             SecretEncoding = SecretEncodings.Spki,
         };
@@ -149,9 +163,9 @@ public sealed class AkpSecretKeyTypeDescriptor(
             {
                 using var key = MLDsa.ImportPkcs8PrivateKey(keyMaterial);
                 var publicKey = ExportPublicKey(key);
-                var protectedKeyMaterial = Protect(keyMaterial);
+                var protectedKeyMaterial = Protector.Protect(keyMaterial);
                 return new DefaultAkpSecretKey(
-                    DataProtector,
+                    Protector,
                     metadata,
                     key.Algorithm,
                     protectedKeyMaterial,
@@ -208,13 +222,6 @@ public sealed class AkpSecretKeyTypeDescriptor(
             Jwk = new JsonWebKey(jwk, JsonWebKeyTypeDescriptors.Akp),
             Pem = akp.ExportSubjectPublicKeyInfoPem(),
         };
-    }
-
-    private ReadOnlyMemory<byte> Protect(ReadOnlySpan<byte> material)
-    {
-        var buffer = BufferFactory.CreateArrayBufferWriter();
-        DataProtector.ProtectSpan(material, ref buffer);
-        return buffer.WrittenMemory;
     }
 
     private static byte[] ExportPublicKey(MLDsa key)

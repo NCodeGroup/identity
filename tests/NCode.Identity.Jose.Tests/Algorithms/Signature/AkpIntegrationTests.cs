@@ -1,10 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Jose.Algorithms.Signature;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets;
@@ -23,11 +22,8 @@ public class AkpIntegrationTests
 {
     #region Helpers
 
-    private static SecretKeyMaterialProtector Protect { get; } =
-        bytes => BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64);
-
     private static AkpSecretKeyTypeDescriptor CreateDescriptor() =>
-        new(new IdentityDataProtectorFactory());
+        new(BaseTests.SecretKeyMaterialProtector);
 
     private static MLDsaAlgorithm Resolve(string name) =>
         name switch
@@ -53,16 +49,18 @@ public class AkpIntegrationTests
             KeySizeBits = KeySizeBitsOf(name),
             Curve = name,
         };
-        var generated = descriptor.GenerateKeyMaterial(parameters, Protect);
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
+        var generated = descriptor.GenerateKeyMaterial(parameters, ref keyMaterialWriter);
 
         Assert.Equal(SecretEncodings.Pkcs8, generated.SecretEncoding);
 
-        var pkcs8 = BinaryTextEncoding.DecodeToArray(
-            generated.ProtectedKeyMaterial,
-            BinaryTextFormat.Base64
-        );
         var metadata = new KeyMetadata { KeyId = "kid-test", Use = "sig" };
-        var secretKey = descriptor.DeserializeKeyMaterial(metadata, SecretEncodings.Pkcs8, pkcs8);
+        var secretKey = descriptor.DeserializeKeyMaterial(
+            metadata,
+            SecretEncodings.Pkcs8,
+            keyMaterial.WrittenSpan
+        );
 
         var akpSecretKey = Assert.IsType<AkpSecretKey>(secretKey, exactMatch: false);
         Assert.True(akpSecretKey.HasPrivateKey);
@@ -81,16 +79,17 @@ public class AkpIntegrationTests
             Format = format,
             KeyMaterial = keyMaterial,
         };
-        var imported = descriptor.ImportPublicKeyMaterial(parameters, Protect);
+        var spki = BufferFactory.CreateArrayBufferWriter();
+        var imported = descriptor.ImportPublicKeyMaterial(parameters, ref spki);
 
         Assert.Equal(SecretEncodings.Spki, imported.SecretEncoding);
 
-        var spki = BinaryTextEncoding.DecodeToArray(
-            imported.ProtectedKeyMaterial,
-            BinaryTextFormat.Base64
-        );
         var metadata = new KeyMetadata { KeyId = "kid-test", Use = "sig" };
-        var secretKey = descriptor.DeserializeKeyMaterial(metadata, SecretEncodings.Spki, spki);
+        var secretKey = descriptor.DeserializeKeyMaterial(
+            metadata,
+            SecretEncodings.Spki,
+            spki.WrittenSpan
+        );
         return Assert.IsType<AkpSecretKey>(secretKey, exactMatch: false);
     }
 
@@ -265,17 +264,16 @@ public class AkpIntegrationTests
             KeySizeBits = KeySizeBitsOf(name),
             Curve = name,
         };
-        var generated = descriptor.GenerateKeyMaterial(parameters, Protect);
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
+        var generated = descriptor.GenerateKeyMaterial(parameters, ref keyMaterialWriter);
         Assert.NotNull(generated.PublicKey);
 
         var metadata = new KeyMetadata { KeyId = "kid-test", Use = "sig" };
         var privateKey = descriptor.DeserializeKeyMaterial(
             metadata,
             SecretEncodings.Pkcs8,
-            BinaryTextEncoding.DecodeToArray(
-                generated.ProtectedKeyMaterial,
-                BinaryTextFormat.Base64
-            )
+            keyMaterial.WrittenSpan
         );
         var publicKey = descriptor.DeserializeKeyMaterial(
             metadata,
@@ -313,29 +311,12 @@ public class AkpIntegrationTests
             KeyMaterial = jwk,
         };
 
+        var keyMaterial = BufferFactory.CreateArrayBufferWriter();
         var exception = Assert.Throws<ArgumentException>(() =>
-            descriptor.ImportPublicKeyMaterial(parameters, Protect)
+            descriptor.ImportPublicKeyMaterial(parameters, ref keyMaterial)
         );
 
         Assert.Contains("private key material", exception.Message, StringComparison.Ordinal);
-    }
-
-    #endregion
-
-    #region IdentityDataProtector
-
-    private sealed class IdentityDataProtectorFactory : IDataProtectorFactory<SecretKey>
-    {
-        public IDataProtector CreateDataProtector() => new IdentityDataProtector();
-    }
-
-    private sealed class IdentityDataProtector : IDataProtector
-    {
-        public IDataProtector CreateProtector(string purpose) => this;
-
-        public byte[] Protect(byte[] plaintext) => (byte[])plaintext.Clone();
-
-        public byte[] Unprotect(byte[] protectedData) => (byte[])protectedData.Clone();
     }
 
     #endregion

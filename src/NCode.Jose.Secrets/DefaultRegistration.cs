@@ -5,11 +5,9 @@ using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NCode.Collections.Providers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Registration;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.RemoteKeys;
 
@@ -41,8 +39,8 @@ public static class DefaultRegistration
         /// This method registers the following services:
         /// </para>
         /// <list type="bullet">
-        /// <item><description><see cref="IDataProtectorFactory{T}"/> for <see cref="SecretKey"/> - Uses
-        /// <see cref="DefaultSecretKeyDataProtectorFactory"/> with ephemeral, process-local keys.</description></item>
+        /// <item><description><see cref="ISecretKeyMaterialProtector"/> - Protects a key's private material in memory
+        /// with AES-256-GCM under a key made once per process.</description></item>
         /// <item><description><see cref="ISecretKeyCollectionProvider"/> - Provides access to collections of secret
         /// keys.</description></item>
         /// <item><description><see cref="ISecretKeyCollectionProviderFactory"/> - Factory for creating secret key
@@ -59,9 +57,9 @@ public static class DefaultRegistration
         /// reads its public half.</description></item>
         /// </list>
         /// <para>
-        /// The library registers no host Data Protection key ring: it protects key material in memory under its own
-        /// ephemeral provider, so a host that composes only the secrets library and the libraries built on it starts
-        /// without one. A library that protects data under the host's key ring registers Data Protection itself.
+        /// The library uses no ASP.NET Core Data Protection: it protects key material in memory under its own
+        /// <see cref="ISecretKeyMaterialProtector"/>, which a host replaces by registering its own before calling this
+        /// method.
         /// </para>
         /// <para>
         /// Services are registered using <c>TryAddSingleton</c> semantics where applicable, meaning existing
@@ -78,11 +76,11 @@ public static class DefaultRegistration
             // without the host having registered it first; AddLogging is idempotent.
             serviceCollection.AddLogging();
 
-            // Key material is protected in memory under the library's own ephemeral provider, so the library
-            // registers no host Data Protection key ring (ADR-1069).
-            serviceCollection.AddDataProtectorFactory<
-                SecretKey,
-                DefaultSecretKeyDataProtectorFactory
+            // A key's private material is protected in memory under a key made once per process; a protector the
+            // host registers first is kept (ADR-1540).
+            serviceCollection.TryAddSingleton<
+                ISecretKeyMaterialProtector,
+                DefaultSecretKeyMaterialProtector
             >();
 
             serviceCollection.TryAddSingleton<

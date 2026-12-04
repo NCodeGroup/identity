@@ -4,9 +4,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.RemoteKeys;
@@ -18,14 +16,14 @@ namespace NCode.Identity.Secrets.KeyMaterial;
 /// by the <see cref="IEccCurveCatalog"/>, so its <see cref="AsymmetricSecretKey.CurveName"/> is the <c>crv</c> the
 /// catalog registers for its curve.
 /// </summary>
-/// <param name="dataProtectorFactory">Creates the data protector that protects the private key material.</param>
+/// <param name="secretKeyMaterialProtector">Protects the private key material each key holds in memory.</param>
 /// <param name="eccCurveCatalog">The registered elliptic curves, which name each elliptic-curve key's curve.</param>
 internal class DefaultSecretKeyFactory(
-    IDataProtectorFactory<SecretKey> dataProtectorFactory,
+    ISecretKeyMaterialProtector secretKeyMaterialProtector,
     IEccCurveCatalog eccCurveCatalog
 ) : ISecretKeyFactory
 {
-    private IDataProtector DataProtector { get; } = dataProtectorFactory.CreateDataProtector();
+    private ISecretKeyMaterialProtector Protector { get; } = secretKeyMaterialProtector;
 
     private IEccCurveCatalog EccCurveCatalog { get; } = eccCurveCatalog;
 
@@ -47,18 +45,14 @@ internal class DefaultSecretKeyFactory(
         KeyMetadata metadata,
         int keySizeBytes,
         ReadOnlyMemory<byte> protectedPrivateKey
-    ) => new(DataProtector, metadata, keySizeBytes, protectedPrivateKey);
+    ) => new(Protector, metadata, keySizeBytes, protectedPrivateKey);
 
     /// <inheritdoc />
     public SymmetricSecretKey CreateSymmetric(KeyMetadata metadata, ReadOnlySpan<byte> bytes)
     {
         var keySizeBytes = bytes.Length;
 
-        var protectedPrivateKeyBuffer = BufferFactory.CreateArrayBufferWriter();
-
-        DataProtector.ProtectSpan(bytes, ref protectedPrivateKeyBuffer);
-
-        var protectedPrivateKey = protectedPrivateKeyBuffer.WrittenMemory;
+        var protectedPrivateKey = Protector.Protect(bytes);
 
         return CreateSymmetric(metadata, keySizeBytes, protectedPrivateKey);
     }
@@ -242,8 +236,6 @@ internal class DefaultSecretKeyFactory(
         AsymmetricAlgorithm asymmetricAlgorithm
     )
     {
-        var protectedPrivateKeyBuffer = BufferFactory.CreateArrayBufferWriter();
-
         var byteCount = SecureMemoryPool<byte>.PageSize;
         while (true)
         {
@@ -251,9 +243,9 @@ internal class DefaultSecretKeyFactory(
 
             if (asymmetricAlgorithm.TryExportPkcs8PrivateKey(span, out var bytesWritten))
             {
-                DataProtector.ProtectSpan(span[..bytesWritten], ref protectedPrivateKeyBuffer);
+                var pkcs8PrivateKey = span[..bytesWritten];
 
-                return protectedPrivateKeyBuffer.WrittenMemory;
+                return Protector.Protect(pkcs8PrivateKey);
             }
 
             byteCount = checked(byteCount * 2);
@@ -272,7 +264,7 @@ internal class DefaultSecretKeyFactory(
         IReadOnlyList<ReadOnlyMemory<byte>> issuerCertificatesRawData
     ) =>
         new(
-            DataProtector,
+            Protector,
             metadata,
             modulusSizeBits,
             protectedPkcs8PrivateKey,
@@ -380,7 +372,7 @@ internal class DefaultSecretKeyFactory(
         IReadOnlyList<ReadOnlyMemory<byte>> issuerCertificatesRawData
     ) =>
         new(
-            DataProtector,
+            Protector,
             metadata,
             curveName,
             curveSizeBits,

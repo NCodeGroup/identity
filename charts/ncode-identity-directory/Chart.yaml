@@ -7,8 +7,8 @@ description: >-
 type: application
 # The release's version, which version.json holds; the Definition of Done's chart versions stage keeps both equal
 # to it (ADR-1505).
-version: 0.6.1
-appVersion: "0.6.1"
+version: 0.7.0
+appVersion: "0.7.0"
 # The preStop drain uses the sleep lifecycle action, on by default since Kubernetes 1.30.
 kubeVersion: ">=1.30.0-0"
 home: https://github.com/NCodeGroup/identity

@@ -94,14 +94,15 @@ internal class DefaultSecretGenerator(
             request.ExpiresWhen
         );
 
+        using var keyMaterialBuffer = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterialBuffer;
         var material = descriptor.GenerateKeyMaterial(
             request.GenerationParameters,
-            bytes =>
-            {
-                var context = SecretProtectionContext.ForPersistedSecret(request.SecretId);
-                return protector.ProtectToString(bytes, context);
-            }
+            ref keyMaterialWriter
         );
+
+        var context = SecretProtectionContext.ForPersistedSecret(request.SecretId);
+        var encodedValue = protector.ProtectToString(keyMaterialBuffer.WrittenSpan, context);
 
         var secret = new PersistedSecret
         {
@@ -115,7 +116,7 @@ internal class DefaultSecretGenerator(
             SecretType = request.SecretType,
             SecretEncoding = material.SecretEncoding,
             KeySizeBits = material.KeySizeBits,
-            EncodedValue = material.ProtectedKeyMaterial,
+            EncodedValue = encodedValue,
             PublicKey = material.PublicKey,
             Origin = SecretOrigins.Generated,
             ManagedBy = request.ManagedBy,

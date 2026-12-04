@@ -842,29 +842,28 @@ Until the first stable release, the [Unreleased] section describes the product a
   10 `System.Security.Cryptography.MLDsa` primitive with no third-party cryptographic dependency. A first-class `AKP`
   (Algorithm Key Pair) `AsymmetricSecretKey` (`AkpSecretKey`; JWK `kty` `AKP`, `alg` `ML-DSA-*`, raw `pub`, 32-byte-seed
   `priv`) and its `ISecretKeyTypeDescriptor` provide generate, JWK/PEM public import, JWK and SPKI-PEM public export,
-  and PKCS#8 / SPKI deserialize, with the private key held data-protected in memory. The `ML-DSA-*` algorithms are
-  advertised only where `MLDsa.IsSupported` (OpenSSL 3.5+ / recent Windows 11), so discovery and JWKS never offer an
-  algorithm the running OS cannot fulfill; discovery lists them in the asymmetric token-signing metadata automatically
-  (the signing-algorithm partition keys on `AsymmetricSecretKey`)
+  and PKCS#8 / SPKI deserialize, with the private key held encrypted in memory. The `ML-DSA-*` algorithms are advertised
+  only where `MLDsa.IsSupported` (OpenSSL 3.5+ / recent Windows 11), so discovery and JWKS never offer an algorithm the
+  running OS cannot fulfill; discovery lists them in the asymmetric token-signing metadata automatically (the
+  signing-algorithm partition keys on `AsymmetricSecretKey`)
   ([ADR-1118](docs/decisions/1118-ml-dsa-post-quantum-signatures-ship-in-the-core-libraries-over-the-bcl-mldsa-type.md)).
 
 - **EdDSA signing over Ed25519 and Ed448, and ECDH-ES over X25519 and X448, are available as the opt-in
   `NCode.Identity.Jose.EdDsa` package.** It registers the fully-specified JWA `alg` values `Ed25519` and `Ed448` (RFC
   9864) and, for interop, the polymorphic `EdDSA` (RFC 8037), which RFC 9864 deprecates; one `EdDsaSignatureAlgorithm`
   serves all three codes and, for `EdDSA`, selects the curve from the signing key's `crv`. It also registers X25519 and
-  X448 (RFC 7748) as the `OKP` agreement of `ECDH-ES`, `ECDH-ES+A128KW`, `ECDH-ES+A192KW` and `ECDH-ES+A256KW` (RFC
-  8037 §3.2). The algorithms are implemented clean-room from the specifications (RFC 8032 / 8037 / 7748 / 8410):
+  X448 (RFC 7748) as the `OKP` agreement of `ECDH-ES`, `ECDH-ES+A128KW`, `ECDH-ES+A192KW` and `ECDH-ES+A256KW` (RFC 8037
+  §3.2). The algorithms are implemented clean-room from the specifications (RFC 8032 / 8037 / 7748 / 8410):
   constant-time field, scalar and group arithmetic composing only the BCL hash primitives (`SHA512`, `Shake256`), with
   zero third-party cryptographic dependency in shipping code. The package builds on `NCode.Identity.Jose.Abstractions`
   and `NCode.Jose.Secrets.Abstractions`, not on the JOSE implementation. It adds a first-class `OKP` (Octet Key Pair)
   `AsymmetricSecretKey` (`OkpSecretKey`; JWK `kty` `OKP`, `crv` `Ed25519` / `Ed448` / `X25519` / `X448`) with its
   `ISecretKeyTypeDescriptor`: generate, JWK/PEM public import, JWK and SPKI-PEM public export, and PKCS#8 / SPKI
-  deserialize (RFC 8410) on every one of the four curves, with the private seed held data-protected in memory and
-  exported only through `ExportPrivateKey`. The ID-token `at_hash`/`c_hash`/`s_hash` hash is SHA-512 for Ed25519 and
-  SHAKE256 with 114 bytes of output for Ed448. A host enables the package with
-  `AddSecretsLibrary().AddJoseLibrary().AddEdDsa()`, an extension of `IServiceBuilder<JoseLibrary>`; discovery then
-  advertises its signature algorithms in the asymmetric token-signing metadata automatically, and the FAPI 2.0 signing
-  ceiling is PS256, ES256, EdDSA and Ed25519
+  deserialize (RFC 8410) on every one of the four curves, with the private seed held encrypted in memory and exported
+  only through `ExportPrivateKey`. The ID-token `at_hash`/`c_hash`/`s_hash` hash is SHA-512 for Ed25519 and SHAKE256
+  with 114 bytes of output for Ed448. A host enables the package with `AddSecretsLibrary().AddJoseLibrary().AddEdDsa()`,
+  an extension of `IServiceBuilder<JoseLibrary>`; discovery then advertises its signature algorithms in the asymmetric
+  token-signing metadata automatically, and the FAPI 2.0 signing ceiling is PS256, ES256, EdDSA and Ed25519
   ([ADR-1390](docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md),
   [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md),
   [#336](https://github.com/NCodeGroup/identity/issues/336)).
@@ -1445,10 +1444,10 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **The secrets library registers logging and no Data Protection key ring.** `AddSecretsLibrary()` registers logging
   itself (`AddLogging()`), which its key-type descriptors write to, so the secrets and JOSE libraries compose without
   the host having registered it ([#327](https://github.com/NCodeGroup/identity/issues/327)). It protects key material in
-  memory under its own ephemeral provider (`IDataProtectorFactory<SecretKey>`) and registers no host Data Protection, so
-  a host that composes only the secrets, JOSE, JWT and protocol-client libraries, such as the directory host, starts
-  without a key ring; the OpenID core and management libraries register the host's Data Protection, whose key ring a
-  server persists ([#920](https://github.com/NCodeGroup/identity/issues/920)).
+  memory under its own `ISecretKeyMaterialProtector` and registers no host Data Protection, so a host that composes only
+  the secrets, JOSE, JWT and protocol-client libraries, such as the directory host, starts without a key ring; the
+  OpenID core and management libraries register the host's Data Protection, whose key ring a server persists
+  ([#920](https://github.com/NCodeGroup/identity/issues/920)).
 
 - **Public-key import (BYOK) across the management API and dynamic client registration.** A relying party's public
   asymmetric key is imported and persisted as a first-class secret that round-trips and is used for client

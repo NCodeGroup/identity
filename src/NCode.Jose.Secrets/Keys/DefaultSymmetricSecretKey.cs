@@ -1,22 +1,22 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using Microsoft.AspNetCore.DataProtection;
-using NCode.Extensions.DataProtection;
+using NCode.Identity.Secrets.KeyMaterial;
 
 namespace NCode.Identity.Secrets.Keys;
 
 /// <summary>
-/// Provides a default implementation for the <see cref="SymmetricSecretKey"/> abstraction.
+/// Provides a default implementation for the <see cref="SymmetricSecretKey"/> abstraction that holds its key protected
+/// in memory.
 /// </summary>
 internal class DefaultSymmetricSecretKey(
-    IDataProtector dataProtector,
+    ISecretKeyMaterialProtector protector,
     KeyMetadata metadata,
     int keySizeBytes,
     ReadOnlyMemory<byte> protectedPrivateKey
 ) : SymmetricSecretKey
 {
-    private IDataProtector DataProtector { get; } = dataProtector;
+    private ISecretKeyMaterialProtector Protector { get; } = protector;
     private ReadOnlyMemory<byte> ProtectedPrivateKey { get; } = protectedPrivateKey;
 
     /// <inheritdoc />
@@ -30,5 +30,5 @@ internal class DefaultSymmetricSecretKey(
 
     /// <inheritdoc />
     public override void ExportPrivateKey<TWriter>(ref TWriter destination) =>
-        DataProtector.UnprotectSpan(ProtectedPrivateKey.Span, ref destination);
+        Protector.Unprotect(ProtectedPrivateKey.Span, ref destination);
 }

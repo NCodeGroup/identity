@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics.CodeAnalysis;
-using Microsoft.Extensions.Logging.Abstractions;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.KeyTypes;
 
@@ -12,11 +11,11 @@ public class BaseTests : IAsyncDisposable
 {
     private MockRepository MockRepository { get; } = new(MockBehavior.Strict);
 
+    internal static ISecretKeyMaterialProtector SecretKeyMaterialProtector { get; } =
+        new DefaultSecretKeyMaterialProtector();
+
     protected static ISecretKeyFactory SecretKeyFactory { get; } =
-        new DefaultSecretKeyFactory(
-            new DefaultSecretKeyDataProtectorFactory(NullLoggerFactory.Instance),
-            new DefaultEccCurveCatalog([])
-        );
+        new DefaultSecretKeyFactory(SecretKeyMaterialProtector, new DefaultEccCurveCatalog([]));
 
     public async ValueTask DisposeAsync()
     {

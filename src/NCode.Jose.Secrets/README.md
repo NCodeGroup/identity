@@ -1,15 +1,16 @@
 # NCode.Jose.Secrets
 
 The key model of the NCode.Jose product: RSA, elliptic-curve, symmetric and AKP keys, their collections, providers and
-factories, and the resolution of remote keys that a key management service holds. Key material in memory is protected
-under the library's own ephemeral Data Protection provider, so a host that composes only this library and the libraries
-built on it starts without a Data Protection key ring.
+factories, and the resolution of remote keys that a key management service holds. A key's private material stays
+encrypted in memory under a key the library makes once per process, through `ISecretKeyMaterialProtector`; a host
+replaces it by registering its own before `AddSecretsLibrary()`, and the package uses no ASP.NET Core Data Protection.
 
 ## Registration
 
-`services.AddSecretsLibrary()` registers `ISecretKeyFactory`, `ISecretKeyCollectionFactory`, the secret key collection
-providers, and the remote-key catalogs and resolver, and returns `IServiceBuilder<SecretsLibrary>`, which
-`AddJoseLibrary()` and `AddPersistenceLibrary()` extend. Its registrations keep any made before them.
+`services.AddSecretsLibrary()` registers `ISecretKeyMaterialProtector`, `ISecretKeyFactory`,
+`ISecretKeyCollectionFactory`, the secret key collection providers, and the remote-key catalogs and resolver, and
+returns `IServiceBuilder<SecretsLibrary>`, which `AddJoseLibrary()` and `AddPersistenceLibrary()` extend. Its
+registrations keep any made before them.
 
 ## Related Packages
 
@@ -26,6 +27,8 @@ providers, and the remote-key catalogs and resolver, and returns `IServiceBuilde
 - [Key rollover](https://github.com/NCodeGroup/identity/blob/main/docs/capabilities/key-rollover.md)
 - [ADR-1474](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md):
   a remote key provider is described by data and reads, signs and decrypts by key identifier.
+- [ADR-1540](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md):
+  a secret key's private material stays encrypted in memory under a per-process AES-GCM key behind the key model's seam.
 - [ADR-1539](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md):
   the key model is a package pair of NCode.Jose, and secrets management stays in NCode.Identity and builds on it.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle

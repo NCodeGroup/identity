@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
@@ -180,17 +181,16 @@ public class DefaultCoseKeyConverterTests
     {
         var converter = CreateConverter(algorithms: [CoseAlgorithms.Es256]);
         Assert.True(KeyTypeCatalog.TryGet(SecretKeyTypes.Akp, out var descriptor));
-        var generated = descriptor.GenerateKeyMaterial(
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
+        descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = 1312 * 8, Curve = "ML-DSA-44" },
-            bytes => BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64)
+            ref keyMaterialWriter
         );
         var key = descriptor.DeserializeKeyMaterial(
             new KeyMetadata { KeyId = "k" },
             SecretEncodings.Pkcs8,
-            BinaryTextEncoding.DecodeToArray(
-                generated.ProtectedKeyMaterial,
-                BinaryTextFormat.Base64
-            )
+            keyMaterial.WrittenSpan
         );
 
         Assert.Throws<ArgumentException>(() => converter.WritePublicKey(key));
@@ -246,17 +246,16 @@ public class DefaultCoseKeyConverterTests
     {
         var converter = CreateConverter();
         Assert.True(KeyTypeCatalog.TryGet(SecretKeyTypes.Akp, out var descriptor));
-        var generated = descriptor.GenerateKeyMaterial(
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
+        descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = 1312 * 8, Curve = "ML-DSA-44" },
-            bytes => BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64)
+            ref keyMaterialWriter
         );
         var key = descriptor.DeserializeKeyMaterial(
             new KeyMetadata { KeyId = "k" },
             SecretEncodings.Pkcs8,
-            BinaryTextEncoding.DecodeToArray(
-                generated.ProtectedKeyMaterial,
-                BinaryTextFormat.Base64
-            )
+            keyMaterial.WrittenSpan
         );
 
         var encoded = converter.WritePublicKey(key);

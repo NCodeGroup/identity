@@ -3,8 +3,6 @@
 
 using System.Buffers;
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
@@ -74,15 +72,9 @@ public class DefaultRemoteKeyResolverTests : BaseTests
 
     public DefaultRemoteKeyResolverTests()
     {
-        var dataProtectionProvider = new EphemeralDataProtectionProvider();
-        var dataProtectorFactory = CreateStrictMock<IDataProtectorFactory<SecretKey>>();
-        dataProtectorFactory
-            .Setup(x => x.CreateDataProtector())
-            .Returns(dataProtectionProvider.CreateProtector("test"))
-            .Verifiable();
         var eccCurveCatalog = new DefaultEccCurveCatalog([]);
         var secretKeyFactory = new DefaultSecretKeyFactory(
-            dataProtectorFactory.Object,
+            SecretKeyMaterialProtector,
             eccCurveCatalog
         );
         var secretKeyTypeCatalog = new DefaultSecretKeyTypeCatalog([

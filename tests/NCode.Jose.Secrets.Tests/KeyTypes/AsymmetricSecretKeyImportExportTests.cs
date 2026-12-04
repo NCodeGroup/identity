@@ -3,9 +3,7 @@
 
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -27,13 +25,10 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
 
     public AsymmetricSecretKeyImportExportTests()
     {
-        var provider = new EphemeralDataProtectionProvider();
-        var protector = provider.CreateProtector("test");
-
-        var mockFactory = CreateStrictMock<IDataProtectorFactory<SecretKey>>();
-        mockFactory.Setup(x => x.CreateDataProtector()).Returns(protector).Verifiable();
-
-        Factory = new DefaultSecretKeyFactory(mockFactory.Object, new DefaultEccCurveCatalog([]));
+        Factory = new DefaultSecretKeyFactory(
+            SecretKeyMaterialProtector,
+            new DefaultEccCurveCatalog([])
+        );
     }
 
     private RsaSecretKeyTypeDescriptor Rsa() => new(Factory);
@@ -45,17 +40,18 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
     // Reads a key-type-specific JWK member (for example 'n' or 'x') by name.
     private static string? Member(JsonWebKey jwk, string name) => jwk.GetMember(name);
 
-    // A capturing protector that records the raw (unprotected) bytes so a test can feed them back into
-    // DeserializeKeyMaterial, mirroring the persistence unprotect-then-deserialize path.
-    private sealed class CapturingProtector
+    // Imports public key material and returns a copy of the canonical DER the descriptor wrote, so a test can feed it
+    // back into DeserializeKeyMaterial, mirroring the persistence path.
+    private static ImportedSecretKeyMaterial Import(
+        ISecretKeyTypeDescriptor descriptor,
+        SecretKeyImportParameters parameters,
+        out byte[] keyMaterial
+    )
     {
-        public byte[] Captured { get; private set; } = [];
-
-        public string Protect(ReadOnlySpan<byte> material)
-        {
-            Captured = material.ToArray();
-            return BinaryTextEncoding.EncodeToString(material, BinaryTextFormat.Base64);
-        }
+        var buffer = BufferFactory.CreateArrayBufferWriter();
+        var material = descriptor.ImportPublicKeyMaterial(parameters, ref buffer);
+        keyMaterial = buffer.WrittenSpan.ToArray();
+        return material;
     }
 
     #region RSA import
@@ -75,16 +71,15 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
             )}}"}
             """;
 
-        var capture = new CapturingProtector();
-        var material = Rsa()
-            .ImportPublicKeyMaterial(
-                new SecretKeyImportParameters
-                {
-                    Format = SecretKeyImportFormats.Jwk,
-                    KeyMaterial = jwk,
-                },
-                capture.Protect
-            );
+        var material = Import(
+            Rsa(),
+            new SecretKeyImportParameters
+            {
+                Format = SecretKeyImportFormats.Jwk,
+                KeyMaterial = jwk,
+            },
+            out _
+        );
 
         Assert.Equal(SecretEncodings.Spki, material.SecretEncoding);
         Assert.Equal(2048, material.KeySizeBits);
@@ -96,16 +91,15 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         using var rsa = RSA.Create(2048);
         var pem = rsa.ExportSubjectPublicKeyInfoPem();
 
-        var capture = new CapturingProtector();
-        var material = Rsa()
-            .ImportPublicKeyMaterial(
-                new SecretKeyImportParameters
-                {
-                    Format = SecretKeyImportFormats.Pem,
-                    KeyMaterial = pem,
-                },
-                capture.Protect
-            );
+        var material = Import(
+            Rsa(),
+            new SecretKeyImportParameters
+            {
+                Format = SecretKeyImportFormats.Pem,
+                KeyMaterial = pem,
+            },
+            out _
+        );
 
         Assert.Equal(SecretEncodings.Spki, material.SecretEncoding);
         Assert.Equal(2048, material.KeySizeBits);
@@ -130,16 +124,15 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
             BinaryTextFormat.Base64
         );
 
-        var capture = new CapturingProtector();
-        var material = Rsa()
-            .ImportPublicKeyMaterial(
-                new SecretKeyImportParameters
-                {
-                    Format = SecretKeyImportFormats.Certificate,
-                    KeyMaterial = base64Der,
-                },
-                capture.Protect
-            );
+        var material = Import(
+            Rsa(),
+            new SecretKeyImportParameters
+            {
+                Format = SecretKeyImportFormats.Certificate,
+                KeyMaterial = base64Der,
+            },
+            out _
+        );
 
         Assert.Equal(SecretEncodings.X509, material.SecretEncoding);
         Assert.Equal(2048, material.KeySizeBits);
@@ -164,15 +157,15 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
             """;
 
         Assert.Throws<ArgumentException>(() =>
-            Rsa()
-                .ImportPublicKeyMaterial(
-                    new SecretKeyImportParameters
-                    {
-                        Format = SecretKeyImportFormats.Jwk,
-                        KeyMaterial = jwk,
-                    },
-                    _ => "protected"
-                )
+            Import(
+                Rsa(),
+                new SecretKeyImportParameters
+                {
+                    Format = SecretKeyImportFormats.Jwk,
+                    KeyMaterial = jwk,
+                },
+                out _
+            )
         );
     }
 
@@ -195,15 +188,15 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
             """;
 
         Assert.Throws<ArgumentException>(() =>
-            Rsa()
-                .ImportPublicKeyMaterial(
-                    new SecretKeyImportParameters
-                    {
-                        Format = SecretKeyImportFormats.Jwk,
-                        KeyMaterial = jwk,
-                    },
-                    _ => "protected"
-                )
+            Import(
+                Rsa(),
+                new SecretKeyImportParameters
+                {
+                    Format = SecretKeyImportFormats.Jwk,
+                    KeyMaterial = jwk,
+                },
+                out _
+            )
         );
     }
 
@@ -214,15 +207,15 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         var privatePem = rsa.ExportPkcs8PrivateKeyPem();
 
         Assert.Throws<ArgumentException>(() =>
-            Rsa()
-                .ImportPublicKeyMaterial(
-                    new SecretKeyImportParameters
-                    {
-                        Format = SecretKeyImportFormats.Pem,
-                        KeyMaterial = privatePem,
-                    },
-                    _ => "protected"
-                )
+            Import(
+                Rsa(),
+                new SecretKeyImportParameters
+                {
+                    Format = SecretKeyImportFormats.Pem,
+                    KeyMaterial = privatePem,
+                },
+                out _
+            )
         );
     }
 
@@ -246,18 +239,18 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         var pem = rsa.ExportSubjectPublicKeyInfoPem();
 
         var descriptor = Rsa();
-        var capture = new CapturingProtector();
-        var material = descriptor.ImportPublicKeyMaterial(
+        var material = Import(
+            descriptor,
             new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Pem,
                 KeyMaterial = pem,
             },
-            capture.Protect
+            out var keyMaterial
         );
 
         var secretKey = (RsaSecretKey)
-            descriptor.DeserializeKeyMaterial(Metadata, material.SecretEncoding, capture.Captured);
+            descriptor.DeserializeKeyMaterial(Metadata, material.SecretEncoding, keyMaterial);
 
         var exported = descriptor.ExportPublicKey(secretKey);
         Assert.NotNull(exported);
@@ -275,18 +268,18 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         var pem = rsa.ExportSubjectPublicKeyInfoPem();
 
         var descriptor = Rsa();
-        var capture = new CapturingProtector();
-        var material = descriptor.ImportPublicKeyMaterial(
+        var material = Import(
+            descriptor,
             new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Pem,
                 KeyMaterial = pem,
             },
-            capture.Protect
+            out var keyMaterial
         );
 
         var secretKey = (RsaSecretKey)
-            descriptor.DeserializeKeyMaterial(Metadata, material.SecretEncoding, capture.Captured);
+            descriptor.DeserializeKeyMaterial(Metadata, material.SecretEncoding, keyMaterial);
 
         var exported = descriptor.ExportPublicKey(secretKey);
         Assert.NotNull(exported);
@@ -314,16 +307,15 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
             )}}"}
             """;
 
-        var capture = new CapturingProtector();
-        var material = Ecc()
-            .ImportPublicKeyMaterial(
-                new SecretKeyImportParameters
-                {
-                    Format = SecretKeyImportFormats.Jwk,
-                    KeyMaterial = jwk,
-                },
-                capture.Protect
-            );
+        var material = Import(
+            Ecc(),
+            new SecretKeyImportParameters
+            {
+                Format = SecretKeyImportFormats.Jwk,
+                KeyMaterial = jwk,
+            },
+            out _
+        );
 
         Assert.Equal(SecretEncodings.Spki, material.SecretEncoding);
         Assert.Equal(256, material.KeySizeBits);
@@ -345,18 +337,18 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         var pem = ecdsa.ExportSubjectPublicKeyInfoPem();
 
         var descriptor = Ecc();
-        var capture = new CapturingProtector();
-        var material = descriptor.ImportPublicKeyMaterial(
+        var material = Import(
+            descriptor,
             new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Pem,
                 KeyMaterial = pem,
             },
-            capture.Protect
+            out var keyMaterial
         );
 
         var secretKey = (EccSecretKey)
-            descriptor.DeserializeKeyMaterial(Metadata, material.SecretEncoding, capture.Captured);
+            descriptor.DeserializeKeyMaterial(Metadata, material.SecretEncoding, keyMaterial);
 
         var exported = descriptor.ExportPublicKey(secretKey);
         Assert.NotNull(exported);
@@ -393,15 +385,15 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
             """;
 
         Assert.Throws<ArgumentException>(() =>
-            Ecc()
-                .ImportPublicKeyMaterial(
-                    new SecretKeyImportParameters
-                    {
-                        Format = SecretKeyImportFormats.Jwk,
-                        KeyMaterial = jwk,
-                    },
-                    _ => "protected"
-                )
+            Import(
+                Ecc(),
+                new SecretKeyImportParameters
+                {
+                    Format = SecretKeyImportFormats.Jwk,
+                    KeyMaterial = jwk,
+                },
+                out _
+            )
         );
     }
 
@@ -429,16 +421,16 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         return $$"""{"kty":"EC","crv":"P-256","x":"{{x}}","y":"{{y}}"{{x5cMember}}}""";
     }
 
-    private ImportedSecretKeyMaterial ImportEccJwk(string jwk, CapturingProtector capture) =>
-        Ecc()
-            .ImportPublicKeyMaterial(
-                new SecretKeyImportParameters
-                {
-                    Format = SecretKeyImportFormats.Jwk,
-                    KeyMaterial = jwk,
-                },
-                capture.Protect
-            );
+    private ImportedSecretKeyMaterial ImportEccJwk(string jwk, out byte[] keyMaterial) =>
+        Import(
+            Ecc(),
+            new SecretKeyImportParameters
+            {
+                Format = SecretKeyImportFormats.Jwk,
+                KeyMaterial = jwk,
+            },
+            out keyMaterial
+        );
 
     [Fact]
     public void Ecc_ImportJwk_WithX5c_ProducesLeafCertificate()
@@ -450,15 +442,14 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
             $$""","x5c":["{{BinaryTextEncoding.EncodeToString(leaf.RawData, BinaryTextFormat.Base64)}}","{{BinaryTextEncoding.EncodeToString(issuer.RawData, BinaryTextFormat.Base64)}}"]""";
 
         var descriptor = Ecc();
-        var capture = new CapturingProtector();
-        var material = ImportEccJwk(EccJwk(key, x5c), capture);
+        var material = ImportEccJwk(EccJwk(key, x5c), out var keyMaterial);
 
         Assert.Equal(SecretEncodings.X509, material.SecretEncoding);
         Assert.Equal(256, material.KeySizeBits);
-        Assert.Equal(leaf.RawData, capture.Captured);
+        Assert.Equal(leaf.RawData, keyMaterial);
 
         var secretKey = (AsymmetricSecretKey)
-            descriptor.DeserializeKeyMaterial(Metadata, material.SecretEncoding, capture.Captured);
+            descriptor.DeserializeKeyMaterial(Metadata, material.SecretEncoding, keyMaterial);
         Assert.True(secretKey.HasCertificate);
         Assert.Equal(leaf.RawData, secretKey.CertificateRawData.Value.ToArray());
     }
@@ -473,7 +464,7 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
             $$""","x5c":["{{BinaryTextEncoding.EncodeToString(other.RawData, BinaryTextFormat.Base64)}}"]""";
 
         var exception = Assert.Throws<ArgumentException>(() =>
-            ImportEccJwk(EccJwk(key, x5c), new CapturingProtector())
+            ImportEccJwk(EccJwk(key, x5c), out _)
         );
 
         Assert.Contains("does not carry the JWK's public key", exception.Message);
@@ -487,9 +478,7 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
 
-        Assert.Throws<ArgumentException>(() =>
-            ImportEccJwk(EccJwk(key, x5c), new CapturingProtector())
-        );
+        Assert.Throws<ArgumentException>(() => ImportEccJwk(EccJwk(key, x5c), out _));
     }
 
     [Theory]
@@ -500,7 +489,7 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
 
         var exception = Assert.Throws<ArgumentException>(() =>
-            ImportEccJwk(EccJwk(key, x5c), new CapturingProtector())
+            ImportEccJwk(EccJwk(key, x5c), out _)
         );
 
         Assert.Contains("malformed", exception.Message);
@@ -539,11 +528,11 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
     public void Rsa_ImportPublicKeyMaterial_WithAnUnknownFormat_IsRejected(string format)
     {
         var exception = Assert.Throws<ArgumentException>(() =>
-            Rsa()
-                .ImportPublicKeyMaterial(
-                    new SecretKeyImportParameters { Format = format, KeyMaterial = "{}" },
-                    _ => "protected"
-                )
+            Import(
+                Rsa(),
+                new SecretKeyImportParameters { Format = format, KeyMaterial = "{}" },
+                out _
+            )
         );
 
         Assert.Contains($"'{format}'", exception.Message, StringComparison.Ordinal);
@@ -553,15 +542,15 @@ public class AsymmetricSecretKeyImportExportTests : BaseTests
     public void Symmetric_ImportPublicKeyMaterial_Throws()
     {
         Assert.Throws<NotSupportedException>(() =>
-            Symmetric()
-                .ImportPublicKeyMaterial(
-                    new SecretKeyImportParameters
-                    {
-                        Format = SecretKeyImportFormats.Jwk,
-                        KeyMaterial = "{}",
-                    },
-                    _ => "protected"
-                )
+            Import(
+                Symmetric(),
+                new SecretKeyImportParameters
+                {
+                    Format = SecretKeyImportFormats.Jwk,
+                    KeyMaterial = "{}",
+                },
+                out _
+            )
         );
     }
 

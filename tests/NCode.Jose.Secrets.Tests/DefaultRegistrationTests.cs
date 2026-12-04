@@ -1,12 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Extensions.DataProtection;
 using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.RemoteKeys;
 
@@ -29,30 +25,38 @@ public sealed class DefaultRegistrationTests : BaseTests
         Assert.True(catalog.TryGet(SecretKeyTypes.Ecc, out _));
     }
 
+    // See ADR-1540.
     [Fact]
-    public void AddSecretsLibrary_Always_RegistersNoHostDataProtection()
-    {
-        var serviceCollection = new ServiceCollection();
-
-        serviceCollection.AddSecretsLibrary();
-
-        Assert.DoesNotContain(
-            serviceCollection,
-            x => x.ServiceType == typeof(IDataProtectionProvider)
-        );
-        Assert.DoesNotContain(serviceCollection, x => x.ServiceType == typeof(IKeyManager));
-    }
-
-    [Fact]
-    public async Task AddSecretsLibrary_WhenTheHostRegistersNoDataProtection_ResolvesTheSecretKeyProtectorFactory()
+    public async Task AddSecretsLibrary_Always_ResolvesTheDefaultSecretKeyMaterialProtector()
     {
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddSecretsLibrary();
         await using var serviceProvider = serviceCollection.BuildServiceProvider();
 
-        var factory = serviceProvider.GetRequiredService<IDataProtectorFactory<SecretKey>>();
+        var protector = serviceProvider.GetRequiredService<ISecretKeyMaterialProtector>();
+        var descriptor = Assert.Single(
+            serviceCollection,
+            x => x.ServiceType == typeof(ISecretKeyMaterialProtector)
+        );
 
-        Assert.IsType<DefaultSecretKeyDataProtectorFactory>(factory);
+        Assert.IsType<DefaultSecretKeyMaterialProtector>(protector);
+        Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
+        Assert.Equal(typeof(DefaultSecretKeyMaterialProtector), descriptor.ImplementationType);
+    }
+
+    // See ADR-1540.
+    [Fact]
+    public async Task AddSecretsLibrary_WhenTheHostRegistersAProtectorFirst_KeepsIt()
+    {
+        var hostProtector = CreateStrictMock<ISecretKeyMaterialProtector>();
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddSingleton(hostProtector.Object);
+        serviceCollection.AddSecretsLibrary();
+        await using var serviceProvider = serviceCollection.BuildServiceProvider();
+
+        var protector = serviceProvider.GetRequiredService<ISecretKeyMaterialProtector>();
+
+        Assert.Same(hostProtector.Object, protector);
     }
 
     // See ADR-1471.

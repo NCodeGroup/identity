@@ -408,43 +408,24 @@ internal class DefaultCoseKeyConverter(
                 "No registered secret key type imports a public COSE_Key of this key type."
             );
 
-        IDisposable? lease = null;
         try
         {
             var jwk = new JsonWebKey(members, jwkKeyType);
             if (jwk.ContainsPrivateKeyMaterial)
                 throw InvalidKey("The COSE_Key carries private key material.");
 
-            // The import hands the public key bytes to a callback and reports their encoding only once it returns, so
-            // the bytes are held in a rented buffer until the key is deserialized.
-            Memory<byte> keyMaterial = default;
             var importParameters = new SecretKeyImportParameters
             {
                 Format = SecretKeyImportFormats.Jwk,
                 KeyMaterial = jwk.ToJsonString(),
             };
-            var imported = secretKeyDescriptor.ImportPublicKeyMaterial(
-                importParameters,
-                bytes =>
-                {
-                    lease?.Dispose();
-                    lease = BufferFactory.Rent(bytes.Length, isSensitive: false, out keyMaterial);
-                    bytes.CopyTo(keyMaterial.Span);
-                    return string.Empty;
-                }
-            );
-
             var keyMetadata = new KeyMetadata
             {
                 KeyId = keyId,
                 Algorithm = joseAlgorithm,
                 Use = use,
             };
-            return secretKeyDescriptor.DeserializeKeyMaterial(
-                keyMetadata,
-                imported.SecretEncoding,
-                keyMaterial.Span
-            );
+            return secretKeyDescriptor.ImportPublicKey(keyMetadata, importParameters);
         }
         catch (Exception exception)
             when (exception
@@ -456,10 +437,6 @@ internal class DefaultCoseKeyConverter(
             )
         {
             throw InvalidKey("The COSE_Key cannot be imported as a public key.", exception);
-        }
-        finally
-        {
-            lease?.Dispose();
         }
     }
 

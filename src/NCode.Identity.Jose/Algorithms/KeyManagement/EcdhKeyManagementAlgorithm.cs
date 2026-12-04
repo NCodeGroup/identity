@@ -209,21 +209,7 @@ internal class EcdhKeyManagementAlgorithm : CommonKeyManagementAlgorithm
                 Format = SecretKeyImportFormats.Jwk,
                 KeyMaterial = SecureEncoding.UTF8.GetString(minimalBuffer.WrittenSpan),
             };
-            var imported = descriptor.ImportPublicKeyMaterial(
-                importParameters,
-                // The material is a public key, so it is carried rather than protected.
-                static publicKey =>
-                    BinaryTextEncoding.EncodeToString(publicKey, BinaryTextFormat.Base64)
-            );
-
-            using var keyMaterialLease = BinaryTextEncoding.RentDecoded(
-                imported.ProtectedKeyMaterial,
-                BinaryTextFormat.Base64,
-                isSensitive: false,
-                out Span<byte> keyMaterial
-            );
-
-            return descriptor.DeserializeKeyMaterial(default, imported.SecretEncoding, keyMaterial);
+            return descriptor.ImportPublicKey(default, importParameters);
         }
         catch (Exception exception)
             when (exception
