@@ -44,7 +44,7 @@ public sealed class SecretKeyMaterialProtectionTests : IAsyncDisposable
         Assert.Equal(-1, recordedProtected.AsSpan().IndexOf(plaintext));
     }
 
-    #region CreateRsaPkcs8
+    #region CreateRsaPkcs8 Tests
 
     [Fact]
     public void CreateRsaPkcs8_Always_ProtectsAndUnprotectsThroughTheRegisteredProtector()
@@ -63,7 +63,7 @@ public sealed class SecretKeyMaterialProtectionTests : IAsyncDisposable
 
     #endregion
 
-    #region CreateEccPkcs8
+    #region CreateEccPkcs8 Tests
 
     [Fact]
     public void CreateEccPkcs8_Always_ProtectsAndUnprotectsThroughTheRegisteredProtector()
@@ -82,7 +82,7 @@ public sealed class SecretKeyMaterialProtectionTests : IAsyncDisposable
 
     #endregion
 
-    #region CreateSymmetric
+    #region CreateSymmetric Tests
 
     [Fact]
     public void CreateSymmetric_Always_ProtectsAndUnprotectsThroughTheRegisteredProtector()
@@ -104,7 +104,7 @@ public sealed class SecretKeyMaterialProtectionTests : IAsyncDisposable
 
     #endregion
 
-    #region DeserializeKeyMaterial
+    #region DeserializeKeyMaterial Tests
 
     [Fact]
     public void DeserializeKeyMaterial_AkpPkcs8_ProtectsAndUnprotectsThroughTheRegisteredProtector()

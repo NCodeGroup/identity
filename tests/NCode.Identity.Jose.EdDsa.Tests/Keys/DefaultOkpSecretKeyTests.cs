@@ -46,7 +46,7 @@ public sealed class DefaultOkpSecretKeyTests : IAsyncDisposable
         await DefaultServiceProvider.DisposeAsync();
     }
 
-    #region ExportPrivateKey
+    #region ExportPrivateKey Tests
 
     [Theory]
     [InlineData(OkpCurves.Ed25519Name)]
