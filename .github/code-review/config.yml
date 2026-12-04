@@ -9,6 +9,7 @@ sensitive:
   - "src/NCode.Identity.Jwt*/**"
   - "src/NCode.Identity.Jwk/**"
   - "src/NCode.Identity.Secrets*/**"
+  - "src/NCode.Jose.Secrets*/**"
   - "src/NCode.Identity.OpenId.Authentication*/**"
   - "src/NCode.Identity.OpenId.Accounts.Authentication/**"
   - "src/NCode.Identity.OpenId.Client*/**"
