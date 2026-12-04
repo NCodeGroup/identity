@@ -16,6 +16,7 @@ import {
 } from '@ncodegroup/identity-store';
 import { useConfiguredCells, yesNo } from '../cells.js';
 import { cellFeedStatus, describeCellFeed } from '../cellFeed.js';
+import { issuerList } from '../directoryFormat.js';
 
 /** The props of {@link CellPage}. */
 export type CellPageProps = {
@@ -164,11 +165,7 @@ export function CellPage({ name, onOpenTenant }: CellPageProps) {
                             <TableCell>{tenant.teamId ?? '—'}</TableCell>
                             <TableCell>{tenant.issuer ?? '—'}</TableCell>
                             <TableCell>{tenant.state}</TableCell>
-                            <TableCell>
-                              {tenant.retiredIssuers.length === 0
-                                ? '—'
-                                : tenant.retiredIssuers.join(', ')}
-                            </TableCell>
+                            <TableCell>{issuerList(tenant.retiredIssuers)}</TableCell>
                           </TableRow>
                         );
                       })}
