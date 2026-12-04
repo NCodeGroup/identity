@@ -39,7 +39,7 @@ import {
   usePromoteTenantMutation,
   useUpdateTenantMutation,
   type ApiError,
-  type CellTenantResource,
+  type TenantInCell,
 } from '@ncodegroup/identity-store';
 import {
   isTenantAddressPreviewCurrent,
@@ -62,8 +62,8 @@ type DialogState =
   | { readonly kind: 'none' }
   | { readonly kind: 'create' }
   | { readonly kind: 'promote' }
-  | { readonly kind: 'edit'; readonly tenant: CellTenantResource }
-  | { readonly kind: 'delete'; readonly tenant: CellTenantResource };
+  | { readonly kind: 'edit'; readonly tenant: TenantInCell }
+  | { readonly kind: 'delete'; readonly tenant: TenantInCell };
 
 const closed: DialogState = { kind: 'none' };
 

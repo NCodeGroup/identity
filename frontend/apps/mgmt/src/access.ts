@@ -1,5 +1,5 @@
 import type { CallerResource, TeamResource } from '@ncodegroup/identity-api';
-import type { CellTenantResource } from '@ncodegroup/identity-store';
+import type { TenantInCell } from '@ncodegroup/identity-store';
 import { CELL_CONSOLE_KIND } from './consoleKind.js';
 import { HOME_ROUTE, platformRoute, teamRoute, tenantRoute, type ConsoleRoute } from './routes.js';
 
@@ -26,7 +26,7 @@ export type ScopeExit = {
 export function toCallerAccess(
   caller: CallerResource,
   teams: readonly TeamResource[],
-  tenants: readonly CellTenantResource[],
+  tenants: readonly TenantInCell[],
 ): CallerAccess {
   return {
     isPlatformAdministrator: caller.isPlatformAdministrator,

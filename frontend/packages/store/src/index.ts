@@ -114,6 +114,6 @@ export {
   useCreateChildTeamMutation,
   pagedItems,
   pagedTenants,
-  type CellTenantResource,
+  type TenantInCell,
   type LocalAccountOwner,
 } from './managementApi.js';

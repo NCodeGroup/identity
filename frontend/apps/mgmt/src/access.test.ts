@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CallerResource, TeamResource } from '@ncodegroup/identity-api';
-import type { CellTenantResource } from '@ncodegroup/identity-store';
+import type { TenantInCell } from '@ncodegroup/identity-store';
 import {
   permittedRoute,
   soleDestination,
@@ -24,7 +24,7 @@ describe('toCallerAccess', () => {
       cellRoles: [],
     };
     const teams = [{ teamId: 'acme' }, { teamId: 'beta' }] as TeamResource[];
-    const tenants = [{ tenantId: 'web' }, { tenantId: 'api', cell: 'eu' }] as CellTenantResource[];
+    const tenants = [{ tenantId: 'web' }, { tenantId: 'api', cell: 'eu' }] as TenantInCell[];
 
     expect(toCallerAccess(caller, teams, tenants)).toEqual({
       isPlatformAdministrator: false,

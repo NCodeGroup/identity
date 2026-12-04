@@ -125,14 +125,14 @@ const inCell = (cell: string | undefined, args: string | FetchArgs): CellFetchAr
 });
 
 /** A tenant tagged with the cell it lives in; the cell is absent when the host forwards to no named cell. */
-export type CellTenantResource = TenantResource & { readonly cell?: string };
+export type TenantInCell = TenantResource & { readonly cell?: string };
 
 /**
  * The tenants of every cell, merged. `unavailableCells` names each cell that did not answer: one cell's failure keeps
  * the tenants of the others.
  */
-export type CellTenantsResource = {
-  readonly items: readonly CellTenantResource[];
+export type TenantsInCells = {
+  readonly items: readonly TenantInCell[];
   readonly unavailableCells: readonly string[];
 };
 
@@ -141,7 +141,7 @@ export type CellTenantsResource = {
  * the cursor of its next request, keyed `''` for the control plane when no cell is named; it is empty when no cell has
  * more and none failed.
  */
-export type CellTenantsPage = CellTenantsResource & {
+export type TenantsInCellsPage = TenantsInCells & {
   readonly cursors: Readonly<Record<string, string>>;
 };
 
@@ -164,7 +164,7 @@ async function listTenantsInEveryCell(
   cursors: Readonly<Record<string, string>>,
   fetchWithBQ: (args: CellFetchArgs) => CellQueryResult | PromiseLike<CellQueryResult>,
 ): Promise<
-  { data: CellTenantsPage; error?: undefined } | { error: FetchBaseQueryError; data?: undefined }
+  { data: TenantsInCellsPage; error?: undefined } | { error: FetchBaseQueryError; data?: undefined }
 > {
   const pageRequest = (cell: string, cursor: string): CellFetchArgs => ({
     ...withParams(url, cursorParams(cursor)),
@@ -197,7 +197,7 @@ async function listTenantsInEveryCell(
       result: await fetchWithBQ(pageRequest(cell, cursor)),
     })),
   );
-  const items: CellTenantResource[] = [];
+  const items: TenantInCell[] = [];
   const unavailableCells: string[] = [];
   const nextCursors: Record<string, string> = {};
   for (const { cell, cursor, result } of results) {
@@ -220,8 +220,8 @@ async function listTenantsInEveryCell(
  * cell whose last request failed, so a cell that answers again is no longer unavailable.
  */
 export const pagedTenants = (
-  data: { readonly pages: readonly CellTenantsPage[] } | undefined,
-): CellTenantsResource => ({
+  data: { readonly pages: readonly TenantsInCellsPage[] } | undefined,
+): TenantsInCells => ({
   items: data?.pages.flatMap((page) => page.items) ?? [],
   unavailableCells: data?.pages.at(-1)?.unavailableCells ?? [],
 });
@@ -369,7 +369,7 @@ export const managementApi = createApi({
       providesTags: [{ type: 'Caller', id: callerTag }],
     }),
     // The caller's tenants in every cell, merged (see listTenantsInEveryCell).
-    listCallerTenants: build.query<CellTenantsResource, void>({
+    listCallerTenants: build.query<TenantsInCells, void>({
       queryFn: async (_arg, api, _extraOptions, fetchWithBQ) => {
         const result = await listTenantsInEveryCell(
           runtimeCells(api),
@@ -548,7 +548,7 @@ export const managementApi = createApi({
     // The tenants of one team in every cell, merged a page at a time (see listTenantsInEveryCell); each tenant's own
     // tag lives in the platform scope, where its id is unique.
     listTenants: build.infiniteQuery<
-      CellTenantsPage,
+      TenantsInCellsPage,
       { teamId: string },
       Readonly<Record<string, string>>
     >({
