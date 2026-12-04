@@ -32,8 +32,8 @@ deployment's tag
 serializer and every key ring, one prover proves it for the management API and the protocol client, and the protocol
 client reads and proves every configured key ring when the host starts.**
 
-1. **One resolver.** `IRemoteKeyResolver` (`NCode.Identity.Secrets.Abstractions`, namespace
-   `NCode.Identity.Secrets.RemoteKeys`; `DefaultRemoteKeyResolver` in `NCode.Identity.Secrets`, registered by
+1. **One resolver.** `IRemoteKeyResolver` (`NCode.Jose.Secrets.Abstractions`, namespace
+   `NCode.Identity.Secrets.RemoteKeys`; `DefaultRemoteKeyResolver` in `NCode.Jose.Secrets`, registered by
    `AddSecretsLibrary`) has three members:
    - `RemoteKeyResolution Resolve(RemoteKeyAlgorithmSelector selector)` finds, without a KMS call, a secret type whose
      descriptor is an `IRemoteSecretKeyTypeDescriptor`, the registered provider and its row of any kind. The public
@@ -46,7 +46,7 @@ client reads and proves every configured key ring when the host starts.**
 
    The secret generator's create and bind, the serializer's stored remote secrets, every configured key ring and a host that
    composes a client key ring in code use the resolver, so one path resolves and reads a remote key.
-2. **One refusal signal.** `RemoteKeyRefusedException` (sealed, `Exception`, `NCode.Identity.Secrets.Abstractions`,
+2. **One refusal signal.** `RemoteKeyRefusedException` (sealed, `Exception`, `NCode.Jose.Secrets.Abstractions`,
    namespace `NCode.Identity.Secrets.RemoteKeys`) is what the resolver, the generator and the prover throw for a
    refused request, for example `The remote key provider '{provider}' is not registered.` A provider's documented
    `ArgumentException`, `CryptographicException` and `IOException` from `GetPublicKeyAsync` propagate unwrapped. The

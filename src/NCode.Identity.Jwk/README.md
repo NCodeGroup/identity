@@ -19,10 +19,10 @@ In short:
 - **A "dumb DTO" JWK is duct tape.** A logic-free `JsonWebKey` DTO (typed members + `[JsonExtensionData]`) in an
   abstractions package satisfies the no-logic rule on paper but leaves every real consumer hand-rolling `JsonObject` /
   `JsonElement` and converting only at the serialization edges: the type is bolted on, not used.
-- **It must be first-class in *both* the Secrets and JOSE stacks.** `Secrets.Abstractions` is the lowest shared layer
-  (`Jose.Abstractions` depends on it) and is where the descriptor seam that produces JWK members lives. So a single
-  shared JWK type cannot live in `Jose.Abstractions` (Secrets could not see it), and putting a behavior-bearing type in
-  `Secrets.Abstractions` would violate the no-logic rule.
+- **It must be first-class in *both* the Secrets and JOSE stacks.** `NCode.Jose.Secrets.Abstractions` is the lowest
+  shared layer (`Jose.Abstractions` depends on it) and is where the descriptor seam that produces JWK members lives. So
+  a single shared JWK type cannot live in `Jose.Abstractions` (Secrets could not see it), and putting a behavior-bearing
+  type in `NCode.Jose.Secrets.Abstractions` would violate the no-logic rule.
 
 The resolution is to ship the rich, behavior-bearing JWK model as **its own dedicated, logic-bearing library** —
 neither an abstractions package nor folded into Secrets or JOSE. Consumers that need JWK depend on this package
@@ -54,12 +54,12 @@ names in the IANA [Named Information Hash Algorithm Registry](https://www.iana.o
 
 The package registers nothing: the key model is free of dependency injection, so any code constructs and reads a
 `JsonWebKey` or a `JsonWebKeySet` directly. The key types a host contributes reach it through the descriptors that
-`NCode.Identity.Secrets.Abstractions`' `ISecretKeyTypeCatalog` lists.
+`NCode.Jose.Secrets.Abstractions`' `ISecretKeyTypeCatalog` lists.
 
 ## Related Packages
 
 - `NCode.Identity.Json` holds the JSON value model this package builds on.
-- `NCode.Identity.Secrets.Abstractions` and `NCode.Identity.Jose.Abstractions` use the key model for secret keys and for
+- `NCode.Jose.Secrets.Abstractions` and `NCode.Identity.Jose.Abstractions` use the key model for secret keys and for
   JOSE headers and key sets.
 
 ## Documentation

@@ -3,8 +3,7 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
-using Microsoft.AspNetCore.DataProtection;
-using NCode.Identity.Secrets.KeyMaterial;
+using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.Persistence.Verifiers;
@@ -12,30 +11,20 @@ using NCode.Identity.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.Persistence;
 
-public class DefaultPublicJwksReaderTests
+public class DefaultPublicJwksReaderTests : IDisposable
 {
+    private ServiceProvider Services { get; }
     private DefaultPublicJwksReader Reader { get; }
 
     public DefaultPublicJwksReaderTests()
     {
-        var provider = new EphemeralDataProtectionProvider();
-        var secretKeyFactory = new DefaultSecretKeyFactory(
-            new TestDataProtectorFactory<SecretKey>(provider.CreateProtector("factory")),
-            new DefaultEccCurveCatalog([])
-        );
-        var catalog = new DefaultSecretKeyTypeCatalog([
-            new SymmetricSecretKeyTypeDescriptor(secretKeyFactory),
-            new RsaSecretKeyTypeDescriptor(secretKeyFactory),
-            new EccSecretKeyTypeDescriptor(secretKeyFactory, new DefaultEccCurveCatalog([])),
-        ]);
+        Services = KeyModelServices.Create();
+        var catalog = Services.GetRequiredService<ISecretKeyTypeCatalog>();
+        var remoteKeyResolver = Services.GetRequiredService<IRemoteKeyResolver>();
         var serializer = new DefaultSecretSerializer(
             catalog,
             TestSecretVerifierSchemes.CreateCatalog(),
-            new DefaultRemoteKeyResolver(
-                catalog,
-                new DefaultRemoteKeyProviderCatalog([], new DefaultRemoteKeyDescriptorCatalog([])),
-                new DefaultRemoteKeyDescriptorCatalog([])
-            )
+            remoteKeyResolver
         );
 
         Reader = new DefaultPublicJwksReader(
@@ -45,6 +34,8 @@ public class DefaultPublicJwksReaderTests
             TimeProvider.System
         );
     }
+
+    public void Dispose() => Services.Dispose();
 
     private static string EcJwk(string kid, bool includePrivate = false)
     {

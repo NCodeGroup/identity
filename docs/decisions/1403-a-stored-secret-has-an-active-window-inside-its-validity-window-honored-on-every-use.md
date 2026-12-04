@@ -116,8 +116,8 @@ secret keeps the instants its creator gave it.
 - [`PersistedSecret`](../../src/NCode.Identity.Secrets.Persistence.Abstractions/DataContracts/PersistedSecret.cs),
   [`SecretLifecycle`](../../src/NCode.Identity.Secrets.Persistence.Abstractions/SecretLifecycle.cs),
   [`SecretLifecycleStates`](../../src/NCode.Identity.Secrets.Persistence.Abstractions/SecretLifecycleStates.cs)
-- [`KeyMetadata`](../../src/NCode.Identity.Secrets.Abstractions/Keys/KeyMetadata.cs),
-  [`KeyMetadataExtensions`](../../src/NCode.Identity.Secrets.Abstractions/Keys/KeyMetadataExtensions.cs)
+- [`KeyMetadata`](../../src/NCode.Jose.Secrets.Abstractions/Keys/KeyMetadata.cs),
+  [`KeyMetadataExtensions`](../../src/NCode.Jose.Secrets.Abstractions/Keys/KeyMetadataExtensions.cs)
 - [`DefaultCredentialSelector`](../../src/NCode.Identity.Jose/Credentials/DefaultCredentialSelector.cs),
   [`DefaultJwtValidator`](../../src/NCode.Identity.Jwt/Validation/DefaultJwtValidator.cs),
   [`DefaultJwksEndpointHandler`](../../src/NCode.Identity.OpenId.Authentication/Endpoints/Jwks/DefaultJwksEndpointHandler.cs)

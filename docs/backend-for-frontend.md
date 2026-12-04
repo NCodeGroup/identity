@@ -269,8 +269,8 @@ packages, so a BFF in front of a non-NCode OP pulls in no server code: the clien
 **Client authentication.** Client-authentication methods form an open strategy collection, keyed by the registered
 `token_endpoint_auth_method` name. The method is chosen per frontend:
 
-- `private_key_jwt` is the default. The signing key comes from `NCode.Identity.Secrets`, so it can rotate and be backed
-  by a key-management service. The BFF can publish its public keys at an optional `/bff/jwks` endpoint, and a client
+- `private_key_jwt` is the default. The signing key comes from `NCode.Jose.Secrets`, so it can rotate and be backed by a
+  key-management service. The BFF can publish its public keys at an optional `/bff/jwks` endpoint, and a client
   registered with that `jwks_uri` rotates without re-registration (the NCode OP resolves `jwks_uri` at runtime, per
   [ADR-1106](decisions/1106-a-clients-jwks-uri-key-set-is-fetched-when-needed-shared-between-callers-and-never-served-stale.md)).
 - `tls_client_auth` and `self_signed_tls_client_auth` use a client certificate from the secrets subsystem, presented
@@ -566,7 +566,7 @@ remote API:
   `dpop_signing_alg_values_supported` and that list includes the BFF key's algorithm. The other value is `required`,
   which fails the token request, the login or the refresh, when the OP does not support DPoP; it does not fail startup.
   There is no mode that turns DPoP off where the OP supports it.
-- **Which key.** The key is a **key ring of the frontend** from `NCode.Identity.Secrets`, not a key per session. The
+- **Which key.** The key is a **key ring of the frontend** from `NCode.Jose.Secrets`, not a key per session. The
   separation is the point: tokens live in the store and the key lives elsewhere, possibly as a non-exportable key in a
   key-management service.
 - **Rotation.** Each session records the `jkt` it was bound with. The NCode OP keeps a refresh token bound to its
@@ -1528,7 +1528,7 @@ The Playground stays a public client on purpose: it keeps the `@ncodegroup/ident
 ### D7. DPoP key custody
 
 - **Options:**
-  - (a) A BFF-wide, rotatable key ring from `NCode.Identity.Secrets`, with the `jkt` recorded per session.
+  - (a) A BFF-wide, rotatable key ring from `NCode.Jose.Secrets`, with the `jkt` recorded per session.
   - (b) One key per session, stored in the session.
   - (c) No DPoP.
 - **Decision: (a).**
