@@ -19,4 +19,10 @@ internal static class EventIds
     /// that the assertion or the cell is refused.
     /// </summary>
     public const int ClientAssertionRefused = Base + 1;
+
+    /// <summary>
+    /// Identifies the warning that the directory could not record a cell's read of the change feed; the read still
+    /// answers.
+    /// </summary>
+    public const int CellFeedReadNotRecorded = Base + 2;
 }
