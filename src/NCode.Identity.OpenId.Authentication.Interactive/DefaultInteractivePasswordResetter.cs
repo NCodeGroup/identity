@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.OpenId.Connections;
@@ -31,7 +30,7 @@ internal sealed class DefaultInteractivePasswordResetter : IInteractivePasswordR
     {
         Span<byte> bytes = stackalloc byte[HandleByteCount];
         RandomNumberGenerator.Fill(bytes);
-        var handle = Base64Url.EncodeToString(bytes);
+        var handle = BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict);
         return ValueTask.FromResult(handle);
     }
 

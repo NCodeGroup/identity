@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
@@ -65,7 +64,7 @@ internal sealed class DefaultTenantTransferKeyService(
             isSensitive: false,
             out Span<byte> bytes
         );
-        return Base64Url.EncodeToString(bytes);
+        return BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict);
     }
 
     private ISecretKeyFactory SecretKeyFactory { get; } = secretKeyFactory;
