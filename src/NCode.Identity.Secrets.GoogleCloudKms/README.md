@@ -1,25 +1,22 @@
 # NCode.Identity.Secrets.GoogleCloudKms
 
-The opt-in Google Cloud Key Management Service adapter of NCode.Identity's secrets: a key wrapper that wraps the master
-keys of stored secrets with a root key that never leaves the service, and a remote key provider that holds the signing
-and encryption keys of tenants, protocol clients and backends for frontend in the service, creates them there, and signs
-and decrypts with them. Credentials come from Application Default Credentials, never from configuration.
+The opt-in Google Cloud Key Management Service key wrapper of NCode.Identity's secrets: it wraps the master keys of
+stored secrets with a root key that never leaves the service, and reaches an owner's root key by impersonating the
+service account the owner names
+([ADR-1414](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1414-a-key-wrapper-reaches-an-owners-root-key-through-an-access-identity-the-owner-grants.md)).
+Credentials come from Application Default Credentials, never from configuration.
 
 ## Registration
 
 `builder.AddGoogleCloudKmsKeyWrapper(configuration)` extends the `IServiceBuilder<SecretPersistenceLibrary>` that
 `AddPersistenceLibrary()` returns and binds the `SecretProtection:RootKeyProviders:GoogleCloudKms` section strictly. The
-wrapper stays inert until `SecretProtection:RootKeyProvider` selects `google-cloud-kms`.
-
-`builder.AddGoogleCloudKmsRemoteKeyProvider(configuration)` extends the `IServiceBuilder<SecretsLibrary>` that
-`AddSecretsLibrary()` returns and binds the `SecretProtection:RemoteKeyProviders:GoogleCloudKms` section strictly,
-validated when the host starts; `AddGoogleCloudKmsRemoteKeyProviderIfConfigured(configuration)` registers it only when
-that section exists.
+wrapper stays inert until `SecretProtection:RootKeyProvider` selects `google-cloud-kms`. It also applies the
+deployment's key residency to `GoogleCloudKmsRemoteKeyProviderOptions`. `AddIdentityServer()` registers it.
 
 ## Related Packages
 
 - `NCode.Identity.Secrets.Persistence` holds the key hierarchy whose root key this package wraps.
-- `NCode.Jose.Secrets` resolves the remote keys this package holds.
+- `NCode.Jose.Secrets.GoogleCloudKms` is the remote key provider and the service's client this package builds on.
 - `NCode.Identity.Secrets.AwsKms` and `NCode.Identity.Secrets.AzureKeyVault` are the adapters of the other key
   management services.
 
@@ -31,6 +28,7 @@ that section exists.
 - [Encryption at rest](https://github.com/NCodeGroup/identity/blob/main/docs/capabilities/encryption-at-rest.md)
 - [ADR-1260](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md):
   a key wrapper is one open contract, and each key management service has one adapter package.
+- [ADR-1542](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)
 - [ADR-1471](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md):
   a tenant's signing and encryption keys can be held in a key management service.
 - [ADR-1479](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md):
