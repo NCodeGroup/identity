@@ -250,6 +250,10 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
         };
     }
 
+    /// <summary>
+    /// Writes the <c>SubjectPublicKeyInfo</c> bytes to the destination, advancing the writer, and describes the
+    /// imported key material as <c>SPKI</c> with the specified key size.
+    /// </summary>
     private static ImportedSecretKeyMaterial Spki<TWriter>(
         ReadOnlySpan<byte> subjectPublicKeyInfo,
         int keySizeBits,
@@ -265,6 +269,9 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
         };
     }
 
+    /// <summary>
+    /// Writes the source bytes to the destination and advances the writer by the number of bytes written.
+    /// </summary>
     private static void Write<TWriter>(ReadOnlySpan<byte> source, ref TWriter destination)
         where TWriter : IBufferWriter<byte>, allows ref struct
     {

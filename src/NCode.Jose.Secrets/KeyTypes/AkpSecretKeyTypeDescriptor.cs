@@ -86,7 +86,7 @@ public sealed class AkpSecretKeyTypeDescriptor(
     private static void ExportPkcs8PrivateKey<TWriter>(MLDsa key, ref TWriter destination)
         where TWriter : IBufferWriter<byte>, allows ref struct
     {
-        var byteCount = 4096;
+        var byteCount = Pkcs8ExportBuffer.InitialSize;
         while (true)
         {
             var span = destination.GetSpan(byteCount);

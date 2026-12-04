@@ -16,13 +16,40 @@ namespace NCode.Identity.Secrets.KeyMaterial;
 // See ADR-1540.
 internal sealed class DefaultSecretKeyMaterialProtector : ISecretKeyMaterialProtector, IDisposable
 {
+    /// <summary>
+    /// The size of the AES-256 key, in bytes.
+    /// </summary>
     private const int KeySizeBytes = 32;
+
+    /// <summary>
+    /// The size of the random nonce that begins each protected value, in bytes.
+    /// </summary>
     private const int NonceSizeBytes = 12;
+
+    /// <summary>
+    /// The size of the authentication tag that ends each protected value, in bytes.
+    /// </summary>
     private const int TagSizeBytes = 16;
+
+    /// <summary>
+    /// The number of bytes a protected value adds to its plaintext, the nonce and the tag together.
+    /// </summary>
     private const int OverheadBytes = NonceSizeBytes + TagSizeBytes;
 
+    /// <summary>
+    /// The lease on the pinned buffer that holds the key, which zeroes the buffer when disposed.
+    /// </summary>
     private IDisposable KeyLease { get; }
+
+    /// <summary>
+    /// The random AES-256 key of <see cref="KeySizeBytes"/> bytes, held in a pinned sensitive buffer that is zeroed on
+    /// dispose.
+    /// </summary>
     private Memory<byte> Key { get; }
+
+    /// <summary>
+    /// Indicates whether the instance has been disposed and its key zeroed.
+    /// </summary>
     private bool IsDisposed { get; set; }
 
     /// <summary>
@@ -109,6 +136,10 @@ internal sealed class DefaultSecretKeyMaterialProtector : ISecretKeyMaterialProt
         return plaintextLength;
     }
 
+    /// <summary>
+    /// Creates an <see cref="AesGcm"/> over the key with a tag of <see cref="TagSizeBytes"/> bytes, throwing when the
+    /// instance is disposed.
+    /// </summary>
     private AesGcm CreateAesGcm()
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);

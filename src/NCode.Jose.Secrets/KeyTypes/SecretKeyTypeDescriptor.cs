@@ -81,7 +81,7 @@ public abstract class SecretKeyTypeDescriptor : ISecretKeyTypeDescriptor
     )
         where TWriter : IBufferWriter<byte>, allows ref struct
     {
-        var byteCount = 4096;
+        var byteCount = Pkcs8ExportBuffer.InitialSize;
         while (true)
         {
             var span = keyMaterial.GetSpan(byteCount);
