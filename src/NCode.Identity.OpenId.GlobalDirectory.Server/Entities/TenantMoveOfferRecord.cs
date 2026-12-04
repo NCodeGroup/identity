@@ -5,7 +5,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Server.Entities;
 
 /// <summary>
 /// Represents an entity framework data contract for the offer that the cell holding a tenant records to move the tenant
-/// to another cell. A tenant has at most one offer, and the move consumes it.
+/// to another cell. A tenant has at most one offer. The move consumes it, retiring the tenant or the cell it is offered
+/// to deletes it, and the directory deletes it within an hour of its expiry.
 /// </summary>
 public sealed class TenantMoveOfferRecord
 {

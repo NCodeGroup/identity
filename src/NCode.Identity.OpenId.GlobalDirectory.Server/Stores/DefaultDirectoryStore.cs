@@ -14,9 +14,10 @@ namespace NCode.Identity.OpenId.GlobalDirectory.Server.Stores;
 
 /// <summary>
 /// Provides the <see cref="DirectoryDbContext"/> store behind every route of the directory: the tenant, team, cell and
-/// platform directories. Every call is its own atomic operation: it opens a <see cref="DirectoryDbContext"/> of its own
-/// and commits its writes before it returns. A call that decides from what it reads before it writes, such as a
-/// reservation, runs in a serializable transaction.
+/// platform directories, and the prune of the expired tenant move offers. Every call is its own atomic operation, and
+/// so is every batch of a prune: it opens a <see cref="DirectoryDbContext"/> of its own and commits its writes before
+/// it returns. A call that decides from what it reads before it writes, such as a reservation, runs in a serializable
+/// transaction.
 /// </summary>
 /// <remarks>
 /// A tenant's limit is enforced from the documents alone. The platform document and the team documents carry the
@@ -38,6 +39,7 @@ internal sealed class DefaultDirectoryStore(
     : ITenantDirectory,
         IDirectoryTenantWriter,
         IDirectoryTeamWriter,
+        ITenantMoveOfferPruner,
         ITeamDirectory,
         ICellDirectory,
         ICellClientKeyStore,
@@ -51,6 +53,11 @@ internal sealed class DefaultDirectoryStore(
     // issues for the move (DefaultTenantTransferKeyService.Lifetime), so an offer does not outlive the key that its
     // export is sealed under.
     private const int MoveOfferLifetimeHours = 1;
+
+    /// <summary>
+    /// The number of move offers that one batch of a prune reads.
+    /// </summary>
+    internal const int MoveOfferPruneBatchSize = 256;
 
     private static JsonSerializerOptions JsonOptions { get; } = new(JsonSerializerDefaults.Web);
 
@@ -1315,6 +1322,86 @@ internal sealed class DefaultDirectoryStore(
 
         var next = hasMore ? batch[count - 1].NormalizedTenantId : null;
         return new DirectoryPage<TenantMoveOffer> { Items = items, Continuation = next };
+    }
+
+    /// <inheritdoc />
+    // See ADR-1514.
+    async ValueTask<int> ITenantMoveOfferPruner.PruneExpiredAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        var total = 0;
+        string? after = null;
+        while (true)
+        {
+            var (read, removed, last) = await PruneMoveOfferBatchAsync(after, cancellationToken);
+            total += removed;
+            if (read < MoveOfferPruneBatchSize)
+            {
+                return total;
+            }
+
+            after = last;
+        }
+    }
+
+    /// <summary>
+    /// Deletes the expired move offers among one batch of <see cref="MoveOfferPruneBatchSize"/> offers that follow the
+    /// given tenant in <see cref="TenantMoveOfferRecord.NormalizedTenantId"/> order. The batch is read and deleted in a
+    /// serializable transaction of its own that the execution strategy retries, so an offer that its source cell renews
+    /// meanwhile is kept.
+    /// </summary>
+    /// <param name="after">The normalized tenant identifier that the batch follows, or <c>null</c> to start at the
+    /// first offer.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> that may be used to cancel the asynchronous operation.</param>
+    /// <returns>
+    /// The number of offers that the batch read, the number it deleted, and the normalized tenant identifier of its
+    /// last offer, or <c>null</c> when it read none.
+    /// </returns>
+    private async ValueTask<(int Read, int Removed, string? Last)> PruneMoveOfferBatchAsync(
+        string? after,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+        var executionStrategy = dbContext.Database.CreateExecutionStrategy();
+        return await executionStrategy.ExecuteAsync(
+            async _ =>
+            {
+                // A retried attempt starts from the database, not from the failed attempt's tracked entities.
+                dbContext.ChangeTracker.Clear();
+                await using var transaction = await dbContext.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable,
+                    cancellationToken
+                );
+
+                var query = dbContext.TenantMoveOffers.AsQueryable();
+                if (after is not null)
+                {
+                    var cursor = after;
+                    query = query.Where(entity => entity.NormalizedTenantId.CompareTo(cursor) > 0);
+                }
+
+                var batch = await query
+                    .OrderBy(entity => entity.NormalizedTenantId)
+                    .Take(MoveOfferPruneBatchSize)
+                    .ToListAsync(cancellationToken);
+
+                // The expiry is compared after the read because the directory's model runs on SQLite in its tests,
+                // whose provider cannot compare DateTimeOffset in SQL. The comparison matches the expiry check of a
+                // move, which refuses an offer at or after its expiry.
+                var now = TimeProvider.GetUtcNow();
+                var expired = batch.Where(entity => entity.ExpiresWhen <= now).ToList();
+                dbContext.TenantMoveOffers.RemoveRange(expired);
+
+                await dbContext.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+
+                var last = batch.Count == 0 ? null : batch[^1].NormalizedTenantId;
+                return (batch.Count, expired.Count, last);
+            },
+            cancellationToken
+        );
     }
 
     /// <inheritdoc />
