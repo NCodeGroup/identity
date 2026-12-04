@@ -265,8 +265,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.166.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.166.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.167.1.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.167.1. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps the catalog, `## [Unreleased]` and the entry files in `changelog.d/`,
   under `### Added` and `### Security`, writing the entries it adds to a file of its own so plans that run at the same
@@ -312,10 +312,13 @@ Until the first stable release, the [Unreleased] section describes the product a
   ADR-0044 and ADR-0084); the `Check .NET support` step of CI, `build/Test-DotnetSupport.ps1`, which fails an SDK or a
   target framework that isn't an LTS release Microsoft supports (project-template ADR-0155); `/decompose-issue`, which
   splits an epic into stories filed as its sub-issues; `/run-epic`, which takes an epic in this repository or another
-  one, such as a planning repository, from open to closed, one pass per run, across the repositories its Repositories
-  callout names, each story through `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a
-  story until its blocker's release is published (project-template ADR-0042, ADR-0050 and ADR-0070); and the `curated`
-  contribution policy that the `contributions` answer records, under which issues and discussion are welcome and code is
+  one, such as a planning repository, from open to closed, across the repositories its Repositories callout names, each
+  story through `/run-issues-all-in`, `/run-feedback`, `/ship-plan` and `/finish-plan`, holding a story until its
+  blocker's release is published (project-template ADR-0042, ADR-0050 and ADR-0070), and asks once, before its first
+  action, whether to run one pass or run on autopilot, pass after pass until the epic closes or every story left waits
+  on a person, unless `mode:pass` or `mode:autopilot` in the request answers it, while a Claude Code cloud session's
+  hourly check-in runs one pass (project-template ADR-0088); and the `curated` contribution policy that the
+  `contributions` answer records, under which issues and discussion are welcome and code is
   by invitation, as `CONTRIBUTING.md`, `README.md`, `GOVERNANCE.md` and `AGENTS.md` state, with the replies to people
   outside the project in `docs/replies.md` (project-template ADR-0052). The workflow commands that post to GitHub run
   through `gh api` REST routes in a session that refuses GitHub's GraphQL API, such as a Claude Code cloud session;
@@ -329,7 +332,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   with a known vulnerability of moderate severity or above; and `.github/workflows/merge-gate.yml` and
   `.template/Test-MergeGate.ps1`, which check the merge gate (project-template ADR-0064). `- merge: auto` in the Landing
   section has `/run-issues`, `/run-issues-all-in` and `/run-feedback` land a clean pull request through auto-merge once
-  `.template/Test-MergeGate.ps1 -Landing` finds the merge gate complete (project-template ADR-0065),
+  `.template/Test-MergeGate.ps1 -Landing` finds the merge gate complete, never by rebasing one whose branch holds a
+  merge of `main`, which lands with a merge commit or a squash (project-template ADR-0065 and ADR-0089),
   `- planning: NCodeGroup/planning` names the organization's private planning repository, which holds the epics that
   span repositories (project-template ADR-0057), the workflow commands open each merge recommendation with
   `Autopilot: ready to merge at <head commit>.`, and they recommend no merge while an Actions run on `main`'s newest
