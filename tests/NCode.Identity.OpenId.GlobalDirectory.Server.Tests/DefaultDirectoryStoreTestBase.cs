@@ -163,6 +163,27 @@ public abstract class DefaultDirectoryStoreTestBase : IAsyncLifetime, IDisposabl
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Writes the position of a cell's last read of the change feed onto the cell's record, bypassing the store, as the
+    /// directory's feed route records it.
+    /// </summary>
+    protected async ValueTask SetCellFeedReadAsync(
+        string name,
+        long sequence,
+        DateTimeOffset readWhen,
+        CancellationToken cancellationToken = default
+    )
+    {
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+        var cell = await dbContext.Cells.SingleAsync(
+            entity => entity.Name == name,
+            cancellationToken
+        );
+        cell.FeedSequence = sequence;
+        cell.FeedReadWhen = readWhen;
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
     protected IPlatformDirectory Platform => Store;
 
     protected IReplicatedDocumentDirectory Replicated => Store;
