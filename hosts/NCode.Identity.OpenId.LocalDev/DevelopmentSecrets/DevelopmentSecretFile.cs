@@ -1,8 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
 
@@ -72,10 +70,16 @@ internal static class DevelopmentSecretFile
         {
             RandomNumberGenerator.Fill(key);
 
-            var status = Base64Url.EncodeToUtf8(key, text, out _, out var written);
-            if (status != OperationStatus.Done)
+            if (
+                !BinaryTextEncoding.TryEncodeUtf8(
+                    key,
+                    BinaryTextFormat.Base64UrlStrict,
+                    text,
+                    out var written
+                )
+            )
                 throw new InvalidOperationException(
-                    $"Encoding the development secret failed with status {status}."
+                    "The development secret does not fit its buffer."
                 );
 
             // The temporary name is unique, so CreateNew only guards against a stray file of the same name.
@@ -150,7 +154,11 @@ internal static class DevelopmentSecretFile
     /// <param name="path">The path of the file.</param>
     /// <returns>The base64url encoding of the bytes of the file.</returns>
     internal static string ReadBase64UrlEncoded(string path) =>
-        Read(path, static bytes => Base64Url.EncodeToString(bytes));
+        Read(
+            path,
+            static bytes =>
+                BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict)
+        );
 
     private static string Read(string path, Func<ReadOnlySpan<byte>, string> encode)
     {

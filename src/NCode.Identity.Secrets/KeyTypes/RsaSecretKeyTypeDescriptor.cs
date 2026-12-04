@@ -1,11 +1,11 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using NCode.Buffers;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -134,8 +134,14 @@ internal sealed class RsaSecretKeyTypeDescriptor(ISecretKeyFactory secretKeyFact
         return new JsonObject
         {
             [JsonWebKeyParameterNames.KeyType] = JwkKeyType.Name,
-            [JsonWebKeyParameterNames.Modulus] = Base64Url.EncodeToString(modulus),
-            [JsonWebKeyParameterNames.Exponent] = Base64Url.EncodeToString(exponent),
+            [JsonWebKeyParameterNames.Modulus] = BinaryTextEncoding.EncodeToString(
+                modulus,
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            [JsonWebKeyParameterNames.Exponent] = BinaryTextEncoding.EncodeToString(
+                exponent,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
     }
 }

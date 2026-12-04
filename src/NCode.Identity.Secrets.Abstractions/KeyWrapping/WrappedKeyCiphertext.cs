@@ -4,7 +4,7 @@
 using System.Buffers;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
-using NCode.Identity.Json;
+using NCode.Buffers;
 
 namespace NCode.Identity.Secrets.KeyWrapping;
 
@@ -32,7 +32,10 @@ public static class WrappedKeyCiphertext
         if (ciphertext.Length % 4 == 1)
             throw new CryptographicException(NotBase64UrlMessage);
 
-        return StrictBase64Url.GetDecodedLength(ciphertext.Length);
+        return BinaryTextEncoding.GetDecodedLength(
+            ciphertext.Length,
+            BinaryTextFormat.Base64UrlStrict
+        );
     }
 
     /// <summary>
@@ -51,7 +54,12 @@ public static class WrappedKeyCiphertext
         int bytesWritten;
         try
         {
-            decoded = StrictBase64Url.TryDecode(ciphertext, destination, out bytesWritten);
+            decoded = BinaryTextEncoding.TryDecode(
+                ciphertext,
+                BinaryTextFormat.Base64UrlStrict,
+                destination,
+                out bytesWritten
+            );
         }
         catch (FormatException exception)
         {

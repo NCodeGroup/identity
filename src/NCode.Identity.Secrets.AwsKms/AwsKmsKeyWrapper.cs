@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -340,7 +339,10 @@ internal class AwsKmsKeyWrapper(
         new(StringComparer.Ordinal)
         {
             // The value is not secret, and the SDK requires a string.
-            [EncryptionContextKey] = Base64Url.EncodeToString(context.Span),
+            [EncryptionContextKey] = BinaryTextEncoding.EncodeToString(
+                context.Span,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
 
     private static MemoryStream CreateStream(Memory<byte> rental, int length)
@@ -363,7 +365,7 @@ internal class AwsKmsKeyWrapper(
         if (ciphertext.TryGetBuffer(out var segment))
         {
             var segmentSpan = segment.AsSpan();
-            return Base64Url.EncodeToString(segmentSpan);
+            return BinaryTextEncoding.EncodeToString(segmentSpan, BinaryTextFormat.Base64UrlStrict);
         }
 
         ciphertext.Position = 0;
@@ -373,7 +375,7 @@ internal class AwsKmsKeyWrapper(
             out Span<byte> buffer
         );
         ciphertext.ReadExactly(buffer);
-        return Base64Url.EncodeToString(buffer);
+        return BinaryTextEncoding.EncodeToString(buffer, BinaryTextFormat.Base64UrlStrict);
     }
 
     private static void CopyPlaintext(MemoryStream plaintext, IBufferWriter<byte> destination)

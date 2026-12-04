@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Collections.Frozen;
 using System.Security.Cryptography;
 using NCode.Buffers;
-using NCode.Identity.Json;
 
 namespace NCode.Identity.Secrets.Persistence.Protection;
 
@@ -53,7 +51,10 @@ internal class DefaultSecretProtector(
         ArgumentOutOfRangeException.ThrowIfNegative(plaintextLength);
 
         return SecretProtectionFormat.Prefix.Length
-            + Base64Url.GetEncodedLength(SecretProtectionFormat.HeaderSizeBytes + plaintextLength);
+            + BinaryTextEncoding.GetEncodedLength(
+                SecretProtectionFormat.HeaderSizeBytes + plaintextLength,
+                BinaryTextFormat.Base64UrlStrict
+            );
     }
 
     /// <inheritdoc />
@@ -67,7 +68,10 @@ internal class DefaultSecretProtector(
             return 0;
         }
 
-        var envelopeLength = StrictBase64Url.GetDecodedLength(encodedLength);
+        var envelopeLength = BinaryTextEncoding.GetDecodedLength(
+            encodedLength,
+            BinaryTextFormat.Base64UrlStrict
+        );
         return Math.Max(0, envelopeLength - SecretProtectionFormat.HeaderSizeBytes);
     }
 
@@ -154,8 +158,9 @@ internal class DefaultSecretProtector(
 
         SecretProtectionFormat.Prefix.CopyTo(chars);
         if (
-            !Base64Url.TryEncodeToChars(
+            !BinaryTextEncoding.TryEncode(
                 envelope,
+                BinaryTextFormat.Base64UrlStrict,
                 chars[SecretProtectionFormat.Prefix.Length..],
                 out var charsWritten
             )
@@ -299,8 +304,9 @@ internal class DefaultSecretProtector(
         var chars = destination.GetSpan(protectedValue.Length);
         SecretProtectionFormat.Prefix.CopyTo(chars);
         if (
-            !Base64Url.TryEncodeToChars(
+            !BinaryTextEncoding.TryEncode(
                 envelope,
+                BinaryTextFormat.Base64UrlStrict,
                 chars[SecretProtectionFormat.Prefix.Length..],
                 out var charsWritten
             )
@@ -409,7 +415,10 @@ internal class DefaultSecretProtector(
             throw CreateUnrecognizedFormatException();
         }
 
-        var envelopeSize = StrictBase64Url.GetDecodedLength(encodedLength);
+        var envelopeSize = BinaryTextEncoding.GetDecodedLength(
+            encodedLength,
+            BinaryTextFormat.Base64UrlStrict
+        );
         if (envelopeSize < SecretProtectionFormat.HeaderSizeBytes)
         {
             throw CreateUnrecognizedFormatException();
@@ -424,8 +433,9 @@ internal class DefaultSecretProtector(
     {
         try
         {
-            return StrictBase64Url.TryDecode(
+            return BinaryTextEncoding.TryDecode(
                     protectedValue[SecretProtectionFormat.Prefix.Length..],
+                    BinaryTextFormat.Base64UrlStrict,
                     envelope,
                     out var bytesWritten
                 )

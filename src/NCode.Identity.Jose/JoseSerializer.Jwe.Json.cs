@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
@@ -98,7 +97,10 @@ partial class JoseSerializer
                 );
                 keyManagementAlgorithm.WrapKey(secretKey, recipientHeader, cek, encryptedKeyBuffer);
 
-                var encodedEncryptedKey = Base64Url.EncodeToString(encryptedKeyBuffer.WrittenSpan);
+                var encodedEncryptedKey = BinaryTextEncoding.EncodeToString(
+                    encryptedKeyBuffer.WrittenSpan,
+                    BinaryTextFormat.Base64UrlStrict
+                );
                 encodedEncryptedKeys.Add(encodedEncryptedKey);
                 recipientHeaders.Add(recipientHeader);
             }
@@ -125,7 +127,10 @@ partial class JoseSerializer
 
             recipientHeader.Remove(JoseClaimNames.Header.Enc);
 
-            var encodedEncryptedKey = Base64Url.EncodeToString(encryptedKeyBuffer.WrittenSpan);
+            var encodedEncryptedKey = BinaryTextEncoding.EncodeToString(
+                encryptedKeyBuffer.WrittenSpan,
+                BinaryTextFormat.Base64UrlStrict
+            );
             encodedEncryptedKeys.Add(encodedEncryptedKey);
             recipientHeaders.Add(recipientHeader);
         }
@@ -177,9 +182,12 @@ partial class JoseSerializer
             tag
         );
 
-        var encodedIv = Base64Url.EncodeToString(nonce);
-        var encodedTag = Base64Url.EncodeToString(tag);
-        var encodedCiphertext = Base64Url.EncodeToString((ReadOnlySpan<byte>)cipherText);
+        var encodedIv = BinaryTextEncoding.EncodeToString(nonce, BinaryTextFormat.Base64UrlStrict);
+        var encodedTag = BinaryTextEncoding.EncodeToString(tag, BinaryTextFormat.Base64UrlStrict);
+        var encodedCiphertext = BinaryTextEncoding.EncodeToString(
+            (ReadOnlySpan<byte>)cipherText,
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         using var jsonBuffer = BufferFactory.CreatePooledBufferWriter(isSensitive: false, 1024);
 
@@ -274,7 +282,10 @@ partial class JoseSerializer
             return Encode(SecureEncoding.ASCII, encodedProtected, out associatedData);
         }
 
-        encodedAad = Base64Url.EncodeToString(additionalAuthenticatedData.Value.Span);
+        encodedAad = BinaryTextEncoding.EncodeToString(
+            additionalAuthenticatedData.Value.Span,
+            BinaryTextFormat.Base64UrlStrict
+        );
         var combined = string.Concat(encodedProtected, ".", encodedAad);
         var combinedSpan = combined.AsSpan();
         return Encode(SecureEncoding.ASCII, combinedSpan, out associatedData);

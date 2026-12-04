@@ -1,11 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using NCode.Buffers;
-using NCode.Identity.Json;
 
 namespace NCode.Identity.Bff.Sessions;
 
@@ -51,7 +49,7 @@ internal static class BffKeyDerivation
         RandomNumberGenerator.Fill(bytes);
         try
         {
-            return Base64Url.EncodeToString(bytes);
+            return BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict);
         }
         finally
         {
@@ -80,7 +78,14 @@ internal static class BffKeyDerivation
             int written;
             try
             {
-                if (!StrictBase64Url.TryDecode(secret, buffer, out written))
+                if (
+                    !BinaryTextEncoding.TryDecode(
+                        secret,
+                        BinaryTextFormat.Base64UrlStrict,
+                        buffer,
+                        out written
+                    )
+                )
                     return false;
             }
             catch (FormatException)
@@ -150,7 +155,7 @@ internal static class BffKeyDerivation
                 return false;
             }
 
-            identifier = Base64Url.EncodeToString(key);
+            identifier = BinaryTextEncoding.EncodeToString(key, BinaryTextFormat.Base64UrlStrict);
             return true;
         }
         finally
@@ -173,6 +178,6 @@ internal static class BffKeyDerivation
 
         Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(bytes, hash);
-        return Base64Url.EncodeToString(hash);
+        return BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
     }
 }

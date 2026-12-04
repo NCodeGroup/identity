@@ -4,8 +4,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Management;
@@ -85,11 +85,13 @@ internal sealed class BootstrapAdminSeedHandler(
         var store = context.StoreManager.GetStore<IClientStore>();
 
         // The configured secret is supplied Base64Url-encoded (not plaintext) so a raw process-memory snapshot does
-        // not expose it directly; decode it straight into a pinned, zeroed-on-return buffer threaded as ReadOnlyMemory.
-        using var secretOwner = StrictBase64Url.RentDecoded(
+        // not expose it directly; decode it straight into a pinned, zeroed-on-return buffer
+        // that is passed on read-only.
+        using var secretOwner = BinaryTextEncoding.RentDecoded(
             clientSecret,
+            BinaryTextFormat.Base64UrlStrict,
             isSensitive: true,
-            out ReadOnlyMemory<byte> clientSecretBytes
+            out Memory<byte> clientSecretBytes
         );
 
         var existing = await store.GetOrDefaultAsync(clientId, cancellationToken);

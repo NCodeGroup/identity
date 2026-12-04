@@ -5,6 +5,7 @@ using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Json;
@@ -367,10 +368,11 @@ internal abstract class ClientAssertionClientAuthenticationHandler(
         element = default;
         try
         {
-            using var lease = StrictBase64Url.RentDecoded(
+            using var lease = BinaryTextEncoding.RentDecoded(
                 encoded,
+                BinaryTextFormat.Base64UrlStrict,
                 isSensitive: false,
-                out ReadOnlySpan<byte> utf8Json
+                out Span<byte> utf8Json
             );
             element = JsonElement.Parse(utf8Json);
         }

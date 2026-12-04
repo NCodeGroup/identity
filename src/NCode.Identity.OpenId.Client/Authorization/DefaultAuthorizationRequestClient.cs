@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -267,7 +266,7 @@ internal class DefaultAuthorizationRequestClient(
             out Span<byte> verifierBytes
         );
         var hash = SHA256.HashData(verifierBytes);
-        return Base64Url.EncodeToString(hash);
+        return BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
     }
 
     private static string AddQuery(string endpoint, List<KeyValuePair<string, string>> parameters)

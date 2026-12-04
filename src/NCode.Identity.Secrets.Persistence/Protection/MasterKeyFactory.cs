@@ -1,11 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 
@@ -465,7 +463,7 @@ internal class MasterKeyFactory(
         Span<byte> keyCheck = stackalloc byte[SecretProtectionFormat.KeyCheckSizeBytes];
         SecretProtectionFormat.ComputeKeyCheck(material, keyId, owner, version, keyCheck);
 
-        return Base64Url.EncodeToString(keyCheck);
+        return BinaryTextEncoding.EncodeToString(keyCheck, BinaryTextFormat.Base64UrlStrict);
     }
 
     // Determines whether the key-check value of the row is the one that the unwrapped master key produces.
@@ -480,8 +478,10 @@ internal class MasterKeyFactory(
         // A remainder of one character is not a valid base64url length, and counting its bytes throws.
         if (
             persisted.Length % 4 == 1
-            || StrictBase64Url.GetDecodedLength(persisted.Length)
-                != SecretProtectionFormat.KeyCheckSizeBytes
+            || BinaryTextEncoding.GetDecodedLength(
+                persisted.Length,
+                BinaryTextFormat.Base64UrlStrict
+            ) != SecretProtectionFormat.KeyCheckSizeBytes
         )
         {
             return false;
@@ -491,7 +491,12 @@ internal class MasterKeyFactory(
         try
         {
             if (
-                !StrictBase64Url.TryDecode(persisted, actual, out var bytesWritten)
+                !BinaryTextEncoding.TryDecode(
+                    persisted,
+                    BinaryTextFormat.Base64UrlStrict,
+                    actual,
+                    out var bytesWritten
+                )
                 || bytesWritten != SecretProtectionFormat.KeyCheckSizeBytes
             )
             {

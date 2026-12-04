@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using NCode.Buffers;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -62,7 +61,10 @@ internal sealed class SymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secretK
         );
 
         // Reveal-once plaintext for symmetric shared secrets (ADR-1050); asymmetric private keys stay null.
-        var secretMaterial = Base64Url.EncodeToString(span);
+        var secretMaterial = BinaryTextEncoding.EncodeToString(
+            span,
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         return new GeneratedSecretKeyMaterial
         {

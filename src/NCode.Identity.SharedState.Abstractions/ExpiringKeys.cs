@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers.Binary;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using JetBrains.Annotations;
@@ -53,7 +52,10 @@ public static class ExpiringKeys
         Span<byte> digest = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(buffer.WrittenSpan, digest);
 
-        var encodedDigest = Base64Url.EncodeToString(digest);
+        var encodedDigest = BinaryTextEncoding.EncodeToString(
+            digest,
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         return $"{purpose}:{{{tenantId}}}:{encodedDigest}";
     }

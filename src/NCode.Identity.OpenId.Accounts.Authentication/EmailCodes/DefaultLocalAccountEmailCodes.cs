@@ -218,7 +218,7 @@ internal sealed class DefaultLocalAccountEmailCodes(
 
         Span<byte> digest = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(bytes, digest);
-        return Convert.ToHexString(digest);
+        return BinaryTextEncoding.EncodeToString(digest, BinaryTextFormat.HexUpper);
     }
 
     private IExpiringValueSet ValueSet { get; } = valueSet;

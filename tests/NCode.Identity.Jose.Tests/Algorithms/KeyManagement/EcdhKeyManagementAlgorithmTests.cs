@@ -554,14 +554,20 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
         );
     }
 
-    [Fact]
-    public void TryUnwrapKey_WhenApuIsNotBase64Url_Throws()
+    [Theory]
+    [InlineData("not base64url!")]
+    [InlineData("AQ==")]
+    [InlineData("AQ I")]
+    [InlineData("+/AA")]
+    [InlineData("AB")]
+    [InlineData("A")]
+    public void TryUnwrapKey_WhenApuIsNotBase64Url_Throws(string apu)
     {
         var header = new JsonObject
         {
             ["enc"] = Enc,
             ["epk"] = CreateEpk(256),
-            ["apu"] = "not base64url!",
+            ["apu"] = apu,
         };
 
         var exception = Assert.Throws<JoseException>(() =>

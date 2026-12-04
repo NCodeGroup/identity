@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.Secrets.KeyWrapping;
@@ -47,7 +46,10 @@ internal static class AesGcmKeyWrap
     {
         ArgumentOutOfRangeException.ThrowIfNegative(keyLength);
 
-        return Base64Url.GetEncodedLength(MinimumWrappedSizeBytes + keyLength);
+        return BinaryTextEncoding.GetEncodedLength(
+            MinimumWrappedSizeBytes + keyLength,
+            BinaryTextFormat.Base64UrlStrict
+        );
     }
 
     /// <summary>
@@ -90,7 +92,14 @@ internal static class AesGcmKeyWrap
 
         var wrappedLength = GetWrappedLength(key.Length);
         var chars = destination.GetSpan(wrappedLength);
-        if (!Base64Url.TryEncodeToChars(wrapped, chars, out var charsWritten))
+        if (
+            !BinaryTextEncoding.TryEncode(
+                wrapped,
+                BinaryTextFormat.Base64UrlStrict,
+                chars,
+                out var charsWritten
+            )
+        )
         {
             throw new InvalidOperationException(
                 "The destination did not provide the requested space."
@@ -180,7 +189,14 @@ internal static class AesGcmKeyWrap
         Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(rootKey, hash);
 
-        if (!Base64Url.TryEncodeToChars(hash, destination, out _))
+        if (
+            !BinaryTextEncoding.TryEncode(
+                hash,
+                BinaryTextFormat.Base64UrlStrict,
+                destination,
+                out _
+            )
+        )
         {
             throw new ArgumentException(
                 "The destination is too small to hold the fingerprint.",

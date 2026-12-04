@@ -40,7 +40,7 @@ internal class ClientCertificateProvider(
             isSensitive: true,
             out Span<byte> bytes
         );
-        return Convert.ToHexString(bytes);
+        return BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.HexUpper);
     }
 
     private IClientKeyRingProvider KeyRingProvider { get; } = keyRingProvider;
@@ -77,7 +77,10 @@ internal class ClientCertificateProvider(
                 continue;
 
             var certificateHash = SHA256.HashData(key.CertificateRawData.Value.Span);
-            var thumbprint = Convert.ToHexString(certificateHash);
+            var thumbprint = BinaryTextEncoding.EncodeToString(
+                certificateHash,
+                BinaryTextFormat.HexUpper
+            );
 
             if (!Certificates.TryGetValue(thumbprint, out var entry))
             {

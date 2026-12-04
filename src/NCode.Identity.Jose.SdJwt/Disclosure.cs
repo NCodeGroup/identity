@@ -1,14 +1,12 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using JetBrains.Annotations;
 using NCode.Buffers;
 using NCode.Identity.Jose.SdJwt.Digests;
 using NCode.Identity.Jose.SdJwt.Verification;
-using NCode.Identity.Json;
 
 namespace NCode.Identity.Jose.SdJwt;
 
@@ -244,7 +242,7 @@ public sealed class Disclosure
         }
 
         using var lease = buffer.AsReadOnlySequence.GetSpanLease(isSensitive: false);
-        return Base64Url.EncodeToString(lease.Span);
+        return BinaryTextEncoding.EncodeToString(lease.Span, BinaryTextFormat.Base64UrlStrict);
     }
 
     /// <summary>
@@ -259,10 +257,11 @@ public sealed class Disclosure
         out ReadOnlySpan<byte> bytes
     )
     {
-        var lease = StrictBase64Url.RentDecoded(
+        var lease = BinaryTextEncoding.RentDecoded(
             chars,
+            BinaryTextFormat.Base64UrlStrict,
             isSensitive: false,
-            out ReadOnlySpan<byte> decoded
+            out Span<byte> decoded
         );
         bytes = decoded;
         return lease;

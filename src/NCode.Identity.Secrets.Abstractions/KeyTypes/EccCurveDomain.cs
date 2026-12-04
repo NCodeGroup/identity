@@ -4,6 +4,7 @@
 using System.Numerics;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
+using NCode.Buffers;
 
 namespace NCode.Identity.Secrets.KeyTypes;
 
@@ -68,7 +69,7 @@ public sealed class EccCurveDomain
 
     private static BigInteger ParseHex(string value)
     {
-        var bytes = Convert.FromHexString(value);
+        var bytes = BinaryTextEncoding.DecodeToArray(value, BinaryTextFormat.HexUpper);
         return new BigInteger(bytes, isUnsigned: true, isBigEndian: true);
     }
 

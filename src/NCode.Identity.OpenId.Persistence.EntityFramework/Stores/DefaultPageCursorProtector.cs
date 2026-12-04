@@ -1,11 +1,10 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
-using NCode.Identity.Json;
+using NCode.Buffers;
 using NCode.Identity.Persistence.Stores;
 
 namespace NCode.Identity.OpenId.Persistence.EntityFramework.Stores;
@@ -42,7 +41,7 @@ internal sealed class DefaultPageCursorProtector(IDataProtectionProvider dataPro
         var protector = GetProtector(collection);
         var plaintext = position.ToArray();
         var protectedBytes = protector.Protect(plaintext);
-        return Base64Url.EncodeToString(protectedBytes);
+        return BinaryTextEncoding.EncodeToString(protectedBytes, BinaryTextFormat.Base64UrlStrict);
     }
 
     /// <inheritdoc />
@@ -55,11 +54,14 @@ internal sealed class DefaultPageCursorProtector(IDataProtectionProvider dataPro
     {
         bytesWritten = 0;
 
-        if (!StrictBase64Url.IsValid(cursor))
+        if (!BinaryTextEncoding.IsValid(cursor, BinaryTextFormat.Base64UrlStrict))
             return false;
 
         var protector = GetProtector(collection);
-        var protectedBytes = StrictBase64Url.Decode(cursor);
+        var protectedBytes = BinaryTextEncoding.DecodeToArray(
+            cursor,
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         try
         {

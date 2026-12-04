@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Globalization;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
@@ -54,7 +53,7 @@ public static class ContentSecurityPolicySources
         ArgumentNullException.ThrowIfNull(script);
         var bytes = SecureEncoding.UTF8.GetBytes(script);
         var hash = SHA256.HashData(bytes);
-        return $"'sha256-{Convert.ToBase64String(hash)}'";
+        return $"'sha256-{BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64)}'";
     }
 
     /// <summary>
@@ -65,7 +64,7 @@ public static class ContentSecurityPolicySources
     {
         Span<byte> bytes = stackalloc byte[NonceByteCount];
         RandomNumberGenerator.Fill(bytes);
-        return Base64Url.EncodeToString(bytes);
+        return BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict);
     }
 
     /// <summary>

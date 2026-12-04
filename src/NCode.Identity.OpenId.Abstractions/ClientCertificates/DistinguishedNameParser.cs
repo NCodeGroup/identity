@@ -118,7 +118,10 @@ internal static class DistinguishedNameParser
                 return false;
 
             var hexValue = value.AsSpan(start, position - start);
-            var encodedValue = Convert.FromHexString(hexValue);
+            var encodedValue = BinaryTextEncoding.DecodeToArray(
+                hexValue,
+                BinaryTextFormat.HexUpper
+            );
             attribute = DistinguishedNameAttribute.FromEncodedValue(oid, encodedValue);
             return true;
         }

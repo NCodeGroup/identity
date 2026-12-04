@@ -1,9 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Http;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.ClientCertificates;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints;
@@ -201,7 +201,10 @@ internal class DefaultProofOfPossessionService(
             }
 
             var certificateHash = SHA256.HashData(certificate.Certificate.RawData);
-            var thumbprint = Base64Url.EncodeToString(certificateHash);
+            var thumbprint = BinaryTextEncoding.EncodeToString(
+                certificateHash,
+                BinaryTextFormat.Base64UrlStrict
+            );
             if (
                 !string.Equals(
                     thumbprint,
@@ -313,6 +316,6 @@ internal class DefaultProofOfPossessionService(
         }
 
         var certificateHash = SHA256.HashData(certificate.Certificate.RawData);
-        return Base64Url.EncodeToString(certificateHash);
+        return BinaryTextEncoding.EncodeToString(certificateHash, BinaryTextFormat.Base64UrlStrict);
     }
 }

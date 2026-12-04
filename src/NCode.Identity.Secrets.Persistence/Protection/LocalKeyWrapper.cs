@@ -5,7 +5,6 @@ using System.Buffers;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence.Options;
 using LoadedKeys = (
@@ -282,7 +281,14 @@ internal class LocalKeyWrapper(IOptions<LocalKeyWrapperOptions> options) : IKeyW
         int bytesWritten;
         try
         {
-            if (!StrictBase64Url.TryDecode(encoded, decoded, out bytesWritten))
+            if (
+                !BinaryTextEncoding.TryDecodeUtf8(
+                    encoded,
+                    BinaryTextFormat.Base64UrlStrict,
+                    decoded,
+                    out bytesWritten
+                )
+            )
             {
                 throw InvalidKeyLength(source);
             }
@@ -304,7 +310,14 @@ internal class LocalKeyWrapper(IOptions<LocalKeyWrapperOptions> options) : IKeyW
         int bytesWritten;
         try
         {
-            if (!StrictBase64Url.TryDecode(encoded, decoded, out bytesWritten))
+            if (
+                !BinaryTextEncoding.TryDecode(
+                    encoded,
+                    BinaryTextFormat.Base64UrlStrict,
+                    decoded,
+                    out bytesWritten
+                )
+            )
             {
                 throw InvalidKeyLength(source);
             }

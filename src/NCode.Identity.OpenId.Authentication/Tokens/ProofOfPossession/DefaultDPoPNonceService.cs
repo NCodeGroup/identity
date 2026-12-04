@@ -32,7 +32,7 @@ internal sealed class DefaultDPoPNonceService(IExpiringKeySet keySet, TimeProvid
             isSensitive: false,
             out Span<byte> bytes
         );
-        return Convert.ToHexStringLower(bytes);
+        return BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.HexLower);
     }
 
     private IExpiringKeySet KeySet { get; } = keySet;

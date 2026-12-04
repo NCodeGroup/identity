@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using JetBrains.Annotations;
@@ -80,6 +79,6 @@ public sealed class SdJwtDigestAlgorithm
                 "The hash function did not produce the expected number of bytes."
             );
 
-        return Base64Url.EncodeToString(digest);
+        return BinaryTextEncoding.EncodeToString(digest, BinaryTextFormat.Base64UrlStrict);
     }
 }

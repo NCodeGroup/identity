@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
@@ -59,7 +58,7 @@ internal sealed class InteractiveSessionCookieManager(InteractiveSurfacePaths su
 
         var tenantPathBytes = SecureEncoding.UTF8.GetBytes(tenantPath.Value);
         var hash = SHA256.HashData(tenantPathBytes);
-        return $"{key}.{Base64Url.EncodeToString(hash)}";
+        return $"{key}.{BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict)}";
     }
 
     private static CookieOptions ToHostOnly(CookieOptions options) =>

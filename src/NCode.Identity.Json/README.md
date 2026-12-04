@@ -1,8 +1,8 @@
 # NCode.Identity.Json
 
 The JSON value model that JOSE, OAuth and OpenID Connect share across the NCode.Identity family: `NumericDate` coercion,
-claim sets as object graphs, strict claim reads on `JsonElement` (`JsonElements`), the family's JSON converters, the
-strict base64url decoder `StrictBase64Url`, and the schema-versioned serializer of the payloads stored at rest as JSON.
+claim sets as object graphs, strict claim reads on `JsonElement` (`JsonElements`), the family's JSON converters and the
+schema-versioned serializer of the payloads stored at rest as JSON.
 
 A value a remote party sends, such as a `NumericDate` or a whole number, is read strictly through one set of readers
 ([ADR-1123](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)),
@@ -27,6 +27,6 @@ extension methods that need no registration.
 - [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
   how they compose.
 - [ADR-1266](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md):
-  text-only strict encodings, such as the base64url decoder.
+  text only through strict encodings, such as the strict base64url that `JsonElements` decodes a claim's bytes from.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
   ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).

@@ -304,7 +304,7 @@ public abstract class AsymmetricSecretKeyTypeDescriptor(ISecretKeyFactory secret
 
         try
         {
-            return StrictBase64Url.Decode(value);
+            return BinaryTextEncoding.DecodeToArray(value, BinaryTextFormat.Base64UrlStrict);
         }
         catch (FormatException exception)
         {

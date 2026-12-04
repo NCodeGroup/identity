@@ -1,7 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
+using NCode.Buffers;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.Persistence.DataContracts;
@@ -52,7 +52,8 @@ internal sealed class DefaultSecretImporter(ISecretKeyTypeCatalog secretKeyTypeC
         };
         var material = descriptor.ImportPublicKeyMaterial(
             importParameters,
-            static bytes => Base64Url.EncodeToString(bytes)
+            static bytes =>
+                BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict)
         );
 
         if (!SecretEncodings.IsPublic(material.SecretEncoding))

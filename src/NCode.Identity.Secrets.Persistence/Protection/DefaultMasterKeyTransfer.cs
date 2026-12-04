@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
@@ -308,7 +307,7 @@ internal sealed class DefaultMasterKeyTransfer(
             keyCheck
         );
 
-        return Base64Url.EncodeToString(keyCheck);
+        return BinaryTextEncoding.EncodeToString(keyCheck, BinaryTextFormat.Base64UrlStrict);
     }
 
     // Reads the decrypted package. Every master key goes straight into sensitive memory, and the temporary array that

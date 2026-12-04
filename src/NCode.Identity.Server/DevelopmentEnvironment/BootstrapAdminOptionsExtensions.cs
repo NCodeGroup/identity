@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using NCode.Buffers;
-using NCode.Identity.Json;
 
 namespace NCode.Identity.Server.DevelopmentEnvironment;
 
@@ -24,7 +23,12 @@ internal static class BootstrapAdminOptionsExtensions
         {
             if (options.ClientSecret is { Length: > 0 } encoded)
             {
-                var decoded = StrictBase64Url.Decode(encoded);
+                using var decodedOwner = BinaryTextEncoding.RentDecoded(
+                    encoded,
+                    BinaryTextFormat.Base64UrlStrict,
+                    isSensitive: true,
+                    out Span<byte> decoded
+                );
                 return SecureEncoding.UTF8.GetString(decoded);
             }
 

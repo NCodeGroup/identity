@@ -180,7 +180,9 @@ internal class DefaultLogoutTokenValidator(
         var materialBytes = SecureEncoding.UTF8.GetBytes(material);
         SHA256.HashData(materialBytes, digest);
 
-        return ReplayKeyPurpose + ":" + Convert.ToHexStringLower(digest);
+        return ReplayKeyPurpose
+            + ":"
+            + BinaryTextEncoding.EncodeToString(digest, BinaryTextFormat.HexLower);
     }
 
     private static LogoutTokenValidationResult Fail(string failureCode, string reason) =>

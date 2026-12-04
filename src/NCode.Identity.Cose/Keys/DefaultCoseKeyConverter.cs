@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Formats.Cbor;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -11,7 +10,6 @@ using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cose.Cbor;
 using NCode.Identity.Cose.Options;
-using NCode.Identity.Json;
 using NCode.Identity.Jwk;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -197,10 +195,11 @@ internal class DefaultCoseKeyConverter(
                 case CoseKeyParameterEncoding.ByteString:
                     try
                     {
-                        using var decodedLease = StrictBase64Url.RentDecoded(
+                        using var decodedLease = BinaryTextEncoding.RentDecoded(
                             member,
+                            BinaryTextFormat.Base64UrlStrict,
                             isSensitive: false,
-                            out ReadOnlySpan<byte> decoded
+                            out Span<byte> decoded
                         );
                         map[parameter.Label] = CoseValue.FromByteString(decoded);
                     }
@@ -311,7 +310,10 @@ internal class DefaultCoseKeyConverter(
                 if (!value.TryGetByteString(out var bytes))
                     throw InvalidKey("A parameter of the COSE_Key is not a byte string.");
 
-                members[parameter.JwkMember] = Base64Url.EncodeToString(bytes.Span);
+                members[parameter.JwkMember] = BinaryTextEncoding.EncodeToString(
+                    bytes.Span,
+                    BinaryTextFormat.Base64UrlStrict
+                );
             }
             else
             {

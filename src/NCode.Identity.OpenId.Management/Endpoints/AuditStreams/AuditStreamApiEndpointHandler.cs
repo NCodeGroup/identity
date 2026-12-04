@@ -948,7 +948,12 @@ internal class AuditStreamApiEndpointHandler(
                     SigningSecretPrefix.CopyTo(chars);
                     var text = chars[SigningSecretPrefix.Length..];
                     if (
-                        !Convert.TryToBase64Chars(bytes, text, out var written)
+                        !BinaryTextEncoding.TryEncode(
+                            bytes,
+                            BinaryTextFormat.Base64,
+                            text,
+                            out var written
+                        )
                         || written != text.Length
                     )
                         throw new InvalidOperationException(

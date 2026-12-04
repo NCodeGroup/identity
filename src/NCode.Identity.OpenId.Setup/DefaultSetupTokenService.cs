@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -86,7 +85,7 @@ internal sealed class DefaultSetupTokenService(
             isSensitive: true,
             out Span<byte> bytes
         );
-        return Base64Url.EncodeToString(bytes);
+        return BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict);
     }
 
     /// <inheritdoc />

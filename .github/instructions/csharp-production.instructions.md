@@ -943,8 +943,9 @@ than inlining the rationale.
   [`BannedSymbols.txt`](../../BannedSymbols.txt), this repository's own list for shipping code: no legacy
   `JwtSecurityTokenHandler` / `JwtSecurityToken` (use `JsonWebTokenHandler`) and no throwing Unix-time factories. Add
   house rules to that file as they emerge. `BannedSymbols.Encoding.txt` bans lenient text encodings in every project,
-  tests included, and `BannedSymbols.Buffers.txt` bans the bare buffer sources in every project but the test projects,
-  and `BannedSymbols.PropertyBag.txt` bans the property-bag factories in every project, tests included
+  tests included, and `BannedSymbols.Buffers.txt` bans the bare buffer sources and the .NET Base64, base64url and
+  hexadecimal members in every project but the test projects, and `BannedSymbols.PropertyBag.txt` bans the property-bag
+  factories in every project, tests included
   ([ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 - ⏳ **Warnings-as-errors in every project, tests and hosts included, and NuGet vulnerability advisories (`NU190x`) as
   errors in CI** — template [Build](csharp.instructions.md#build) and
@@ -1252,9 +1253,19 @@ says for a pre-release project.
   [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md).
 - 👁 **Use the rental helper for the source.** `BufferFactory.RentRandom`, `RentBytes`/`RentChars` on `SecureEncoding`,
   `BinaryTextEncoding.RentDecoded`/`RentEncoded`, `CreatePooledStream` and `PooledTextBuilder` replace a rental followed
-  by a fill, encode, decode or copy; a secret kept in a field is a `Secret<T>`; base64url text is decoded only through
-  `StrictBase64Url` (`NCode.Identity.Json`), and random bytes are never drawn with
+  by a fill, encode, decode or copy; a secret kept in a field is a `Secret<T>`, and random bytes are never drawn with
   `RandomNumberGenerator.GetBytes(int)`. See
+  [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md).
+- ✅ **Binary text goes only through `BinaryTextEncoding`.** Base64, base64url and hexadecimal text is encoded, decoded,
+  validated and sized only through `BinaryTextEncoding` (`NCode.Buffers`), and base64url only in
+  `BinaryTextFormat.Base64UrlStrict`, which refuses padding, whitespace, a one-character remainder and non-zero trailing
+  bits and writes the same unpadded text it reads. `EncodeToString` and `DecodeToArray` serve a public value only; a
+  secret goes through `RentDecoded`/`RentEncoded`, through `TryDecode`/`TryEncode` into a sensitive buffer, or through
+  `WriteDecoded`/`WriteEncoded` to a sensitive writer. A `Try…` member returns `false` only for a short destination:
+  invalid text throws `FormatException`, which the call site maps to its own error. `BannedSymbols.Buffers.txt` fails
+  the build (`RS0030`) on every member of `System.Buffers.Text.Base64Url` and `System.Buffers.Text.Base64`, on every
+  Base64 and hexadecimal member of `System.Convert` and on `BinaryTextFormat.Base64Url` in every project but the test
+  projects, and no type suppresses it. See
   [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md).
 - ✅ **Encode and decode text only through a strict encoding.** Use `SecureEncoding.UTF8` / `SecureEncoding.ASCII`
   (`NCode.Buffers`), which throw on invalid input, never `Encoding.UTF8`, `Encoding.ASCII` or `Encoding.Default`, which
@@ -1298,16 +1309,17 @@ IBufferWriter<byte>, allows ref struct` (as in `SymmetricSecretKey.ExportPrivate
   beside it, or a length the caller chooses — and a method whose output can be shorter returns the count it wrote;
   output whose size the caller cannot know goes to a `ref TWriter` writer. A helper that rents a buffer, fills it and
   hands it to its caller returns the lease and a read-only view, `out ReadOnlySpan<T>`, or `out ReadOnlyMemory<T>`
-  across an `await`, as `CommonJoseEncoder.EncodeUtf8` does; only `BufferFactory.Rent` hands back a writable one.
+  across an `await`, as `CommonJoseEncoder.EncodeUtf8` does; only `BufferFactory.Rent` and the `BinaryTextEncoding`
+  rentals hand back a writable one.
 - 👁 **Parse a fixed-segment token (compact JWS or JWE) without allocating its parts.** Split it with
-  `MemoryExtensions.Split` into a `stackalloc Range[segmentCount + 1]` — never `string.Split` — and reject any count
-  but `segmentCount`: the spare slot makes extra segments count past it instead of folding into the last range. The JWS
+  `MemoryExtensions.Split` into a `stackalloc Range[segmentCount + 1]` — never `string.Split` — and reject any count but
+  `segmentCount`: the spare slot makes extra segments count past it instead of folding into the last range. The JWS
   signing input is the original text up to the end of the payload (`token.AsSpan(..ranges[1].End)`), never a
-  re-concatenated string. Decode each base64url segment with `StrictBase64Url.TryDecode` into a `BufferFactory.Rent`
-  buffer sized by `StrictBase64Url.GetDecodedLength`: `StrictBase64Url` throws `FormatException` on an invalid length,
-  an illegal character, `=` padding, whitespace or non-zero trailing bits, so a successful decode fills that buffer
-  exactly and needs no slice by `bytesWritten`. A sync helper does the span work when the caller is `async`
-  (`ClientAssertionClientAuthenticationHandler`). See
+  re-concatenated string. Decode each base64url segment with `BinaryTextEncoding.TryDecode` in
+  `BinaryTextFormat.Base64UrlStrict` into a `BufferFactory.Rent` buffer sized by `BinaryTextEncoding.GetDecodedLength`:
+  `Base64UrlStrict` throws `FormatException` on an invalid length, an illegal character, `=` padding, whitespace or
+  non-zero trailing bits, so a successful decode fills that buffer exactly and needs no slice by `bytesWritten`. A sync
+  helper does the span work when the caller is `async` (`ClientAssertionClientAuthenticationHandler`). See
   [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md).
 - 👁 **Sensitive text is never a `string`.** Read a key or secret file as bytes into a secure buffer
   (`File.OpenHandle` + `RandomAccess.Read`) and decode it from UTF-8; write sensitive XML with an `XmlWriter` over a

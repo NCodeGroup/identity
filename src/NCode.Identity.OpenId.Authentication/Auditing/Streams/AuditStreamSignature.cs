@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Globalization;
 using System.Security.Cryptography;
 using NCode.Buffers;
@@ -79,7 +78,10 @@ internal static class AuditStreamSignature
         Span<byte> hash = stackalloc byte[HashLength];
         hmac.GetHashAndReset(hash);
 
-        var signatureLength = Version.Length + 1 + Base64.GetMaxEncodedToUtf8Length(HashLength);
+        var signatureLength =
+            Version.Length
+            + 1
+            + BinaryTextEncoding.GetEncodedLength(HashLength, BinaryTextFormat.Base64);
         return string.Create(
             signatureLength,
             (ReadOnlySpan<byte>)hash,
@@ -88,7 +90,10 @@ internal static class AuditStreamSignature
                 Version.CopyTo(chars);
                 chars[Version.Length] = ',';
                 var text = chars[(Version.Length + 1)..];
-                if (!Convert.TryToBase64Chars(h, text, out var written) || written != text.Length)
+                if (
+                    !BinaryTextEncoding.TryEncode(h, BinaryTextFormat.Base64, text, out var written)
+                    || written != text.Length
+                )
                     throw new InvalidOperationException("The signature does not fit its buffer.");
             }
         );

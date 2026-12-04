@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
 using NCode.Buffers;
@@ -110,7 +109,10 @@ public abstract class SecretKeyTypeDescriptor : ISecretKeyTypeDescriptor
             using var _ = BufferFactory.Rent(byteCount, isSensitive: false, out Span<byte> span);
             if (algorithm.TryExportSubjectPublicKeyInfo(span, out var bytesWritten))
             {
-                return Base64Url.EncodeToString(span[..bytesWritten]);
+                return BinaryTextEncoding.EncodeToString(
+                    span[..bytesWritten],
+                    BinaryTextFormat.Base64UrlStrict
+                );
             }
 
             byteCount = checked(byteCount * 2);

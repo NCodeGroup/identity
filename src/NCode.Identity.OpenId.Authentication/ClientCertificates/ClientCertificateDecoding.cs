@@ -4,6 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using NCode.Buffers;
 
 namespace NCode.Identity.OpenId.Authentication.ClientCertificates;
 
@@ -40,7 +41,18 @@ internal static class ClientCertificateDecoding
                 }
 
                 var der = new byte[fields.DecodedDataLength];
-                if (!Convert.TryFromBase64Chars(remaining[fields.Base64Data], der, out _))
+                if (
+                    !BinaryTextEncoding.IsValid(
+                        remaining[fields.Base64Data],
+                        BinaryTextFormat.Base64
+                    )
+                    || !BinaryTextEncoding.TryDecode(
+                        remaining[fields.Base64Data],
+                        BinaryTextFormat.Base64,
+                        der,
+                        out _
+                    )
+                )
                     return Fail(certificates, out certificate);
 
                 var loadedCertificate = X509CertificateLoader.LoadCertificate(der);
@@ -72,7 +84,7 @@ internal static class ClientCertificateDecoding
                 if (part.Length == 0)
                     return Fail(certificates, out certificate);
 
-                var der = Convert.FromBase64String(part);
+                var der = BinaryTextEncoding.DecodeToArray(part, BinaryTextFormat.Base64);
                 var loadedCertificate = X509CertificateLoader.LoadCertificate(der);
                 certificates.Add(loadedCertificate);
             }

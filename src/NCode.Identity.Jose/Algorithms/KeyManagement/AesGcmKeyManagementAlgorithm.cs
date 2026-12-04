@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -85,8 +84,14 @@ internal class AesGcmKeyManagementAlgorithm(string code, int kekSizeBits)
         key.Encrypt(iv, contentKey, encryptedContentKeySpan, tag);
         encryptedContentKeyWriter.Advance(spanLength);
 
-        header[JoseClaimNames.Header.Iv] = Base64Url.EncodeToString(iv);
-        header[JoseClaimNames.Header.Tag] = Base64Url.EncodeToString(tag);
+        header[JoseClaimNames.Header.Iv] = BinaryTextEncoding.EncodeToString(
+            iv,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        header[JoseClaimNames.Header.Tag] = BinaryTextEncoding.EncodeToString(
+            tag,
+            BinaryTextFormat.Base64UrlStrict
+        );
     }
 
     /// <inheritdoc />
@@ -150,7 +155,10 @@ internal class AesGcmKeyManagementAlgorithm(string code, int kekSizeBits)
 
         // The header's values are base64url without padding (RFC 7515 §2), so a value's length shows its decoded size
         // without decoding it.
-        if (ivString.Length != Base64Url.GetEncodedLength(IvSizeBytes))
+        if (
+            ivString.Length
+            != BinaryTextEncoding.GetEncodedLength(IvSizeBytes, BinaryTextFormat.Base64UrlStrict)
+        )
         {
             throw new JoseException("The 'iv' field in the JWT header has an invalid size.");
         }
@@ -159,7 +167,12 @@ internal class AesGcmKeyManagementAlgorithm(string code, int kekSizeBits)
         int ivBytesWritten;
         try
         {
-            ivDecoded = StrictBase64Url.TryDecode(ivString, iv, out ivBytesWritten);
+            ivDecoded = BinaryTextEncoding.TryDecode(
+                ivString,
+                BinaryTextFormat.Base64UrlStrict,
+                iv,
+                out ivBytesWritten
+            );
         }
         catch (Exception exception)
         {
@@ -179,7 +192,10 @@ internal class AesGcmKeyManagementAlgorithm(string code, int kekSizeBits)
             throw new JoseException("The JWT header is missing the 'tag' field.");
         }
 
-        if (tagString.Length != Base64Url.GetEncodedLength(TagSizeBytes))
+        if (
+            tagString.Length
+            != BinaryTextEncoding.GetEncodedLength(TagSizeBytes, BinaryTextFormat.Base64UrlStrict)
+        )
         {
             throw new JoseException("The 'tag' field in the JWT header has an invalid size.");
         }
@@ -188,7 +204,12 @@ internal class AesGcmKeyManagementAlgorithm(string code, int kekSizeBits)
         int tagBytesWritten;
         try
         {
-            tagDecoded = StrictBase64Url.TryDecode(tagString, tag, out tagBytesWritten);
+            tagDecoded = BinaryTextEncoding.TryDecode(
+                tagString,
+                BinaryTextFormat.Base64UrlStrict,
+                tag,
+                out tagBytesWritten
+            );
         }
         catch (Exception exception)
         {

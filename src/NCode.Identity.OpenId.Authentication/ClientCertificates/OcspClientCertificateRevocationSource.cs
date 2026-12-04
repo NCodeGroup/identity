@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.Logging;
 
 namespace NCode.Identity.OpenId.Authentication.ClientCertificates;
@@ -64,7 +65,10 @@ internal sealed class OcspClientCertificateRevocationSource(
         var subject = context.Certificate.Subject;
         var issuerData = context.Issuer.RawData;
         var issuerKey = context.Issuer.GetCertHashString(HashAlgorithmName.SHA256);
-        var serialHex = Convert.ToHexString(context.Certificate.SerialNumberBytes.Span);
+        var serialHex = BinaryTextEncoding.EncodeToString(
+            context.Certificate.SerialNumberBytes.Span,
+            BinaryTextFormat.HexUpper
+        );
 
         foreach (var uri in uris)
         {
@@ -184,7 +188,7 @@ internal sealed class OcspClientCertificateRevocationSource(
         using var issuer = X509CertificateLoader.LoadCertificate(issuerData);
 
         var request = OcspRequest.Encode(certificateId);
-        var encodedRequest = Convert.ToBase64String(request);
+        var encodedRequest = BinaryTextEncoding.EncodeToString(request, BinaryTextFormat.Base64);
         var getUri = (uri.EndsWith('/') ? uri : uri + "/") + Uri.EscapeDataString(encodedRequest);
         var encoded =
             getUri.Length <= MaxGetRequestLength

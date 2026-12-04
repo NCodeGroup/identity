@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Diagnostics;
 using NCode.Buffers;
 using NCode.Disposables;
@@ -171,7 +170,7 @@ partial class JoseSerializer
     )
     {
         var payloadCharCount = signingOptions.EncodePayload
-            ? Base64Url.GetEncodedLength(payload.Length)
+            ? BinaryTextEncoding.GetEncodedLength(payload.Length, BinaryTextFormat.Base64UrlStrict)
             : SecureEncoding.UTF8.GetCharCount(payload);
 
         IDisposable owner;
@@ -194,8 +193,9 @@ partial class JoseSerializer
 
         if (signingOptions.EncodePayload)
         {
-            var result = Base64Url.TryEncodeToChars(
+            var result = BinaryTextEncoding.TryEncode(
                 payload,
+                BinaryTextFormat.Base64UrlStrict,
                 workingPayload,
                 out payloadCharsWritten
             );
@@ -290,8 +290,9 @@ partial class JoseSerializer
         );
         Debug.Assert(signatureBytesWritten == signatureByteCount);
 
-        return Base64Url.EncodeToString(
-            (ReadOnlySpan<byte>)signatureBytes.Span[..signatureBytesWritten]
+        return BinaryTextEncoding.EncodeToString(
+            (ReadOnlySpan<byte>)signatureBytes.Span[..signatureBytesWritten],
+            BinaryTextFormat.Base64UrlStrict
         );
     }
 }

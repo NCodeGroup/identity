@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using JetBrains.Annotations;
@@ -54,7 +53,10 @@ public static class TokenHash
 
         HashAscii(hashFunction, value, hashBuffer);
 
-        return Base64Url.EncodeToString(hashBuffer[..(hashBuffer.Length / 2)]);
+        return BinaryTextEncoding.EncodeToString(
+            hashBuffer[..(hashBuffer.Length / 2)],
+            BinaryTextFormat.Base64UrlStrict
+        );
     }
 
     /// <summary>
@@ -91,7 +93,10 @@ public static class TokenHash
 
         // The length of the claim is not secret, so a difference in length returns early.
         var halfLength = hashBuffer.Length / 2;
-        var encodedLength = Base64Url.GetEncodedLength(halfLength);
+        var encodedLength = BinaryTextEncoding.GetEncodedLength(
+            halfLength,
+            BinaryTextFormat.Base64UrlStrict
+        );
         if (tokenHash.Length != encodedLength)
             return false;
 
@@ -101,7 +106,12 @@ public static class TokenHash
             encodedLength <= StackAllocLimit
                 ? stackalloc byte[encodedLength]
                 : new byte[encodedLength];
-        Base64Url.EncodeToUtf8(hashBuffer[..halfLength], expected, out _, out _);
+        _ = BinaryTextEncoding.TryEncodeUtf8(
+            hashBuffer[..halfLength],
+            BinaryTextFormat.Base64UrlStrict,
+            expected,
+            out _
+        );
 
         Span<byte> claim =
             encodedLength <= StackAllocLimit
