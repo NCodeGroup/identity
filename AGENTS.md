@@ -347,7 +347,9 @@ needs a decision comes back to Opus to be re-planned — in VS Code, Copilot CLI
 - **Done-when commands** prove one step: the narrowest test that fails until the step is done, such as
   `dotnet test tests/<Project>/<Project>.csproj --filter "FullyQualifiedName~<TestClass>" -- RunConfiguration.TreatNoTestsAsError=true`
   (xUnit v2 on VSTest). Keep the trailing setting: without it a filter that matches no test exits `0`, so the check
-  passes before its test exists. `./build/dod.ps1 -Fast -Affected` stays the gate for the whole change.
+  passes before its test exists. A Done-when that looks for text uses `Select-String -SimpleMatch`: a regular
+  expression's `$`, `(` or `.` changes what it matches, so the check passes or fails for the wrong reason.
+  `./build/dod.ps1 -Fast -Affected` stays the gate for the whole change.
 - **`PLAN.md` is transient:** it is gitignored and never committed. `/ship-plan` drops the empty `Plan: <title>` and
   `Re-plan step N` commits before the branch is first pushed and keeps `PLAN.md` until `/finish-plan` deletes it; the
   `Plan step N` checkpoints ride the pull request's branch, and the merge queue's squash merge keeps them off `main`.
