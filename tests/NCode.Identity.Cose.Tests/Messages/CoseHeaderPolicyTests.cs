@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cose.Cbor;
 using NCode.Identity.Cose.Messages;
@@ -13,7 +14,9 @@ public class CoseHeaderPolicyTests
         new Dictionary<CoseLabel, CoseValue>();
 
     private static CoseValue Value(string hex) =>
-        CoseValue.FromEncodedValue(Convert.FromHexString(hex));
+        CoseValue.FromEncodedValue(
+            BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper)
+        );
 
     private static Dictionary<CoseLabel, CoseValue> Map(
         params (CoseLabel Label, CoseValue Value)[] entries

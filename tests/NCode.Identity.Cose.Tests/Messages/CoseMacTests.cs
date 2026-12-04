@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
+using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cose.Cbor;
 using NCode.Identity.Cose.Messages;
@@ -80,7 +81,10 @@ public class CoseMacTests
             new CoseEncodingOptions()
         );
 
-        Assert.Equal(CoseVectors.V8Mac, Convert.ToHexString(encoded));
+        Assert.Equal(
+            CoseVectors.V8Mac,
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
+        );
         var verified = host.Serializer.Verify(
             encoded,
             Parameters(
@@ -108,7 +112,10 @@ public class CoseMacTests
             new CoseEncodingOptions()
         );
 
-        Assert.Equal(CoseVectors.V9MacTruncated, Convert.ToHexString(encoded));
+        Assert.Equal(
+            CoseVectors.V9MacTruncated,
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
+        );
         var verified = host.Serializer.Verify(
             encoded,
             Parameters(

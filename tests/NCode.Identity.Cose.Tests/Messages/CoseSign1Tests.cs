@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
+using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cose.Cbor;
 using NCode.Identity.Secrets;
@@ -457,7 +458,10 @@ public class CoseSign1Tests
             CancellationToken.None
         );
 
-        Assert.Equal(CoseVectors.V5EdDsa, Convert.ToHexString(encoded));
+        Assert.Equal(
+            CoseVectors.V5EdDsa,
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
+        );
         var verified = host.Serializer.Verify(
             encoded,
             Parameters([CoseAlgorithmIdentifiers.EdDsa], key)
@@ -535,12 +539,15 @@ public class CoseSign1Tests
         Assert.True(host.SecretKeyTypes.TryGet(SecretKeyTypes.Akp, out var descriptor));
         var generated = descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = 1312 * 8, Curve = "ML-DSA-44" },
-            bytes => Convert.ToBase64String(bytes)
+            bytes => BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64)
         );
         var key = descriptor.DeserializeKeyMaterial(
             new KeyMetadata(),
             SecretEncodings.Pkcs8,
-            Convert.FromBase64String(generated.ProtectedKeyMaterial)
+            BinaryTextEncoding.DecodeToArray(
+                generated.ProtectedKeyMaterial,
+                BinaryTextFormat.Base64
+            )
         );
 
         var encoded = await host.Serializer.EncodeSign1Async(
