@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
@@ -149,9 +148,15 @@ internal static class DevelopmentKeyFile
             json.WriteStartObject();
             json.WriteString("kty", "EC");
             json.WriteString("crv", "P-256");
-            var xCoordinate = Base64Url.EncodeToString(parameters.Q.X);
+            var xCoordinate = BinaryTextEncoding.EncodeToString(
+                parameters.Q.X,
+                BinaryTextFormat.Base64UrlStrict
+            );
             json.WriteString("x", xCoordinate);
-            var yCoordinate = Base64Url.EncodeToString(parameters.Q.Y);
+            var yCoordinate = BinaryTextEncoding.EncodeToString(
+                parameters.Q.Y,
+                BinaryTextFormat.Base64UrlStrict
+            );
             json.WriteString("y", yCoordinate);
             var keyId = Path.GetFileNameWithoutExtension(path);
             json.WriteString("kid", keyId);
