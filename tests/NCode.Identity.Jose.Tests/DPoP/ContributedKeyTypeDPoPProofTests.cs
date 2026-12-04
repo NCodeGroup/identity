@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
@@ -71,19 +72,16 @@ public class ContributedKeyTypeDPoPProofTests : BaseTests
         Assert.True(
             SecretKeyTypeCatalog.TryGetByJwkKeyType(XkpKeyType.JwkKeyType.Name, out var descriptor)
         );
-        byte[] keyMaterial = [];
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
         var generated = descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = 256 },
-            bytes =>
-            {
-                keyMaterial = bytes.ToArray();
-                return string.Empty;
-            }
+            ref keyMaterialWriter
         );
         var secretKey = descriptor.DeserializeKeyMaterial(
             new KeyMetadata { KeyId = "dpop" },
             generated.SecretEncoding,
-            keyMaterial
+            keyMaterial.WrittenSpan
         );
         return Assert.IsType<XkpSecretKey>(secretKey);
     }

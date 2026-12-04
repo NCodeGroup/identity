@@ -65,13 +65,13 @@ internal sealed class XkpSecretKeyTypeDescriptor(ISecretKeyFactory secretKeyFact
     public override string? ValidateGeneration(SecretKeyGenerationParameters parameters) =>
         RejectCurveIfPresent(parameters);
 
-    public override GeneratedSecretKeyMaterial GenerateKeyMaterial(
+    public override GeneratedSecretKeyMaterial GenerateKeyMaterial<TWriter>(
         SecretKeyGenerationParameters parameters,
-        SecretKeyMaterialProtector protect
+        ref TWriter keyMaterial
     )
     {
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        return ExportProtectedPkcs8(ecdsa, protect);
+        return ExportPkcs8(ecdsa, ref keyMaterial);
     }
 
     protected override (byte[] SubjectPublicKeyInfo, int KeySizeBits) ParseJwkPublicKey(
