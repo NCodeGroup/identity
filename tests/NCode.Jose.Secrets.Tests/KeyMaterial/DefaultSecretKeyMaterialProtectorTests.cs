@@ -69,6 +69,56 @@ public class DefaultSecretKeyMaterialProtectorTests
         Assert.Throws<ArgumentException>(() => protector.Protect(plaintext, destination));
     }
 
+    [Fact]
+    public void Protect_WhenDisposed_Throws()
+    {
+        var protector = new DefaultSecretKeyMaterialProtector();
+        var plaintext = CreatePlaintext();
+        var destination = new byte[plaintext.Length + OverheadBytes];
+        protector.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() => protector.Protect(plaintext, destination));
+    }
+
+    [Fact]
+    public void Protect_WhenThePlaintextIsEmpty_RoundTrips()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+        byte[] plaintext = [];
+
+        var protectedData = Protect(protector, plaintext);
+        var actual = Unprotect(protector, protectedData);
+
+        Assert.Equal(OverheadBytes, protectedData.Length);
+        Assert.Empty(actual);
+    }
+
+    #endregion
+
+    #region GetProtectedLength Tests
+
+    [Fact]
+    public void GetProtectedLength_WhenNegative_Throws()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => protector.GetProtectedLength(-1));
+    }
+
+    #endregion
+
+    #region GetPlaintextLength Tests
+
+    [Fact]
+    public void GetPlaintextLength_WhenShorterThanTheNonceAndTag_Throws()
+    {
+        using var protector = new DefaultSecretKeyMaterialProtector();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            protector.GetPlaintextLength(OverheadBytes - 1)
+        );
+    }
+
     #endregion
 
     #region Unprotect Tests
