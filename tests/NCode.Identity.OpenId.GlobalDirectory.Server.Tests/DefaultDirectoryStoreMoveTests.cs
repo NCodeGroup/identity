@@ -38,6 +38,21 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
         Assert.True(result.IsOffered);
     }
 
+    private static TenantMoveOfferRecord CreateOfferRecord(
+        string tenantId,
+        DateTimeOffset expiresWhen
+    ) =>
+        new()
+        {
+            Id = Guid.CreateVersion7(),
+            NormalizedTenantId = tenantId.ToLowerInvariant(),
+            TenantId = tenantId,
+            FromCell = CellName,
+            ToCell = TargetCellName,
+            CreatedWhen = expiresWhen.AddHours(-1),
+            ExpiresWhen = expiresWhen,
+        };
+
     #region OfferMoveAsync Tests
 
     [Fact]
@@ -635,6 +650,25 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
     }
 
     [Fact]
+    public async Task PruneExpiredAsync_WhenAFullBatchHoldsNoExpiredOffer_DeletesTheExpiredOfferThatFollows()
+    {
+        var now = TimeProvider.GetUtcNow();
+        var records = new List<TenantMoveOfferRecord>();
+        for (var index = 0; index < DefaultDirectoryStore.MoveOfferPruneBatchSize; index++)
+        {
+            records.Add(CreateOfferRecord($"tenant-{index:D3}", now.AddMinutes(1)));
+        }
+        records.Add(CreateOfferRecord("tenant-999", now.AddMinutes(-1)));
+        await AddMoveOfferRecordsAsync(records, CancellationToken.None);
+
+        var removed = await MoveOfferPruner.PruneExpiredAsync(CancellationToken.None);
+
+        Assert.Equal(1, removed);
+        var count = await CountMoveOffersAsync(CancellationToken.None);
+        Assert.Equal(DefaultDirectoryStore.MoveOfferPruneBatchSize, count);
+    }
+
+    [Fact]
     public async Task PruneExpiredAsync_WhenNoOfferExpired_DeletesNothing()
     {
         var now = TimeProvider.GetUtcNow();
@@ -651,19 +685,4 @@ public sealed class DefaultDirectoryStoreMoveTests : DefaultDirectoryStoreTestBa
     }
 
     #endregion
-
-    private static TenantMoveOfferRecord CreateOfferRecord(
-        string tenantId,
-        DateTimeOffset expiresWhen
-    ) =>
-        new()
-        {
-            Id = Guid.CreateVersion7(),
-            NormalizedTenantId = tenantId.ToLowerInvariant(),
-            TenantId = tenantId,
-            FromCell = CellName,
-            ToCell = TargetCellName,
-            CreatedWhen = expiresWhen.AddHours(-1),
-            ExpiresWhen = expiresWhen,
-        };
 }
