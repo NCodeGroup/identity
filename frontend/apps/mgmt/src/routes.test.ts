@@ -26,6 +26,7 @@ describe('routePath', () => {
   it('formats the platform surfaces without a scope segment', () => {
     expect(routePath(platformRoute('teams'))).toBe('/teams');
     expect(routePath(platformRoute('settings'))).toBe('/settings');
+    expect(routePath(platformRoute('directory'))).toBe('/directory');
   });
 
   it('nests a team surface under its team', () => {

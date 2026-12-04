@@ -10,7 +10,8 @@ import {
  * second, so the platform ↔ team ↔ tenant boundaries (ADR-1064) stay explicit in every address:
  *
  * - `/home` — the caller's home: the places it holds authority (ADR-1465);
- * - `/teams`, `/clients`, `/users`, `/settings`, `/encryption-keys`, `/cells` — the platform scope's surfaces;
+ * - `/teams`, `/clients`, `/users`, `/settings`, `/encryption-keys`, `/cells`, `/directory` — the platform scope's
+ *   surfaces;
  * - `/cells/{cell}` — a registered cell of the platform, with its tenants and its position on the global directory's
  *   change feed, the cell percent-encoded as one segment;
  * - `/teams/{teamId}/{surface}` — a team scope's surfaces (`tenants`, `teams`, `clients`, `settings`, `access`,
@@ -33,6 +34,7 @@ export const PLATFORM_SURFACES = [
   'settings',
   'encryption-keys',
   'cells',
+  'directory',
 ] as const;
 
 /** The surfaces of a cell console's own cell, in tab order. */
