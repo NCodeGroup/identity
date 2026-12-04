@@ -298,12 +298,12 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
 
         var path = $"{MoveOffersPath}?limit=2";
         var first = await GetPageAsync<TenantMoveOffer>(path);
+        Assert.NotNull(first.Continuation);
         var second = await GetPageAsync<TenantMoveOffer>(
-            $"{path}&after={Uri.EscapeDataString(first.Continuation!)}"
+            $"{path}&after={Uri.EscapeDataString(first.Continuation)}"
         );
 
         Assert.Equal(["tenant-a", "tenant-b"], first.Items.Select(item => item.TenantId));
-        Assert.NotNull(first.Continuation);
         var last = Assert.Single(second.Items);
         Assert.Equal("tenant-c", last.TenantId);
         Assert.Null(second.Continuation);
@@ -367,12 +367,12 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
 
         var path = $"{RetiredTenantIdsPath}?limit=2";
         var first = await GetPageAsync<RetiredTenantId>(path);
+        Assert.NotNull(first.Continuation);
         var second = await GetPageAsync<RetiredTenantId>(
-            $"{path}&after={Uri.EscapeDataString(first.Continuation!)}"
+            $"{path}&after={Uri.EscapeDataString(first.Continuation)}"
         );
 
         Assert.Equal(["tenant-a", "tenant-b"], first.Items.Select(item => item.TenantId));
-        Assert.NotNull(first.Continuation);
         var last = Assert.Single(second.Items);
         Assert.Equal("tenant-c", last.TenantId);
         Assert.Null(second.Continuation);
@@ -428,12 +428,12 @@ public sealed class DirectoryListingEndpointsTests : IAsyncLifetime
 
         var path = $"{RetiredTeamIdsPath}?limit=2";
         var first = await GetPageAsync<RetiredTeamId>(path);
+        Assert.NotNull(first.Continuation);
         var second = await GetPageAsync<RetiredTeamId>(
-            $"{path}&after={Uri.EscapeDataString(first.Continuation!)}"
+            $"{path}&after={Uri.EscapeDataString(first.Continuation)}"
         );
 
         Assert.Equal(["team-a", "team-b"], first.Items.Select(item => item.TeamId));
-        Assert.NotNull(first.Continuation);
         var last = Assert.Single(second.Items);
         Assert.Equal("team-c", last.TeamId);
         Assert.Null(second.Continuation);
