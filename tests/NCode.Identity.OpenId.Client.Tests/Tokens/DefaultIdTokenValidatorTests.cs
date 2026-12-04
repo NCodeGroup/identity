@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Globalization;
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
@@ -70,19 +71,16 @@ public class DefaultIdTokenValidatorTests : BaseTests, IAsyncLifetime
     {
         var catalog = ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>();
         Assert.True(catalog.TryGetByJwkKeyType("OKP", out var descriptor));
-        byte[] keyMaterial = [];
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
         var generated = descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = keySizeBits, Curve = curve },
-            bytes =>
-            {
-                keyMaterial = bytes.ToArray();
-                return string.Empty;
-            }
+            ref keyMaterialWriter
         );
         return descriptor.DeserializeKeyMaterial(
             new KeyMetadata { KeyId = keyId },
             generated.SecretEncoding,
-            keyMaterial
+            keyMaterial.WrittenSpan
         );
     }
 
