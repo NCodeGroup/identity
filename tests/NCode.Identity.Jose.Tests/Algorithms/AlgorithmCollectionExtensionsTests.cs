@@ -4,7 +4,6 @@
 using System.Buffers;
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Algorithms.KeyManagement;
 using NCode.Identity.Secrets;
@@ -62,7 +61,7 @@ public class AlgorithmCollectionExtensionsTests : BaseTests
     private static EccSecretKey CreateBrainpoolKey()
     {
         var factory = new DefaultSecretKeyFactory(
-            new DefaultSecretKeyDataProtectorFactory(NullLoggerFactory.Instance),
+            SecretKeyMaterialProtector,
             new DefaultEccCurveCatalog([BrainpoolCurve])
         );
         using var ecdsa = ECDsa.Create(BrainpoolCurve.Curve);

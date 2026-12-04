@@ -7,7 +7,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Jose;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Algorithms.KeyManagement;
@@ -187,7 +186,7 @@ public class EcdhKeyManagementAlgorithmTests : BaseTests
     private static EccSecretKey CreateBrainpoolKey()
     {
         var factory = new DefaultSecretKeyFactory(
-            new DefaultSecretKeyDataProtectorFactory(NullLoggerFactory.Instance),
+            SecretKeyMaterialProtector,
             new DefaultEccCurveCatalog([BrainpoolCurve])
         );
         using var key = ECDiffieHellman.Create(BrainpoolCurve.Curve);
