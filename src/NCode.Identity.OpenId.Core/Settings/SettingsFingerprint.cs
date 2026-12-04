@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers.Binary;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
@@ -52,7 +51,7 @@ internal static class SettingsFingerprint
         }
 
         var digest = hash.GetHashAndReset();
-        return Base64Url.EncodeToString(digest);
+        return BinaryTextEncoding.EncodeToString(digest, BinaryTextFormat.Base64UrlStrict);
     }
 
     private static void AppendLengthPrefixed(IncrementalHash hash, ReadOnlySpan<byte> bytes)
