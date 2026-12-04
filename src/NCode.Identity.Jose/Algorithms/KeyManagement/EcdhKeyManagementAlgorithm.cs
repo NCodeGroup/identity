@@ -213,7 +213,7 @@ internal class EcdhKeyManagementAlgorithm : CommonKeyManagementAlgorithm
                 importParameters,
                 // The material is a public key, so it is carried rather than protected.
                 static publicKey =>
-                    Convert.ToBase64String(publicKey)
+                    BinaryTextEncoding.EncodeToString(publicKey, BinaryTextFormat.Base64)
             );
 
             using var keyMaterialLease = BinaryTextEncoding.RentDecoded(
@@ -346,7 +346,7 @@ internal class EcdhKeyManagementAlgorithm : CommonKeyManagementAlgorithm
         // A value that is present but malformed fails closed rather than being read as empty.
         try
         {
-            return StrictBase64Url.Decode(value);
+            return BinaryTextEncoding.DecodeToArray(value, BinaryTextFormat.Base64UrlStrict);
         }
         catch (Exception exception) when (exception is FormatException or ArgumentException)
         {

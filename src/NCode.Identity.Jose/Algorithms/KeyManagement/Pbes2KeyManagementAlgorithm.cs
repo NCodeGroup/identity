@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -117,7 +116,10 @@ internal class Pbes2KeyManagementAlgorithm(
         RandomNumberGenerator.Fill(saltInput);
 
         header[JoseClaimNames.Header.P2c] = iterationCount;
-        header[JoseClaimNames.Header.P2s] = Base64Url.EncodeToString(saltInput);
+        header[JoseClaimNames.Header.P2s] = BinaryTextEncoding.EncodeToString(
+            saltInput,
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         using var privateKeyBuffer = BufferFactory.CreateContiguousBufferWriter(
             isSensitive: true,
@@ -179,7 +181,13 @@ internal class Pbes2KeyManagementAlgorithm(
 
         // The salt input is base64url without padding (RFC 7515 §2), so its length shows its decoded size without
         // decoding it.
-        if (saltInputString.Length != Base64Url.GetEncodedLength(SaltInputSizeBytes))
+        if (
+            saltInputString.Length
+            != BinaryTextEncoding.GetEncodedLength(
+                SaltInputSizeBytes,
+                BinaryTextFormat.Base64UrlStrict
+            )
+        )
         {
             throw new JoseException(
                 "The salt input ('p2s') does not have a valid size for this cryptographic algorithm."
@@ -253,7 +261,12 @@ internal class Pbes2KeyManagementAlgorithm(
         int bytesWritten;
         try
         {
-            decoded = StrictBase64Url.TryDecode(saltInputString, saltInput, out bytesWritten);
+            decoded = BinaryTextEncoding.TryDecode(
+                saltInputString,
+                BinaryTextFormat.Base64UrlStrict,
+                saltInput,
+                out bytesWritten
+            );
         }
         catch (FormatException exception)
         {

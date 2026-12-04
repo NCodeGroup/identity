@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
@@ -463,14 +462,14 @@ internal class DefaultDPoPProofService(
             isSensitive: false,
             out Span<byte> bytes
         );
-        return Base64Url.EncodeToString(bytes);
+        return BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict);
     }
 
     private static string ComputeAccessTokenHash(string accessToken)
     {
         var accessTokenBytes = SecureEncoding.ASCII.GetBytes(accessToken);
         var hash = SHA256.HashData(accessTokenBytes);
-        return Base64Url.EncodeToString(hash);
+        return BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
     }
 
     // Scheme, authority, and path, ignoring query and fragment (RFC 9449 §4.2, §4.3).
