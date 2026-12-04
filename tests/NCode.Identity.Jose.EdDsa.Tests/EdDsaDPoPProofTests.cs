@@ -1,7 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Jose.DPoP;
@@ -48,19 +50,16 @@ public sealed class EdDsaDPoPProofTests : IAsyncDisposable
     {
         var catalog = ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>();
         Assert.True(catalog.TryGetByJwkKeyType("OKP", out var descriptor));
-        byte[] keyMaterial = [];
+        using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        IBufferWriter<byte> keyMaterialWriter = keyMaterial;
         var generated = descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = keySizeBits, Curve = curve },
-            bytes =>
-            {
-                keyMaterial = bytes.ToArray();
-                return string.Empty;
-            }
+            ref keyMaterialWriter
         );
         var secretKey = descriptor.DeserializeKeyMaterial(
             new KeyMetadata { KeyId = "dpop" },
             generated.SecretEncoding,
-            keyMaterial
+            keyMaterial.WrittenSpan
         );
         var algorithms = ServiceProvider
             .GetRequiredService<IAlgorithmCollectionProvider>()
