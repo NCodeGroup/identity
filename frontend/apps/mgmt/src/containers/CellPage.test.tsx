@@ -57,10 +57,11 @@ const secondPage = {
 
 type Options = {
   readonly cellResponse?: () => Response;
+  readonly tenantsResponse?: () => Response;
   readonly probeStatus?: number;
 };
 
-function installFetch({ cellResponse, probeStatus = 200 }: Options = {}) {
+function installFetch({ cellResponse, tenantsResponse, probeStatus = 200 }: Options = {}) {
   const urls: string[] = [];
   vi.stubGlobal(
     'fetch',
@@ -72,6 +73,7 @@ function installFetch({ cellResponse, probeStatus = 200 }: Options = {}) {
         return cellResponse ? cellResponse() : jsonResponse(cell);
       }
       if (pathname === '/api/cells/eu-1/tenants' || pathname === '/api/cells/ap-1/tenants') {
+        if (tenantsResponse) return tenantsResponse();
         return search.includes('cursor=t1')
           ? jsonResponse({ items: [secondPage] })
           : jsonResponse({ items: [placed, reserved], continuationToken: 't1' });
@@ -243,6 +245,18 @@ describe('CellPage', () => {
 
     expect(await screen.findByTestId('cell-tenant-row-initech')).toBeInTheDocument();
     expect(urls.some((url) => url.endsWith('/api/cells/eu-1/tenants?cursor=t1'))).toBe(true);
+  });
+
+  it("shows the tenants as failed when the directory's list fails after the cell loads", async () => {
+    installFetch({ tenantsResponse: () => new Response(null, { status: 500 }) });
+
+    renderPage();
+
+    expect(await screen.findByTestId('cell-feed')).toBeInTheDocument();
+    expect(
+      await screen.findByText('The server rejected the request (HTTP 500).'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId(/^cell-tenant-row-/)).not.toBeInTheDocument();
   });
 
   it('says the cell failed to load for any other error', async () => {
