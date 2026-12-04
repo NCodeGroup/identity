@@ -115,6 +115,7 @@ The records are grouped by area; within an area they are in number order.
 | [1538](./1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md) | The JOSE stack is the NCode.Jose product, and its packages are named for the specifications they implement | Accepted |
 | [1541](./1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md) | The registration builder is NCode.Registration, a standalone package in a repository of its own | Accepted |
 | [1544](./1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md) | The NCode.Jose packages reference only each other and an allowed set of packages, and the build enforces it | Accepted |
+| [1545](./1545-the-ncode-jose-packages-carry-the-familys-version-until-they-move-to-their-own-repository.md) | The NCode.Jose packages carry the family's version until they move to their own repository | Accepted |
 
 ### Deployment and local development
 
