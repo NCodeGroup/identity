@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createAppStore } from '@ncodegroup/identity-store';
 import type { BffRuntimeConfig } from '@ncodegroup/identity-config';
@@ -31,6 +31,30 @@ const cell = {
   feed: { sequence: 7, readWhen: '2026-05-01T10:00:00Z', latestSequence: 7 },
 };
 
+const placed = {
+  tenantId: 'acme',
+  issuer: 'https://acme.test',
+  teamId: 'sales',
+  state: 'placed',
+  retiredIssuers: ['https://old.acme.test', 'https://older.acme.test'],
+};
+
+const reserved = {
+  tenantId: 'globex',
+  issuer: null,
+  teamId: null,
+  state: 'reserved',
+  retiredIssuers: [],
+};
+
+const secondPage = {
+  tenantId: 'initech',
+  issuer: 'https://initech.test',
+  teamId: 'ops',
+  state: 'placed',
+  retiredIssuers: [],
+};
+
 type Options = {
   readonly cellResponse?: () => Response;
   readonly probeStatus?: number;
@@ -42,13 +66,15 @@ function installFetch({ cellResponse, probeStatus = 200 }: Options = {}) {
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
       const { url } = input as Request;
-      const { pathname } = new URL(url);
+      const { pathname, search } = new URL(url);
       urls.push(url);
       if (pathname === '/api/cells/eu-1' || pathname === '/api/cells/ap-1') {
         return cellResponse ? cellResponse() : jsonResponse(cell);
       }
-      if (pathname === '/api/cells/eu-1/tenants') {
-        return jsonResponse({ items: [] });
+      if (pathname === '/api/cells/eu-1/tenants' || pathname === '/api/cells/ap-1/tenants') {
+        return search.includes('cursor=t1')
+          ? jsonResponse({ items: [secondPage] })
+          : jsonResponse({ items: [placed, reserved], continuationToken: 't1' });
       }
       if (pathname === '/cells/eu-1/api/cell') {
         return probeStatus === 200
@@ -63,11 +89,13 @@ function installFetch({ cellResponse, probeStatus = 200 }: Options = {}) {
 
 function renderPage(name = 'eu-1') {
   const store = createAppStore({ config: { runtime } });
+  const onOpenTenant = vi.fn();
   render(
     <Provider store={store}>
-      <CellPage name={name} onOpenTenant={vi.fn()} />
+      <CellPage name={name} onOpenTenant={onOpenTenant} />
     </Provider>,
   );
+  return onOpenTenant;
 }
 
 describe('CellPage', () => {
@@ -103,7 +131,7 @@ describe('CellPage', () => {
 
     expect(await screen.findByTestId('cell-not-configured')).toHaveTextContent('ap-1');
     expect(await screen.findByTestId('cell-feed')).toBeInTheDocument();
-    expect(urls.some((url) => url.includes('/cells/ap-1/'))).toBe(false);
+    expect(urls.some((url) => url.includes('/cells/ap-1/api/'))).toBe(false);
   });
 
   it('shows a cell that is behind on the feed', async () => {
@@ -163,6 +191,58 @@ describe('CellPage', () => {
     renderPage();
 
     expect(await screen.findByTestId('data-error')).toHaveTextContent('No cell is named eu-1.');
+  });
+
+  it('lists the tenants the directory holds in the cell', async () => {
+    installFetch();
+
+    renderPage();
+
+    const acme = await screen.findByTestId('cell-tenant-row-acme');
+    expect(acme).toHaveTextContent('sales');
+    expect(acme).toHaveTextContent('https://acme.test');
+    expect(acme).toHaveTextContent('placed');
+    expect(acme).toHaveTextContent('https://old.acme.test, https://older.acme.test');
+    const globex = screen.getByTestId('cell-tenant-row-globex');
+    expect(globex).toHaveTextContent('reserved');
+    expect(globex).toHaveTextContent('—');
+  });
+
+  it('opens a placed tenant of a configured cell', async () => {
+    installFetch();
+
+    const onOpenTenant = renderPage();
+    fireEvent.click(await screen.findByTestId('cell-tenant-row-acme'));
+
+    expect(onOpenTenant).toHaveBeenCalledExactlyOnceWith('acme', 'eu-1');
+  });
+
+  it('opens no reserved tenant', async () => {
+    installFetch();
+
+    const onOpenTenant = renderPage();
+    fireEvent.click(await screen.findByTestId('cell-tenant-row-globex'));
+
+    expect(onOpenTenant).not.toHaveBeenCalled();
+  });
+
+  it('opens no tenant of a cell the console is not configured for', async () => {
+    installFetch();
+
+    const onOpenTenant = renderPage('ap-1');
+    fireEvent.click(await screen.findByTestId('cell-tenant-row-acme'));
+
+    expect(onOpenTenant).not.toHaveBeenCalled();
+  });
+
+  it('loads the next page of tenants', async () => {
+    const urls = installFetch();
+
+    renderPage();
+    fireEvent.click(await screen.findByTestId('load-more'));
+
+    expect(await screen.findByTestId('cell-tenant-row-initech')).toBeInTheDocument();
+    expect(urls.some((url) => url.endsWith('/api/cells/eu-1/tenants?cursor=t1'))).toBe(true);
   });
 
   it('says the cell failed to load for any other error', async () => {
