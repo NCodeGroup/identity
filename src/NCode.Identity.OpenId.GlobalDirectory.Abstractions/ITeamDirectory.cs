@@ -7,8 +7,8 @@ namespace NCode.Identity.OpenId.GlobalDirectory;
 
 /// <summary>
 /// Reserves team identifiers platform-wide, publishes team documents to the cells, and remembers the identifiers of
-/// deleted teams. An implementation that cannot reach the directory throws <see cref="DirectoryUnavailableException"/>.
-/// Register a custom implementation to replace the default behavior.
+/// deleted teams, which it lists. An implementation that cannot reach the directory throws
+/// <see cref="DirectoryUnavailableException"/>. Register a custom implementation to replace the default behavior.
 /// </summary>
 [PublicAPI]
 public interface ITeamDirectory
@@ -79,6 +79,20 @@ public interface ITeamDirectory
     /// </returns>
     ValueTask<IReadOnlyList<DirectoryChange>> ListChangesAsync(
         long after,
+        int limit,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>
+    /// Lists a page of the retired team identifiers, ordered by team identifier, each with the time of its retirement.
+    /// </summary>
+    /// <param name="continuation">The <see cref="DirectoryPage{TItem}.Continuation"/> of the previous page, or
+    /// <c>null</c> for the first page.</param>
+    /// <param name="limit">The largest number of team identifiers the page holds.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> that may be used to cancel the asynchronous operation.</param>
+    /// <returns>The <see cref="DirectoryPage{TItem}"/> of the <see cref="RetiredTeamId"/> records.</returns>
+    ValueTask<DirectoryPage<RetiredTeamId>> ListRetiredTeamIdsAsync(
+        string? continuation,
         int limit,
         CancellationToken cancellationToken
     );
