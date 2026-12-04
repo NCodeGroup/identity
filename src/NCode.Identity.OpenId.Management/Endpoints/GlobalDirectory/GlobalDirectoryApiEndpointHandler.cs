@@ -150,7 +150,8 @@ internal class GlobalDirectoryApiEndpointHandler(
         new() { TeamId = id.TeamId, RetiredWhen = id.RetiredWhen };
 
     /// <summary>
-    /// Lists the unexpired tenant move offers that the global directory holds.
+    /// Lists the unexpired tenant move offers that the global directory holds. A page can hold fewer offers than the
+    /// limit, or none, and still carry a continuation token, so a caller follows the token until the page carries none.
     /// </summary>
     /// <param name="httpContext">The <see cref="HttpContext"/> for the current request.</param>
     /// <param name="cursor">The opaque continuation token from a previous page, or <c>null</c> for the first
