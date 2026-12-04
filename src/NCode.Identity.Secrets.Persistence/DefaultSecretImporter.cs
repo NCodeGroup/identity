@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using NCode.Buffers;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.KeyTypes;
@@ -50,11 +51,11 @@ internal sealed class DefaultSecretImporter(ISecretKeyTypeCatalog secretKeyTypeC
             Format = request.Format,
             KeyMaterial = request.KeyMaterial,
         };
-        var material = descriptor.ImportPublicKeyMaterial(
-            importParameters,
-            static bytes =>
-                BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64UrlStrict)
+        using var keyMaterialBuffer = BufferFactory.CreateContiguousBufferWriter(
+            isSensitive: false
         );
+        IBufferWriter<byte> keyMaterialWriter = keyMaterialBuffer;
+        var material = descriptor.ImportPublicKeyMaterial(importParameters, ref keyMaterialWriter);
 
         if (!SecretEncodings.IsPublic(material.SecretEncoding))
         {
@@ -71,6 +72,11 @@ internal sealed class DefaultSecretImporter(ISecretKeyTypeCatalog secretKeyTypeC
             request.ExpiresWhen
         );
 
+        var encodedValue = BinaryTextEncoding.EncodeToString(
+            keyMaterialBuffer.WrittenSpan,
+            BinaryTextFormat.Base64UrlStrict
+        );
+
         return new PersistedSecret
         {
             SecretId = request.SecretId,
@@ -85,7 +91,7 @@ internal sealed class DefaultSecretImporter(ISecretKeyTypeCatalog secretKeyTypeC
             SecretEncoding = material.SecretEncoding,
             Origin = SecretOrigins.Supplied,
             KeySizeBits = material.KeySizeBits,
-            EncodedValue = material.ProtectedKeyMaterial,
+            EncodedValue = encodedValue,
         };
     }
 }
