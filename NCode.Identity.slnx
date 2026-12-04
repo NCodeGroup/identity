@@ -96,6 +96,7 @@
         <Project Path="src/NCode.Identity.Secrets.Persistence/NCode.Identity.Secrets.Persistence.csproj" />
         <Project Path="src/NCode.Jose.Secrets/NCode.Jose.Secrets.csproj" />
         <Project Path="src/NCode.Jose.Secrets.AwsKms/NCode.Jose.Secrets.AwsKms.csproj" />
+        <Project Path="src/NCode.Jose.Secrets.AzureKeyVault/NCode.Jose.Secrets.AzureKeyVault.csproj" />
         <Project Path="src/NCode.Identity.Server/NCode.Identity.Server.csproj" />
         <Project Path="src/NCode.Identity.Settings.Abstractions/NCode.Identity.Settings.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Settings/NCode.Identity.Settings.csproj" />
