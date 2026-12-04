@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
@@ -11,7 +10,6 @@ using NCode.Buffers;
 using NCode.Disposables;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Exceptions;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.Keys;
 
 namespace NCode.Identity.Jose;
@@ -45,10 +43,11 @@ internal partial class JoseSerializer(
     {
         try
         {
-            var lease = StrictBase64Url.RentDecoded(
+            var lease = BinaryTextEncoding.RentDecoded(
                 chars,
+                BinaryTextFormat.Base64UrlStrict,
                 isSensitive,
-                out ReadOnlySpan<byte> decoded
+                out Span<byte> decoded
             );
             bytes = decoded;
             return lease;
@@ -76,10 +75,11 @@ internal partial class JoseSerializer(
     {
         try
         {
-            var lease = StrictBase64Url.RentDecoded(
+            var lease = BinaryTextEncoding.RentDecoded(
                 chars,
+                BinaryTextFormat.Base64UrlStrict,
                 isSensitive,
-                out ReadOnlyMemory<byte> decoded
+                out Memory<byte> decoded
             );
             bytes = decoded;
             return lease;
@@ -100,7 +100,7 @@ internal partial class JoseSerializer(
     {
         try
         {
-            StrictBase64Url.Decode(chars, writer);
+            BinaryTextEncoding.WriteDecoded(chars, BinaryTextFormat.Base64UrlStrict, writer);
         }
         catch (FormatException exception)
         {
@@ -445,10 +445,7 @@ internal partial class JoseSerializer(
     /// <param name="writer">The writer that receives the characters.</param>
     private static void EncodeBase64Url(ReadOnlySpan<byte> bytes, IBufferWriter<char> writer)
     {
-        var encodedLength = Base64Url.GetEncodedLength(bytes.Length);
-        var span = writer.GetSpan(encodedLength);
-        var written = Base64Url.EncodeToChars(bytes, span);
-        writer.Advance(written);
+        BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.Base64UrlStrict, writer);
     }
 
     private IDisposable EncodeJose<T>(bool b64, T value, out ReadOnlySpan<char> chars)
@@ -475,10 +472,18 @@ internal partial class JoseSerializer(
         {
             if (b64)
             {
-                var charCount = Base64Url.GetEncodedLength(byteCount);
+                var charCount = BinaryTextEncoding.GetEncodedLength(
+                    byteCount,
+                    BinaryTextFormat.Base64UrlStrict
+                );
                 var span = buffer.GetSpan(charCount);
 
-                var result = Base64Url.TryEncodeToChars(bytes, span, out var charsWritten);
+                var result = BinaryTextEncoding.TryEncode(
+                    bytes,
+                    BinaryTextFormat.Base64UrlStrict,
+                    span,
+                    out var charsWritten
+                );
                 buffer.Advance(charsWritten);
                 Debug.Assert(result);
 
@@ -566,10 +571,18 @@ internal partial class JoseSerializer(
 
         if (b64)
         {
-            encodeCount = Base64Url.GetEncodedLength(byteCount);
+            encodeCount = BinaryTextEncoding.GetEncodedLength(
+                byteCount,
+                BinaryTextFormat.Base64UrlStrict
+            );
             chars = writer.GetSpan(encodeCount + dotLength);
 
-            var result = Base64Url.TryEncodeToChars(bytes, chars, out var charsWritten);
+            var result = BinaryTextEncoding.TryEncode(
+                bytes,
+                BinaryTextFormat.Base64UrlStrict,
+                chars,
+                out var charsWritten
+            );
             Debug.Assert(result && charsWritten == encodeCount);
         }
         else

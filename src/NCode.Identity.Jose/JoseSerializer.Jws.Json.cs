@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Diagnostics;
 using System.Text.Json;
 using NCode.Buffers;
@@ -119,7 +118,7 @@ partial class JoseSerializer
         }
 
         var charCount = encodePayload
-            ? Base64Url.GetEncodedLength(byteCount)
+            ? BinaryTextEncoding.GetEncodedLength(byteCount, BinaryTextFormat.Base64UrlStrict)
             : SecureEncoding.UTF8.GetMaxCharCount(byteCount);
 
         var lease = BufferFactory.Rent(charCount, isSensitive: true, out Memory<char> buffer);
@@ -128,7 +127,12 @@ partial class JoseSerializer
             int charsWritten;
             if (encodePayload)
             {
-                var result = Base64Url.TryEncodeToChars(payload, buffer.Span, out charsWritten);
+                var result = BinaryTextEncoding.TryEncode(
+                    payload,
+                    BinaryTextFormat.Base64UrlStrict,
+                    buffer.Span,
+                    out charsWritten
+                );
                 Debug.Assert(result);
             }
             else
