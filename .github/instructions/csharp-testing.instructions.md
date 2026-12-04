@@ -93,6 +93,10 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
 - 👁 **A fix that moves a refusal earlier is proven by a request the old code deferred** — template
   [What a Test Proves](csharp-tests.instructions.md#what-a-test-proves), such as an authorization request without
   `prompt=none`, which the old code answers with the login challenge (`302`).
+- 👁 **Every branch a change adds has a test of its own, the failure and timeout branches included** — template
+  [What a Test Proves](csharp-tests.instructions.md#what-a-test-proves): a caught exception, a partial failure and a
+  timeout that the caller's token did not cause each get one, such as `PruneAsync_WhenThePruneTimesOut_LogsTheFailure`
+  in `TenantMoveOfferPruneServiceTests`.
 - ✅ **Tests encode text through a strict encoding too.** Use `SecureEncoding.UTF8` / `SecureEncoding.ASCII`; the build
   enforces it with `RS0030`. A test that needs UTF-16 or a byte-order mark builds a strict encoding, such as
   `new UnicodeEncoding(bigEndian: false, byteOrderMark: true, throwOnInvalidBytes: true)`. See
