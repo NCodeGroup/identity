@@ -9,7 +9,6 @@ using Azure.Security.KeyVault.Keys.Cryptography;
 using Moq;
 using NCode.Identity.Secrets.AzureKeyVault.Facades;
 using NCode.Identity.Secrets.AzureKeyVault.Options;
-using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.RemoteKeys;
 using Xunit;
 using KvSignatureAlgorithm = Azure.Security.KeyVault.Keys.Cryptography.SignatureAlgorithm;
@@ -186,7 +185,6 @@ public class AzureKeyVaultRemoteKeyProviderTests : BaseTests
             .Setup(x =>
                 x.ExecuteAsync(
                     keyId,
-                    (KeyAccess?)null,
                     It.IsAny<Func<CryptographyClient, CancellationToken, ValueTask<TResult>>>(),
                     It.IsAny<CancellationToken>()
                 )
@@ -194,7 +192,6 @@ public class AzureKeyVaultRemoteKeyProviderTests : BaseTests
             .Returns(
                 (
                     string _,
-                    KeyAccess? _,
                     Func<CryptographyClient, CancellationToken, ValueTask<TResult>> operation,
                     CancellationToken token
                 ) => operation(CryptographyClient.Object, token)
