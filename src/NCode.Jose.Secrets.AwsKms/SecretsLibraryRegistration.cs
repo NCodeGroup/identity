@@ -15,8 +15,7 @@ namespace NCode.Identity.Secrets.AwsKms;
 
 /// <summary>
 /// Provides opt-in extension methods that register the AWS Key Management Service remote key provider on the
-/// secrets-library builder, beside the key wrapper <c>DefaultRegistration</c> registers on the
-/// secret-persistence-library builder.
+/// secrets-library builder.
 /// </summary>
 // See ADR-1069.
 [PublicAPI]
@@ -65,14 +64,6 @@ public static class SecretsLibraryRegistration
             >();
             serviceCollection.TryAddEnumerable(validatorDescriptor);
 
-            // The provider creates keys only in the cloud regions the composition names for the deployment's keys.
-            var residencyDescriptor = ServiceDescriptor.Singleton<
-                IPostConfigureOptions<AwsKmsRemoteKeyProviderOptions>,
-                AwsKmsKeyResidencyOptionsSetup
-            >();
-            serviceCollection.TryAddEnumerable(residencyDescriptor);
-
-            serviceCollection.TryAddSingleton(TimeProvider.System);
             serviceCollection.TryAddSingleton<IAwsKmsClientFactory, DefaultAwsKmsClientFactory>();
 
             var providerDescriptor = ServiceDescriptor.Singleton<

@@ -3,6 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using JetBrains.Annotations;
 
 namespace NCode.Identity.Secrets.AwsKms;
 
@@ -10,7 +11,8 @@ namespace NCode.Identity.Secrets.AwsKms;
 /// Contains the rules for the ARN of an AWS KMS key or alias: whether a value is one, and which region it names.
 /// </summary>
 // See ADR-1235.
-internal static partial class AwsKmsKeyArn
+[PublicAPI]
+public static partial class AwsKmsKeyArn
 {
     // '\z' rather than '$', which also matches before a trailing newline, and '[0-9]' rather than '\d', which accepts
     // any Unicode digit.

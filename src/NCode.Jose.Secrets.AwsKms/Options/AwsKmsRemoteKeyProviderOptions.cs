@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Options;
 
 namespace NCode.Identity.Secrets.AwsKms.Options;
 
@@ -28,8 +27,7 @@ public sealed class AwsKmsRemoteKeyProviderOptions
 
     /// <summary>
     /// Gets or sets the system names of the AWS regions, such as <c>us-west-2</c>, in which the provider may create
-    /// keys. A <see cref="Region"/> that is not listed is refused. When it is empty, any region is allowed. When
-    /// <see cref="KeyResidencyOptions.CloudRegions"/> names cloud regions, they replace this list.
+    /// keys. A <see cref="Region"/> that is not listed is refused. When it is empty, any region is allowed. A host may replace this list through post-configuration of these options.
     /// </summary>
     public List<string> AllowedRegions { get; set; } = [];
 

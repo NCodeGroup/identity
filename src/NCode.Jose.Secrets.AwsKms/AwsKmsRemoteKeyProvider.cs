@@ -177,7 +177,6 @@ internal class AwsKmsRemoteKeyProvider(
 
         var publicKey = await ClientFactory.ExecuteAsync(
             region,
-            access: null,
             (client, token) =>
             {
                 var publicKeyTask = client.GetPublicKeyAsync(publicKeyRequest, token);
@@ -301,7 +300,6 @@ internal class AwsKmsRemoteKeyProvider(
 
         var response = await ClientFactory.ExecuteAsync(
             region,
-            access: null,
             (client, token) =>
             {
                 var signTask = client.SignAsync(signRequest, token);
@@ -385,7 +383,6 @@ internal class AwsKmsRemoteKeyProvider(
         {
             response = await ClientFactory.ExecuteAsync(
                 region,
-                access: null,
                 (client, token) =>
                 {
                     var decryptTask = client.DecryptAsync(decryptRequest, token);
@@ -479,7 +476,6 @@ internal class AwsKmsRemoteKeyProvider(
         {
             response = await ClientFactory.ExecuteAsync(
                 region,
-                access: null,
                 (client, token) =>
                 {
                     var deriveTask = client.DeriveSharedSecretAsync(deriveRequest, token);
@@ -619,7 +615,6 @@ internal class AwsKmsRemoteKeyProvider(
         {
             await ClientFactory.ExecuteAsync(
                 region,
-                access: null,
                 (client, token) =>
                 {
                     var scheduleTask = client.ScheduleKeyDeletionAsync(deletionRequest, token);
@@ -652,7 +647,6 @@ internal class AwsKmsRemoteKeyProvider(
 
         var response = await ClientFactory.ExecuteAsync(
             region,
-            access: null,
             (client, token) =>
             {
                 var describeTask = client.DescribeKeyAsync(describeRequest, token);
@@ -696,7 +690,6 @@ internal class AwsKmsRemoteKeyProvider(
         {
             await ClientFactory.ExecuteAsync(
                 region,
-                access: null,
                 (client, token) =>
                 {
                     var tagTask = client.TagResourceAsync(tagRequest, token);
@@ -751,7 +744,6 @@ internal class AwsKmsRemoteKeyProvider(
             var listRequest = new ListKeysRequest { Limit = ListKeysPageSize, Marker = marker };
             var page = await ClientFactory.ExecuteAsync(
                 region,
-                access: null,
                 (client, token) =>
                 {
                     var listTask = client.ListKeysAsync(listRequest, token);
@@ -805,7 +797,6 @@ internal class AwsKmsRemoteKeyProvider(
         {
             tagsResponse = await ClientFactory.ExecuteAsync(
                 region,
-                access: null,
                 (client, token) =>
                 {
                     var tagsTask = client.ListResourceTagsAsync(tagsRequest, token);
@@ -848,7 +839,6 @@ internal class AwsKmsRemoteKeyProvider(
         var describeRequest = new DescribeKeyRequest { KeyId = keyArn };
         var describeResponse = await ClientFactory.ExecuteAsync(
             region,
-            access: null,
             (client, token) =>
             {
                 var describeTask = client.DescribeKeyAsync(describeRequest, token);
