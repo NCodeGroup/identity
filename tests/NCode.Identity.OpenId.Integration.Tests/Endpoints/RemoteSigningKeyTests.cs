@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
@@ -118,7 +117,9 @@ public class RemoteSigningKeyTests
         var rs256 = Assert.Single(keys, key => key.GetProperty("alg").GetString() == "RS256");
         Assert.Equal(
             3072 / 8,
-            Base64Url.DecodeFromChars(rs256.GetProperty("n").GetString()).Length
+            BinaryTextEncoding
+                .DecodeToArray(rs256.GetProperty("n").GetString(), BinaryTextFormat.Base64UrlStrict)
+                .Length
         );
         var es256 = Assert.Single(keys, key => key.GetProperty("alg").GetString() == "ES256");
         Assert.Equal("P-256", es256.GetProperty("crv").GetString());
@@ -352,7 +353,13 @@ public class RemoteSigningKeyTests
             CancellationToken.None
         );
         var secret = Assert.Single(secrets, candidate => candidate.SecretId == secretId);
-        Assert.Equal(Base64Url.EncodeToString(key.ExportSubjectPublicKeyInfo()), secret.PublicKey);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(
+                key.ExportSubjectPublicKeyInfo(),
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            secret.PublicKey
+        );
         Assert.Equal(SecretEncodings.Remote, secret.SecretEncoding);
         Assert.Equal(SecretOrigins.Supplied, secret.Origin);
         Assert.True(provider.SignatureCount > 0);
@@ -532,7 +539,9 @@ public class RemoteSigningKeyTests
     }
 
     private static JsonElement DecodeJwtHeader(string jwt) =>
-        JsonElement.Parse(Base64Url.DecodeFromChars(jwt.Split('.')[0]));
+        JsonElement.Parse(
+            BinaryTextEncoding.DecodeToArray(jwt.Split('.')[0], BinaryTextFormat.Base64UrlStrict)
+        );
 
     // Verifies the JWS signature with the published key that the header's kid names. It verifies with the published
     // JWK through the platform's primitives, independent of the JOSE stack, so a shared misreading in the stack cannot
@@ -546,7 +555,10 @@ public class RemoteSigningKeyTests
         var key = Assert.Single(keys, key => key.GetProperty("kid").GetString() == kid);
 
         var signingInput = SecureEncoding.ASCII.GetBytes($"{parts[0]}.{parts[1]}");
-        var signature = Base64Url.DecodeFromChars(parts[2]);
+        var signature = BinaryTextEncoding.DecodeToArray(
+            parts[2],
+            BinaryTextFormat.Base64UrlStrict
+        );
 
         switch (algorithm)
         {
@@ -557,8 +569,14 @@ public class RemoteSigningKeyTests
                 rsa.ImportParameters(
                     new RSAParameters
                     {
-                        Modulus = Base64Url.DecodeFromChars(key.GetProperty("n").GetString()),
-                        Exponent = Base64Url.DecodeFromChars(key.GetProperty("e").GetString()),
+                        Modulus = BinaryTextEncoding.DecodeToArray(
+                            key.GetProperty("n").GetString(),
+                            BinaryTextFormat.Base64UrlStrict
+                        ),
+                        Exponent = BinaryTextEncoding.DecodeToArray(
+                            key.GetProperty("e").GetString(),
+                            BinaryTextFormat.Base64UrlStrict
+                        ),
                     }
                 );
                 return rsa.VerifyData(
@@ -578,8 +596,14 @@ public class RemoteSigningKeyTests
                         Curve = ECCurve.NamedCurves.nistP256,
                         Q = new ECPoint
                         {
-                            X = Base64Url.DecodeFromChars(key.GetProperty("x").GetString()),
-                            Y = Base64Url.DecodeFromChars(key.GetProperty("y").GetString()),
+                            X = BinaryTextEncoding.DecodeToArray(
+                                key.GetProperty("x").GetString(),
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
+                            Y = BinaryTextEncoding.DecodeToArray(
+                                key.GetProperty("y").GetString(),
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
                         },
                     }
                 );

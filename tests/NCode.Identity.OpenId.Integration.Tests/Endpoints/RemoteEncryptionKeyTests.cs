@@ -1,12 +1,12 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Credentials;
@@ -180,7 +180,13 @@ public class RemoteEncryptionKeyTests
         var secret = Assert.Single(secrets, candidate => candidate.SecretId == secretId);
         Assert.Equal("enc", secret.Use);
         Assert.Equal(SecretOrigins.Supplied, secret.Origin);
-        Assert.Equal(Base64Url.EncodeToString(key.ExportSubjectPublicKeyInfo()), secret.PublicKey);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(
+                key.ExportSubjectPublicKeyInfo(),
+                BinaryTextFormat.Base64UrlStrict
+            ),
+            secret.PublicKey
+        );
         Assert.True(provider.DecryptionCount > 0);
     }
 

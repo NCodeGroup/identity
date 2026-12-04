@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -104,10 +103,14 @@ public class JwtSecuredAuthorizationResponseTests
         var segments = jwt.Split('.');
         Assert.Equal(3, segments.Length);
         var header = JsonElement.Parse(
-            SecureEncoding.UTF8.GetString(Base64Url.DecodeFromChars(segments[0]))
+            SecureEncoding.UTF8.GetString(
+                BinaryTextEncoding.DecodeToArray(segments[0], BinaryTextFormat.Base64UrlStrict)
+            )
         );
         var payload = JsonElement.Parse(
-            SecureEncoding.UTF8.GetString(Base64Url.DecodeFromChars(segments[1]))
+            SecureEncoding.UTF8.GetString(
+                BinaryTextEncoding.DecodeToArray(segments[1], BinaryTextFormat.Base64UrlStrict)
+            )
         );
         return (header, payload);
     }
@@ -378,8 +381,14 @@ public class JwtSecuredAuthorizationResponseTests
                             ["kty"] = "RSA",
                             ["kid"] = "client-enc",
                             ["use"] = "enc",
-                            ["n"] = Base64Url.EncodeToString(publicParameters.Modulus),
-                            ["e"] = Base64Url.EncodeToString(publicParameters.Exponent),
+                            ["n"] = BinaryTextEncoding.EncodeToString(
+                                publicParameters.Modulus,
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
+                            ["e"] = BinaryTextEncoding.EncodeToString(
+                                publicParameters.Exponent,
+                                BinaryTextFormat.Base64UrlStrict
+                            ),
                         },
                     },
                 },

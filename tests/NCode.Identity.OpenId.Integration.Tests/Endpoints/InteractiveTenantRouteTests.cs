@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -42,7 +41,7 @@ public class InteractiveTenantRouteTests
         new Dictionary<string, object>();
 
     private static string AcmeSessionCookieName { get; } =
-        $"{SessionCookieName}.{Base64Url.EncodeToString(SHA256.HashData(SecureEncoding.UTF8.GetBytes("/acme")))}";
+        $"{SessionCookieName}.{BinaryTextEncoding.EncodeToString(SHA256.HashData(SecureEncoding.UTF8.GetBytes("/acme")), BinaryTextFormat.Base64UrlStrict)}";
 
     private const string BundleIndexHtml =
         "<!doctype html><html><head><script type=\"module\" src=\"./assets/app.js\"></script></head>"

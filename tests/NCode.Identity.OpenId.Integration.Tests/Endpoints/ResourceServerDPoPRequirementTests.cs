@@ -120,7 +120,10 @@ public class ResourceServerDPoPRequirementTests
         );
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Basic",
-            Convert.ToBase64String(SecureEncoding.UTF8.GetBytes($"{clientId}:{ClientSecret}"))
+            BinaryTextEncoding.EncodeToString(
+                SecureEncoding.UTF8.GetBytes($"{clientId}:{ClientSecret}"),
+                BinaryTextFormat.Base64
+            )
         );
 
         using var response = await client.PostAsync(TokenPath, content);

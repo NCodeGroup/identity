@@ -1,13 +1,13 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Host;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using Xunit;
@@ -73,7 +73,12 @@ public class ManagementCallerAuthenticationTests
         );
         var token = caller.DefaultRequestHeaders.Authorization!.Parameter!;
         var sessionId = JsonSerializer
-            .Deserialize<JsonElement>(Base64Url.DecodeFromChars(token.Split('.')[1]))
+            .Deserialize<JsonElement>(
+                BinaryTextEncoding.DecodeToArray(
+                    token.Split('.')[1],
+                    BinaryTextFormat.Base64UrlStrict
+                )
+            )
             .GetProperty("sid")
             .GetString();
 
