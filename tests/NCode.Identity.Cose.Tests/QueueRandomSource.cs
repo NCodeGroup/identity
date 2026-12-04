@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.Cose.Randomness;
 
 namespace NCode.Identity.Cose.Tests;
@@ -12,7 +13,8 @@ internal sealed class QueueRandomSource : ICoseRandomSource
 {
     private Queue<byte[]> Pending { get; } = new();
 
-    public void Enqueue(string hex) => Pending.Enqueue(Convert.FromHexString(hex));
+    public void Enqueue(string hex) =>
+        Pending.Enqueue(BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper));
 
     public int Remaining => Pending.Count;
 

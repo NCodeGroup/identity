@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.Cose.Cbor;
 
 namespace NCode.Identity.Cose.Tests.Cbor;
@@ -22,7 +23,10 @@ public class CborMapWriterTests
 
         var encoded = CborMapWriter.EncodeMap(map);
 
-        Assert.Equal("A401011818012001616101", Convert.ToHexString(encoded));
+        Assert.Equal(
+            "A401011818012001616101",
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
+        );
     }
 
     #endregion
@@ -40,7 +44,13 @@ public class CborMapWriterTests
     {
         var map = new Dictionary<CoseLabel, CoseValue> { [1] = CoseValue.FromInt64(-7) };
 
-        Assert.Equal("A10126", Convert.ToHexString(CborMapWriter.EncodeProtected(map)));
+        Assert.Equal(
+            "A10126",
+            BinaryTextEncoding.EncodeToString(
+                CborMapWriter.EncodeProtected(map),
+                BinaryTextFormat.HexUpper
+            )
+        );
     }
 
     #endregion
@@ -50,7 +60,9 @@ public class CborMapWriterTests
     [Fact]
     public void ValidateValue_IndefiniteLength_Throws()
     {
-        var value = CoseValue.FromEncodedValue(Convert.FromHexString("9F01FF"));
+        var value = CoseValue.FromEncodedValue(
+            BinaryTextEncoding.DecodeToArray("9F01FF", BinaryTextFormat.HexUpper)
+        );
 
         Assert.Throws<ArgumentException>(() => CborMapWriter.ValidateValue(value, 32));
     }

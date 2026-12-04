@@ -1,12 +1,16 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
+
 namespace NCode.Identity.Cose.Tests;
 
 public class CoseValueTests
 {
     private static CoseValue FromHex(string hex) =>
-        CoseValue.FromEncodedValue(Convert.FromHexString(hex));
+        CoseValue.FromEncodedValue(
+            BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper)
+        );
 
     #region FromInt64 Tests
 
@@ -17,7 +21,10 @@ public class CoseValueTests
 
         Assert.True(value.TryGetInt64(out var result));
         Assert.Equal(-7, result);
-        Assert.Equal("26", Convert.ToHexString(value.EncodedValue.Span));
+        Assert.Equal(
+            "26",
+            BinaryTextEncoding.EncodeToString(value.EncodedValue.Span, BinaryTextFormat.HexUpper)
+        );
     }
 
     #endregion
@@ -55,7 +62,10 @@ public class CoseValueTests
     {
         var value = CoseValue.FromLabels([1, "a"]);
 
-        Assert.Equal("82016161", Convert.ToHexString(value.EncodedValue.Span));
+        Assert.Equal(
+            "82016161",
+            BinaryTextEncoding.EncodeToString(value.EncodedValue.Span, BinaryTextFormat.HexUpper)
+        );
     }
 
     #endregion
@@ -67,7 +77,10 @@ public class CoseValueTests
     {
         var value = CoseValue.FromTextStrings(["a", "b"]);
 
-        Assert.Equal("8261616162", Convert.ToHexString(value.EncodedValue.Span));
+        Assert.Equal(
+            "8261616162",
+            BinaryTextEncoding.EncodeToString(value.EncodedValue.Span, BinaryTextFormat.HexUpper)
+        );
     }
 
     [Fact]

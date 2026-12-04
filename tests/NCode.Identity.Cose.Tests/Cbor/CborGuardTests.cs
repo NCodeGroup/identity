@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.Cose.Cbor;
 using NCode.Identity.Cose.Options;
 
@@ -31,7 +32,7 @@ public class CborGuardTests
     public void ReadValue_IndefiniteLength_Throws(string hex)
     {
         var exception = Assert.Throws<CoseException>(() =>
-            ReadValue(Convert.FromHexString(hex), 32)
+            ReadValue(BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper), 32)
         );
 
         Assert.Equal(CoseFailureCodes.InvalidMessage, exception.FailureCode);
@@ -56,7 +57,7 @@ public class CborGuardTests
     [Fact]
     public void ReadValue_TagCountsAsALevel()
     {
-        var bytes = Convert.FromHexString("C1C1C101");
+        var bytes = BinaryTextEncoding.DecodeToArray("C1C1C101", BinaryTextFormat.HexUpper);
 
         Assert.Equal(
             CoseFailureCodes.LimitExceeded,
@@ -80,7 +81,10 @@ public class CborGuardTests
     [Fact]
     public void ReadRootMap_IntegerAndTextLabels_ReadsTheEntries()
     {
-        var map = CborGuard.ReadRootMap(Convert.FromHexString("A301012002616103"), Options);
+        var map = CborGuard.ReadRootMap(
+            BinaryTextEncoding.DecodeToArray("A301012002616103", BinaryTextFormat.HexUpper),
+            Options
+        );
 
         Assert.Equal(3, map.Count);
         Assert.True(map[new CoseLabel(1)].TryGetInt64(out var first));
@@ -99,7 +103,10 @@ public class CborGuardTests
     public void ReadRootMap_Malformed_ThrowsTheCode(string hex, string code)
     {
         var exception = Assert.Throws<CoseException>(() =>
-            CborGuard.ReadRootMap(Convert.FromHexString(hex), Options)
+            CborGuard.ReadRootMap(
+                BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper),
+                Options
+            )
         );
 
         Assert.Equal(code, exception.FailureCode);
@@ -109,7 +116,10 @@ public class CborGuardTests
     public void ReadRootMap_DeclaredLengthBeyondTheInput_ThrowsInvalidMessage()
     {
         var exception = Assert.Throws<CoseException>(() =>
-            CborGuard.ReadRootMap(Convert.FromHexString("BA7FFFFFFF"), Options)
+            CborGuard.ReadRootMap(
+                BinaryTextEncoding.DecodeToArray("BA7FFFFFFF", BinaryTextFormat.HexUpper),
+                Options
+            )
         );
 
         Assert.Equal(CoseFailureCodes.InvalidMessage, exception.FailureCode);
@@ -121,7 +131,10 @@ public class CborGuardTests
         var options = new CoseOptions { MaxMessageSizeBytes = 4 };
 
         var exception = Assert.Throws<CoseException>(() =>
-            CborGuard.ReadRootMap(Convert.FromHexString("A10142AABB"), options)
+            CborGuard.ReadRootMap(
+                BinaryTextEncoding.DecodeToArray("A10142AABB", BinaryTextFormat.HexUpper),
+                options
+            )
         );
 
         Assert.Equal(CoseFailureCodes.LimitExceeded, exception.FailureCode);
@@ -131,7 +144,7 @@ public class CborGuardTests
     public void ReadRootMap_ValueNestedBeyondTheLimit_ThrowsLimitExceeded()
     {
         var options = new CoseOptions { MaxNestingDepth = 2 };
-        var bytes = Convert.FromHexString("A1018181" + "00");
+        var bytes = BinaryTextEncoding.DecodeToArray("A1018181" + "00", BinaryTextFormat.HexUpper);
 
         var exception = Assert.Throws<CoseException>(() => CborGuard.ReadRootMap(bytes, options));
 

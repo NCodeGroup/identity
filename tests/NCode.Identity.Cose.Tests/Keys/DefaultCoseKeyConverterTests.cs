@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cose.Cbor;
 using NCode.Identity.Cose.Keys;
@@ -181,12 +182,15 @@ public class DefaultCoseKeyConverterTests
         Assert.True(KeyTypeCatalog.TryGet(SecretKeyTypes.Akp, out var descriptor));
         var generated = descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = 1312 * 8, Curve = "ML-DSA-44" },
-            bytes => Convert.ToBase64String(bytes)
+            bytes => BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64)
         );
         var key = descriptor.DeserializeKeyMaterial(
             new KeyMetadata { KeyId = "k" },
             SecretEncodings.Pkcs8,
-            Convert.FromBase64String(generated.ProtectedKeyMaterial)
+            BinaryTextEncoding.DecodeToArray(
+                generated.ProtectedKeyMaterial,
+                BinaryTextFormat.Base64
+            )
         );
 
         Assert.Throws<ArgumentException>(() => converter.WritePublicKey(key));
@@ -211,7 +215,7 @@ public class DefaultCoseKeyConverterTests
                 + CoseTestKeys.EcP256X
                 + "225820"
                 + CoseTestKeys.EcP256Y,
-            Convert.ToHexString(encoded)
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
         );
     }
 
@@ -244,12 +248,15 @@ public class DefaultCoseKeyConverterTests
         Assert.True(KeyTypeCatalog.TryGet(SecretKeyTypes.Akp, out var descriptor));
         var generated = descriptor.GenerateKeyMaterial(
             new SecretKeyGenerationParameters { KeySizeBits = 1312 * 8, Curve = "ML-DSA-44" },
-            bytes => Convert.ToBase64String(bytes)
+            bytes => BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base64)
         );
         var key = descriptor.DeserializeKeyMaterial(
             new KeyMetadata { KeyId = "k" },
             SecretEncodings.Pkcs8,
-            Convert.FromBase64String(generated.ProtectedKeyMaterial)
+            BinaryTextEncoding.DecodeToArray(
+                generated.ProtectedKeyMaterial,
+                BinaryTextFormat.Base64
+            )
         );
 
         var encoded = converter.WritePublicKey(key);
@@ -296,7 +303,7 @@ public class DefaultCoseKeyConverterTests
 
         Assert.Equal(
             "A40101024231312006215820" + CoseTestKeys.Ed25519Public,
-            Convert.ToHexString(encoded)
+            BinaryTextEncoding.EncodeToString(encoded, BinaryTextFormat.HexUpper)
         );
         Assert.Equal("okp", read.KeyType);
         Assert.Equal("11", read.KeyId);

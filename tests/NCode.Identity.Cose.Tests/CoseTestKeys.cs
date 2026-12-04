@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
+using NCode.Buffers;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -42,7 +43,8 @@ public static class CoseTestKeys
 
     public const string Content = "546869732069732074686520636F6E74656E742E";
 
-    public static byte[] Hex(string hex) => Convert.FromHexString(hex);
+    public static byte[] Hex(string hex) =>
+        BinaryTextEncoding.DecodeToArray(hex, BinaryTextFormat.HexUpper);
 
     /// <summary>
     /// Creates a P-256 key; with <paramref name="d"/> the key holds its private half.
