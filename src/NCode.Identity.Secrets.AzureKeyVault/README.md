@@ -26,8 +26,8 @@ it.
   how they compose.
 - [Remote keys](https://github.com/NCodeGroup/identity/blob/main/docs/capabilities/remote-keys.md)
 - [Encryption at rest](https://github.com/NCodeGroup/identity/blob/main/docs/capabilities/encryption-at-rest.md)
-- [ADR-1260](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md):
-  a key wrapper is one open contract, and each key management service has one adapter package.
+- [ADR-1260](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md):
+  a key wrapper is one open contract, and each key management service has a key-wrapper package.
 - [ADR-1542](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)
 - [ADR-1471](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md):
   a tenant's signing and encryption keys can be held in a key management service.

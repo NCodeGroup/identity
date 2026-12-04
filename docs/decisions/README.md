@@ -291,7 +291,7 @@ The records are grouped by area; within an area they are in number order.
 | [1104](./1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md) | A key type is one registered descriptor, and public keys are imported and stored by encoding | Accepted |
 | [1169](./1169-every-tenant-is-provisioned-with-a-persisted-key-for-each-configured-algorithm-it-uses.md) | Every tenant is provisioned with a persisted key for each configured algorithm it uses | Accepted |
 | [1235](./1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md) | Stored secrets and grant payloads are protected by a key hierarchy under an external root key | Accepted |
-| [1260](./1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md) | A key wrapper is one open contract, and each key management service has one adapter package | Accepted |
+| [1260](./1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md) | A key wrapper is one open contract, and each key management service has a key-wrapper package | Accepted |
 | [1268](./1268-an-asymmetric-secrets-public-key-is-stored-beside-it-and-read-without-its-private-key.md) | An asymmetric secret's public key is stored beside it and read without its private key | Accepted |
 | [1320](./1320-a-rotated-client-secret-overlaps-its-replacement-until-it-expires-or-is-deleted.md) | A rotated client secret overlaps its replacement until it expires or is deleted | Accepted |
 | [1391](./1391-a-client-secret-is-a-one-way-verifier-unless-its-method-keys-from-its-utf-8-octets.md) | A client secret is a one-way verifier unless its method keys from its UTF-8 octets | Accepted |

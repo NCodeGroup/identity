@@ -1,4 +1,4 @@
-# 1260. A key wrapper is one open contract, and each key management service has one adapter package
+# 1260. A key wrapper is one open contract, and each key management service has a key-wrapper package
 
 - **Status:** Accepted
 - **Date:** 2026-11-08
@@ -23,15 +23,16 @@ Microsoft Entra workload identity federation fetches the cluster issuer's discov
 the issuer must be publicly discoverable, while a Google workload identity pool provider can hold the cluster's
 uploaded JWKS, so its issuer need not be public.
 
-One package per service holds both of the service's roles: its key wrapper and its remote key provider
-([ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)).
-A package
-named for one role would be named for half of what it does.
+Each service's key wrapper is a package of its own, `NCode.Identity.Secrets.<Vendor>`, over the service's remote-key
+provider package, `NCode.Jose.Secrets.<Vendor>`
+([ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
+[ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)),
+whose client it uses.
 
 ## Decision
 
 **A key wrapper is one open contract, `IKeyWrapper`, in the secrets abstractions, and each key management service has
-one adapter package named for the service, `NCode.Identity.Secrets.<Vendor>`.**
+a key-wrapper package named for the service, `NCode.Identity.Secrets.<Vendor>`.**
 
 1. **Contract and home.** `IKeyWrapper` (`Name`, `WrapAsync`, `UnwrapAsync`), the DTO `WrappedKey` (`WrapperName`,
    `KeyId`, `Ciphertext`), the name constants `KeyWrapperNames` and the decoder `WrappedKeyCiphertext` live in
@@ -66,12 +67,12 @@ one adapter package named for the service, `NCode.Identity.Secrets.<Vendor>`.**
    whose formats RFC 7518 fixes and which writes `iv`, `tag`, `epk` and `p2s` into the JWE header. A key wrapper holds or
    reaches its key, is asynchronous because a KMS call is, and returns self-contained storable text whose format the
    stored master keys fix. They share only BCL one-liners, so no code is extracted.
-7. **One package per service.** The adapters are `NCode.Identity.Secrets.AwsKms`, `NCode.Identity.Secrets.AzureKeyVault`
-   and `NCode.Identity.Secrets.GoogleCloudKms` (project, assembly, root namespace and test project). Each holds both
-   roles of its service: the key wrapper registers on the `SecretPersistenceLibrary` builder, and the remote key
-   provider ([ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md))
-   registers on the `SecretsLibrary` builder. A role is a namespace of the contracts, not a package segment, and a
-   package that adds another service names itself the same way.
+7. **One key-wrapper package per service.** The key wrappers are `NCode.Identity.Secrets.AwsKms`,
+   `NCode.Identity.Secrets.AzureKeyVault` and `NCode.Identity.Secrets.GoogleCloudKms` (project, assembly, root namespace
+   and test project). Each registers its key wrapper on the `SecretPersistenceLibrary` builder and builds on the
+   service's remote-key provider package, `NCode.Jose.Secrets.<Vendor>`, which holds the service's client
+   ([ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)).
+   A package that adds another service names itself the same way.
 8. **An adapter is inert until selected.** A registered adapter is used only when the root, an owner's root provider or
    a remote key provider selects it: its key configuration is checked only for a selected provider, by the wrapper's
    `IKeyWrapper.GetConfigurationFailures` for the root and `IReferencedKeyWrapper.GetReferenceConfigurationFailures`
@@ -130,10 +131,10 @@ one adapter package named for the service, `NCode.Identity.Secrets.<Vendor>`.**
 - **Credentials in the options** (a client secret, certificate or service-account key). A stored, long-lived credential
   is what [ADR-1134](1134-the-platform-and-the-host-follow-written-cloud-native-operating-principles.md) rules out, and
   both SDK chains resolve keyless workload identity already. Rejected.
-- **A package per role** (`Secrets.KeyWrapping.<Vendor>` and `Secrets.RemoteKeys.<Vendor>`) splits a service's client,
-  credentials and options across two packages that configure the same service. Rejected.
+- **A package per role named for the role** (`Secrets.KeyWrapping.<Vendor>`) adds a segment that no other package uses.
+  Rejected.
 - **`Secrets.Kms.<Vendor>`** adds a segment that no other adapter uses. Rejected.
-- **One open contract and one package per service named `NCode.Identity.Secrets.<Vendor>`.** Chosen.
+- **One open contract and one key-wrapper package per service named `NCode.Identity.Secrets.<Vendor>`.** Chosen.
 
 ## Consequences
 
@@ -141,8 +142,8 @@ one adapter package named for the service, `NCode.Identity.Secrets.<Vendor>`.**
   `NCode.Identity.Secrets.Abstractions`. The master key factory wraps under the root and then under the recovery key
   through the same contract.
 - Every wrapper that stores base64url ciphertext refuses malformed ciphertext with the same exception and message.
-- A host references one package per service, whichever roles it uses, and a new role for a service is a new namespace in
-  its package, not a new package.
+- A host references the key-wrapper package of each service whose key wrapper it uses, and a package that adds another
+  service names itself the same way.
 - A deployment on Azure or Google Cloud keeps its root key in its own cloud, where that cloud's audit logs record every
   unwrap. Rotating either key needs no configuration change while the Azure key identifier carries no version; master
   keys keep unwrapping under their recorded version as long as it stays enabled.
@@ -162,7 +163,7 @@ one adapter package named for the service, `NCode.Identity.Secrets.<Vendor>`.**
   key hierarchy and the root role.
 - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) and
   [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md) —
-  the remote key provider that shares each adapter package.
+  the remote key provider of each service.
 - [ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md) —
   the remote key providers that clients and BFFs select.
 - [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md) — open vocabularies.
