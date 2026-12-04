@@ -2478,6 +2478,20 @@ describe('managementApi cell endpoints', () => {
     expect(captured[0]?.method).toBe('GET');
   });
 
+  it('getCellScope tags a named cell with its URI-encoded name', async () => {
+    mockFetch(
+      jsonResponse({ name: 'e:u 1', region: 'eu', kind: 'shared', hasManagementTenant: true }),
+    );
+    const store = createStore();
+
+    await store.dispatch(managementApi.endpoints.getCellScope.initiate({ cell: 'e:u 1' }));
+
+    expect(invalidatedBy(store, [{ type: 'Cell', id: 'cell-scope:e%3Au%201' }])).toEqual([
+      'getCellScope',
+    ]);
+    expect(invalidatedBy(store, [{ type: 'Cell', id: 'cell-scope' }])).toEqual([]);
+  });
+
   it('listCellTenants GETs the cell tenants', async () => {
     const captured = mockFetch(jsonResponse({ items: [] }));
     const store = createStore();

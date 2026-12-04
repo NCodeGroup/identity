@@ -395,7 +395,10 @@ export const managementApi = createApi({
     getCellScope: build.query<CellScopeResource, CellArg>({
       query: ({ cell }) => inCell(cell, 'api/cell'),
       providesTags: (_result, _error, { cell }) => [
-        { type: 'Cell', id: cell === undefined ? CELL_SCOPE_TAG : `${CELL_SCOPE_TAG}:${cell}` },
+        {
+          type: 'Cell',
+          id: cell === undefined ? CELL_SCOPE_TAG : `${CELL_SCOPE_TAG}:${encodeURIComponent(cell)}`,
+        },
       ],
     }),
     // Every tenant the answering cell holds, a page at a time; each tenant's own tag lives in the platform scope.
