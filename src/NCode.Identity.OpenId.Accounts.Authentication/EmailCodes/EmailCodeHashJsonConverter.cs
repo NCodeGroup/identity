@@ -1,10 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers;
-using System.Buffers.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using NCode.Buffers;
 
 namespace NCode.Identity.OpenId.Accounts.Authentication.EmailCodes;
 
@@ -32,8 +31,16 @@ internal sealed class EmailCodeHashJsonConverter : JsonConverter<EmailCodeHash>
 
         var hash = default(EmailCodeHash);
         Span<byte> destination = hash;
-        var status = Base64.DecodeFromUtf8(reader.ValueSpan, destination, out _, out var written);
-        if (status != OperationStatus.Done || written != EmailCodeHash.Length)
+        if (
+            !BinaryTextEncoding.IsValidUtf8(reader.ValueSpan, BinaryTextFormat.Base64)
+            || !BinaryTextEncoding.TryDecodeUtf8(
+                reader.ValueSpan,
+                BinaryTextFormat.Base64,
+                destination,
+                out var written
+            )
+            || written != EmailCodeHash.Length
+        )
         {
             throw new JsonException("A code hash is 32 bytes of base64.");
         }

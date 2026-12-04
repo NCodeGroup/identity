@@ -2,14 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Unicode;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
-using NCode.Identity.Json;
 
 namespace NCode.Identity.OpenId.Accounts.Credentials;
 
@@ -64,8 +62,8 @@ internal sealed class DefaultPasswordHasher : IPasswordHasher
     private static string Format(int iterations, ReadOnlySpan<byte> salt, ReadOnlySpan<byte> hash)
     {
         var iterationsText = iterations.ToString(CultureInfo.InvariantCulture);
-        var saltText = Base64Url.EncodeToString(salt);
-        var hashText = Base64Url.EncodeToString(hash);
+        var saltText = BinaryTextEncoding.EncodeToString(salt, BinaryTextFormat.Base64UrlStrict);
+        var hashText = BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
         return string.Concat("$", SchemeId, "$", iterationsText, "$", saltText, "$", hashText);
     }
 
@@ -279,8 +277,18 @@ internal sealed class DefaultPasswordHasher : IPasswordHasher
         try
         {
             if (
-                !StrictBase64Url.TryDecode(segments[3], saltBuffer, out saltLength)
-                || !StrictBase64Url.TryDecode(segments[4], hashBuffer, out hashLength)
+                !BinaryTextEncoding.TryDecode(
+                    segments[3],
+                    BinaryTextFormat.Base64UrlStrict,
+                    saltBuffer,
+                    out saltLength
+                )
+                || !BinaryTextEncoding.TryDecode(
+                    segments[4],
+                    BinaryTextFormat.Base64UrlStrict,
+                    hashBuffer,
+                    out hashLength
+                )
             )
             {
                 return false;
