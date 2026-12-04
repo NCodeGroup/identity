@@ -20,6 +20,11 @@ public sealed class TenantMoveOfferRecord
     public required string NormalizedTenantId { get; set; }
 
     /// <summary>
+    /// Gets or sets the identifier of the tenant that the offer is for, as the tenant spells it.
+    /// </summary>
+    public required string TenantId { get; set; }
+
+    /// <summary>
     /// Gets or sets the name of the cell that holds the tenant and offers it.
     /// </summary>
     public required string FromCell { get; set; }

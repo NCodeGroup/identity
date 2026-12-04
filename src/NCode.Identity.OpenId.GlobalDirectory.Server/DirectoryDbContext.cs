@@ -108,6 +108,7 @@ public sealed class DirectoryDbContext(DbContextOptions<DirectoryDbContext> opti
                 .HasMaxLength(DirectoryLimits.MaxIdentifierLength);
             builder.Property(entity => entity.Cell).HasMaxLength(CellLabelRules.MaxLabelLength);
             builder.Property(entity => entity.State).HasMaxLength(MaxStateLength);
+            builder.HasIndex(entity => new { entity.State, entity.NormalizedTenantId });
         });
 
         modelBuilder.Entity<TenantMoveOfferRecord>(builder =>
@@ -116,6 +117,9 @@ public sealed class DirectoryDbContext(DbContextOptions<DirectoryDbContext> opti
             builder.HasIndex(entity => entity.NormalizedTenantId).IsUnique();
             builder
                 .Property(entity => entity.NormalizedTenantId)
+                .HasMaxLength(DirectoryLimits.MaxIdentifierLength);
+            builder
+                .Property(entity => entity.TenantId)
                 .HasMaxLength(DirectoryLimits.MaxIdentifierLength);
             builder.Property(entity => entity.FromCell).HasMaxLength(CellLabelRules.MaxLabelLength);
             builder.Property(entity => entity.ToCell).HasMaxLength(CellLabelRules.MaxLabelLength);
@@ -127,6 +131,7 @@ public sealed class DirectoryDbContext(DbContextOptions<DirectoryDbContext> opti
             builder.HasIndex(entity => entity.NormalizedTeamId).IsUnique();
             builder.HasIndex(entity => entity.NormalizedParentTeamId);
             builder.HasIndex(entity => entity.NormalizedPath);
+            builder.HasIndex(entity => new { entity.State, entity.NormalizedTeamId });
             builder
                 .Property(entity => entity.TeamId)
                 .HasMaxLength(DirectoryLimits.MaxIdentifierLength);

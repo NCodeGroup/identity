@@ -810,6 +810,7 @@ internal sealed class DefaultDirectoryStore(
                     {
                         Id = KeyGenerator.CreateKey(),
                         NormalizedTenantId = normalizedTenantId,
+                        TenantId = tenant.TenantId,
                         FromCell = fromCell,
                         ToCell = toCell,
                         CreatedWhen = now,
@@ -819,6 +820,7 @@ internal sealed class DefaultDirectoryStore(
                 }
                 else
                 {
+                    offer.TenantId = tenant.TenantId;
                     offer.FromCell = fromCell;
                     offer.ToCell = toCell;
                     offer.CreatedWhen = now;
@@ -1885,6 +1887,7 @@ internal sealed class DefaultDirectoryStore(
                 }
 
                 team.State = TeamRecord.StateRetired;
+                team.RetiredWhen = TimeProvider.GetUtcNow();
                 team.DocumentJson = null;
                 team.Sequence = change.Sequence;
 
