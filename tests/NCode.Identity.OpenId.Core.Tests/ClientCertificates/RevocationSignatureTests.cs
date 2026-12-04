@@ -3,6 +3,7 @@
 
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.ClientCertificates;
 using Xunit;
 
@@ -110,8 +111,9 @@ public sealed class RevocationSignatureTests
     [Fact]
     public void TryGetPssHashAlgorithm_WithSha256ParametersWithoutNull_ReturnsTheHash()
     {
-        var parameters = Convert.FromHexString(
-            "3030A00D300B0609608648016503040201A11A301806092A864886F70D010108300B0609608648016503040201A203020120"
+        var parameters = BinaryTextEncoding.DecodeToArray(
+            "3030A00D300B0609608648016503040201A11A301806092A864886F70D010108300B0609608648016503040201A203020120",
+            BinaryTextFormat.HexUpper
         );
 
         var result = RevocationSignature.TryGetPssHashAlgorithm(parameters, out var hashAlgorithm);
@@ -123,8 +125,9 @@ public sealed class RevocationSignatureTests
     [Fact]
     public void TryGetPssHashAlgorithm_WithNullHashParameters_ReturnsTheHash()
     {
-        var parameters = Convert.FromHexString(
-            "3034A00F300D06096086480165030402010500A11C301A06092A864886F70D010108300D06096086480165030402010500A203020120"
+        var parameters = BinaryTextEncoding.DecodeToArray(
+            "3034A00F300D06096086480165030402010500A11C301A06092A864886F70D010108300D06096086480165030402010500A203020120",
+            BinaryTextFormat.HexUpper
         );
 
         var result = RevocationSignature.TryGetPssHashAlgorithm(parameters, out var hashAlgorithm);
@@ -154,7 +157,7 @@ public sealed class RevocationSignatureTests
         string parametersHex
     )
     {
-        var parameters = Convert.FromHexString(parametersHex);
+        var parameters = BinaryTextEncoding.DecodeToArray(parametersHex, BinaryTextFormat.HexUpper);
 
         var result = RevocationSignature.TryGetPssHashAlgorithm(parameters, out _);
 

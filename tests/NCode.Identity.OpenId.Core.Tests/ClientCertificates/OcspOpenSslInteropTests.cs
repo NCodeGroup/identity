@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography.X509Certificates;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.ClientCertificates;
 using Xunit;
 
@@ -15,16 +16,25 @@ public sealed class OcspOpenSslInteropTests
     public void Encode_ForTheOpenSslClientCertificate_MatchesTheRequestOpenSslWrote()
     {
         using var issuer = X509CertificateLoader.LoadCertificate(
-            Convert.FromBase64String(OcspOpenSslFixtures.IssuerCertificate)
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.IssuerCertificate,
+                BinaryTextFormat.Base64
+            )
         );
         using var client = X509CertificateLoader.LoadCertificate(
-            Convert.FromBase64String(OcspOpenSslFixtures.ClientCertificate)
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.ClientCertificate,
+                BinaryTextFormat.Base64
+            )
         );
         var certificateId = OcspCertificateId.Create(client, issuer);
 
         var result = OcspRequest.Encode(certificateId);
 
-        Assert.Equal(Convert.FromBase64String(OcspOpenSslFixtures.Request), result);
+        Assert.Equal(
+            BinaryTextEncoding.DecodeToArray(OcspOpenSslFixtures.Request, BinaryTextFormat.Base64),
+            result
+        );
     }
 
     #endregion
@@ -35,15 +45,24 @@ public sealed class OcspOpenSslInteropTests
     public void TryParse_AResponseSignedByTheIssuer_ReadsTheRevokedStatus()
     {
         using var issuer = X509CertificateLoader.LoadCertificate(
-            Convert.FromBase64String(OcspOpenSslFixtures.IssuerCertificate)
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.IssuerCertificate,
+                BinaryTextFormat.Base64
+            )
         );
         using var client = X509CertificateLoader.LoadCertificate(
-            Convert.FromBase64String(OcspOpenSslFixtures.ClientCertificate)
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.ClientCertificate,
+                BinaryTextFormat.Base64
+            )
         );
         var certificateId = OcspCertificateId.Create(client, issuer);
 
         var result = OcspResponse.TryParse(
-            Convert.FromBase64String(OcspOpenSslFixtures.ResponseSignedByIssuer),
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.ResponseSignedByIssuer,
+                BinaryTextFormat.Base64
+            ),
             out var response
         );
 
@@ -68,10 +87,16 @@ public sealed class OcspOpenSslInteropTests
     public void TryVerifySignature_AResponseSignedByTheIssuer_ReturnsTrueWithNoResponderToCheck()
     {
         using var issuer = X509CertificateLoader.LoadCertificate(
-            Convert.FromBase64String(OcspOpenSslFixtures.IssuerCertificate)
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.IssuerCertificate,
+                BinaryTextFormat.Base64
+            )
         );
         var parsed = OcspResponse.TryParse(
-            Convert.FromBase64String(OcspOpenSslFixtures.ResponseSignedByIssuer),
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.ResponseSignedByIssuer,
+                BinaryTextFormat.Base64
+            ),
             out var response
         );
         Assert.True(parsed);
@@ -91,14 +116,23 @@ public sealed class OcspOpenSslInteropTests
     public void TryVerifySignature_AResponseFromADelegatedResponderWithNoCheck_ReturnsTrueWithNoResponderToCheck()
     {
         using var issuer = X509CertificateLoader.LoadCertificate(
-            Convert.FromBase64String(OcspOpenSslFixtures.IssuerCertificate)
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.IssuerCertificate,
+                BinaryTextFormat.Base64
+            )
         );
         using var client = X509CertificateLoader.LoadCertificate(
-            Convert.FromBase64String(OcspOpenSslFixtures.ClientCertificate)
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.ClientCertificate,
+                BinaryTextFormat.Base64
+            )
         );
         var certificateId = OcspCertificateId.Create(client, issuer);
         var parsed = OcspResponse.TryParse(
-            Convert.FromBase64String(OcspOpenSslFixtures.ResponseSignedByDelegatedResponder),
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.ResponseSignedByDelegatedResponder,
+                BinaryTextFormat.Base64
+            ),
             out var response
         );
         Assert.True(parsed);
@@ -121,10 +155,16 @@ public sealed class OcspOpenSslInteropTests
     public void TryVerifySignature_WhenTheDelegatedResponderHasExpired_ReturnsFalse()
     {
         using var issuer = X509CertificateLoader.LoadCertificate(
-            Convert.FromBase64String(OcspOpenSslFixtures.IssuerCertificate)
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.IssuerCertificate,
+                BinaryTextFormat.Base64
+            )
         );
         var parsed = OcspResponse.TryParse(
-            Convert.FromBase64String(OcspOpenSslFixtures.ResponseSignedByDelegatedResponder),
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.ResponseSignedByDelegatedResponder,
+                BinaryTextFormat.Base64
+            ),
             out var response
         );
         Assert.True(parsed);
@@ -144,10 +184,16 @@ public sealed class OcspOpenSslInteropTests
     public void TryVerifySignature_WithAnotherIssuer_ReturnsFalse()
     {
         using var responderCertificate = X509CertificateLoader.LoadCertificate(
-            Convert.FromBase64String(OcspOpenSslFixtures.ResponderCertificate)
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.ResponderCertificate,
+                BinaryTextFormat.Base64
+            )
         );
         var parsed = OcspResponse.TryParse(
-            Convert.FromBase64String(OcspOpenSslFixtures.ResponseSignedByIssuer),
+            BinaryTextEncoding.DecodeToArray(
+                OcspOpenSslFixtures.ResponseSignedByIssuer,
+                BinaryTextFormat.Base64
+            ),
             out var response
         );
         Assert.True(parsed);

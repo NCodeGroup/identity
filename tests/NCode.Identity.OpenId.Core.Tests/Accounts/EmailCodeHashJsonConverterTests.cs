@@ -48,7 +48,7 @@ public class EmailCodeHashJsonConverterTests : BaseTests
 
         var text = JsonElement.Parse(bytes).GetProperty("code_hash").GetString();
         ReadOnlySpan<byte> expected = hash;
-        Assert.Equal(Convert.ToBase64String(expected), text);
+        Assert.Equal(BinaryTextEncoding.EncodeToString(expected, BinaryTextFormat.Base64), text);
 
         var roundTripped = JsonSerializer.Deserialize(
             bytes,
@@ -66,7 +66,9 @@ public class EmailCodeHashJsonConverterTests : BaseTests
     [Fact]
     public void Read_AValueOfAnotherLength_Throws()
     {
-        var json = StateJson($"\"{Convert.ToBase64String(new byte[16])}\"");
+        var json = StateJson(
+            $"\"{BinaryTextEncoding.EncodeToString(new byte[16], BinaryTextFormat.Base64)}\""
+        );
 
         Assert.Throws<JsonException>(() => Deserialize(json));
     }

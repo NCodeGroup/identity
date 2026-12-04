@@ -15,7 +15,10 @@ public class AuditStreamSignatureTests
     [Fact]
     public void Sign_WithTheStandardWebhooksExample_ProducesItsSignature()
     {
-        var secret = Convert.FromBase64String("MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw");
+        var secret = BinaryTextEncoding.DecodeToArray(
+            "MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+            BinaryTextFormat.Base64
+        );
         var body = "{\"test\": 2432232314}"u8;
 
         var result = AuditStreamSignature.Sign(
@@ -31,7 +34,10 @@ public class AuditStreamSignatureTests
     [Fact]
     public void Sign_ALongMessageIdentifier_SignsItWhole()
     {
-        var secret = Convert.FromBase64String("MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw");
+        var secret = BinaryTextEncoding.DecodeToArray(
+            "MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+            BinaryTextFormat.Base64
+        );
         var body = "{\"test\": 2432232314}"u8.ToArray();
         var messageId = new string('m', 200);
         const long timestamp = 1614265330;
@@ -43,7 +49,10 @@ public class AuditStreamSignatureTests
             .Concat(body)
             .ToArray();
         var expected = HMACSHA256.HashData(secret, message);
-        Assert.Equal($"v1,{Convert.ToBase64String(expected)}", result);
+        Assert.Equal(
+            $"v1,{BinaryTextEncoding.EncodeToString(expected, BinaryTextFormat.Base64)}",
+            result
+        );
     }
 
     #endregion
