@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
@@ -79,7 +78,10 @@ internal class RecoveryKeyWrapper : IRecoveryKeyWrapper, IDisposable
         {
             RecoveryKeyId = ComputeRecoveryKeyId(publicKey);
             WrappedSizeBytes = (publicKey.KeySize + 7) / 8;
-            WrappedLength = Base64Url.GetEncodedLength(WrappedSizeBytes);
+            WrappedLength = BinaryTextEncoding.GetEncodedLength(
+                WrappedSizeBytes,
+                BinaryTextFormat.Base64UrlStrict
+            );
         }
     }
 
@@ -219,7 +221,14 @@ internal class RecoveryKeyWrapper : IRecoveryKeyWrapper, IDisposable
         }
 
         var chars = destination.GetSpan(WrappedLength);
-        if (!Base64Url.TryEncodeToChars(wrapped[..bytesWritten], chars, out var charsWritten))
+        if (
+            !BinaryTextEncoding.TryEncode(
+                wrapped[..bytesWritten],
+                BinaryTextFormat.Base64UrlStrict,
+                chars,
+                out var charsWritten
+            )
+        )
         {
             throw new InvalidOperationException(
                 "The destination did not provide the requested space."
@@ -293,7 +302,7 @@ internal class RecoveryKeyWrapper : IRecoveryKeyWrapper, IDisposable
         SHA256.HashData(buffer[..bytesWritten], hash);
 
         // The identifier is persisted with each wrapped master key, which makes it a storage boundary.
-        return Base64Url.EncodeToString(hash);
+        return BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
     }
 
     private static RSA ImportPublicKey(string pem)
@@ -312,7 +321,15 @@ internal class RecoveryKeyWrapper : IRecoveryKeyWrapper, IDisposable
         var base64 = pem.AsSpan()[fields.Base64Data];
         var capacity = (base64.Length / 4 * 3) + 3;
         using var lease = BufferFactory.Rent(capacity, isSensitive: false, out Span<byte> buffer);
-        if (!Convert.TryFromBase64Chars(base64, buffer, out var bytesWritten))
+        if (
+            !BinaryTextEncoding.IsValid(base64, BinaryTextFormat.Base64)
+            || !BinaryTextEncoding.TryDecode(
+                base64,
+                BinaryTextFormat.Base64,
+                buffer,
+                out var bytesWritten
+            )
+        )
         {
             throw new InvalidOperationException(
                 $"The recovery key must be an RSA public key in PEM format with the '{PublicKeyLabel}' label; "

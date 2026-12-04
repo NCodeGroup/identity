@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers.Binary;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using NCode.Buffers;
-using NCode.Identity.Json;
 
 namespace NCode.Identity.Secrets.Persistence.Protection;
 
@@ -344,7 +342,10 @@ internal static class SecretProtectionFormat
             return false;
         }
 
-        if (StrictBase64Url.GetDecodedLength(encoded.Length) < HeaderSizeBytes)
+        if (
+            BinaryTextEncoding.GetDecodedLength(encoded.Length, BinaryTextFormat.Base64UrlStrict)
+            < HeaderSizeBytes
+        )
         {
             return false;
         }
@@ -354,8 +355,9 @@ internal static class SecretProtectionFormat
         try
         {
             if (
-                !StrictBase64Url.TryDecode(
+                !BinaryTextEncoding.TryDecode(
                     encoded[..KeyIdHeaderCharCount],
+                    BinaryTextFormat.Base64UrlStrict,
                     header,
                     out var bytesWritten
                 )
@@ -390,7 +392,14 @@ internal static class SecretProtectionFormat
         WriteMasterKeyId(masterKeyId, bytes);
 
         Span<char> chars = stackalloc char[MasterKeyIdPrefixLength - Prefix.Length];
-        if (!Base64Url.TryEncodeToChars(bytes[..MasterKeyIdPrefixByteCount], chars, out _))
+        if (
+            !BinaryTextEncoding.TryEncode(
+                bytes[..MasterKeyIdPrefixByteCount],
+                BinaryTextFormat.Base64UrlStrict,
+                chars,
+                out _
+            )
+        )
         {
             throw new InvalidOperationException("The master key identifier cannot be encoded.");
         }

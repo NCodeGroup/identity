@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Verifiers;
 
@@ -130,19 +128,29 @@ internal static class SecretVerifierFormat
     {
         value = null;
 
-        if (text.IsEmpty || !StrictBase64Url.IsValid(text))
+        if (text.IsEmpty || !BinaryTextEncoding.IsValidUtf8(text, BinaryTextFormat.Base64UrlStrict))
         {
             return false;
         }
 
-        var decodedLength = StrictBase64Url.GetDecodedLength(text.Length);
+        var decodedLength = BinaryTextEncoding.GetDecodedLength(
+            text.Length,
+            BinaryTextFormat.Base64UrlStrict
+        );
         using var lease = BufferFactory.Rent(
             decodedLength,
             isSensitive: true,
             out Span<byte> decoded
         );
 
-        if (!StrictBase64Url.TryDecode(text, decoded, out _))
+        if (
+            !BinaryTextEncoding.TryDecodeUtf8(
+                text,
+                BinaryTextFormat.Base64UrlStrict,
+                decoded,
+                out _
+            )
+        )
         {
             return false;
         }
@@ -158,10 +166,7 @@ internal static class SecretVerifierFormat
     /// <param name="destination">The <see cref="IBufferWriter{T}"/> that receives the encoding.</param>
     public static void WriteBase64Url(ReadOnlySpan<byte> value, IBufferWriter<byte> destination)
     {
-        var length = Base64Url.GetEncodedLength(value.Length);
-        var span = destination.GetSpan(length);
-        var written = Base64Url.EncodeToUtf8(value, span);
-        destination.Advance(written);
+        BinaryTextEncoding.WriteEncodedUtf8(value, BinaryTextFormat.Base64UrlStrict, destination);
     }
 
     /// <summary>
