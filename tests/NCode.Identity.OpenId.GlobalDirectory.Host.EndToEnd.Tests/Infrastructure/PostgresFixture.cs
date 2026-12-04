@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
+using NCode.Buffers;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -97,7 +98,10 @@ public sealed class PostgresFixture : IAsyncLifetime
     }
 
     private static string CreatePassword() =>
-        Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+        BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(16),
+            BinaryTextFormat.HexLower
+        );
 
     private static async ValueTask ExecuteAsync(
         string connectionString,

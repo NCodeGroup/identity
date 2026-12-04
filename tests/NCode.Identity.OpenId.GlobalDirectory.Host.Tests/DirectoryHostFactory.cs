@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -60,8 +59,8 @@ public sealed class DirectoryHostFactory : WebApplicationFactory<DirectoryHostMa
         using (var clientKey = ECDsa.Create(ECCurve.NamedCurves.nistP256))
         {
             var point = clientKey.ExportParameters(includePrivateParameters: false).Q;
-            var x = Base64Url.EncodeToString(point.X!);
-            var y = Base64Url.EncodeToString(point.Y!);
+            var x = BinaryTextEncoding.EncodeToString(point.X!, BinaryTextFormat.Base64UrlStrict);
+            var y = BinaryTextEncoding.EncodeToString(point.Y!, BinaryTextFormat.Base64UrlStrict);
             clientJwks =
                 $$"""{"keys":[{"kty":"EC","crv":"P-256","x":"{{x}}","y":"{{y}}","kid":"control-1","use":"sig","alg":"ES256"}]}""";
         }

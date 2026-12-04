@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using NCode.Buffers;
 using NCode.Identity.OpenId.Host.Database.EndToEnd.Tests.Infrastructure;
 using Npgsql;
 using Xunit;
@@ -38,7 +39,7 @@ public sealed class SurrogateKeyOrderingEndToEndTests(PostgresFixture fixture)
     private static string ToBigEndianHex(Guid key)
     {
         var bytes = key.ToByteArray(bigEndian: true);
-        return Convert.ToHexString(bytes);
+        return BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.HexUpper);
     }
 
     private static List<Guid> CreateExpectedOrder(IEnumerable<Guid> keys)
