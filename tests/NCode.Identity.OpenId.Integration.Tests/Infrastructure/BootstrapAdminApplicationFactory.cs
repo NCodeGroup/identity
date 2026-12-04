@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using NCode.Buffers;
@@ -47,7 +46,10 @@ public class BootstrapAdminApplicationFactory(
         var settings = new Dictionary<string, string?>(configuration, StringComparer.Ordinal)
         {
             ["BootstrapAdmin:ClientId"] = ClientId,
-            ["BootstrapAdmin:ClientSecret"] = Base64Url.EncodeToString(secretBytes),
+            ["BootstrapAdmin:ClientSecret"] = BinaryTextEncoding.EncodeToString(
+                secretBytes,
+                BinaryTextFormat.Base64UrlStrict
+            ),
             ["BootstrapAdmin:TenantId"] = controlPlaneTenantId,
         };
 

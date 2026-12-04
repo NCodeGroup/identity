@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
+using NCode.Buffers;
 using NCode.Identity.Secrets.KeyWrapping;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Infrastructure;
@@ -184,7 +184,10 @@ public sealed class TestReferencedKeyWrapper : IReferencedKeyWrapper
             {
                 WrapperName = WrapperName,
                 KeyId = keyReference,
-                Ciphertext = Base64Url.EncodeToString(buffer),
+                Ciphertext = BinaryTextEncoding.EncodeToString(
+                    buffer,
+                    BinaryTextFormat.Base64UrlStrict
+                ),
             }
         );
     }

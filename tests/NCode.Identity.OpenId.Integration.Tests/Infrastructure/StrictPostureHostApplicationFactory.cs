@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -123,7 +122,10 @@ public sealed class StrictPostureHostApplicationFactory(
         var path = Path.GetTempFileName();
         File.WriteAllText(
             path,
-            Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32)),
+            BinaryTextEncoding.EncodeToString(
+                RandomNumberGenerator.GetBytes(32),
+                BinaryTextFormat.Base64UrlStrict
+            ),
             SecureEncoding.UTF8
         );
         return path;

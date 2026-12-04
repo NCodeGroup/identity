@@ -1,7 +1,6 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Buffers.Text;
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
@@ -688,9 +687,13 @@ public sealed class PlatformHarness : IAsyncDisposable
             cancellationToken
         );
 
-        var codeVerifier = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        var codeChallenge = Base64Url.EncodeToString(
-            SHA256.HashData(SecureEncoding.UTF8.GetBytes(codeVerifier))
+        var codeVerifier = BinaryTextEncoding.EncodeToString(
+            RandomNumberGenerator.GetBytes(32),
+            BinaryTextFormat.Base64UrlStrict
+        );
+        var codeChallenge = BinaryTextEncoding.EncodeToString(
+            SHA256.HashData(SecureEncoding.UTF8.GetBytes(codeVerifier)),
+            BinaryTextFormat.Base64UrlStrict
         );
         var parameters = new Dictionary<string, string>
         {
@@ -698,7 +701,10 @@ public sealed class PlatformHarness : IAsyncDisposable
             ["client_id"] = clientId,
             ["redirect_uri"] = redirectUri,
             ["scope"] = ManagementTokenRequest.Scope,
-            ["state"] = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16)),
+            ["state"] = BinaryTextEncoding.EncodeToString(
+                RandomNumberGenerator.GetBytes(16),
+                BinaryTextFormat.Base64UrlStrict
+            ),
             ["code_challenge"] = codeChallenge,
             ["code_challenge_method"] = "S256",
         };
@@ -1258,8 +1264,8 @@ public sealed class PlatformHarness : IAsyncDisposable
         File.WriteAllBytes(path, SecureEncoding.UTF8.GetBytes(key.ExportPkcs8PrivateKeyPem()));
 
         var point = key.ExportParameters(includePrivateParameters: false).Q;
-        var x = Base64Url.EncodeToString(point.X!);
-        var y = Base64Url.EncodeToString(point.Y!);
+        var x = BinaryTextEncoding.EncodeToString(point.X!, BinaryTextFormat.Base64UrlStrict);
+        var y = BinaryTextEncoding.EncodeToString(point.Y!, BinaryTextFormat.Base64UrlStrict);
         var kid = Path.GetFileNameWithoutExtension(path);
         var jwks = JsonElement.Parse(
             $$"""{"keys":[{"kty":"EC","crv":"P-256","x":"{{x}}","y":"{{y}}","kid":"{{kid}}","use":"sig","alg":"ES256"}]}"""
@@ -1301,8 +1307,9 @@ public sealed class PlatformHarness : IAsyncDisposable
             settings["OpenId:TenantResolution:StaticSingle:TenantId"] = ControlPlaneTenantId;
             settings["OpenId:TenantResolution:StaticSingle:Issuer"] = url;
             settings["BootstrapAdmin:ClientId"] = BootstrapAdminApplicationFactory.ClientId;
-            settings["BootstrapAdmin:ClientSecret"] = Base64Url.EncodeToString(
-                SecureEncoding.UTF8.GetBytes(BootstrapAdminApplicationFactory.ClientSecret)
+            settings["BootstrapAdmin:ClientSecret"] = BinaryTextEncoding.EncodeToString(
+                SecureEncoding.UTF8.GetBytes(BootstrapAdminApplicationFactory.ClientSecret),
+                BinaryTextFormat.Base64UrlStrict
             );
             settings["BootstrapAdmin:TenantId"] = ControlPlaneTenantId;
         }
