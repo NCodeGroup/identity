@@ -51,6 +51,9 @@ const CellsPage = lazy(() =>
 const CellPage = lazy(() =>
   import('./containers/CellPage.js').then((m) => ({ default: m.CellPage })),
 );
+const DirectoryPage = lazy(() =>
+  import('./containers/DirectoryPage.js').then((m) => ({ default: m.DirectoryPage })),
+);
 const MachineClientsPage = lazy(() =>
   import('./containers/MachineClientsPage.js').then((m) => ({ default: m.MachineClientsPage })),
 );
@@ -81,11 +84,11 @@ const surfaceFallback = <CircularProgress aria-label="Loading" data-testid="surf
  * lists the places the caller holds authority (ADR-1465); once that access is known, a caller without platform
  * authority is sent home from a platform route, and the team and tenant back controls lead to a place the caller can
  * open. In the platform scope that is the teams, the platform's machine clients, its users, its settings, its
- * encryption keys, its cells or a registered cell's page; within a team it is the team's tenants, child teams, machine
- * clients, settings, access, encryption keys or usage; within a tenant it is clients, resource servers, grants, users,
- * or one of the tenant's own surfaces: secrets, encryption keys, settings, access, or usage (ADR-1255). All data
- * fetching lives in the child containers; this component only maps the route to a surface and tab changes to
- * navigation.
+ * encryption keys, its cells, a registered cell's page or the global directory's tenant moves and retired identifiers;
+ * within a team it is the team's tenants, child teams, machine clients, settings, access, encryption keys or usage;
+ * within a tenant it is clients, resource servers, grants, users, or one of the tenant's own surfaces: secrets,
+ * encryption keys, settings, access, or usage (ADR-1255). All data fetching lives in the child containers; this
+ * component only maps the route to a surface and tab changes to navigation.
  */
 export function App() {
   const user = useAppSelector((state) => state.session.user);
@@ -150,6 +153,9 @@ export function App() {
     ? { route: HOME_ROUTE, label: 'Home' }
     : tenantExit(access, tenant?.teamId);
 
+  // The platform tab the route selects; a registered cell's page selects the Cells tab.
+  const platformTab = route.kind === 'platform' ? route.surface : 'cells';
+
   return (
     <AppLayout
       title="Management"
@@ -180,7 +186,12 @@ export function App() {
       ) : route.kind === 'platform' || route.kind === 'platformCell' ? (
         <>
           <Tabs
-            value={route.kind === 'platform' ? route.surface : 'cells'}
+            value={
+              access?.isPlatformAdministrator === false &&
+              (platformTab === 'cells' || platformTab === 'directory')
+                ? false
+                : platformTab
+            }
             onChange={(_event, value: PlatformSurface) => navigateTo(platformRoute(value))}
             sx={{ mb: 2 }}
           >
@@ -196,6 +207,9 @@ export function App() {
             {access?.isPlatformAdministrator !== false && (
               <Tab value="cells" label="Cells" data-testid="platform-tab-cells" />
             )}
+            {access?.isPlatformAdministrator !== false && (
+              <Tab value="directory" label="Directory" data-testid="platform-tab-directory" />
+            )}
           </Tabs>
           <Suspense fallback={surfaceFallback}>
             {route.kind === 'platformCell' ? (
@@ -210,8 +224,10 @@ export function App() {
               <PlatformSettingsPage />
             ) : route.surface === 'cells' ? (
               <CellsPage onOpenCell={(name) => navigateTo(platformCellRoute(name))} />
-            ) : (
+            ) : route.surface === 'encryption-keys' ? (
               <PlatformEncryptionKeysPage />
+            ) : (
+              <DirectoryPage />
             )}
           </Suspense>
         </>
