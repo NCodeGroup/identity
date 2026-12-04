@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
+using NCode.Buffers;
 
 namespace NCode.Identity.Secrets.KeyTypes;
 
@@ -69,7 +70,7 @@ public class EccCurveDomainTests
     public void ContainsPoint_WhenXEqualsPrime_ReturnsFalse()
     {
         var point = CreateP256Point();
-        var prime = Convert.FromHexString(P256Prime);
+        var prime = BinaryTextEncoding.DecodeToArray(P256Prime, BinaryTextFormat.HexUpper);
 
         var result = P256Domain.ContainsPoint(prime, point.Y);
 

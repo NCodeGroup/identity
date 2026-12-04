@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Google.Cloud.Kms.V1;
 using Google.Protobuf;
 using Grpc.Core;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Secrets.GoogleCloudKms.Facades;
 using NCode.Identity.Secrets.GoogleCloudKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
@@ -94,7 +94,10 @@ public class GoogleCloudKmsKeyWrapperTests : BaseTests
         {
             WrapperName = KeyWrapperNames.GoogleCloudKms,
             KeyId = keyId,
-            Ciphertext = Base64Url.EncodeToString(ciphertext),
+            Ciphertext = BinaryTextEncoding.EncodeToString(
+                ciphertext,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
 
     private static RpcException CreateRpcException(StatusCode statusCode) =>
@@ -236,7 +239,10 @@ public class GoogleCloudKmsKeyWrapperTests : BaseTests
         );
         Assert.Equal(KeyWrapperNames.GoogleCloudKms, wrappedKey.WrapperName);
         Assert.Equal(CryptoKeyVersionName, wrappedKey.KeyId);
-        Assert.Equal(Base64Url.EncodeToString(ciphertext), wrappedKey.Ciphertext);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(ciphertext, BinaryTextFormat.Base64UrlStrict),
+            wrappedKey.Ciphertext
+        );
     }
 
     [Fact]

@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Azure;
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Secrets.AzureKeyVault.Facades;
 using NCode.Identity.Secrets.AzureKeyVault.Options;
 using NCode.Identity.Secrets.KeyWrapping;
@@ -119,7 +119,10 @@ public class AzureKeyVaultKeyWrapperTests : BaseTests
         {
             WrapperName = KeyWrapperNames.AzureKeyVault,
             KeyId = keyId,
-            Ciphertext = Base64Url.EncodeToString(ciphertext),
+            Ciphertext = BinaryTextEncoding.EncodeToString(
+                ciphertext,
+                BinaryTextFormat.Base64UrlStrict
+            ),
         };
 
     private void SetupUnwrapKey(UnwrapResult result, CancellationToken cancellationToken) =>
@@ -175,7 +178,10 @@ public class AzureKeyVaultKeyWrapperTests : BaseTests
         Assert.Equal(key, SentKey);
         Assert.Equal(KeyWrapperNames.AzureKeyVault, wrappedKey.WrapperName);
         Assert.Equal(KeyVersionId, wrappedKey.KeyId);
-        Assert.Equal(Base64Url.EncodeToString(encryptedKey), wrappedKey.Ciphertext);
+        Assert.Equal(
+            BinaryTextEncoding.EncodeToString(encryptedKey, BinaryTextFormat.Base64UrlStrict),
+            wrappedKey.Ciphertext
+        );
     }
 
     [Fact]
