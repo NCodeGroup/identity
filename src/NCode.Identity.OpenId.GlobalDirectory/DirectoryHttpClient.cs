@@ -41,6 +41,25 @@ internal sealed class DirectoryHttpClient(
     public static string Segment(string value) => Uri.EscapeDataString(value);
 
     /// <summary>
+    /// Builds the path of a directory listing, which pages with a limit and a continuation.
+    /// </summary>
+    /// <param name="route">The route of the listing, without its query.</param>
+    /// <param name="continuation">The continuation of the previous page, or <c>null</c> for the first page.</param>
+    /// <param name="limit">The requested page size.</param>
+    /// <returns>
+    /// The route with its <c>limit</c> and, when there is a continuation, its escaped <c>after</c> query values.
+    /// </returns>
+    public static string ListingPath(string route, string? continuation, int limit)
+    {
+        var path = FormattableString.Invariant($"{route}?limit={limit}");
+        if (continuation is null)
+            return path;
+
+        var escaped = Uri.EscapeDataString(continuation);
+        return $"{path}&after={escaped}";
+    }
+
+    /// <summary>
     /// Sends a request to the directory API.
     /// </summary>
     /// <param name="method">The HTTP method.</param>

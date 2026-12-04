@@ -165,12 +165,7 @@ internal sealed class RemoteTeamDirectory(DirectoryHttpClient client) : ITeamDir
         CancellationToken cancellationToken
     )
     {
-        var path = FormattableString.Invariant($"retired-team-ids?limit={limit}");
-        if (continuation is not null)
-        {
-            var escaped = Uri.EscapeDataString(continuation);
-            path = $"{path}&after={escaped}";
-        }
+        var path = DirectoryHttpClient.ListingPath("retired-team-ids", continuation, limit);
 
         using var response = await Client.SendAsync(
             HttpMethod.Get,

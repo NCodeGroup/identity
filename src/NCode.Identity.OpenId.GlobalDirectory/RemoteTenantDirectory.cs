@@ -221,12 +221,8 @@ internal sealed class RemoteTenantDirectory(DirectoryHttpClient client) : ITenan
         ArgumentException.ThrowIfNullOrEmpty(cell);
 
         var segment = DirectoryHttpClient.Segment(cell);
-        var path = $"cells/{segment}/tenants?limit={limit}";
-        if (continuation is not null)
-        {
-            var escaped = Uri.EscapeDataString(continuation);
-            path = $"{path}&after={escaped}";
-        }
+        var route = $"cells/{segment}/tenants";
+        var path = DirectoryHttpClient.ListingPath(route, continuation, limit);
 
         using var response = await Client.SendAsync(
             HttpMethod.Get,
@@ -295,12 +291,7 @@ internal sealed class RemoteTenantDirectory(DirectoryHttpClient client) : ITenan
         CancellationToken cancellationToken
     )
     {
-        var path = FormattableString.Invariant($"tenant-move-offers?limit={limit}");
-        if (continuation is not null)
-        {
-            var escaped = Uri.EscapeDataString(continuation);
-            path = $"{path}&after={escaped}";
-        }
+        var path = DirectoryHttpClient.ListingPath("tenant-move-offers", continuation, limit);
 
         using var response = await Client.SendAsync(
             HttpMethod.Get,
@@ -320,12 +311,7 @@ internal sealed class RemoteTenantDirectory(DirectoryHttpClient client) : ITenan
         CancellationToken cancellationToken
     )
     {
-        var path = FormattableString.Invariant($"retired-tenant-ids?limit={limit}");
-        if (continuation is not null)
-        {
-            var escaped = Uri.EscapeDataString(continuation);
-            path = $"{path}&after={escaped}";
-        }
+        var path = DirectoryHttpClient.ListingPath("retired-tenant-ids", continuation, limit);
 
         using var response = await Client.SendAsync(
             HttpMethod.Get,

@@ -1412,13 +1412,10 @@ public static class DirectoryEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
-            return forbidden;
+        if (RefuseIdentifierListing(httpContext, options.Value, after) is { } refused)
+            return refused;
 
-        if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
-            return BadRequest(InvalidContinuationDetail);
-
-        var boundedLimit = Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
+        var boundedLimit = ClampListingLimit(limit);
         var page = await directory.ListMoveOffersAsync(after, boundedLimit, cancellationToken);
         return TypedResults.Ok(page);
     }
@@ -1448,13 +1445,10 @@ public static class DirectoryEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
-            return forbidden;
+        if (RefuseIdentifierListing(httpContext, options.Value, after) is { } refused)
+            return refused;
 
-        if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
-            return BadRequest(InvalidContinuationDetail);
-
-        var boundedLimit = Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
+        var boundedLimit = ClampListingLimit(limit);
         var page = await directory.ListRetiredTenantIdsAsync(
             after,
             boundedLimit,
@@ -1488,13 +1482,10 @@ public static class DirectoryEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
-            return forbidden;
+        if (RefuseIdentifierListing(httpContext, options.Value, after) is { } refused)
+            return refused;
 
-        if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
-            return BadRequest(InvalidContinuationDetail);
-
-        var boundedLimit = Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
+        var boundedLimit = ClampListingLimit(limit);
         var page = await directory.ListRetiredTeamIdsAsync(after, boundedLimit, cancellationToken);
         return TypedResults.Ok(page);
     }
@@ -1731,13 +1722,10 @@ public static class DirectoryEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (ForbidListingUnlessControlPlane(httpContext, options.Value) is { } forbidden)
-            return forbidden;
+        if (RefuseIdentifierListing(httpContext, options.Value, after) is { } refused)
+            return refused;
 
-        if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
-            return BadRequest(InvalidContinuationDetail);
-
-        var boundedLimit = Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
+        var boundedLimit = ClampListingLimit(limit);
         var page = await directory.ListCellTenantsOrDefaultAsync(
             name,
             after,
@@ -1827,6 +1815,40 @@ public static class DirectoryEndpoints
         DirectoryCaller.IsControlPlane(httpContext.User, options)
             ? null
             : Forbidden("Only the control-plane cell lists the directory's records.");
+
+    /// <summary>
+    /// Refuses a listing of identifiers that the caller may not read or whose continuation is not an identifier.
+    /// </summary>
+    /// <param name="httpContext">The <see cref="HttpContext"/> that carries the authenticated caller.</param>
+    /// <param name="options">The <see cref="DirectoryServerOptions"/> that name the control-plane cell.</param>
+    /// <param name="after">The continuation of the previous page, or <c>null</c> for the first page.</param>
+    /// <returns>
+    /// <c>null</c> when the listing proceeds; otherwise the <c>403 Forbidden</c> problem when the caller is not the
+    /// control-plane cell, or the <c>400 Bad Request</c> problem when the continuation is not a
+    /// <see cref="TenantIdentifierRules"/> identifier.
+    /// </returns>
+    private static ProblemHttpResult? RefuseIdentifierListing(
+        HttpContext httpContext,
+        DirectoryServerOptions options,
+        string? after
+    )
+    {
+        if (ForbidListingUnlessControlPlane(httpContext, options) is { } forbidden)
+            return forbidden;
+
+        if (after is not null && !TenantIdentifierRules.IsValidTenantId(after))
+            return BadRequest(InvalidContinuationDetail);
+
+        return null;
+    }
+
+    /// <summary>
+    /// Bounds the requested size of a listing's page to a range of one to the maximum page size.
+    /// </summary>
+    /// <param name="limit">The requested page size, or <c>null</c> for the default page size.</param>
+    /// <returns>The page size to read.</returns>
+    private static int ClampListingLimit(int? limit) =>
+        Math.Clamp(limit ?? DefaultListingLimit, 1, MaxListingLimit);
 
     /// <summary>
     /// Refuses a team identifier from a route that is blank or is not a <see cref="TenantIdentifierRules"/> identifier.
