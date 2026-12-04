@@ -33,7 +33,8 @@ public interface ICellDirectory
     ValueTask RegisterAsync(CellRegistration registration, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Retires a cell, so its name is never reissued. Only the control-plane cell retires cells.
+    /// Retires a cell, so its name is never reissued. Only the control-plane cell retires cells. Retiring a cell
+    /// withdraws every offer of a tenant to it.
     /// </summary>
     /// <param name="name">The name of the cell.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> that may be used to cancel the asynchronous operation.</param>

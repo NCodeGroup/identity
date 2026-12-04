@@ -58,6 +58,7 @@ public interface ITenantDirectory
     /// Retires the identifier and issuer of a deleted tenant. A retired identifier is never reissued, and only the
     /// tenant that held a retired issuer can take it back. The directory retires the issuer its record of the tenant
     /// holds, or the issuer the retirement names when it has no record, and retiring what is already retired succeeds.
+    /// Retiring a tenant withdraws its move offer.
     /// </summary>
     /// <param name="retirement">
     /// The <see cref="TenantRetirement"/> describing the identifier and issuer to retire.

@@ -31,9 +31,10 @@ public static class DefaultRegistration
         /// Registers the directory server's store as the <see cref="ITenantDirectory"/>, <see cref="ITeamDirectory"/>,
         /// <see cref="ICellDirectory"/>, <see cref="IPlatformDirectory"/> and
         /// <see cref="IReplicatedDocumentDirectory"/> that <see cref="DirectoryEndpoints"/> serves, registers the
-        /// recorder of each cell's read of the change feed, and binds <see cref="DirectoryServerOptions"/> strictly
-        /// from the <c>DirectoryServer</c> section, which must name the issuer, the control-plane cell and that cell's
-        /// root tenant and is validated when the host starts. The host registers the
+        /// recorder of each cell's read of the change feed and the hosted service that deletes the expired tenant move
+        /// offers every hour, and binds <see cref="DirectoryServerOptions"/> strictly from the <c>DirectoryServer</c>
+        /// section, which must name the issuer, the control-plane cell and that cell's root tenant and is validated
+        /// when the host starts. The host registers the
         /// <see cref="Microsoft.EntityFrameworkCore.IDbContextFactory{TContext}"/> of <see cref="DirectoryDbContext"/>,
         /// the OpenID client library, whose <c>IIssuerAccessTokenValidator</c> and key rings the directory's own tokens
         /// use, the JWT library, an <c>IExpiringKeySet</c> and an <c>IPublicJwksReader</c>. The directory issues and
@@ -110,6 +111,14 @@ public static class DefaultRegistration
             serviceCollection.TryAddSingleton<IReplicatedDocumentDirectory>(serviceProvider =>
                 serviceProvider.GetRequiredService<DefaultDirectoryStore>()
             );
+            serviceCollection.TryAddSingleton<ITenantMoveOfferPruner>(serviceProvider =>
+                serviceProvider.GetRequiredService<DefaultDirectoryStore>()
+            );
+            var moveOfferPruneService = ServiceDescriptor.Singleton<
+                IHostedService,
+                TenantMoveOfferPruneService
+            >();
+            serviceCollection.TryAddEnumerable(moveOfferPruneService);
 
             return builder;
         }
