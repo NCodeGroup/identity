@@ -649,7 +649,7 @@ Production priced on it:
   root key stays in AWS KMS and backups in S3.
 - **Too much is unstated** for an identity provider's host: an SLA, the data center operator, the database plans' vCPU
   and RAM, backup retention and point-in-time recovery.
-- **Each plan holds more.** PG1's 400 pooled connections far exceed the ~25 of Akamai's 1 GB plan
+- **Each plan holds more.** PG1's 400 pooled connections far exceed the ~25 of Akamai's 1 GB plan _(verify)_
   ([Capacity of the launch cluster](#capacity-of-the-launch-cluster)), and a dedicated 2 vCPU / 8 GB node at $39.53
   suits a dedicated cell ([§12](#12-shared-and-dedicated-cells)). Price it again once the platform outgrows Akamai's
   smallest plans.
