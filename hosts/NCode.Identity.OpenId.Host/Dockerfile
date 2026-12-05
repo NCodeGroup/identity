@@ -16,7 +16,7 @@
 
 # The interactive login and consent bundle (apps/auth) and the setup wizard bundle (apps/setup). Their output is static
 # files, identical on every architecture.
-FROM --platform=$BUILDPLATFORM node:26-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS frontend
+FROM --platform=$BUILDPLATFORM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS frontend
 WORKDIR /source/frontend
 COPY frontend/ ./
 # pnpm is installed at the exact version package.json's packageManager field pins.
@@ -27,7 +27,7 @@ RUN pnpm exec turbo run build --filter=@ncodegroup/identity-app-auth --filter=@n
 
 # The host and its migration worker, published framework-dependent for the target architecture. The worker ships in
 # the host's image so the schema a release migrates to is always the schema that release's host reads (ADR-1180).
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-noble@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-noble@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff AS build
 ARG TARGETARCH
 # The build context carries no .git directory, so the version comes from version.json alone, which a release's tagged
 # commit sets to the release's version (ADR-1505).
@@ -54,7 +54,7 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
 
 # Visual Studio's container fast mode debugs against this stage (DockerfileFastModeStage defaults to "base"), which
 # needs a shell; the production image below is built FROM the chiseled variant instead.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble@sha256:aac50ceef10391e78a899e3d2ccd00bbafa2dcb56ccf4586cbccf00edb84fc21 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble@sha256:446dbac5f41166b69462c29c109999b5bfc893993c4fe112cfe4a25e953272c5 AS base
 WORKDIR /app
 USER $APP_UID
 EXPOSE 8080
@@ -64,7 +64,7 @@ EXPOSE 8080
 # The image serves HTTPS only on 8443 (ASPNETCORE_URLS takes precedence over the base image's ASPNETCORE_HTTP_PORTS)
 # from the PEM certificate and key mounted at /etc/ncode-identity/tls; the host refuses to start without a usable
 # certificate unless LocalDevelopment:Enabled is set (ADR-1504).
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:c8dd08a50d8ffd19bd8da72edee05a7ac15b486a5b1869cf46fdb370bf1fbc76 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:34effe1dcde0312696c4d45bcb8782f8b3f8dbc7b05510e4c80b3d7ba23252b6 AS final
 # The image's name and license; the workflow that publishes the image adds its source, version and revision.
 LABEL org.opencontainers.image.title="ncode-identity-host" \
       org.opencontainers.image.licenses="Apache-2.0"
