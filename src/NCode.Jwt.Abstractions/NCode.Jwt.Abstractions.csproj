@@ -11,6 +11,7 @@
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
         <PackageReference Include="Microsoft.Extensions.Primitives" />
         <PackageReference Include="NCode.PropertyBag" />
+        <PackageReference Include="NCode.Registration" />
     </ItemGroup>
 
     <ItemGroup>

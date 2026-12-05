@@ -15,6 +15,7 @@
 
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
+        <PackageReference Include="NCode.Registration" />
         <PackageReference Include="System.Formats.Cbor" />
     </ItemGroup>
 </Project>

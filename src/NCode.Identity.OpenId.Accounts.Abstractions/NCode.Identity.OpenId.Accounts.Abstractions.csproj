@@ -15,5 +15,6 @@
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
         <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+        <PackageReference Include="NCode.Registration" />
     </ItemGroup>
 </Project>

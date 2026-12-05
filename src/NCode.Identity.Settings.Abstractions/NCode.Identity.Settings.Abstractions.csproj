@@ -11,6 +11,7 @@
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
         <PackageReference Include="NCode.LiveCollections.Abstractions" />
+        <PackageReference Include="NCode.Registration" />
     </ItemGroup>
 
     <ItemGroup>
