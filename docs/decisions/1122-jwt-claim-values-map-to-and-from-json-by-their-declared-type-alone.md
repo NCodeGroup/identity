@@ -23,16 +23,16 @@ The round trip is exact only when each value keeps its type and its precision:
 - The value type declares the XML Schema lexical space, which has no thousands separators, currency symbols or
   parenthesized negatives, so lenient numeric parsing (`NumberStyles.Any`) accepts text the type does not allow.
 
-Dates add two hazards. `NCode.Identity.Json.DateCoercion` is the family's date and time coercion policy, and the
-loosely typed JSON mappers (`ObjectJsonConverter`, `JsonElements`, `ObjectGraphExtensions`) parse through it so they
-accept the same formats and produce identical values; a claim mapping that hand-rolls `DateTime(Offset).TryParse`
-duplicates that policy and drifts from it. Parsing also behaves differently by type: for text whose instant lies
-outside the representable `DateTimeOffset` range (`0001-01-01T00:00:00+05:00`), `DateTimeOffset` parsing fails, while
-`DateTime` parsing succeeds by clamping to a machine-local value, a wrong instant rather than a failure. And lenient
-date parsing accepts far more than ISO 8601, so a decoder that re-types any date-looking string as a date alters claims
-after signature verification: `"1.2"` becomes January 2 of the current year, `"10:30"` becomes today at 10:30, and an
-OpenID Connect `birthdate` of `"1990-03-15"` becomes `"1990-03-15T00:00:00.0000000Z"`, breaking the `YYYY-MM-DD` format
-the specification requires.
+Dates add two hazards. `NCode.Jose.Json.DateCoercion` is the family's date and time coercion policy, and the loosely
+typed JSON mappers (`ObjectJsonConverter`, `JsonElements`, `ObjectGraphExtensions`) parse through it so they accept the
+same formats and produce identical values; a claim mapping that hand-rolls `DateTime(Offset).TryParse` duplicates that
+policy and drifts from it. Parsing also behaves differently by type: for text whose instant lies outside the
+representable `DateTimeOffset` range (`0001-01-01T00:00:00+05:00`), `DateTimeOffset` parsing fails, while `DateTime`
+parsing succeeds by clamping to a machine-local value, a wrong instant rather than a failure. And lenient date parsing
+accepts far more than ISO 8601, so a decoder that re-types any date-looking string as a date alters claims after
+signature verification: `"1.2"` becomes January 2 of the current year, `"10:30"` becomes today at 10:30, and an OpenID
+Connect `birthdate` of `"1990-03-15"` becomes `"1990-03-15T00:00:00.0000000Z"`, breaking the `YYYY-MM-DD` format the
+specification requires.
 
 JSON has no date type. RFC 7519 represents time claims as `NumericDate` numbers, and OpenID Connect string-valued dates
 (`birthdate`) are defined by their exact textual format. A string's meaning as a date is a property the producer
@@ -65,7 +65,7 @@ value's declared type alone.**
 - **A value outside its declared type degrades to its verbatim string.** A malformed, out-of-range or unrepresentable
   value, or an unknown value type, is emitted as the claim's string value. Encoding never throws on claim content and
   never guesses a different type.
-- **`DateCoercion` is the one way to parse a date string.** `NCode.Identity.Json.DateCoercion` is public, and its
+- **`DateCoercion` is the one way to parse a date string.** `NCode.Jose.Json.DateCoercion` is public, and its
   `TryParseDateTimeOffset` and `TryParseDateTime` are the contract for turning a date or time string into a CLR value.
   The production coding conventions forbid hand-rolled `DateTime(Offset).TryParse`. Its RFC 7519 `NumericDate`
   conversions are public too, under the strict, range-guarded rules of

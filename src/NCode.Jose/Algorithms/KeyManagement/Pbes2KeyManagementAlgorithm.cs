@@ -6,10 +6,10 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Json;
 
 namespace NCode.Jose.Algorithms.KeyManagement;
 

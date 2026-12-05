@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Security.Claims;
 using System.Text.Json;
-using NCode.Identity.Json;
+using NCode.Jose.Json;
 
 namespace NCode.Jwt.Claims;
 

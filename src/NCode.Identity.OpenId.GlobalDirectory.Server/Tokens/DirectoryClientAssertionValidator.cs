@@ -4,13 +4,13 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Logging;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Stores;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.SharedState;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
+using NCode.Jose.Json;
 using NCode.Jwt;
 using NCode.Jwt.Validation;
 

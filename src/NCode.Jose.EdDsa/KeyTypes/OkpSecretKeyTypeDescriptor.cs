@@ -8,12 +8,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using JetBrains.Annotations;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Jose.EdDsa.Keys;
+using NCode.Jose.Json;
 using NCode.Jwk;
 
 namespace NCode.Jose.EdDsa.KeyTypes;

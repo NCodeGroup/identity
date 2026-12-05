@@ -5,7 +5,7 @@ using System.Buffers;
 using System.Text.Json;
 using NCode.Buffers;
 
-namespace NCode.Identity.Json.Tests;
+namespace NCode.Jose.Json.Tests;
 
 public class JsonElementsParseTests
 {

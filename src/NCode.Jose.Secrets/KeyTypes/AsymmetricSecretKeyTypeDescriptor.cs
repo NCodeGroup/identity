@@ -8,9 +8,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using JetBrains.Annotations;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Json;
 using NCode.Jwk;
 
 namespace NCode.Identity.Secrets.KeyTypes;

@@ -4,11 +4,11 @@
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Time;
 using NCode.Jose;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Json;
 using NCode.Jwt.SdJwt.Digests;
 using NCode.Jwt.SdJwt.Options;
 using NCode.Jwt.SdJwt.Processing;

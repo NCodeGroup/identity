@@ -6,11 +6,11 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.Keys;
 using NCode.Jose;
+using NCode.Jose.Json;
 
 namespace NCode.Jwt.Validation;
 

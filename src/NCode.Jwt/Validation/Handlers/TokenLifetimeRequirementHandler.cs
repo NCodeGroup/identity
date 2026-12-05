@@ -3,9 +3,9 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using NCode.Identity.Json;
 using NCode.Identity.Time;
 using NCode.Jose;
+using NCode.Jose.Json;
 
 namespace NCode.Jwt.Validation;
 

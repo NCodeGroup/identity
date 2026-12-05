@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using JetBrains.Annotations;
-using NCode.Identity.Json;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.OpenId.GlobalDirectory;
 

@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Json;
+namespace NCode.Jose.Json;
 
 /// <summary>
 /// Specifies how a JSON integer number is mapped to a CLR type when <see cref="ObjectJsonConverter"/> deserializes into

@@ -3,8 +3,8 @@
 
 using System.Security.Claims;
 using System.Text.Json;
-using NCode.Identity.Json;
 using NCode.Jose;
+using NCode.Jose.Json;
 
 namespace NCode.Jwt.Claims;
 

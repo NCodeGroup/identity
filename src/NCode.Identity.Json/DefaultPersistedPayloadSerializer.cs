@@ -6,6 +6,7 @@ using System.Collections.Frozen;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.Json;
 

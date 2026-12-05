@@ -4,7 +4,6 @@
 using System.Security.Claims;
 using Moq;
 using NCode.Identity.Cryptography;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Connections;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Core.Tests;
@@ -14,6 +13,7 @@ using NCode.Identity.OpenId.PrincipalResolution;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Settings;
+using NCode.Jose.Json;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.PrincipalResolution;

@@ -6,12 +6,12 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Algorithms.Compression;
 using NCode.Jose.Encoders;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Json;
 using Nerdbank.Streams;
 
 namespace NCode.Jose;

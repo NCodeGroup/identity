@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using JetBrains.Annotations;
 using NCode.Buffers;
-using NCode.Identity.Json;
+using NCode.Jose.Json;
 
 namespace NCode.Jwk;
 

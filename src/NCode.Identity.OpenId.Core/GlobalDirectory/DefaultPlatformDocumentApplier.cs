@@ -3,13 +3,13 @@
 
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Logging;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.OpenId.Platform;
 using NCode.Identity.Persistence.Stores;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.OpenId.GlobalDirectory;
 

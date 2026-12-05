@@ -5,11 +5,11 @@ using System.Buffers;
 using System.Diagnostics;
 using NCode.Buffers;
 using NCode.Disposables;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Encoders;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Json;
 
 namespace NCode.Jose;
 

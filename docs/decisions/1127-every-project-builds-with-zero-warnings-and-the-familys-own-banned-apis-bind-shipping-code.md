@@ -51,8 +51,8 @@ binds the projects that ship.**
 6. **The family's root `BannedSymbols.txt` binds shipping code.** Beyond the template's `build/BannedSymbols.txt`, which
    binds every project, it bans the legacy `JwtSecurityTokenHandler` and `JwtSecurityToken` and the throwing
    `DateTimeOffset.FromUnixTimeSeconds` and `FromUnixTimeMilliseconds`. The replacement is
-   `NCode.Identity.Json.DateCoercion` or `JsonElement.TryGetNumericDate`. `Directory.Build.targets` adds the file only
-   where `IsPackable` is not `false`.
+   `NCode.Jose.Json.DateCoercion` or `JsonElement.TryGetNumericDate`. `Directory.Build.targets` adds the file only where
+   `IsPackable` is not `false`.
 7. **That list stays off test projects.** Tests use independent implementations as cross-validation oracles, such as the
    `jose-jwt` package that `NCode.Jose.Tests` references, and banning them would defeat the test strategy. The
    banned-API analyzer itself runs in every project, so `BannedSymbols.Encoding.txt`, added to every project, binds

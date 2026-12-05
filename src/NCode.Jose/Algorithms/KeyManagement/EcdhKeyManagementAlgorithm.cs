@@ -9,12 +9,12 @@ using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
-using NCode.Identity.Json;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Json;
 using NCode.Jwk;
 
 namespace NCode.Jose.Algorithms.KeyManagement;

@@ -323,7 +323,7 @@ than inlining the rationale.
   [DI Registration and Extension Methods](csharp.instructions.md#di-registration-and-extension-methods).
 - 👁 **When two receiver interfaces are unrelated but a concrete type implements both, target their common base** —
   template [DI Registration and Extension Methods](csharp.instructions.md#di-registration-and-extension-methods)
-  (`NCode.Identity.Json.ObjectGraphExtensions.TryGetValue<T>`).
+  (`NCode.Jose.Json.ObjectGraphExtensions.TryGetValue<T>`).
 - 👁 **Null-guard the receiver** — template
   [DI Registration and Extension Methods](csharp.instructions.md#di-registration-and-extension-methods).
 - 👁 **Name the receiver in a receiver-argument exception even though `CA2208` objects** — template
@@ -1054,9 +1054,9 @@ invariants, and the Law of Demeter. The family adds:
   `JsonElement`** — template [Serialized and Stored Data](csharp.instructions.md#serialized-and-stored-data);
   `NCode.Jose.Json` also parses a `ReadOnlySequence<byte>`, so a token segment decoded into a rented buffer parses
   straight from the span, and a parsed `JsonElement` is named for what it holds, or `jsonElement`, never `document`.
-- **Read `JsonElement` members with the `NCode.Identity.Json.JsonElements` extension methods, not hand-rolled
-  accessors.** Use `TryGetPropertyValue<T>` / `TryGetValue<T>` — which convert by `ValueKind` and never throw — in place
-  of a `TryGetProperty(name, out var e) + e.ValueKind == JsonValueKind.X + e.GetString()/GetInt64()/…` chain (the bare
+- **Read `JsonElement` members with the `NCode.Jose.Json.JsonElements` extension methods, not hand-rolled accessors.**
+  Use `TryGetPropertyValue<T>` / `TryGetValue<T>` — which convert by `ValueKind` and never throw — in place of a
+  `TryGetProperty(name, out var e) + e.ValueKind == JsonValueKind.X + e.GetString()/GetInt64()/…` chain (the bare
   `GetInt64()`/`GetString()` form also throws on a mismatched kind); `IsNullOrUndefined()` in place of a bare
   `ValueKind == JsonValueKind.Null` absence check; and `EmptyObject` / `OrEmptyObject()` in place of re-parsing `"{}"`.
   The property readers (`TryGetPropertyValue<T>`, `TryGetPropertyNumericDate`) call `JsonElement.TryGetProperty`, which
@@ -1065,13 +1065,14 @@ invariants, and the Law of Demeter. The family adds:
   Reference the **`NCode.Jose.Json`** foundation package — the shared home for these helpers
   ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
   [ADR-1543](../../docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
-- **Parse a date/time string with `NCode.Identity.Json.DateCoercion`, never a hand-rolled `DateTime(Offset).TryParse`.**
-  `TryParseDateTimeOffset` / `TryParseDateTime` are the family's single lenient, invariant-culture date policy (zone-less
-  → UTC, explicit offset honored, an out-of-range instant fails instead of clamping), so every package accepts the same
-  formats and produces the same values. Apply it only where the value is **declared** to be a date (an explicit claim
-  value type, a date-typed target) — **never** to sniff whether an arbitrary string "looks like" a date: lenient parsing
-  turns `"1.2"` or `"10:30"` into dates and would rewrite them. A decoded JSON string claim stays a verbatim
-  `ClaimValueTypes.String`. See [ADR-1122](../../docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md).
+- **Parse a date/time string with `NCode.Jose.Json.DateCoercion`, never a hand-rolled `DateTime(Offset).TryParse`.**
+  `TryParseDateTimeOffset` / `TryParseDateTime` are the family's single lenient, invariant-culture date policy
+  (zone-less → UTC, explicit offset honored, an out-of-range instant fails instead of clamping), so every package
+  accepts the same formats and produces the same values. Apply it only where the value is **declared** to be a date (an
+  explicit claim value type, a date-typed target) — **never** to sniff whether an arbitrary string "looks like" a date:
+  lenient parsing turns `"1.2"` or `"10:30"` into dates and would rewrite them. A decoded JSON string claim stays a
+  verbatim `ClaimValueTypes.String`. See
+  [ADR-1122](../../docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md).
 - ✅ **Read an RFC 7519 `NumericDate` (`exp`, `nbf`, `iat`, `auth_time`, a Unix-seconds parameter) strictly and
   range-guarded** — `JsonElement.TryGetNumericDate` / `TryGetPropertyNumericDate` for JSON (a number only, integer or
   fractional; never a string), `DateCoercion.TryParseNumericDate` for a claim value or parameter text, and

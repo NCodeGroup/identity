@@ -3,11 +3,11 @@
 
 using System.Text.Json;
 using Moq;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Teams;
 using NCode.Identity.Persistence.Stores;
+using NCode.Jose.Json;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Teams;

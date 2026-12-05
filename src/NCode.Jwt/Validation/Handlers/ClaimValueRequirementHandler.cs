@@ -3,7 +3,7 @@
 
 using System.Collections.Frozen;
 using System.Text.Json;
-using NCode.Identity.Json;
+using NCode.Jose.Json;
 
 namespace NCode.Jwt.Validation;
 

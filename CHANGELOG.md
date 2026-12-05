@@ -234,9 +234,9 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
 - **The `NCode.Jose.Json` foundation package holds the shared `JsonElement` helpers.** `JsonElements` (`EmptyObject`,
-  `OrEmptyObject`, `IsNullOrUndefined`, `TryGetPropertyValue<T>`, namespace `NCode.Identity.Json`) is the single home
-  for `JsonElement` helpers, so the persistence layer and any package beneath `NCode.Identity.*` reuse it without an
-  ASP.NET Core framework reference. Detached JSON parsing uses `JsonElement.Parse(string)`
+  `OrEmptyObject`, `IsNullOrUndefined`, `TryGetPropertyValue<T>`, namespace `NCode.Jose.Json`) is the single home for
+  `JsonElement` helpers, so the persistence layer and any package beneath `NCode.Identity.*` reuse it without an ASP.NET
+  Core framework reference. Detached JSON parsing uses `JsonElement.Parse(string)`
   ([#758](https://github.com/NCodeGroup/identity/issues/758),
   [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
   [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
@@ -1128,7 +1128,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   `azp` ([#34](https://github.com/NCodeGroup/identity/issues/34),
   [ADR-1122](docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md)).
 
-- **Claim dates parse only by declared type, through the public `NCode.Identity.Json.DateCoercion`.** `DateCoercion` is the
+- **Claim dates parse only by declared type, through the public `NCode.Jose.Json.DateCoercion`.** `DateCoercion` is the
   date/time policy shared by `ObjectJsonConverter`, `JsonElements` and `ObjectGraphExtensions`, and its
   `TryParseDateTimeOffset` and `TryParseDateTime` let every package parse date strings under one lenient,
   invariant-culture policy. The JWT encoder parses a claim typed `ClaimValueTypes.DateTime` through it; a value that
@@ -4081,13 +4081,13 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#758](https://github.com/NCodeGroup/identity/issues/758),
   [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
 
-- **`NCode.Identity.Json.ObjectJsonConverter` deserializes loosely-typed JSON.** The public `System.Text.Json` converter
-  in the `NCode.Jose.Json` foundation package reads JSON into an `object` graph (objects →
-  `Dictionary<string, object?>`, arrays → `List<object?>`) for any package to reuse, beside the `JsonElements` helpers.
-  `ObjectJsonConverterOptions` (passed to the constructor; `ObjectJsonConverter.Default` is the shared default instance)
-  drives scalar mapping. `ObjectJsonConverterOptions.Default` is lenient — most-specific integers, `double` reals, and
-  strings coerced to the most specific matching type (`DateTimeOffset`, then `Guid`, then a numeric type) before
-  `string` — where the built-in `System.Text.Json` behavior is narrower. Each facet is configurable: integer handling
+- **`NCode.Jose.Json.ObjectJsonConverter` deserializes loosely-typed JSON.** The public `System.Text.Json` converter in
+  the `NCode.Jose.Json` foundation package reads JSON into an `object` graph (objects → `Dictionary<string, object?>`,
+  arrays → `List<object?>`) for any package to reuse, beside the `JsonElements` helpers. `ObjectJsonConverterOptions`
+  (passed to the constructor; `ObjectJsonConverter.Default` is the shared default instance) drives scalar mapping.
+  `ObjectJsonConverterOptions.Default` is lenient — most-specific integers, `double` reals, and strings coerced to the
+  most specific matching type (`DateTimeOffset`, then `Guid`, then a numeric type) before `string` — where the built-in
+  `System.Text.Json` behavior is narrower. Each facet is configurable: integer handling
   (`ObjectJsonIntegerHandling.MostSpecific` / `Int64`), real handling (`ObjectJsonRealHandling.Double` / `Decimal`),
   oversized integers (`AllowBigInteger` → `System.Numerics.BigInteger` rather than a lossy `double`), date-string
   parsing (`ObjectJsonDateStringHandling.None` / `DateTime` / `DateTimeOffset`), and `CoerceStringToGuid` /
@@ -4110,8 +4110,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   claims, message, and JWK converters live in their domain packages, so `NCode.Identity.Json` stays dependency-free
   ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
-- **`NCode.Identity.Json.ObjectGraphExtensions.TryGetValue<T>` reads typed values from loosely-typed object graphs,
-  tolerant of numeric width.** The accessor lives in the `NCode.Jose.Json` foundation package beside `JsonElements` and
+- **`NCode.Jose.Json.ObjectGraphExtensions.TryGetValue<T>` reads typed values from loosely-typed object graphs, tolerant
+  of numeric width.** The accessor lives in the `NCode.Jose.Json` foundation package beside `JsonElements` and
   `ObjectJsonConverter`, keeping logic out of the abstractions packages. Its receiver is the common
   `IEnumerable<KeyValuePair<string, object>>` base of `IDictionary<string, object>` and
   `IReadOnlyDictionary<string, object>`, so a single overload serves both interface-typed callers — and any concrete
@@ -5599,9 +5599,9 @@ Until the first stable release, the [Unreleased] section describes the product a
   time zone. A client key registered or published with an `x5c` certificate is subject to this certificate-lifetime
   check ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md)).
 
-- **RFC 7519 `NumericDate` values are read strictly and never fault the server.** `NCode.Identity.Json.DateCoercion` offers the
-  non-throwing `TryFromNumericDate(long)`, `TryFromNumericDate(double)` (fractional seconds, kept to tick precision as
-  RFC 7519 allows) and `TryParseNumericDate(string?)`; `JsonElements` offers the strict `TryGetNumericDate()` /
+- **RFC 7519 `NumericDate` values are read strictly and never fault the server.** `NCode.Jose.Json.DateCoercion` offers
+  the non-throwing `TryFromNumericDate(long)`, `TryFromNumericDate(double)` (fractional seconds, kept to tick precision
+  as RFC 7519 allows) and `TryParseNumericDate(string?)`; `JsonElements` offers the strict `TryGetNumericDate()` /
   `TryGetPropertyNumericDate(name)`, which accept only a JSON number, and the loosely typed
   `TryGetValue<DateTimeOffset>` accessors accept fractional `NumericDate`s. Every wire-facing read routes through them
   (the DPoP proof `iat`, the client-assertion `exp`, token-exchange and session `auth_time`, the `$created_when`

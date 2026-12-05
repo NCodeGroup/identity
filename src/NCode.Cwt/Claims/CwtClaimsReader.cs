@@ -3,7 +3,7 @@
 
 using NCode.Cose;
 using NCode.Cwt.Validation;
-using NCode.Identity.Json;
+using NCode.Jose.Json;
 
 namespace NCode.Cwt.Claims;
 
