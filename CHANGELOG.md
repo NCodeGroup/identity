@@ -575,8 +575,8 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **The AppHost fails fast when the frontend toolchain is stale.** Before any resource starts it requires a Node of the
   major pinned in `.node-version` at the repository root and a `node_modules` that matches the pinned pnpm and
   `pnpm-lock.yaml`, and otherwise stops with one message that names `./build/frontend-install.ps1`
-  ([ADR-1071](docs/decisions/1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md), issues
-  [#401](https://github.com/NCodeGroup/identity/issues/401) and
+  ([ADR-1071](docs/decisions/1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md),
+  issues [#401](https://github.com/NCodeGroup/identity/issues/401) and
   [#1042](https://github.com/NCodeGroup/identity/issues/1042)).
 
 - **The standalone Vite surfaces serve HTTPS outside Aspire too.** `./build/frontend-install.ps1` exports the ASP.NET

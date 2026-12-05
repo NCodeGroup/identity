@@ -149,8 +149,7 @@ newest major its upstream supports.
 
 ## References
 
-- [`.node-version`](../../.node-version),
-  [`.template/Use-Node.ps1`](../../.template/Use-Node.ps1),
+- [`.node-version`](../../.node-version), [`.template/Use-Node.ps1`](../../.template/Use-Node.ps1),
   [`frontend/package.json`](../../frontend/package.json),
   [`frontend/pnpm-workspace.yaml`](../../frontend/pnpm-workspace.yaml),
   [`frontend/eslint.config.js`](../../frontend/eslint.config.js),
@@ -161,7 +160,8 @@ newest major its upstream supports.
 - Issues [#147](https://github.com/NCodeGroup/identity/issues/147) and
   [#153](https://github.com/NCodeGroup/identity/issues/153)
 - [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md) (the
-  frontend platform), [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md),
+  frontend platform),
+  [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md),
   [ADR-1248](1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md),
   [project-template ADR-0009](project-template/0009-new-dependency-versions-wait-a-cooldown.md),
   [project-template ADR-0200](project-template/0200-nodejs-comes-from-nvs-and-a-node-version-file.md)

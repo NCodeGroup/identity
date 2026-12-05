@@ -167,8 +167,7 @@ changes.
 
 - [`hosts/NCode.Identity.OpenId.LocalDev/Program.cs`](../../hosts/NCode.Identity.OpenId.LocalDev/Program.cs) and
   [`Frontend/`](../../hosts/NCode.Identity.OpenId.LocalDev/Frontend/)
-- [`build/frontend-install.ps1`](../../build/frontend-install.ps1) and
-  [`.node-version`](../../.node-version)
+- [`build/frontend-install.ps1`](../../build/frontend-install.ps1) and [`.node-version`](../../.node-version)
 - [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md): the frontend presentation platform and runtime discovery.
 - [ADR-1152](1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md): the pinned Node and pnpm.
 - [ADR-1073](1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md): the Postgres database and the migration worker.
