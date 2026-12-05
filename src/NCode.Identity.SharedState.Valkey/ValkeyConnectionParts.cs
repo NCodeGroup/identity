@@ -3,7 +3,7 @@
 
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
-using NCode.Identity.Registration;
+using NCode.Registration;
 using StackExchange.Redis;
 
 namespace NCode.Identity.SharedState.Valkey;

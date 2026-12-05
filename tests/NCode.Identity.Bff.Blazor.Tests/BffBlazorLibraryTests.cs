@@ -1,7 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Registration;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.Bff.Blazor.Tests;

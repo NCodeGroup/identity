@@ -93,8 +93,8 @@ includeSubDomains`.**
   `LocalDevelopment:Enabled` is set.
 - Behind a proxy that does not set `X-Forwarded-Proto`, or that `ForwardedHeaders` does not trust, the host sees plain
   HTTP and sends no header; the proxy sends it instead, or the deployment trusts the proxy.
-- `NCode.Identity.AspNetCore` references `NCode.Identity.Registration` for strict binding and depends on
-  `NCode.Buffers`.
+- `NCode.Identity.AspNetCore` references `NCode.Registration` for strict binding and `NCode.Identity.Registration` for
+  the readiness tag, and depends on `NCode.Buffers`.
 - A host that omits the two calls sends no header and reads the wrong scheme behind an ingress.
 
 ## References

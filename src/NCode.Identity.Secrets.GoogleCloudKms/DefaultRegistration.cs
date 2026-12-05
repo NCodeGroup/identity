@@ -6,13 +6,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Registration;
 using NCode.Identity.Secrets.GoogleCloudKms.Facades;
 using NCode.Identity.Secrets.GoogleCloudKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Jose.Secrets.GoogleCloudKms.Facades;
 using NCode.Jose.Secrets.GoogleCloudKms.Options;
+using NCode.Registration;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms;
 

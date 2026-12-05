@@ -10,7 +10,7 @@ using NCode.Identity.AspNetCore;
 using NCode.Identity.Mail.Mime;
 using NCode.Identity.Mail.Smtp.Facades;
 using NCode.Identity.Mail.Smtp.Options;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.Mail.Smtp;
 

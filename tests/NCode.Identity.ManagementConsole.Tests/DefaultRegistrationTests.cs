@@ -12,6 +12,7 @@ using NCode.Identity.AspNetCore.Options;
 using NCode.Identity.Bff;
 using NCode.Identity.Bff.Options;
 using NCode.Identity.ManagementConsole.Options;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.ManagementConsole.Tests;
@@ -68,6 +69,35 @@ public class DefaultRegistrationTests : BaseTests
         Assert.Same(serviceCollection, builder.ServiceCollection);
         Assert.NotNull(builder.IdentityBffBuilder);
         Assert.Same(serviceCollection, builder.IdentityBffBuilder.ServiceCollection);
+    }
+
+    [Fact]
+    public void AddManagementConsole_WithConfiguration_RegistersItsMarkerInTheCollection()
+    {
+        var serviceCollection = CreateServices();
+
+        var builder = serviceCollection.AddManagementConsole(CreateConfiguration());
+
+        Assert.Same(serviceCollection, builder.ServiceCollection);
+        Assert.True(serviceCollection.IsRegistered<ManagementConsole>());
+    }
+
+    [Fact]
+    public void AddManagementConsole_WhenCalledTwice_Throws()
+    {
+        var serviceCollection = CreateServices();
+        var configuration = CreateConfiguration();
+        serviceCollection.AddManagementConsole(configuration);
+        var markerName = typeof(ManagementConsole).FullName;
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            serviceCollection.AddManagementConsole(configuration)
+        );
+
+        Assert.Equal(
+            $"Services for '{markerName}' have already been registered.",
+            exception.Message
+        );
     }
 
     [Fact]

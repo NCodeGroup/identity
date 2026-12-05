@@ -35,7 +35,7 @@ public class BffPackageDependencyTests : BaseTests
     }
 
     [Fact]
-    public void BffAssembly_ReferencesOnlyAbstractionModelFoundationAndRegistrationPackages()
+    public void BffAssembly_ReferencesOnlyAbstractionModelAndFoundationPackages()
     {
         var assembly = Assembly.Load(new AssemblyName("NCode.Identity.Bff"));
 
@@ -48,11 +48,10 @@ public class BffPackageDependencyTests : BaseTests
             )
                 continue;
 
-            // The registration builder and the foundation packages, the NCode.Jose product's NCode.Jose.Json,
-            // NCode.Jose.Time and NCode.Jwk among them, are referenced by any package (ADR-1500).
+            // The foundation packages, the NCode.Jose product's NCode.Jose.Json, NCode.Jose.Time and NCode.Jwk among
+            // them, are referenced by any package (ADR-1500).
             var isAllowed =
                 name.EndsWith(".Abstractions", StringComparison.Ordinal)
-                || name == "NCode.Identity.Registration"
                 || name == "NCode.Identity.Time"
                 || name == "NCode.Identity.AspNetCore"
                 || name == "NCode.Jose.Json"

@@ -3,7 +3,7 @@
 
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NCode.Identity.OpenId.Principals;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.PrincipalResolution;
 

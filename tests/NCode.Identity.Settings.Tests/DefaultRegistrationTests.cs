@@ -3,9 +3,9 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
-using NCode.Identity.Registration;
 using NCode.LiveCollections;
 using NCode.LiveCollections.PeriodicPolling;
+using NCode.Registration;
 
 namespace NCode.Identity.Settings.Tests;
 

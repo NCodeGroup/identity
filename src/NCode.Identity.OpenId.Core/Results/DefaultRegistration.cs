@@ -4,7 +4,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NCode.Identity.AspNetCore;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Results;
 

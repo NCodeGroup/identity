@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NCode.Identity.OpenId.Management;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Setup;
 

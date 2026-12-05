@@ -10,6 +10,7 @@ using Microsoft.Extensions.Options;
 using NCode.Identity.OpenId.Client.Options;
 using NCode.Identity.Registration;
 using NCode.Jose.Secrets.Collections;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Client.KeyRings;
 

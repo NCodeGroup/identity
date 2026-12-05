@@ -6,9 +6,9 @@ using Microsoft.Extensions.Hosting;
 using NCode.Identity.OpenId.Authentication;
 using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.Auditing.Streams;
-using NCode.Identity.Registration;
 using NCode.Identity.Settings;
 using NCode.LiveCollections;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Auditing;

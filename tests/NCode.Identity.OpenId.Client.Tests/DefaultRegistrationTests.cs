@@ -15,11 +15,11 @@ using NCode.Identity.OpenId.Client.Options;
 using NCode.Identity.OpenId.Client.ProofOfPossession;
 using NCode.Identity.OpenId.Client.Tokens;
 using NCode.Identity.OpenId.Client.UserInfo;
-using NCode.Identity.Registration;
 using NCode.Identity.SharedState;
 using NCode.Jose;
 using NCode.Jose.Secrets;
 using NCode.Jwt;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests;

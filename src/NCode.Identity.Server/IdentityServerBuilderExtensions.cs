@@ -20,7 +20,6 @@ using NCode.Identity.OpenId.Client.KeyRings;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Setup;
 using NCode.Identity.OpenId.Tenants;
-using NCode.Identity.Registration;
 using NCode.Identity.Registration.AspNetCore;
 using NCode.Identity.Secrets.Options;
 using NCode.Identity.Secrets.Persistence.Options;
@@ -28,6 +27,7 @@ using NCode.Identity.Server.Cells;
 using NCode.Identity.Server.Frontend;
 using NCode.Identity.Server.SecretProtection;
 using NCode.Identity.SharedState.Options;
+using NCode.Registration;
 
 namespace NCode.Identity.Server;
 

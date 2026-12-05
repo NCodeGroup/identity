@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using NCode.Identity.OpenId.GlobalDirectory.Server;
 using NCode.Identity.Persistence;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Host;
 

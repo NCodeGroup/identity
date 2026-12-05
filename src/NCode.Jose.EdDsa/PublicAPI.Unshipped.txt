@@ -1,7 +1,7 @@
 #nullable enable
 NCode.Jose.EdDsa.DefaultRegistration
-NCode.Jose.EdDsa.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!)
-NCode.Jose.EdDsa.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddEdDsa() -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!
+NCode.Jose.EdDsa.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!)
+NCode.Jose.EdDsa.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddEdDsa() -> NCode.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!
 NCode.Jose.EdDsa.Keys.OkpSecretKey
 override NCode.Jose.EdDsa.Keys.OkpSecretKey.CurveName.get -> string!
 NCode.Jose.EdDsa.Keys.OkpSecretKey.ExportPublicKey<TWriter>(ref TWriter destination) -> void

@@ -46,10 +46,12 @@ any package may reference.**
    capability's bare name without code
    ([ADR-1501](1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md)).
 3. **Implementations depend on abstractions.** An implementation references `*.Abstractions`, foundation packages and
-   the composition builders `NCode.Identity.Registration` and `NCode.Identity.Registration.AspNetCore`, and collaborates
-   with other capabilities through abstractions resolved from DI. Apart from the composition roots and hosts below and
-   the layered references of decision 4, an implementation project references no other implementation project. It
-   registers with `TryAdd*` from its `DefaultRegistration`, and its default type is named per
+   the registration builder `NCode.Registration`
+   ([ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md)),
+   NCode.Identity's composition contracts `NCode.Identity.Registration` and `NCode.Identity.Registration.AspNetCore`,
+   and collaborates with other capabilities through abstractions resolved from DI. Apart from the composition roots and
+   hosts below and the layered references of decision 4, an implementation project references no other implementation
+   project. It registers with `TryAdd*` from its `DefaultRegistration`, and its default type is named per
    [project-template ADR-0105](project-template/0105-the-canonical-implementation-is-named-defaultfoo.md). The
    composition roots (`AddIdentityServer()` in `NCode.Identity.Server`, `NCode.Identity.Bff.Server` and
    `NCode.Identity.ManagementConsole`) and the hosts under `hosts/` reference and wire the implementations. The DI
@@ -68,9 +70,9 @@ any package may reference.**
    registers with `AddDefaultPasswordHasher()` from `NCode.Identity.OpenId.Accounts`.
 5. **Foundation packages.** `NCode.Identity.Json`, `NCode.Identity.Time` and `NCode.Identity.AspNetCore(.Abstractions)`
    may be referenced by any package, and so may the NCode.Jose product's `NCode.Jose.Json`, `NCode.Jose.Time` and
-   `NCode.Jwk`. A foundation package references only `NCode.Identity.Registration`, other foundation packages and those
-   three NCode.Jose packages, and a new one needs a second package of the family that consumes it; a capability that
-   only one package consumes belongs in that package.
+   `NCode.Jwk`. A foundation package references only `NCode.Registration`, `NCode.Identity.Registration`, other
+   foundation packages and those three NCode.Jose packages, and a new one needs a second package of the family that
+   consumes it; a capability that only one package consumes belongs in that package.
 6. **JSON.** `JsonElements`, in `NCode.Jose.Json`, is the one JSON helper home: `TryGetPropertyValue<T>`,
    `IsNullOrUndefined`, `OrEmptyObject` and `Parse`. `NCode.Identity.Json` holds the one serializer of the payloads the
    family stores at rest as JSON, `IPersistedPayloadSerializer` with `IPersistedPayloadUpcaster` and

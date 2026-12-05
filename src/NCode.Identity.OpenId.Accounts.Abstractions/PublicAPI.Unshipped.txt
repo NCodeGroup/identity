@@ -60,8 +60,8 @@ NCode.Identity.OpenId.Accounts.DataContracts.PersistedLocalAccountClaim.Value.in
 NCode.Identity.OpenId.Accounts.LocalAccountLibrary
 NCode.Identity.OpenId.Accounts.LocalAccountLibrary.LocalAccountLibrary() -> void
 NCode.Identity.OpenId.Accounts.Stores.DefaultRegistration
-NCode.Identity.OpenId.Accounts.Stores.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Persistence.StoreManagerLibrary>!)
-NCode.Identity.OpenId.Accounts.Stores.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Persistence.StoreManagerLibrary>!).AddLocalAccountStore(System.Func<System.IServiceProvider!, NCode.Identity.OpenId.Accounts.Stores.LocalAccountStoreRegistration!>! factory) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Accounts.LocalAccountLibrary>!
+NCode.Identity.OpenId.Accounts.Stores.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Persistence.StoreManagerLibrary>!)
+NCode.Identity.OpenId.Accounts.Stores.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Persistence.StoreManagerLibrary>!).AddLocalAccountStore(System.Func<System.IServiceProvider!, NCode.Identity.OpenId.Accounts.Stores.LocalAccountStoreRegistration!>! factory) -> NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Accounts.LocalAccountLibrary>!
 NCode.Identity.OpenId.Accounts.Stores.ILocalAccountStore
 NCode.Identity.OpenId.Accounts.Stores.ILocalAccountStore.AddAsync(NCode.Identity.OpenId.Accounts.DataContracts.PersistedLocalAccount! account, System.ReadOnlyMemory<byte>? password, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 NCode.Identity.OpenId.Accounts.Stores.ILocalAccountStore.GetByEmailOrDefaultAsync(string! connectionId, string! email, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.Accounts.DataContracts.PersistedLocalAccount?>

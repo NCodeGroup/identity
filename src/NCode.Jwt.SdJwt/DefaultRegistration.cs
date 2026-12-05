@@ -5,12 +5,12 @@ using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Registration;
 using NCode.Jwt.SdJwt.Digests;
 using NCode.Jwt.SdJwt.Issuance;
 using NCode.Jwt.SdJwt.Options;
 using NCode.Jwt.SdJwt.Presentation;
 using NCode.Jwt.SdJwt.Verification;
+using NCode.Registration;
 
 namespace NCode.Jwt.SdJwt;
 

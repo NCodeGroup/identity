@@ -9,8 +9,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NCode.Identity.AspNetCore;
 using NCode.Identity.OpenId.Management;
-using NCode.Identity.Registration;
 using NCode.Identity.Registration.AspNetCore;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Setup;
 

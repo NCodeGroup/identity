@@ -10,9 +10,6 @@
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
         <PackageReference Include="NCode.Buffers" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
+        <PackageReference Include="NCode.Registration" />
     </ItemGroup>
 </Project>

@@ -7,15 +7,9 @@ namespace NCode.Identity.Bff.Blazor.Client.Tests;
 
 public class BffBlazorClientPackageDependencyTests : BaseTests
 {
-    // The registration builder, the foundation packages and the NCode.Jose JSON foundation are referenced by any
-    // package (ADR-1500, ADR-1543).
+    // The foundation packages and the NCode.Jose JSON foundation are referenced by any package (ADR-1500, ADR-1543).
     private static string[] AllowedReferences { get; } =
-    [
-        "NCode.Identity.Bff.Protocol.Abstractions",
-        "NCode.Identity.Registration",
-        "NCode.Identity.Time",
-        "NCode.Jose.Json",
-    ];
+    ["NCode.Identity.Bff.Protocol.Abstractions", "NCode.Identity.Time", "NCode.Jose.Json"];
 
     #region Assembly Tests
 

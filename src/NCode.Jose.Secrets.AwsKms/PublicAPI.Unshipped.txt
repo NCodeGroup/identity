@@ -20,9 +20,9 @@ NCode.Jose.Secrets.AwsKms.Options.AwsKmsRemoteKeyProviderOptions.PendingWindowIn
 NCode.Jose.Secrets.AwsKms.Options.AwsKmsRemoteKeyProviderOptions.Region.get -> string?
 NCode.Jose.Secrets.AwsKms.Options.AwsKmsRemoteKeyProviderOptions.Region.set -> void
 NCode.Jose.Secrets.AwsKms.SecretsLibraryRegistration
-NCode.Jose.Secrets.AwsKms.SecretsLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!)
-NCode.Jose.Secrets.AwsKms.SecretsLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!).AddAwsKmsRemoteKeyProvider(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
-NCode.Jose.Secrets.AwsKms.SecretsLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!).AddAwsKmsRemoteKeyProviderIfConfigured(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
+NCode.Jose.Secrets.AwsKms.SecretsLibraryRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!)
+NCode.Jose.Secrets.AwsKms.SecretsLibraryRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!).AddAwsKmsRemoteKeyProvider(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
+NCode.Jose.Secrets.AwsKms.SecretsLibraryRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!).AddAwsKmsRemoteKeyProviderIfConfigured(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
 static NCode.Jose.Secrets.AwsKms.AwsKmsKeyArn.GetRegion(string! keyArn) -> string!
 static NCode.Jose.Secrets.AwsKms.AwsKmsKeyArn.IsValid(string? value) -> bool
 static NCode.Jose.Secrets.AwsKms.Facades.AwsKmsClientConfiguration.Create(string! region) -> Amazon.KeyManagementService.AmazonKeyManagementServiceConfig!

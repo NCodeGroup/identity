@@ -1,8 +1,8 @@
 #nullable enable
 const NCode.Identity.Mail.Smtp.Options.SmtpMailTransportOptions.SectionName = "Mail:Smtp" -> string!
 NCode.Identity.Mail.Smtp.DefaultRegistration
-NCode.Identity.Mail.Smtp.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Mail.MailLibrary>!)
-NCode.Identity.Mail.Smtp.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Mail.MailLibrary>!).AddSmtpMailTransport(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Mail.MailLibrary>!
+NCode.Identity.Mail.Smtp.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Mail.MailLibrary>!)
+NCode.Identity.Mail.Smtp.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Mail.MailLibrary>!).AddSmtpMailTransport(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Registration.IServiceBuilder<NCode.Identity.Mail.MailLibrary>!
 NCode.Identity.Mail.Smtp.Options.SmtpMailTransportOptions
 NCode.Identity.Mail.Smtp.Options.SmtpMailTransportOptions.From.get -> string!
 NCode.Identity.Mail.Smtp.Options.SmtpMailTransportOptions.From.set -> void

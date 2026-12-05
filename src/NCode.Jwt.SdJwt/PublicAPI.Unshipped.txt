@@ -26,9 +26,9 @@ const NCode.Jwt.SdJwt.Verification.SdJwtVerificationFailureCodes.ReservedClaimNa
 const NCode.Jwt.SdJwt.Verification.SdJwtVerificationFailureCodes.UnreferencedDisclosure = "unreferenced_disclosure" -> string!
 const NCode.Jwt.SdJwt.Verification.SdJwtVerificationFailureCodes.UnsupportedDigestAlgorithm = "unsupported_digest_algorithm" -> string!
 NCode.Jwt.SdJwt.DefaultRegistration
-NCode.Jwt.SdJwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!)
-NCode.Jwt.SdJwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!).AddSdJwt() -> NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
-NCode.Jwt.SdJwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!).AddSdJwt(System.Action<NCode.Jwt.SdJwt.Options.SdJwtOptions!>! configureOptions) -> NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
+NCode.Jwt.SdJwt.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!)
+NCode.Jwt.SdJwt.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!).AddSdJwt() -> NCode.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
+NCode.Jwt.SdJwt.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!).AddSdJwt(System.Action<NCode.Jwt.SdJwt.Options.SdJwtOptions!>! configureOptions) -> NCode.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
 NCode.Jwt.SdJwt.Digests.ISdJwtDigestAlgorithmCatalog
 NCode.Jwt.SdJwt.Digests.ISdJwtDigestAlgorithmCatalog.Algorithms.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jwt.SdJwt.Digests.SdJwtDigestAlgorithm!>!
 NCode.Jwt.SdJwt.Digests.ISdJwtDigestAlgorithmCatalog.TryGet(string! name, out NCode.Jwt.SdJwt.Digests.SdJwtDigestAlgorithm? algorithm) -> bool

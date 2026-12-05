@@ -10,8 +10,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Until NCode.Registration's first release (ADR-1541). -->
-    <NCodeJoseAllowedProject Include="NCode.Identity.Registration" />
     <NCodeJoseAllowedPackage Include="Microsoft.Extensions.DependencyInjection.Abstractions;Microsoft.Extensions.Options;Microsoft.Extensions.Primitives;Microsoft.Extensions.Logging;Microsoft.Extensions.Configuration.Binder" />
     <NCodeJoseAllowedPackage Include="System.Formats.Cbor;Nerdbank.Streams" />
     <NCodeJoseAllowedPackage Include="NCode.Buffers;NCode.Disposables;NCode.PropertyBag;NCode.LiveCollections;NCode.LiveCollections.Abstractions;NCode.Registration" />
@@ -67,13 +65,7 @@
       <_NCodeJoseReferencedProject Include="@(_NCodeJoseProjectReference->'%(Filename)')" />
       <_NCodeJoseRefusedProject
         Include="@(_NCodeJoseReferencedProject)"
-        Exclude="@(NCodeJoseProject);@(NCodeJoseAllowedProject)"
-        Condition="'$(_NCodeJoseBoundaryName)' == '$(MSBuildProjectName)'"
-      />
-      <_NCodeJoseRefusedProject
-        Include="@(_NCodeJoseReferencedProject)"
         Exclude="@(NCodeJoseProject)"
-        Condition="'$(_NCodeJoseBoundaryName)' != '$(MSBuildProjectName)'"
       />
       <_NCodeJoseAllowedHere
         Include="@(NCodeJoseAllowedPackage)"
@@ -94,7 +86,7 @@
     </ItemGroup>
     <Error
       Condition="'@(_NCodeJoseRefusedProject)' != ''"
-      Text="$(MSBuildProjectName) is an NCode.Jose project, which references only the product's projects and, from a package, NCode.Identity.Registration, not @(_NCodeJoseRefusedProject, ', ') (ADR-1544)."
+      Text="$(MSBuildProjectName) is an NCode.Jose project, which references only the product's projects, not @(_NCodeJoseRefusedProject, ', ') (ADR-1544)."
     />
     <Error
       Condition="'@(_NCodeJoseRefusedPackage)' != ''"

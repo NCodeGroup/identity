@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory.ControlPlane;
 using NCode.Identity.OpenId.Management.ControlPlane;
-using NCode.Identity.Registration;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Tests;
