@@ -3,6 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
+using NCode.Registration;
 
 namespace NCode.Identity.Registration.AspNetCore;
 

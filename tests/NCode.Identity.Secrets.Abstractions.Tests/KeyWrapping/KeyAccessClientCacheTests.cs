@@ -9,6 +9,8 @@ public class KeyAccessClientCacheTests
 {
     private static TimeSpan IdleTimeout { get; } = TimeSpan.FromMinutes(10);
 
+    private static TimeSpan DisposalTimeout { get; } = TimeSpan.FromSeconds(10);
+
     private FakeTimeProvider TimeProvider { get; } = new();
 
     private int CreateCount { get; set; }
@@ -155,7 +157,9 @@ public class KeyAccessClientCacheTests
     public async Task UseAsync_WhenCreationCompletesAfterTheEntryIsReleased_DisposesTheClient()
     {
         var cache = CreateCache();
-        var gate = new TaskCompletionSource<FakeDisposableClient>();
+        var gate = new TaskCompletionSource<FakeDisposableClient>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
         var client = new FakeDisposableClient();
         using var cts = new CancellationTokenSource();
 
@@ -171,6 +175,7 @@ public class KeyAccessClientCacheTests
         Assert.Equal(0, client.DisposeCount);
 
         gate.SetResult(client);
+        await client.Disposed.WaitAsync(DisposalTimeout);
 
         Assert.Equal(1, client.DisposeCount);
     }

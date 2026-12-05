@@ -41,9 +41,9 @@ period that a timer runs on is held to the range that every .NET timer accepts.*
 ### Strict binding and validation at startup
 
 1. **One helper binds strictly.** Every options type the family binds from configuration uses `BindStrictly`
-   (`NCode.Identity.Registration.StrictConfigurationBindingExtensions`), which sets the binder's
-   `ErrorOnUnknownConfiguration` at every depth, and is registered with `ValidateOnStart`. A misspelled or misplaced key
-   stops the host with an error that names the section, the options type and the key.
+   (`NCode.Registration.StrictConfigurationBindingExtensions`), which sets the binder's `ErrorOnUnknownConfiguration` at
+   every depth, and is registered with `ValidateOnStart`. A misspelled or misplaced key stops the host with an error
+   that names the section, the options type and the key.
 2. **Every section a package binds is covered.** Strict binding covers the OpenID section and every other section a
    package binds, among them `BootstrapAdmin`, `Frontend` (`FrontendBootstrapOptions`), `ConformanceSeed`,
    `DeveloperInteractiveSeed`, `InteractiveAuthentication`, `DeveloperKeys`, `Cors`, `ForwardedHeaders`,
@@ -144,7 +144,7 @@ period that a timer runs on is held to the range that every .NET timer accepts.*
 - [ADR-1412](1412-a-settings-change-reaches-every-replica-at-once-and-is-reconciled-per-team-against-what-changed.md) — the reconciliation that holds
   a lease for `Team.ReconciliationLeaseDuration`.
 - Code: `NCode.Identity.Server.IdentityServerBuilderExtensions.AddConfiguration`,
-  `NCode.Identity.Registration.StrictConfigurationBindingExtensions`, `NCode.Identity.Time.TimerPeriod`,
+  `NCode.Registration.StrictConfigurationBindingExtensions`, `NCode.Identity.Time.TimerPeriod`,
   `NCode.Identity.OpenId.OpenIdIntervalsOptionsValidator`,
   `NCode.Identity.OpenId.Tenants.TenantResolutionOptionsValidator`,
   `NCode.Identity.OpenId.Authentication.Persistence.GrantRetentionOptionsValidator`,

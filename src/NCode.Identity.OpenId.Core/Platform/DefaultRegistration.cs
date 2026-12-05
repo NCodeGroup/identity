@@ -4,9 +4,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Registration;
 using NCode.Identity.SharedState;
 using NCode.Mediator;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Platform;
 

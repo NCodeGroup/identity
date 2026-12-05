@@ -3,12 +3,10 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <Description>The registration builder of NCode.Identity: IServiceBuilder&lt;TMarker&gt; with library markers that check each registration's prerequisites at compile time, and strict configuration binding.</Description>
+        <Description>The host composition contracts of NCode.Identity: IStartupPrerequisite, a step the host runs before any hosted service and before an offline command, and HealthCheckTags, which groups the health checks a host maps to its probes.</Description>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     </ItemGroup>
 </Project>

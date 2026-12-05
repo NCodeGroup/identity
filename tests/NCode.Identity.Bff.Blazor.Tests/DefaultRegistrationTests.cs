@@ -4,7 +4,7 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Registration;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.Bff.Blazor.Tests;

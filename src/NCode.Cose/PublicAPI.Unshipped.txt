@@ -1,11 +1,11 @@
 #nullable enable
 NCode.Cose.CoseLibraryRegistration
-NCode.Cose.CoseLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!)
-NCode.Cose.CoseLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!).AddCoseAlgorithm(NCode.Cose.Algorithms.CoseAlgorithm! algorithm) -> NCode.Identity.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!
+NCode.Cose.CoseLibraryRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!)
+NCode.Cose.CoseLibraryRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!).AddCoseAlgorithm(NCode.Cose.Algorithms.CoseAlgorithm! algorithm) -> NCode.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!
 NCode.Cose.DefaultRegistration
-NCode.Cose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!)
-NCode.Cose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddCoseLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!
-NCode.Cose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddCoseLibrary(System.Action<NCode.Cose.Options.CoseOptions!>! configureOptions) -> NCode.Identity.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!
+NCode.Cose.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!)
+NCode.Cose.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddCoseLibrary() -> NCode.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!
+NCode.Cose.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddCoseLibrary(System.Action<NCode.Cose.Options.CoseOptions!>! configureOptions) -> NCode.Registration.IServiceBuilder<NCode.Cose.CoseLibrary>!
 NCode.Cose.Options.CoseOptions
 NCode.Cose.Options.CoseOptions.CoseOptions() -> void
 NCode.Cose.Options.CoseOptions.MaxMessageSizeBytes.get -> int

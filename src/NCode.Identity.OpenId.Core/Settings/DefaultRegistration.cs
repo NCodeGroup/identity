@@ -7,9 +7,9 @@ using Microsoft.Extensions.Options;
 using NCode.Identity.OpenId.Locales;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.OpenId.Tenants.Keys;
-using NCode.Identity.Registration;
 using NCode.Identity.Settings;
 using NCode.LiveCollections;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Settings;
 

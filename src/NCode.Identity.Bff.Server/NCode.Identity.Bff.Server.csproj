@@ -19,10 +19,10 @@
         <ProjectReference Include="..\NCode.Identity.OpenId.Client\NCode.Identity.OpenId.Client.csproj" />
         <ProjectReference Include="..\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
         <ProjectReference Include="..\NCode.Identity.SharedState\NCode.Identity.SharedState.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
     </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
+        <PackageReference Include="NCode.Registration" />
     </ItemGroup>
 </Project>

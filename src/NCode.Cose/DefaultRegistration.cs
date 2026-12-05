@@ -9,7 +9,7 @@ using NCode.Cose.Algorithms;
 using NCode.Cose.Keys;
 using NCode.Cose.Options;
 using NCode.Cose.Randomness;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Cose;
 

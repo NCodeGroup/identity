@@ -19,9 +19,9 @@ using NCode.Identity.OpenId.Serialization;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Teams;
 using NCode.Identity.OpenId.Tenants;
-using NCode.Identity.Registration;
 using NCode.Identity.Registration.AspNetCore;
 using NCode.Identity.Settings;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId;
 

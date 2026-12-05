@@ -10,11 +10,11 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.Claims.Abstractions\NCode.Identity.Claims.Abstractions.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
     </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+        <PackageReference Include="NCode.Registration" />
     </ItemGroup>
 </Project>

@@ -11,7 +11,7 @@ hierarchy, and `endpoints.MapEndpointGroups()` maps it onto the host's pipeline.
 
 ## Related Packages
 
-- `NCode.Identity.Registration` holds the service builder this package builds on.
+- `NCode.Registration` holds the service builder this package builds on.
 
 ## Documentation
 

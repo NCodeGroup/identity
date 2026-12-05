@@ -15,12 +15,12 @@
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
         <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" />
         <PackageReference Include="Microsoft.Extensions.Http" />
+        <PackageReference Include="NCode.Registration" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.Bff.Protocol.Abstractions\NCode.Identity.Bff.Protocol.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
         <ProjectReference Include="..\NCode.Identity.Time\NCode.Identity.Time.csproj" />
     </ItemGroup>
 </Project>

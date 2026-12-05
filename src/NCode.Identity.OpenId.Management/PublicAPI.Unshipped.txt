@@ -40,8 +40,8 @@ NCode.Identity.OpenId.Management.Authorization.RoleAssignmentGrant.IsAdded.init 
 NCode.Identity.OpenId.Management.Authorization.RoleAssignmentGrant.IsRefused.get -> bool
 NCode.Identity.OpenId.Management.Authorization.RoleAssignmentGrant.RoleAssignmentGrant() -> void
 NCode.Identity.OpenId.Management.DefaultRegistration
-NCode.Identity.OpenId.Management.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.OpenIdCoreLibrary>!)
-NCode.Identity.OpenId.Management.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.OpenIdCoreLibrary>!).AddOpenIdManagementLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!
+NCode.Identity.OpenId.Management.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.OpenIdCoreLibrary>!)
+NCode.Identity.OpenId.Management.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.OpenIdCoreLibrary>!).AddOpenIdManagementLibrary() -> NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!
 NCode.Identity.OpenId.Management.Endpoints.Capabilities.DiscoverManagementCapabilitiesCommand
 NCode.Identity.OpenId.Management.Endpoints.Capabilities.DiscoverManagementCapabilitiesCommand.Capabilities.get -> System.Collections.Generic.Dictionary<string!, object!>!
 NCode.Identity.OpenId.Management.Endpoints.Capabilities.DiscoverManagementCapabilitiesCommand.Capabilities.init -> void

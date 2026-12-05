@@ -10,8 +10,8 @@ using NCode.Identity.OpenId.Management;
 using NCode.Identity.OpenId.Management.Endpoints;
 using NCode.Identity.OpenId.Management.Principals;
 using NCode.Identity.OpenId.Management.Transfers;
-using NCode.Identity.Registration;
 using NCode.Identity.Registration.AspNetCore;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Accounts.Management;
 

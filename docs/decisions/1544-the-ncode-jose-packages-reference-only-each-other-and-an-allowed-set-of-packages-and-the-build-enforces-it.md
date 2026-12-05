@@ -14,7 +14,8 @@ hold such rules with MSBuild targets in [`Directory.Build.targets`](../../Direct
 after `ResolveReferences` (`RejectLoggingGeneratorReplacement`, `RejectOpenTelemetryOutsideItsPackage`), and
 [`build/tests/build-guards.tests.ps1`](../../build/tests/build-guards.tests.ps1) proves them.
 
-Beyond each other, the stack's projects reference the packages decision 2 allows and `NCode.Identity.Registration`.
+Beyond each other, the stack's projects reference the packages decision 2 allows, the registration builder
+`NCode.Registration` among them.
 
 ## Decision
 
@@ -46,20 +47,18 @@ test and benchmark projects, that references anything outside that set.**
      `NCode.Jose.Secrets.AwsKms`, `Azure.Identity` and `Azure.Security.KeyVault.Keys` in
      `NCode.Jose.Secrets.AzureKeyVault`, `Google.Cloud.Kms.V1` in `NCode.Jose.Secrets.GoogleCloudKms`;
    - any package referenced with `PrivateAssets="all"`, such as `JetBrains.Annotations`, which no consumer receives.
-3. **Refused.** Any NCode.Identity project, except `NCode.Identity.Registration` until `NCode.Registration`'s first
-   release (ADR-1541); any `Microsoft.AspNetCore.*` package and any `FrameworkReference`;
-   `NCode.Extensions.DataProtection` (ADR-1540).
+3. **Refused.** Any NCode.Identity project, `NCode.Identity.Registration` among them (ADR-1541); any
+   `Microsoft.AspNetCore.*` package and any `FrameworkReference`; `NCode.Extensions.DataProtection` (ADR-1540).
 4. **The check.** One file, `build/NCode.Jose.Boundary.targets`, imported by `Directory.Build.targets`, lists the
-   packages as `NCodeJoseProject` items, the registration builder as an `NCodeJoseAllowedProject` item and the allowed
-   packages as `NCodeJoseAllowedPackage` items, with `Project` metadata on an SDK one package alone may take. Its target
-   `RequireNCodeJoseBoundary` runs after `ResolveReferences` for a project the list names and for that project's
-   `.Tests` and `.Benchmarks` projects. It fails a shipping project with a `ProjectReference` outside the list and the
-   registration builder, a `PackageReference` outside the allowed list or outside its `Project`, or a
-   `FrameworkReference`; it fails a test or benchmark project with a `ProjectReference` outside the list. A reference
-   with `PrivateAssets="all"`, such as the repository's analyzers, and a reference the SDK or `Directory.Packages.props`
-   adds reach no consumer, and the target skips them. Its target `RequireNCodeJoseNamespaces` fails the same projects
-   when the root namespace or a namespace a source file declares does not start with the package ID without
-   `.Abstractions`
+   packages as `NCodeJoseProject` items and the allowed packages as `NCodeJoseAllowedPackage` items, with `Project`
+   metadata on an SDK one package alone may take. Its target `RequireNCodeJoseBoundary` runs after `ResolveReferences`
+   for a project the list names and for that project's `.Tests` and `.Benchmarks` projects. It fails a shipping project
+   with a `ProjectReference` outside the list, a `PackageReference` outside the allowed list or outside its `Project`,
+   or a `FrameworkReference`; it fails a test or benchmark project with a `ProjectReference` outside the list. A
+   reference with `PrivateAssets="all"`, such as the repository's analyzers, and a reference the SDK or
+   `Directory.Packages.props` adds reach no consumer, and the target skips them. Its target `RequireNCodeJoseNamespaces`
+   fails the same projects when the root namespace or a namespace a source file declares does not start with the package
+   ID without `.Abstractions`
    ([ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
    decision 5). Each error names the project, the reference or the file, and its record, and
    `build/tests/build-guards.tests.ps1` proves that a reference across the boundary and a namespace outside the package
@@ -85,7 +84,7 @@ test and benchmark projects, that references anything outside that set.**
 - [#1018](https://github.com/NCodeGroup/identity/issues/1018) adds the file, the target and the test with the renames.
 - A dependency the product takes is one line of the allowed list, reviewed as such.
 - Smell: an allowed package a console or worker consumer would object to, such as an ASP.NET Core package, or an
-  exception for an NCode.Identity project other than the registration builder.
+  exception for an NCode.Identity project.
 
 ## References
 

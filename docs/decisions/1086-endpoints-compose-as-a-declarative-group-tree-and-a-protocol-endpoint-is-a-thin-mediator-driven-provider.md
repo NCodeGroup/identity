@@ -18,12 +18,12 @@ JSON body, through `IOpenIdExceptionHandler`, with an optional per-endpoint over
 - **Layering.** The composition root and the shared routing code must not reference OpenID types, so neither can install
   an OpenID exception filter or middleware itself.
 - **Scoping.** The filter applies only to OpenID endpoints, not to every endpoint of the host.
-- **One registration vocabulary.** `NCode.Identity.Registration` offers `IServiceBuilder<TMarker>`, a thin wrapper over
+- **One registration vocabulary.** `NCode.Registration` offers `IServiceBuilder<TMarker>`, a thin wrapper over
   `IServiceCollection` plus a compile-time marker, whose hierarchy is an organizing device at registration time with no
   runtime form. Routing needs a runtime tree of prefixes, filters and nested `RouteGroupBuilder`s. If the group builder
   were a second registration surface that exposes a bare `IServiceCollection`, a group could not reach builder-level
-  helpers such as `AddMessageFactory<T>()`, and each family would keep a disjoint registration chain that lists the
-  same endpoints a second time.
+  helpers such as `AddMessageFactory<T>()`, and each family would keep a disjoint registration chain that lists the same
+  endpoints a second time.
 - **Reuse.** Generic ASP.NET Core routing plumbing has nothing identity-specific in it, so it belongs in a package
   whose name says so.
 
@@ -48,15 +48,15 @@ commands, and renders the result.**
 
 ### The endpoint tree
 
-`NCode.Identity.Registration.AspNetCore`, over `NCode.Identity.Registration` and the ASP.NET Core shared framework,
-holds the endpoint tree and the endpoint-execution dispositions:
+`NCode.Identity.Registration.AspNetCore`, over `NCode.Registration` and the ASP.NET Core shared framework, holds the
+endpoint tree and the endpoint-execution dispositions:
 
 - the tree: `IEndpointGroup`, `IEndpointGroupBuilder`, `IEndpointProvider`, `IEndpointTreeRouteBuilder`, the
   `AddEndpointGroupRouting()` registration and the `MapEndpointGroups()` extension;
 - the dispositions: `ReadOnlyEndpointDisposition`, `OperationDisposition<TError>` and
   `ReadOnlyOperationDisposition<TError>`.
 
-`NCode.Identity.Registration` stays pure DI with no ASP.NET Core dependency.
+`NCode.Registration` stays pure DI with no ASP.NET Core dependency.
 
 An `IEndpointGroup` has:
 
@@ -145,8 +145,8 @@ The exemplars are the token, end-session, CIBA backchannel
   one `AddEndpoint<T>()` call in the group's `ConfigureServices`, and the group's filters apply automatically.
 - There is one registration vocabulary: a group registers its endpoints, child groups and services, message factories
   included, through the one `IServiceBuilder` surface.
-- Any consumer of `NCode.Identity.Registration` can adopt the routing package, and an implementation package that maps
-  endpoints references it.
+- Any consumer of `NCode.Registration` can adopt the routing package, and an implementation package that maps endpoints
+  references it.
 - New protocol endpoints have one shape, reviewers have a concrete rule to hold them to, and every protocol step is an
   independently testable and replaceable mediator handler.
 - Capability seams are uniform: a default that reports unsupported, and a capability package that replaces it, so the
@@ -158,7 +158,7 @@ The exemplars are the token, end-session, CIBA backchannel
 
 - Code: `NCode.Identity.Registration.AspNetCore` (`IEndpointGroup`, `IEndpointGroupBuilder`, `IEndpointProvider`,
   `EndpointProviderRegistration`, `EndpointRouteBuilderExtensions`, `IEndpointTreeRouteBuilder`,
-  `DefaultEndpointTreeRouteBuilder`, the disposition types); `NCode.Identity.Registration`'s `IServiceBuilder<TMarker>`.
+  `DefaultEndpointTreeRouteBuilder`, the disposition types); `NCode.Registration`'s `IServiceBuilder<TMarker>`.
 - `src/NCode.Identity.OpenId.Authentication/Endpoints/`: `OpenIdEndpointGroup.cs`, `OpenIdExceptionEndpointFilter.cs`,
   `Token/DefaultTokenEndpointProvider.cs`, `EndSession/Handlers/DefaultEndSessionHandler.cs`, `BackchannelAuthentication/`.
 - `src/NCode.Identity.OpenId.Core/Exceptions/DefaultOpenIdExceptionHandler.cs`; the `ManagementRootGroup` hierarchy.

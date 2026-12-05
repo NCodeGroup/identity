@@ -4,9 +4,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NCode.Identity.OpenId.Authentication.Metrics;
-using NCode.Identity.Registration;
 using NCode.Identity.Settings;
 using NCode.LiveCollections;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Authentication.RateLimiting;
 

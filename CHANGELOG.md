@@ -153,16 +153,18 @@ Until the first stable release, the [Unreleased] section describes the product a
   error responses alike, as FAPI 1.0 Part 1 §6.2.1-11 requires
   ([ADR-1498](docs/decisions/1498-protocol-endpoints-answer-the-x-fapi-interaction-id-header.md)).
 
-- **Every registration prerequisite is checked at compile time through marker builders.** `IServiceBuilder<TMarker>` is
-  the one way a capability attaches, so adding a capability to a host that lacks its prerequisite library is a compile
-  error, not a runtime failure. A registration with one prerequisite extends `IServiceBuilder<TMarker>`; one with a
-  second prerequisite takes it as a required `IServiceBuilder<...>` parameter (the builder that prerequisite's own
-  registration returned) and returns its receiver builder, so the chain continues on the primary library. Markers are
-  empty `readonly struct`s implementing `IRegistrationMarker<TMarker>`, whose type identity is the whole signal, and
-  `IsRegistered<TMarker>()` answers whether a marker is registered. Chain roots and generic utility helpers are bare
-  `IServiceCollection` extensions, and cross-library helpers invoked from several library builders
-  (`AddMessageFactory<TMessage>`, `AddEndpointProvider<T>`, `AddEndpointGroup<T>`) take the non-generic
-  `IServiceBuilder` receiver ([ADR-1069](docs/decisions/1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md),
+- **Every registration prerequisite is checked at compile time through marker builders.** `IServiceBuilder<TMarker>`,
+  from the `NCode.Registration` package, is the one way a capability attaches, so adding a capability to a host that
+  lacks its prerequisite library is a compile error, not a runtime failure. A registration with one prerequisite extends
+  `IServiceBuilder<TMarker>`; one with a second prerequisite takes it as a required `IServiceBuilder<...>` parameter
+  (the builder that prerequisite's own registration returned) and returns its receiver builder, so the chain continues
+  on the primary library. Markers are empty `readonly struct`s implementing `IRegistrationMarker<TMarker>`, whose type
+  identity is the whole signal, and `IsRegistered<TMarker>()` answers whether a marker is registered. Chain roots and
+  generic utility helpers are bare `IServiceCollection` extensions, and cross-library helpers invoked from several
+  library builders (`AddMessageFactory<TMessage>`, `AddEndpointProvider<T>`, `AddEndpointGroup<T>`) take the non-generic
+  `IServiceBuilder` receiver ([#1046](https://github.com/NCodeGroup/identity/issues/1046),
+  [ADR-1541](docs/decisions/1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md),
+  [ADR-1069](docs/decisions/1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md),
   [ADR-1051](docs/decisions/1051-a-local-account-belongs-to-one-local-connection-behind-a-named-pluggable-store-seam.md),
   [ADR-1057](docs/decisions/1057-local-account-management-is-an-opt-in-capability-that-provisions-the-principal-eagerly-and-authorizes-per-tenant.md)).
 
@@ -193,24 +195,26 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1069](docs/decisions/1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md),
   [ADR-1051](docs/decisions/1051-a-local-account-belongs-to-one-local-connection-behind-a-named-pluggable-store-seam.md)).
 
-- **Strict configuration binding is public.** `NCode.Identity.Registration.StrictConfigurationBindingExtensions.BindStrictly`
+- **Strict configuration binding is public.** `NCode.Registration.StrictConfigurationBindingExtensions.BindStrictly`
   binds a section so that a key that maps to no option fails, so an extension binds its own section the way the family
-  does ([ADR-1137](docs/decisions/1137-configuration-binds-strictly-and-every-option-timer-period-and-retention-is-validated-at-startup.md)).
+  does
+  ([ADR-1137](docs/decisions/1137-configuration-binds-strictly-and-every-option-timer-period-and-retention-is-validated-at-startup.md)).
 
 - **Endpoints register through declarative, hierarchical endpoint groups in the cross-cutting
   `NCode.Identity.Registration.AspNetCore` package.** The mechanism (`IEndpointGroup`, `IEndpointGroupBuilder`,
   `IEndpointProvider`, `IEndpointTreeRouteBuilder`, `MapEndpointGroups()` and the endpoint and operation disposition
-  types) layers on `NCode.Identity.Registration` and the ASP.NET Core shared framework under the `NCode.Identity.Registration.AspNetCore`
-  namespace. A named `IEndpointGroup` owns its contents: a `Name` and `Prefix`, an optional `ConfigureRoutes` that
-  attaches shared route-group filters when routes are mapped, and a `ConfigureServices(IEndpointGroupBuilder)` that
-  registers its endpoints (`AddEndpoint<T>()`), child groups (`AddGroup<T>()`) and the services those endpoints depend
-  on, including `AddMessageFactory<T>()`, through one registration surface, because `IEndpointGroupBuilder` is an
-  `IServiceBuilder`. Registering one root group (`AddEndpointGroup<TRoot>()`) registers its whole subtree; the route
-  builder materializes each group with its prefix and filters, maps its endpoints and recurses into its children, and
-  each endpoint family registers its own provider and services once, so no endpoint is listed twice. The management
-  surface is the hierarchy `api` (`/api`) → `api/tenant` (`/tenants/{tenantId}`) → `api/tenant/client`
-  (`/clients/{clientId}`), so tenant-bound families (clients, grants, resource servers, client grants) nest under the
-  tenant and map only their relative sub-routes, and the protocol surface is a single `openid` group
+  types) layers on `NCode.Registration` and the ASP.NET Core shared framework under the
+  `NCode.Identity.Registration.AspNetCore` namespace. A named `IEndpointGroup` owns its contents: a `Name` and `Prefix`,
+  an optional `ConfigureRoutes` that attaches shared route-group filters when routes are mapped, and a
+  `ConfigureServices(IEndpointGroupBuilder)` that registers its endpoints (`AddEndpoint<T>()`), child groups
+  (`AddGroup<T>()`) and the services those endpoints depend on, including `AddMessageFactory<T>()`, through one
+  registration surface, because `IEndpointGroupBuilder` is an `IServiceBuilder`. Registering one root group
+  (`AddEndpointGroup<TRoot>()`) registers its whole subtree; the route builder materializes each group with its prefix
+  and filters, maps its endpoints and recurses into its children, and each endpoint family registers its own provider
+  and services once, so no endpoint is listed twice. The management surface is the hierarchy `api` (`/api`) →
+  `api/tenant` (`/tenants/{tenantId}`) → `api/tenant/client` (`/clients/{clientId}`), so tenant-bound families (clients,
+  grants, resource servers, client grants) nest under the tenant and map only their relative sub-routes, and the
+  protocol surface is a single `openid` group
   ([ADR-1086](docs/decisions/1086-endpoints-compose-as-a-declarative-group-tree-and-a-protocol-endpoint-is-a-thin-mediator-driven-provider.md),
   [ADR-1191](docs/decisions/1191-a-management-request-is-authenticated-by-the-control-plane-tenant-and-scoped-by-its-routes-tenant.md)).
 
@@ -954,8 +958,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   algorithm for each registered one; `AddJoseLibrary()` registers `ES256`, `ES384` and `ES512` the same way, as
   `EccSignatureAlgorithmSpecification.Es256`, `Es384` and `Es512`. Building the algorithm collection fails on a null
   specification, an empty, whitespace or duplicate code, or a curve the elliptic-curve catalog does not hold by both
-  `crv` and OID. `TryAddEnumerableInstance` in `NCode.Identity.Registration` registers such an instance once without
-  dropping the other instances of its type ([#337](https://github.com/NCodeGroup/identity/issues/337),
+  `crv` and OID. `TryAddEnumerableInstance` in `NCode.Registration` registers such an instance once without dropping the
+  other instances of its type ([#337](https://github.com/NCodeGroup/identity/issues/337),
   [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
 
 - **A keyed algorithm declares the key types it accepts, and decides which keys fit it.** `KeyedAlgorithm.KeyTypes`

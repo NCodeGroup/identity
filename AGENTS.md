@@ -81,9 +81,8 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
 - **NCode.Jose product** — the packages of the JOSE / JWT, COSE / CWT and key model bullets and the foundations
   `NCode.Jose.Json` and `NCode.Jose.Time` are the NCode.Jose product: each carries its package ID in its project,
   folder, assembly and root namespace and declares namespaces only under that ID without `.Abstractions`; the packages
-  reference only each other, `NCode.Identity.Registration` and the packages
-  [`build/NCode.Jose.Boundary.targets`](build/NCode.Jose.Boundary.targets) allows, and their test and benchmark projects
-  only them, which the build enforces
+  reference only each other and the packages [`build/NCode.Jose.Boundary.targets`](build/NCode.Jose.Boundary.targets)
+  allows, and their test and benchmark projects only them, which the build enforces
   ([ADR-1538](docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md),
   [ADR-1544](docs/decisions/1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md))
 - **Secrets** — `NCode.Identity.Secrets.Abstractions` (key wrapping, the client-secret verifiers and key residency, over
@@ -164,7 +163,10 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   `NCode.Identity.SharedState(.Abstractions)` (state every replica sees) and its opt-in
   `NCode.Identity.SharedState.Valkey` adapter
   ([ADR-1164](docs/decisions/1164-replicas-share-expiring-keys-values-and-indexes-through-ports-with-in-process-and-valkey-adapters.md))
-- **Composition** — `NCode.Identity.Registration` (the `IServiceBuilder<TMarker>` builder) and
+- **Composition** — the registration builder `IServiceBuilder<TMarker>`, from the `NCode.Registration` package that
+  `NCodeGroup/Registration` publishes
+  ([ADR-1541](docs/decisions/1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md)),
+  `NCode.Identity.Registration` (`IStartupPrerequisite` and `HealthCheckTags`, the host composition contracts) and
   `NCode.Identity.Registration.AspNetCore` (endpoint registration), `NCode.Identity.Server` (`AddIdentityServer()`), and
   the opt-in `NCode.Identity.AspNetCore.OpenTelemetry` (`AddOpenTelemetryMetrics()`, the OpenTelemetry metrics
   registration that only a host references —

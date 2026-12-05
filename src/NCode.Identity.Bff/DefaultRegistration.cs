@@ -29,7 +29,7 @@ using NCode.Identity.Bff.Sessions;
 using NCode.Identity.Bff.Tokens;
 using NCode.Identity.Events;
 using NCode.Identity.OpenId.Client;
-using NCode.Identity.Registration;
+using NCode.Registration;
 using Yarp.ReverseProxy.Forwarder;
 
 namespace NCode.Identity.Bff;

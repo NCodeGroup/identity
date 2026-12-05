@@ -11,7 +11,6 @@ using Microsoft.Extensions.Options;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Client.KeyRings;
 using NCode.Identity.OpenId.GlobalDirectory;
-using NCode.Identity.Registration;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Server.Logging;
 using NCode.Jose;
@@ -19,6 +18,7 @@ using NCode.Jose.Secrets;
 using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
 using NCode.Jwt;
+using NCode.Registration;
 
 namespace NCode.Identity.Server.Recovery;
 
