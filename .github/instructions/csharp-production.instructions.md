@@ -1425,7 +1425,7 @@ IBufferWriter<byte>, allows ref struct` (as in `SymmetricSecretKey.ExportPrivate
     | `18000`–`18999` | `NCode.Identity.OpenId.Client`                      |
     | `19000`–`19999` | `NCode.Identity.Bff`                                |
     | `20000`–`20999` | `NCode.Identity.OpenId.Host.MigrationService`       |
-    | `21000`–`21999` | `NCode.Identity.Jose.SdJwt`                         |
+    | `21000`–`21999` | `NCode.Jwt.SdJwt`                                   |
     | `22000`–`22999` | `NCode.Identity.Cose`                               |
     | `23000`–`23999` | `NCode.Identity.Cwt`                                |
     | `24000`–`24999` | `NCode.Identity.Bff.Blazor.Client`                  |

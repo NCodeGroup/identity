@@ -60,8 +60,8 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   ([ADR-1543](docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md))
 - **JOSE / JWT** — `NCode.Jwk` (the JSON Web Key, key set and thumbprint model that the JOSE and Secrets libraries
   share), `NCode.Jose(.Abstractions)`, `NCode.Jwt(.Abstractions)`, and the opt-in algorithm packages `NCode.Jose.EdDsa`
-  (EdDSA, X25519 / X448) and `NCode.Jose.Secp256k1` (ES256K), and the opt-in `NCode.Identity.Jose.SdJwt`, Selective
-  Disclosure for JWTs (RFC 9901) over the JWT library with the SD-JWT VC profile as data
+  (EdDSA, X25519 / X448) and `NCode.Jose.Secp256k1` (ES256K), and the opt-in `NCode.Jwt.SdJwt`, Selective Disclosure for
+  JWTs (RFC 9901) over the JWT library with the SD-JWT VC profile as data
   ([ADR-1405](docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md))
 - **COSE / CWT** — the opt-in `NCode.Identity.Cose(.Abstractions)`, CBOR Object Signing and Encryption (RFC 9052 / 9053)
   over `System.Formats.Cbor` and the family's JOSE algorithms and secret keys, and the opt-in

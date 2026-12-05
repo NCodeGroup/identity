@@ -7,7 +7,7 @@
 |                    |                                                                                                                                                                                                                                                          |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Status**         | Available: issuance, presentation and verification of SD-JWTs (RFC 9901) and the SD-JWT VC profile                                                                                                                                                      |
-| **Packages**       | `NCode.Identity.Jose.SdJwt` over `NCode.Jwt` and `NCode.Jose`                                                                                                                                                                                           |
+| **Packages**       | `NCode.Jwt.SdJwt` over `NCode.Jwt` and `NCode.Jose`                                                                                                                                                                                                     |
 | **Key decisions**  | [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md) |
 | **Operator guide** | None: the package is a library a host composes with `AddSdJwt()`                                                                                                                                                                                       |
 
@@ -83,8 +83,8 @@ and the profile. It returns the SD-JWT with every disclosure, whose `ToString()`
 holder.
 
 > [!TIP]
-> [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md) decision 2;
-> `DefaultSdJwtIssuer` and `IssuanceWalk` in `NCode.Identity.Jose.SdJwt`.
+> [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
+> decision 2; `DefaultSdJwtIssuer` and `IssuanceWalk` in `NCode.Jwt.SdJwt`.
 
 ## Presenting
 
@@ -94,8 +94,8 @@ disclosures, their parents, and the Key Binding JWT when `SdJwtKeyBindingOptions
 audience and the nonce.
 
 > [!TIP]
-> [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md) decision 2;
-> `DefaultSdJwtHolder` in `NCode.Identity.Jose.SdJwt`.
+> [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
+> decision 2; `DefaultSdJwtHolder` in `NCode.Jwt.SdJwt`.
 
 ## Verifying
 
@@ -106,8 +106,8 @@ carries the resolved claims, where each disclosure landed, the decoded issuer-si
 or the `SdJwtVerificationFailureCodes` code of the rule the presentation failed.
 
 > [!TIP]
-> [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md) decisions 3
-> and 4; `DefaultSdJwtVerifier` and `SdJwtPayloadProcessor` in `NCode.Identity.Jose.SdJwt`.
+> [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
+> decisions 3 and 4; `DefaultSdJwtVerifier` and `SdJwtPayloadProcessor` in `NCode.Jwt.SdJwt`.
 
 ## Limits and roadmap
 
@@ -122,4 +122,4 @@ or the `SdJwtVerificationFailureCodes` code of the rule the presentation failed.
 - [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
 - [RFC 9901](https://datatracker.ietf.org/doc/html/rfc9901),
   [draft-ietf-oauth-sd-jwt-vc](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc)
-- `src/NCode.Identity.Jose.SdJwt`, `tests/NCode.Identity.Jose.SdJwt.Tests`
+- `src/NCode.Jwt.SdJwt`, `tests/NCode.Jwt.SdJwt.Tests`

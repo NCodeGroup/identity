@@ -876,27 +876,26 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md),
   [#336](https://github.com/NCodeGroup/identity/issues/336)).
 
-- **Selective Disclosure for JWTs (SD-JWT, RFC 9901) is available as the opt-in `NCode.Identity.Jose.SdJwt` package.**
+- **Selective Disclosure for JWTs (SD-JWT, RFC 9901) is available as the opt-in `NCode.Jwt.SdJwt` package.**
   `AddSdJwt()`, an extension of `IServiceBuilder<JwtLibrary>`, registers `ISdJwtIssuer`, `ISdJwtHolder` and
   `ISdJwtVerifier`. The issuer takes a claims object and the JSON Pointers (RFC 6901) of the claims the holder may
-  disclose selectively, object members and array elements at any depth, and moves each into a salted disclosure
-  whose digest it writes in its place, in the object's sorted `_sd` array or as a `{"...": digest}` array element,
-  with decoy digests where asked, the `_sd_alg` algorithm, and the holder's public key in `cnf`; a nested pointer
-  puts the inner digest in the outer disclosure's value. The holder parses the combined format
-  `<Issuer-signed JWT>~<Disclosure 1>~...~<Disclosure N>~[<KB-JWT>]`, resolves each disclosure to the claim it
-  discloses and the disclosure that carries its digest, and presents a chosen subset with the disclosures it depends
-  on, binding the presentation with a `kb+jwt` Key Binding JWT over `iat`, `aud`, `nonce` and the `sd_hash` of the
-  presentation when the verifier supplied an audience and a nonce. The verifier validates the issuer-signed JWT under
-  the caller's `JwtValidationParameters`, resolves the disclosures into the payload, drops the decoys, verifies the
-  Key Binding JWT against the `cnf` key, the verifier's audience and nonce, the presentation's digest and its
-  maximum age, and returns one claims object with every disclosed value in place and the `_sd`, `_sd_alg` and `...`
-  members removed, or the `SdJwtVerificationFailureCodes` code of the rule the presentation failed. The `_sd_alg`
-  hash algorithms (`sha-256`, `sha-384`, `sha-512` built in) and the `cnf` confirmation methods (`jwk` built in) are
-  registered data, and each `cnf` method has exactly one resolver, validated when the verifier is composed. The
-  SD-JWT VC profile, `SdJwtProfiles.SdJwtVc`, types the issuer-signed JWT `dc+sd-jwt`, requires `vct`, keeps
-  `iss`, `nbf`, `exp`, `cnf`, `vct`, `vct#integrity` and `status` in the signed payload, and passes `status`
-  through to the verified claims; an application defines another `SdJwtProfile` as data, whose required claims
-  are protected whether or not it lists them
+  disclose selectively, object members and array elements at any depth, and moves each into a salted disclosure whose
+  digest it writes in its place, in the object's sorted `_sd` array or as a `{"...": digest}` array element, with decoy
+  digests where asked, the `_sd_alg` algorithm, and the holder's public key in `cnf`; a nested pointer puts the inner
+  digest in the outer disclosure's value. The holder parses the combined format
+  `<Issuer-signed JWT>~<Disclosure 1>~...~<Disclosure N>~[<KB-JWT>]`, resolves each disclosure to the claim it discloses
+  and the disclosure that carries its digest, and presents a chosen subset with the disclosures it depends on, binding
+  the presentation with a `kb+jwt` Key Binding JWT over `iat`, `aud`, `nonce` and the `sd_hash` of the presentation when
+  the verifier supplied an audience and a nonce. The verifier validates the issuer-signed JWT under the caller's
+  `JwtValidationParameters`, resolves the disclosures into the payload, drops the decoys, verifies the Key Binding JWT
+  against the `cnf` key, the verifier's audience and nonce, the presentation's digest and its maximum age, and returns
+  one claims object with every disclosed value in place and the `_sd`, `_sd_alg` and `...` members removed, or the
+  `SdJwtVerificationFailureCodes` code of the rule the presentation failed. The `_sd_alg` hash algorithms (`sha-256`,
+  `sha-384`, `sha-512` built in) and the `cnf` confirmation methods (`jwk` built in) are registered data, and each `cnf`
+  method has exactly one resolver, validated when the verifier is composed. The SD-JWT VC profile,
+  `SdJwtProfiles.SdJwtVc`, types the issuer-signed JWT `dc+sd-jwt`, requires `vct`, keeps `iss`, `nbf`, `exp`, `cnf`,
+  `vct`, `vct#integrity` and `status` in the signed payload, and passes `status` through to the verified claims; an
+  application defines another `SdJwtProfile` as data, whose required claims are protected whether or not it lists them
   ([#73](https://github.com/NCodeGroup/identity/issues/73),
   [ADR-1405](docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)).
 
