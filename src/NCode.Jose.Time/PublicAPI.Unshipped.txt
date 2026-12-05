@@ -1,0 +1,11 @@
+#nullable enable
+NCode.Identity.Time.DateTimeExtensions
+NCode.Identity.Time.DateTimeExtensions.extension(System.DateTime)
+NCode.Identity.Time.DateTimeExtensions.extension(System.DateTime).WithPrecisionInSeconds() -> System.DateTime
+NCode.Identity.Time.DateTimeOffsetExtensions
+NCode.Identity.Time.DateTimeOffsetExtensions.extension(System.DateTimeOffset)
+NCode.Identity.Time.DateTimeOffsetExtensions.extension(System.DateTimeOffset).WithPrecisionInSeconds() -> System.DateTimeOffset
+NCode.Identity.Time.TimeProviderExtensions
+NCode.Identity.Time.TimeProviderExtensions.extension(System.TimeProvider!)
+NCode.Identity.Time.TimeProviderExtensions.extension(System.TimeProvider!).GetTimestampWithPrecisionInSeconds() -> long
+NCode.Identity.Time.TimeProviderExtensions.extension(System.TimeProvider!).GetUtcNowWithPrecisionInSeconds() -> System.DateTimeOffset
