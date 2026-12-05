@@ -116,7 +116,7 @@ value's declared type alone.**
 
 - `src/NCode.Identity.Jwt/Claims/ClaimValueMapper.cs` (`ToClaim` and `ToJsonValue`)
 - `src/NCode.Identity.Jwt/Claims/DefaultClaimsIdentityFactory.cs`, `src/NCode.Identity.Jwt/Encoding/DefaultJwtEncoder.cs`
-- `src/NCode.Identity.Json/DateCoercion.cs`
+- `src/NCode.Jose.Json/DateCoercion.cs`
 - [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md): the strict `NumericDate` rules
 - [XML Schema Part 2: Datatypes](https://www.w3.org/TR/xmlschema-2/): the `ClaimValueTypes` lexical spaces
 - [RFC 7519 §2: `NumericDate`](https://datatracker.ietf.org/doc/html/rfc7519#section-2)

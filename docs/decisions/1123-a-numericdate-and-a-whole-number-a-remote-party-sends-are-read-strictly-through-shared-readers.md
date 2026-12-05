@@ -35,7 +35,7 @@ are not a count of seconds it can use.
 ## Decision
 
 **Every `NumericDate` and every whole number a remote party sends is read through one strict, range-guarded reader in
-`NCode.Identity.Json`, and a present but invalid value fails closed.**
+`NCode.Jose.Json`, and a present but invalid value fails closed.**
 
 NumericDate:
 
@@ -62,8 +62,8 @@ Whole numbers:
   non-number. A value below `decimal` precision (`1e-400`) reads as 0, which the pushed authorization response refuses
   as not positive. `TokenResponse.ExpiresIn` is not checked for a positive value, so a zero or negative lifetime makes
   the caller treat the token as expired.
-- **A public converter.** `WholeInt32JsonConverter : JsonConverter<int>` in `NCode.Identity.Json` applies the same rule
-  to a serialized member, writes a JSON integer and fails with `JsonException`. It is public there because an
+- **A public converter.** `WholeInt32JsonConverter : JsonConverter<int>` in `NCode.Jose.Json` applies the same rule to
+  a serialized member, writes a JSON integer and fails with `JsonException`. It is public there because an
   `*.Abstractions` package holds no helper logic ([ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md))
   and production assemblies never use cross-assembly `InternalsVisibleTo`
   ([project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md)).
@@ -90,7 +90,7 @@ Whole numbers:
 - **Widen `TryGetValue<int>`.** Silently changes the result for every existing caller. Rejected.
 - **A private reader per client package.** Two copies of one rule. Rejected.
 
-The chosen option is one shared set of readers in `NCode.Identity.Json` that every package references.
+The chosen option is one shared set of readers in `NCode.Jose.Json` that every package references.
 
 ## Consequences
 
@@ -107,8 +107,8 @@ The chosen option is one shared set of readers in `NCode.Identity.Json` that eve
 
 ## References
 
-- `src/NCode.Identity.Json/DateCoercion.cs`, `src/NCode.Identity.Json/JsonElements.cs`,
-  `src/NCode.Identity.Json/ObjectGraphExtensions.cs`, `src/NCode.Identity.Json/WholeInt32JsonConverter.cs`
+- `src/NCode.Jose.Json/DateCoercion.cs`, `src/NCode.Jose.Json/JsonElements.cs`,
+  `src/NCode.Jose.Json/ObjectGraphExtensions.cs`, `src/NCode.Jose.Json/WholeInt32JsonConverter.cs`
 - `src/NCode.Identity.Jwt/Validation/Handlers/TokenLifetimeRequirementHandler.cs`
 - `src/NCode.Identity.OpenId.Client/Authorization/DefaultAuthorizationRequestClient.cs`
 - `src/NCode.Identity.OpenId.Client.Abstractions/TokenResponse.cs`
