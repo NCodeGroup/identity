@@ -78,6 +78,14 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
   [ADR-1478](docs/decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
   [ADR-1479](docs/decisions/1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md))
+- **NCode.Jose product** — the packages of the JOSE / JWT, COSE / CWT and key model bullets and the foundations
+  `NCode.Jose.Json` and `NCode.Jose.Time` are the NCode.Jose product: each carries its package ID in its project,
+  folder, assembly and root namespace and declares namespaces only under that ID without `.Abstractions`; the packages
+  reference only each other, `NCode.Identity.Registration` and the packages
+  [`build/NCode.Jose.Boundary.targets`](build/NCode.Jose.Boundary.targets) allows, and their test and benchmark projects
+  only them, which the build enforces
+  ([ADR-1538](docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md),
+  [ADR-1544](docs/decisions/1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md))
 - **Secrets** — `NCode.Identity.Secrets.Abstractions` (key wrapping, the client-secret verifiers and key residency, over
   the key model), `NCode.Identity.Secrets.Persistence(.Abstractions)` and its opt-in KMS key wrappers
   `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, which wrap root keys over each service's
