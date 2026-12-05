@@ -216,11 +216,11 @@ than inlining the rationale.
 - 👁 **An implementation package references only `*.Abstractions` packages — never another implementation package.**
   Cross-implementation collaboration flows through an interface owned by an `*.Abstractions` package, resolved from DI;
   the concrete type is registered by its own package's `DefaultRegistration.cs` (§4) and referenced in exactly one place
-  — the composition root (`AddIdentityServer()` on the `NCode.Identity.Registration` `IServiceBuilder<TMarker>`
-  builder). A new capability shared by more than one implementation therefore ships as an abstraction/implementation
-  **pair**. An implementation `.csproj` whose `ProjectReference` names a non-`Abstractions` package is a violation. A
-  foundation package (`NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore`, and the NCode.Jose
-  product's `NCode.Jose.Json` and `NCode.Jose.Time`) is the exception: any package may reference it
+  — the composition root (`AddIdentityServer()` on the `NCode.Registration` `IServiceBuilder<TMarker>` builder). A new
+  capability shared by more than one implementation therefore ships as an abstraction/implementation **pair**. An
+  implementation `.csproj` whose `ProjectReference` names a non-`Abstractions` package is a violation. A foundation
+  package (`NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore`, and the NCode.Jose product's
+  `NCode.Jose.Json` and `NCode.Jose.Time`) is the exception: any package may reference it
   ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
   [ADR-1543](../../docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
 - 👁 **An `.Abstractions` package holds contracts, data and the pure form rules of the values its contracts carry**
@@ -438,7 +438,7 @@ than inlining the rationale.
   authenticated. See [ADR-1145](../../docs/decisions/1145-a-client-authenticates-only-with-its-registered-method-which-a-registered-descriptor-names.md) and
   [ADR-1144](../../docs/decisions/1144-authorization-codes-are-bound-to-an-s256-pkce-challenge-unless-an-attested-client-uses-the-nonce.md).
 - 👁 **Bind configuration strictly and validate it when the host starts** — template
-  [Configuration and Options](csharp.instructions.md#configuration-and-options). Bind through `NCode.Identity.Registration`'s
+  [Configuration and Options](csharp.instructions.md#configuration-and-options). Bind through `NCode.Registration`'s
   `BindStrictly`, which names the section in the error. A seeded client's id and redirect URIs have no library default:
   the host's environment overlay declares them beside the configuration that publishes them
   ([ADR-1370](../../docs/decisions/1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md)).
@@ -446,12 +446,13 @@ than inlining the rationale.
   `NCode.Identity.OpenId.AbsoluteUri.TryParse`, which requires its own `scheme:` and no whitespace, never with
   `Uri.TryCreate` alone. Check a service URL (a directory URL, an issuer, a cell's management URL) with
   `AbsoluteUri.TryParseServiceUrl`, `TryParseHttpsServiceUrl` or `TryParseAnyHttpServiceUrl`, never with a copy of its
-  checks. Keep a value compared verbatim, such as a CORS origin, in the form it is compared in. An
-  options validator refuses an enum value that `Enum.IsDefined` rejects (`InProcessJobDispatcherOptionsValidator`,
-  [ADR-1242](../../docs/decisions/1242-deferred-work-runs-through-a-replaceable-job-dispatch-port-with-a-concurrent-in-process-default.md)). See
+  checks. Keep a value compared verbatim, such as a CORS origin, in the form it is compared in. An options validator
+  refuses an enum value that `Enum.IsDefined` rejects (`InProcessJobDispatcherOptionsValidator`,
+  [ADR-1242](../../docs/decisions/1242-deferred-work-runs-through-a-replaceable-job-dispatch-port-with-a-concurrent-in-process-default.md)).
+  See
   [ADR-1137](../../docs/decisions/1137-configuration-binds-strictly-and-every-option-timer-period-and-retention-is-validated-at-startup.md),
-  [ADR-1139](../../docs/decisions/1139-setting-names-are-a-closed-vocabulary-changed-outright-and-settings-the-server-cannot-honor-fail-loudly.md), and
-  [ADR-1140](../../docs/decisions/1140-setting-values-are-validated-against-their-domain-not-only-their-type.md).
+  [ADR-1139](../../docs/decisions/1139-setting-names-are-a-closed-vocabulary-changed-outright-and-settings-the-server-cannot-honor-fail-loudly.md),
+  and [ADR-1140](../../docs/decisions/1140-setting-values-are-validated-against-their-domain-not-only-their-type.md).
 - 👁 **Setting names are a closed vocabulary.** Every setting a platform, team, tenant, client, or resource server carries has a
   registered `SettingDescriptor`, contributed through `ICollectionDataSource<SettingDescriptor>` by the package that
   reads or writes it; never read or write a setting through an ad-hoc `new SettingKey<T>("…")` without a descriptor.
@@ -916,7 +917,7 @@ than inlining the rationale.
   [ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md) and
   [ADR-1256](../../docs/decisions/1256-every-page-the-server-writes-has-a-strict-content-security-policy-and-is-framed-only-by-design.md).
 - 👁 **Name an `IServiceCollection` `serviceCollection`** (parameter, local, or extension receiver) and the builder
-  property `ServiceCollection` — never `services` or `service`. The canonical `NCode.Identity.Registration` builder sets this
+  property `ServiceCollection` — never `services` or `service`. The canonical `NCode.Registration` builder sets this
   shape; keep it uniform everywhere, including tests.
 
 ## 5. Formatting & build gates
