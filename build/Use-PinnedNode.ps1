@@ -14,8 +14,8 @@
     numerically (22.9.0 < 22.22.2), never as strings. When there is no such install it dot-sources
     .template/Use-Node.ps1, the project template's selector, which puts the release on PATH through nvs and adds it when
     it is missing. It throws when the node on PATH is still not the pinned major, with a message that names
-    ./.template/Initialize-Nvs.ps1. It defines no function and sets no variable besides $nodeMajor and $nodeVersion that
-    outlives it.
+    ./.template/Initialize-Nvs.ps1. It defines no function, and the variables that outlive it are $nodeMajor,
+    $nodeVersion and its parameters.
 
 .PARAMETER RepositoryRoot
     The repository root, which holds .node-version and .template/Use-Node.ps1.

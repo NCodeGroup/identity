@@ -54,23 +54,56 @@ function New-SelectingUseNode([string]$Name, [string]$Version) {
 }
 
 # Runs the script in a child pwsh whose PATH holds only its own pwsh's folder, so no node of this machine is found, and
-# returns the exit code, the output, the node version the script left and the first folder of PATH afterwards.
-function Invoke-PinnedNode([string]$Root, [string]$NvsHome, [string]$BinarySubdirectory) {
+# returns the exit code, the output, the node version the script left and the first folder of PATH afterwards. The
+# script's arguments are the given text. The child inherits this process's environment with the given variables set, a
+# $null value removing the variable; each is restored here afterwards, because the child reads $HOME when it starts.
+function Invoke-PinnedNodeChild([string]$ScriptArguments, [hashtable]$ChildEnvironment) {
     $scriptPath = (Resolve-Path -LiteralPath $script).Path
     $pwshFolder = Split-Path -Parent $pwshPath
     $command = @(
         "`$ErrorActionPreference = 'Stop'"
         "Set-StrictMode -Version Latest"
         "`$env:PATH = '$pwshFolder'"
-        ". '$scriptPath' -RepositoryRoot '$Root' -NvsHome '$NvsHome' -BinarySubdirectory '$BinarySubdirectory'"
+        ". '$scriptPath' $ScriptArguments"
         "Write-Output ""NODE=`$nodeVersion"""
         "Write-Output ""FIRST=`$((`$env:PATH -split [IO.Path]::PathSeparator)[0])"""
     ) -join '; '
-    $output = (& $pwshPath -NoProfile -Command $command 2>&1 | Out-String)
-    $exitCode = $LASTEXITCODE
+    $saved = @{}
+    foreach ($name in $ChildEnvironment.Keys) {
+        $saved[$name] = [System.Environment]::GetEnvironmentVariable($name)
+    }
+    try {
+        foreach ($name in $ChildEnvironment.Keys) {
+            [System.Environment]::SetEnvironmentVariable($name, $ChildEnvironment[$name])
+        }
+        $output = (& $pwshPath -NoProfile -Command $command 2>&1 | Out-String)
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        foreach ($name in $saved.Keys) {
+            [System.Environment]::SetEnvironmentVariable($name, $saved[$name])
+        }
+    }
     $node = if ($output -cmatch '(?m)^NODE=(?<value>.*?)\r?$') { $Matches.value }
     $first = if ($output -cmatch '(?m)^FIRST=(?<value>.*?)\r?$') { $Matches.value }
     return @{ ExitCode = $exitCode; Output = $output; Node = $node; First = $first }
+}
+
+# Runs the script with every argument given. The child sees no nvs home and a fixture HOME and LOCALAPPDATA, so nothing
+# of this machine's nvs is found.
+function Invoke-PinnedNode([string]$Root, [string]$NvsHome, [string]$BinarySubdirectory) {
+    $isolatedHome = Join-Path $fixtureRoot 'isolated-home'
+    $null = [System.IO.Directory]::CreateDirectory($isolatedHome)
+    $childEnvironment = @{ NVS_HOME = $null; LOCALAPPDATA = $isolatedHome; HOME = $isolatedHome }
+    $arguments = "-RepositoryRoot '$Root' -NvsHome '$NvsHome' -BinarySubdirectory '$BinarySubdirectory'"
+    return Invoke-PinnedNodeChild $arguments $childEnvironment
+}
+
+# Runs the script with -RepositoryRoot alone, so it derives the nvs home and the binary subdirectory itself, in a child
+# that inherits the given environment variables.
+function Invoke-PinnedNodeWithDefaults([string]$Root, [hashtable]$ChildEnvironment) {
+    $arguments = "-RepositoryRoot '$Root'"
+    return Invoke-PinnedNodeChild $arguments $ChildEnvironment
 }
 
 function Assert-Equal([string]$Name, [string]$Expected, [string]$Actual) {
@@ -139,6 +172,39 @@ try {
     }
     $testCount++
     Write-Host "PASS: a selector that finds no node fails with the message that names Initialize-Nvs.ps1"
+
+    # The folder that holds node under an nvs version folder, as the script maps this machine's architecture.
+    $hostArchitecture = switch ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) {
+        X64 { 'x64' }
+        Arm64 { 'arm64' }
+        X86 { 'x86' }
+        default { $null }
+    }
+    if ($hostArchitecture) {
+        $hostFolder = if ($IsWindows) { $hostArchitecture } else { Join-Path $hostArchitecture 'bin' }
+
+        $nvsHome = Join-Path $fixtureRoot 'env-home' 'custom-nvs'
+        $null = New-NvsInstall $nvsHome '22.9.0' $hostFolder
+        $expected = New-NvsInstall $nvsHome '22.22.2' $hostFolder
+        $unusedHome = Join-Path $fixtureRoot 'env-home' 'unused'
+        $null = [System.IO.Directory]::CreateDirectory($unusedHome)
+        $root = New-Repository 'env-home' $doNothing
+        $childEnvironment = @{ NVS_HOME = $nvsHome; LOCALAPPDATA = $unusedHome; HOME = $unusedHome }
+        $run = Invoke-PinnedNodeWithDefaults $root $childEnvironment
+        Assert-Success 'by default NVS_HOME names the nvs home and the architecture folder is derived' $run `
+            'v22.22.2' $expected
+
+        $userHome = Join-Path $fixtureRoot 'default-home' 'user'
+        $defaultName = if ($IsWindows) { 'nvs' } else { '.nvs' }
+        $nvsHome = Join-Path $userHome $defaultName
+        $null = New-NvsInstall $nvsHome '22.9.0' $hostFolder
+        $expected = New-NvsInstall $nvsHome '22.22.2' $hostFolder
+        $root = New-Repository 'default-home' $doNothing
+        $childEnvironment = @{ NVS_HOME = $null; LOCALAPPDATA = $userHome; HOME = $userHome }
+        $run = Invoke-PinnedNodeWithDefaults $root $childEnvironment
+        Assert-Success "by default, with no NVS_HOME, the platform's home holds the install found" $run `
+            'v22.22.2' $expected
+    }
 
     Write-Host "$testCount Use-PinnedNode checks passed."
 }
