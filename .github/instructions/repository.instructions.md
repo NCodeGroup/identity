@@ -202,8 +202,10 @@ Run these gates **before** pushing:
    migrate anything durable into the repository and clear the memory so nothing survives solely as a volatile note.
 4. **Pass the local pre-push gate.** Run `./build/dod.ps1 -Fast -Affected` — the local-development pre-push gate, which
    builds the whole solution and runs the test projects the change reaches since its merge base with `origin/main`
-   (fetch `origin` first) — and confirm its final line is `Definition of Done: PASSED`. For a plan, `/ship-plan` runs it
-   as the Landing section's `gate` and stops when it exits non-zero. CI owns the full `./build/dod.ps1` (all tests,
+   (fetch `origin` first) — and confirm its final line is `Definition of Done: PASSED`. Its `brand kit` stage runs
+   Node.js: dot-source the Landing section's prelude, `. ./.template/Use-Node.ps1`, first, which puts the release
+   `.node-version` names on `PATH`, as the workflow commands do before they run the gate. For a plan, `/ship-plan` runs
+   it as the Landing section's `gate` and stops when it exits non-zero. CI owns the full `./build/dod.ps1` (all tests,
    coverage, packing, and NuGet advisories as errors): the merge queue runs it on the merged result before anything
    reaches `main`
    ([ADR-1263](../../docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md)),

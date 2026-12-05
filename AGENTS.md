@@ -469,9 +469,10 @@ and `merge` is `auto` (project-template ADR-0065); the epics that span the famil
 organization's private planning repository, so `planning` is `NCodeGroup/planning` (project-template ADR-0057); `gate`
 is the push protocol's local pre-push gate
 ([ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md));
-NCode Review reviews every pull request (`.github/workflows/code-review.yml`), so `review-bots` is `ncode-review`;
-nothing needs a shell set up, so `prelude` is `none`; and a plan's title is already the conventional commit subject the
-squash merge takes, so `pr-format` is `none`.
+NCode Review reviews every pull request (`.github/workflows/code-review.yml`), so `review-bots` is `ncode-review`; the
+gate's `brand kit` stage runs Node.js, so `prelude` is `./.template/Use-Node.ps1`, the project template's selector,
+which puts the release `.node-version` names on `PATH` through nvs (project-template ADR-0200); and a plan's title is
+already the conventional commit subject the squash merge takes, so `pr-format` is `none`.
 
 - integrate: pull-request
 - release: tag+release
@@ -487,7 +488,7 @@ squash merge takes, so `pr-format` is `none`.
 - review-bots: ncode-review
 - max-review-rounds: 3
 - planning: NCodeGroup/planning
-- prelude: none
+- prelude: ./.template/Use-Node.ps1
 
 A plan with a `Release:` line also sets the `version` and `appVersion` of `charts/ncode-identity-host/Chart.yaml` and
 `charts/ncode-identity-directory/Chart.yaml` to its version, in the same last step that sets `version.json`'s: the
