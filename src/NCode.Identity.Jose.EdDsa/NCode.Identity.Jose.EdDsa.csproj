@@ -19,7 +19,7 @@
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
         <PackageReference Include="Microsoft.Extensions.Primitives" />
         <PackageReference Include="NCode.Buffers" />
-        <PackageReference Include="NCode.Collections.Providers" />
-        <PackageReference Include="NCode.Collections.Providers.Abstractions" />
+        <PackageReference Include="NCode.LiveCollections" />
+        <PackageReference Include="NCode.LiveCollections.Abstractions" />
     </ItemGroup>
 </Project>

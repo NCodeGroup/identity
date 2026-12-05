@@ -10,7 +10,7 @@
 
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
-        <PackageReference Include="NCode.Collections.Providers.Abstractions" />
+        <PackageReference Include="NCode.LiveCollections.Abstractions" />
     </ItemGroup>
 
     <ItemGroup>
