@@ -6,8 +6,8 @@
 # runs `pnpm dev` — it only prepares the workspace so Aspire can spawn pnpm/node:
 #   - The Node major is pinned once, in .node-version at the repository root (CI, the AppHost and the gate's prelude
 #     read it too). This script puts the newest NVS install of that major on PATH, the folder the AppHost prepends, or
-#     else the release .template/Use-Node.ps1 selects through nvs, so no `nvs link` is needed. Any other version
-#     manager works as long as `node` on PATH is the pinned major.
+#     else the release .template/Use-Node.ps1 selects through nvs, so no `nvs link` is needed. Any other version manager
+#     works as long as `node` on PATH is the pinned major.
 #   - pnpm is the exact version the workspace's "packageManager" field pins. Node no longer bundles Corepack, so this
 #     script installs that version with the pinned Node's npm, into its global prefix — for NVS, the Node directory
 #     itself, so Aspire finds pnpm next to node.
