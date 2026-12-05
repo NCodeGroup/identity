@@ -453,8 +453,12 @@ still fix and answer every finding; a push that only merges the default branch i
 repository, which holds the epics that span repositories and the planning that isn't public, while this repository's
 stories are filed here as sub-issues of those epics, and `/decompose-issue <owner/repo>#<number>` splits an epic there
 (project-template ADR-0057). `prelude`: `none`; one PowerShell command that sets up the shell the workflow's commands
-run in, which `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedback` dot-source before the gate. Here the
-`main` ruleset already requires pull requests through the merge queue
+run in, which `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedback` dot-source before the gate.
+`template-feedback`: `NCodeGroup/project-template`, the default; the repository where every command and prompt the
+template ships, except `execute-step`, files each problem its run met with a shipped command, script or file, as an
+issue labelled `feedback`, or comments on an open one that covers it; `none` files none, and the lessons a run learns
+about this project go where `follow-ups` says (project-template ADR-0092). Here the `main` ruleset already requires pull
+requests through the merge queue
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
 so `protect` is `none`; every plan that ships is a release tagged on `main`, whose merge publishes the GitHub release
 and the release's images, charts and OpenAPI document at its version
@@ -470,8 +474,9 @@ organization's private planning repository, so `planning` is `NCodeGroup/plannin
 is the push protocol's local pre-push gate
 ([ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md));
 NCode Review reviews every pull request (`.github/workflows/code-review.yml`), so `review-bots` is `ncode-review`;
-nothing needs a shell set up, so `prelude` is `none`; and a plan's title is already the conventional commit subject the
-squash merge takes, so `pr-format` is `none`.
+nothing needs a shell set up, so `prelude` is `none`; a plan's title is already the conventional commit subject the
+squash merge takes, so `pr-format` is `none`; and problems with the template's shipped text are fixed in the template's
+public repository, so `template-feedback` is `NCodeGroup/project-template`.
 
 - integrate: pull-request
 - release: tag+release
@@ -488,6 +493,7 @@ squash merge takes, so `pr-format` is `none`.
 - max-review-rounds: 3
 - planning: NCodeGroup/planning
 - prelude: none
+- template-feedback: NCodeGroup/project-template
 
 A plan with a `Release:` line also sets the `version` and `appVersion` of `charts/ncode-identity-host/Chart.yaml` and
 `charts/ncode-identity-directory/Chart.yaml` to its version, in the same last step that sets `version.json`'s: the
