@@ -10,7 +10,7 @@ public class BffBlazorPackageDependencyTests : BaseTests
     #region Assembly Tests
 
     [Fact]
-    public void Assembly_Always_ReferencesOnlyAbstractionsAndTheRegistrationBuilder()
+    public void Assembly_Always_ReferencesOnlyAbstractions()
     {
         var assembly = typeof(BffBlazorLibrary).Assembly;
 
@@ -20,10 +20,7 @@ public class BffBlazorPackageDependencyTests : BaseTests
             if (!name.StartsWith("NCode.Identity.", StringComparison.Ordinal))
                 continue;
 
-            // The registration builder is referenced by any package (ADR-1500).
-            var isAllowed =
-                name.EndsWith(".Abstractions", StringComparison.Ordinal)
-                || name == "NCode.Identity.Registration";
+            var isAllowed = name.EndsWith(".Abstractions", StringComparison.Ordinal);
 
             Assert.True(isAllowed, name);
         }

@@ -4,10 +4,10 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Registration;
 using NCode.Jose.Secrets.AwsKms.Facades;
 using NCode.Jose.Secrets.AwsKms.Options;
 using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Jose.Secrets.AwsKms.Tests;

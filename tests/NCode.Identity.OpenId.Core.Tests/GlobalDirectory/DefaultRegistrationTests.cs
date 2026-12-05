@@ -3,7 +3,7 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.OpenId.GlobalDirectory;
-using NCode.Identity.Registration;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.GlobalDirectory;

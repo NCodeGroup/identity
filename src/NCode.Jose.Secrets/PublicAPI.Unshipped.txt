@@ -1,7 +1,7 @@
 #nullable enable
 NCode.Jose.Secrets.DefaultRegistration
 NCode.Jose.Secrets.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
-NCode.Jose.Secrets.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddSecretsLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
+NCode.Jose.Secrets.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddSecretsLibrary() -> NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
 NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor
 NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.AkpSecretKeyTypeDescriptor(NCode.Jose.Secrets.KeyMaterial.ISecretKeyMaterialProtector! secretKeyMaterialProtector) -> void
 NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Jose.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Jose.Secrets.Keys.SecretKey!

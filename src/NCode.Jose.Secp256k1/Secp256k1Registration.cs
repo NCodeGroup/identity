@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Registration;
 using NCode.Jose.Secp256k1.Algorithms;
 using NCode.Jose.Secp256k1.KeyTypes;
+using NCode.Registration;
 
 namespace NCode.Jose.Secp256k1;
 

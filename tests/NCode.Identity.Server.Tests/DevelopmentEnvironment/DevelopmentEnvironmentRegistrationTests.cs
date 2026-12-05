@@ -7,8 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
 using NCode.Identity.OpenId.Tenants;
-using NCode.Identity.Registration;
 using NCode.Identity.Server.DevelopmentEnvironment;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.Server.Tests;

@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 using NCode.Identity.Bff.Server;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.ManagementConsole;
 

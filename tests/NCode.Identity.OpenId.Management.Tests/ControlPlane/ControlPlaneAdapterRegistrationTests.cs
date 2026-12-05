@@ -8,7 +8,7 @@ using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.OpenId.PrincipalResolution;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Management.ControlPlane;
 

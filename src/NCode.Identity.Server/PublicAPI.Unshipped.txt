@@ -42,8 +42,8 @@ NCode.Identity.Server.ConformanceEnvironment.ConformanceSeedOptions.TestUserName
 NCode.Identity.Server.ConformanceEnvironment.ConformanceSeedOptions.TestUserPassword.get -> string?
 NCode.Identity.Server.ConformanceEnvironment.ConformanceSeedOptions.TestUserPassword.set -> void
 NCode.Identity.Server.ConformanceSeedRegistration
-NCode.Identity.Server.ConformanceSeedRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!)
-NCode.Identity.Server.ConformanceSeedRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!).AddConformanceSeed(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!
+NCode.Identity.Server.ConformanceSeedRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!)
+NCode.Identity.Server.ConformanceSeedRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!).AddConformanceSeed(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!
 NCode.Identity.Server.DefaultRegistration
 NCode.Identity.Server.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
 NCode.Identity.Server.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddIdentityServer() -> NCode.Identity.Server.IIdentityServerBuilder!
@@ -55,14 +55,14 @@ const NCode.Identity.Server.DeveloperCorsRegistration.PolicyName = "NCode.Identi
 NCode.Identity.Server.DeveloperCorsRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
 NCode.Identity.Server.DeveloperCorsRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddDeveloperCors(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 NCode.Identity.Server.DeveloperInteractiveSeedRegistration
-NCode.Identity.Server.DeveloperInteractiveSeedRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!)
-NCode.Identity.Server.DeveloperInteractiveSeedRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!).AddDeveloperInteractiveSeed(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!
+NCode.Identity.Server.DeveloperInteractiveSeedRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!)
+NCode.Identity.Server.DeveloperInteractiveSeedRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!).AddDeveloperInteractiveSeed(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!
 NCode.Identity.Server.DeveloperKeysConfiguration
 NCode.Identity.Server.DeveloperKeysConfiguration.extension(Microsoft.Extensions.Configuration.IConfiguration!)
 NCode.Identity.Server.DeveloperKeysConfiguration.extension(Microsoft.Extensions.Configuration.IConfiguration!).GetDeveloperKeysOptions() -> NCode.Identity.Server.DevelopmentEnvironment.DeveloperKeysOptions!
 NCode.Identity.Server.DeveloperKeysRegistration
-NCode.Identity.Server.DeveloperKeysRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!)
-NCode.Identity.Server.DeveloperKeysRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!).AddDeveloperKeyPruning() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!
+NCode.Identity.Server.DeveloperKeysRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!)
+NCode.Identity.Server.DeveloperKeysRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!).AddDeveloperKeyPruning() -> NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!
 NCode.Identity.Server.DevelopmentEnvironment.BootstrapAdminOptions
 NCode.Identity.Server.DevelopmentEnvironment.BootstrapAdminOptions.BootstrapAdminOptions() -> void
 NCode.Identity.Server.DevelopmentEnvironment.BootstrapAdminOptions.ClientId.get -> string?
@@ -134,19 +134,19 @@ NCode.Identity.Server.IdentityServerBuilderExtensions.extension(NCode.Identity.S
 NCode.Identity.Server.IdentityServerBuilderExtensions.extension(NCode.Identity.Server.IIdentityServerBuilder!).AddFrontendBootstrap(Microsoft.Extensions.Configuration.IConfiguration! configuration, string? sectionName = null, System.Action<NCode.Identity.Server.Frontend.FrontendBootstrapOptions!>? configureOptions = null) -> NCode.Identity.Server.IIdentityServerBuilder!
 NCode.Identity.Server.IIdentityServerBuilder
 NCode.Identity.Server.IIdentityServerBuilder.DataProtectionBuilder.get -> Microsoft.AspNetCore.DataProtection.IDataProtectionBuilder!
-NCode.Identity.Server.IIdentityServerBuilder.SettingsLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Settings.SettingsLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.ClaimsLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Claims.ClaimsLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.CryptographyLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Cryptography.CryptographyLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.JoseLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.JwtLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.MailLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Mail.MailLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.OpenIdAuthenticationLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Authentication.OpenIdAuthenticationLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.OpenIdClientLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.OpenIdCoreLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.OpenIdCoreLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.OpenIdManagementLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.SecretPersistenceLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.SecretsLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.SharedStateLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.SharedState.SharedStateLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.SettingsLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.Settings.SettingsLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.ClaimsLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.Claims.ClaimsLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.CryptographyLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.Cryptography.CryptographyLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.JoseLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.JwtLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.MailLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.Mail.MailLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.OpenIdAuthenticationLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Authentication.OpenIdAuthenticationLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.OpenIdClientLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.OpenIdCoreLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.OpenIdCoreLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.OpenIdManagementLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.SecretPersistenceLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.SecretsLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.SharedStateLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.SharedState.SharedStateLibrary>!
 const NCode.Identity.Server.Frontend.FrontendBootstrapOptions.DefaultSectionName = "Frontend" -> string!
 NCode.Identity.Server.Frontend.FrontendBootstrapOptions
 NCode.Identity.Server.Frontend.FrontendBootstrapOptions.ApiBaseUrl.get -> string?
@@ -206,8 +206,8 @@ NCode.Identity.Server.DeploymentSafety.DeploymentSafetyViolation.DeploymentSafet
 override NCode.Identity.Server.DeploymentSafety.DeploymentSafetyViolation.ToString() -> string!
 static NCode.Identity.Server.DeploymentSafetyRegistration.FindViolations(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> System.Collections.Generic.IReadOnlyList<NCode.Identity.Server.DeploymentSafety.DeploymentSafetyViolation!>!
 NCode.Identity.Server.DevelopmentEnvironmentRegistration
-NCode.Identity.Server.DevelopmentEnvironmentRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!)
-NCode.Identity.Server.DevelopmentEnvironmentRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!).AddDevelopmentEnvironment(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!
+NCode.Identity.Server.DevelopmentEnvironmentRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!)
+NCode.Identity.Server.DevelopmentEnvironmentRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!).AddDevelopmentEnvironment(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Registration.IServiceBuilder<NCode.Identity.Server.IdentityServer>!
 const NCode.Identity.Server.SecretProtection.SecretProtectionCommandLine.CommandName = "secret-protection" -> string!
 const NCode.Identity.Server.SecretProtection.SecretProtectionCommandLine.DryRunOption = "--dry-run" -> string!
 const NCode.Identity.Server.SecretProtection.SecretProtectionCommandLine.OwnerOption = "--owner" -> string!
@@ -255,7 +255,7 @@ NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.Error.get -> strin
 NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.KeyRing.get -> string?
 NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.RunAsync(System.IServiceProvider! services, System.IO.TextWriter! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
 static NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.Parse(System.Collections.Generic.IReadOnlyList<string!>! args) -> NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine?
-static NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.RunStandaloneAsync(string![]! args, System.IO.TextWriter! output, System.Action<NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!, Microsoft.Extensions.Configuration.IConfiguration!>? configureSecrets, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
+static NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.RunStandaloneAsync(string![]! args, System.IO.TextWriter! output, System.Action<NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!, Microsoft.Extensions.Configuration.IConfiguration!>? configureSecrets, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
 static NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.Usage.get -> string!
 NCode.Identity.Server.IHostCommand
 NCode.Identity.Server.IHostCommand.RunAsync(System.IServiceProvider! services, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>

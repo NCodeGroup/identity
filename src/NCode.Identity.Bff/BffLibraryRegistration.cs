@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using NCode.Identity.AspNetCore;
 using NCode.Identity.Bff.Options;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.Bff;
 

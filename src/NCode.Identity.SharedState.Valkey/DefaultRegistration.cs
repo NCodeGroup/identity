@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using NCode.Identity.Registration;
 using NCode.Identity.SharedState.Valkey.Facades;
 using NCode.Identity.SharedState.Valkey.Options;
+using NCode.Registration;
 using StackExchange.Redis;
 
 namespace NCode.Identity.SharedState.Valkey;

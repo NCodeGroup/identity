@@ -1,8 +1,8 @@
 #nullable enable
 const NCode.Identity.Secrets.GoogleCloudKms.Options.GoogleCloudKmsKeyWrapperOptions.DefaultSectionName = "SecretProtection:RootKeyProviders:GoogleCloudKms" -> string!
 NCode.Identity.Secrets.GoogleCloudKms.DefaultRegistration
-NCode.Identity.Secrets.GoogleCloudKms.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!)
-NCode.Identity.Secrets.GoogleCloudKms.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!).AddGoogleCloudKmsKeyWrapper(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
+NCode.Identity.Secrets.GoogleCloudKms.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!)
+NCode.Identity.Secrets.GoogleCloudKms.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!).AddGoogleCloudKmsKeyWrapper(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
 NCode.Identity.Secrets.GoogleCloudKms.Options.GoogleCloudKmsKeyWrapperOptions
 NCode.Identity.Secrets.GoogleCloudKms.Options.GoogleCloudKmsKeyWrapperOptions.AllowedLocations.get -> System.Collections.Generic.List<string!>!
 NCode.Identity.Secrets.GoogleCloudKms.Options.GoogleCloudKmsKeyWrapperOptions.AllowedLocations.set -> void

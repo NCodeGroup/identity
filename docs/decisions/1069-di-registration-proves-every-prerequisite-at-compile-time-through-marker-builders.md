@@ -18,29 +18,31 @@ concrete registration to know whether its prerequisites are present. A bolt-on a
 underlying library is a silent misconfiguration that surfaces far later as a confusing missing handler, a null, or an
 "unsupported" response.
 
-`NCode.Identity.Registration` makes these prerequisites explicit. It is a thin layer over `IServiceCollection`: a marker
-type per library and `IServiceBuilder<TMarker>`, a wrapper that holds the collection plus a compile-time marker
-discriminator. A library's presence is a compile-time type carried by the builder value. A registration on a naked
-`IServiceCollection` gives the compiler nothing to enforce, which is exactly the guarantee the marker exists to
-provide. A registration that needs a second prerequisite needs a way to name it that no caller can forge.
+`NCode.Registration`, a package of its own
+([ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md)),
+makes these prerequisites explicit. It is a thin layer over `IServiceCollection`: a marker type per library and
+`IServiceBuilder<TMarker>`, a wrapper that holds the collection plus a compile-time marker discriminator. A library's
+presence is a compile-time type carried by the builder value. A registration on a naked `IServiceCollection` gives the
+compiler nothing to enforce, which is exactly the guarantee the marker exists to provide. A registration that needs a
+second prerequisite needs a way to name it that no caller can forge.
 
 ## Decision
 
-**All DI registration goes through `NCode.Identity.Registration`'s `IServiceBuilder<TMarker>`. Every library layer and
-every opt-in bolt-on capability is an extension on the `IServiceBuilder<TMarker>` of the library it requires, so a
-missing prerequisite or a wrong order is a compile error, never a runtime check.** The receiver marker is the
-compile-time proof that the prerequisite library is registered: a bolt-on that augments library `X` cannot be added
-unless the caller holds the `IServiceBuilder<XLibrary>` that only `X`'s `AddXLibrary()` hands back. The builder
-hierarchy (`NewBuilder<T>()`) is a registration-time organizational device only: at runtime there is one flat
-`IServiceCollection`
+**All DI registration goes through `NCode.Registration`'s `IServiceBuilder<TMarker>`. Every library layer and every
+opt-in bolt-on capability is an extension on the `IServiceBuilder<TMarker>` of the library it requires, so a missing
+prerequisite or a wrong order is a compile error, never a runtime check.** The receiver marker is the compile-time proof
+that the prerequisite library is registered: a bolt-on that augments library `X` cannot be added unless the caller holds
+the `IServiceBuilder<XLibrary>` that only `X`'s `AddXLibrary()` hands back. The builder hierarchy (`NewBuilder<T>()`) is
+a registration-time organizational device only: at runtime there is one flat `IServiceCollection`
 ([ADR-1086](1086-endpoints-compose-as-a-declarative-group-tree-and-a-protocol-endpoint-is-a-thin-mediator-driven-provider.md)).
 
 ### Markers
 
 A marker is an empty `readonly struct` implementing `IRegistrationMarker<TMarker>`. It carries no data; its type
 identity is the whole signal. Constructing a `ServiceBuilder<TMarker>` registers the marker as a singleton
-(`AddRegistrationMarker`, checked by `IsRegistered<TMarker>`), which also guards against accidental double
-registration.
+(`AddRegistrationMarker`, checked by `IsRegistered<TMarker>`), which also guards against accidental double registration.
+`ServiceBuilder<TMarker>` is sealed, so a composition root's builder, such as the one behind `IIdentityServerBuilder`,
+implements `IServiceBuilder<TMarker>` itself and registers its marker with `AddRegistrationMarker` as it is constructed.
 
 A library's marker lives in its `.Abstractions` package, so an abstractions-only consumer can name
 `IServiceBuilder<ThatLibrary>` as a receiver without a forbidden implementation reference
@@ -164,8 +166,10 @@ methods on the bare `IServiceCollection`.
 
 ## References
 
-- `NCode.Identity.Registration`: `IServiceBuilder`, `IServiceBuilder<TMarker>`, `IRegistrationMarker<TMarker>` and
-  `ServiceCollectionExtensions` (`NewBuilder`, `AddRegistrationMarker`, `IsRegistered`).
+- `NCode.Registration`
+  ([ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md)):
+  `IServiceBuilder`, `IServiceBuilder<TMarker>`, `IRegistrationMarker<TMarker>` and `ServiceCollectionExtensions`
+  (`NewBuilder`, `AddRegistrationMarker`, `IsRegistered`).
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md): implementation packages depend only on
   abstractions, which is why markers live in `.Abstractions`.
 - [ADR-1086](1086-endpoints-compose-as-a-declarative-group-tree-and-a-protocol-endpoint-is-a-thin-mediator-driven-provider.md): the builder hierarchy is

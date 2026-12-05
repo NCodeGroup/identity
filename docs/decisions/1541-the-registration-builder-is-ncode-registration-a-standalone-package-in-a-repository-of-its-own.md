@@ -8,11 +8,10 @@
 
 Registration proves each prerequisite at compile time: every `Add…Library()` returns `IServiceBuilder<TMarker>`, and a
 library's registration extends the builder of the library it needs
-([ADR-1069](1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md)).
-`NCode.Identity.Registration`, which 28 projects reference, holds the builder types decision 1 lists,
-`StrictConfigurationBindingExtensions`
-([ADR-1137](1137-configuration-binds-strictly-and-every-option-timer-period-and-retention-is-validated-at-startup.md)),
-`IStartupPrerequisite` and `HealthCheckTags`.
+([ADR-1069](1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md)). The builder
+types decision 1 lists and `StrictConfigurationBindingExtensions`
+([ADR-1137](1137-configuration-binds-strictly-and-every-option-timer-period-and-retention-is-validated-at-startup.md))
+name no NCode.Identity concept.
 
 The product's registrations use `IServiceBuilder<TMarker>` with the markers `JoseLibrary`, `JwtLibrary`, `CoseLibrary`,
 `CwtLibrary` and `SecretsLibrary`, and `TryAddEnumerableInstance`; its KMS providers bind options with `BindStrictly`.
@@ -37,9 +36,10 @@ NCode.Identity's host composition contracts.**
    NCode.Identity's composition uses, and `NCode.Identity.Registration.AspNetCore` keeps endpoint registration.
 3. **Markers stay with their libraries.** Each marker stays in its library's `.Abstractions` package, and the
    compile-time proof of ADR-1069 holds for the product's consumers.
-4. **Order.** `NCodeGroup/Registration` is made from the project template and publishes `NCode.Registration`'s first
-   release before a project of this repository references it; until then the product's packages reference
-   `NCode.Identity.Registration`, the one NCode.Identity project the product's boundary allows.
+4. **Publication.** `NCodeGroup/Registration` is made from the project template and publishes `NCode.Registration` to
+   nuget.org. This repository takes the version `Directory.Packages.props` pins, and the product's packages reference no
+   NCode.Identity project
+   ([ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)).
 
 ## Options considered
 
@@ -53,11 +53,12 @@ NCode.Identity's host composition contracts.**
 
 ## Consequences
 
-- Creating `NCodeGroup/Registration`, publishing its first release and pointing this repository's references at it are
-  stories of their own; the one that points the references rewrites ADR-1069 and ADR-1500 decision 3 to name the
-  package.
-- Smell: a type in `NCode.Registration` that names an NCode.Identity concept, or a product package that references
-  `NCode.Identity.Registration` once `NCode.Registration` is published.
+- A change to the builder is a release of `NCodeGroup/Registration`, which this repository takes by raising the version
+  `Directory.Packages.props` pins. `ServiceBuilder<TMarker>` is sealed, so a composition root's builder implements
+  `IServiceBuilder<TMarker>` itself
+  ([ADR-1069](1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md)).
+- Smell: a type in `NCode.Registration` that names an NCode.Identity concept, or a type in `NCode.Identity.Registration`
+  that a library outside NCode.Identity uses.
 
 ## References
 
@@ -69,8 +70,10 @@ NCode.Identity's host composition contracts.**
   — the package naming rule
 - [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [`IRegistrationMarker`](../../src/NCode.Identity.Registration/IRegistrationMarker.cs) — the marker contract
-- [`ServiceBuilder`](../../src/NCode.Identity.Registration/ServiceBuilder.cs) — the builder
-- [`StrictConfigurationBindingExtensions`](../../src/NCode.Identity.Registration/StrictConfigurationBindingExtensions.cs)
+- [`IRegistrationMarker`](https://github.com/NCodeGroup/Registration/blob/v0.1.0/src/NCode.Registration/IRegistrationMarker.cs)
+  — the marker contract
+- [`ServiceBuilder`](https://github.com/NCodeGroup/Registration/blob/v0.1.0/src/NCode.Registration/ServiceBuilder.cs) —
+  the builder
+- [`StrictConfigurationBindingExtensions`](https://github.com/NCodeGroup/Registration/blob/v0.1.0/src/NCode.Registration/StrictConfigurationBindingExtensions.cs)
   — the strict binding helper
 - [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)

@@ -11,7 +11,7 @@ using NCode.Identity.OpenId.Connections;
 using NCode.Identity.OpenId.Persistence.EntityFramework.Accounts.Stores;
 using NCode.Identity.Persistence;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Persistence.EntityFramework.Accounts;
 

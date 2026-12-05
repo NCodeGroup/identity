@@ -6,10 +6,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Registration;
 using NCode.Jose.Secrets.GoogleCloudKms.Facades;
 using NCode.Jose.Secrets.GoogleCloudKms.Options;
 using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Registration;
 
 namespace NCode.Jose.Secrets.GoogleCloudKms;
 

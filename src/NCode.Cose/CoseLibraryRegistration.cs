@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 using NCode.Cose.Algorithms;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Cose;
 

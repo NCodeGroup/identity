@@ -12,6 +12,7 @@ using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory.ControlPlane;
 using NCode.Identity.OpenId.Management.ControlPlane;
 using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.GlobalDirectory;
 

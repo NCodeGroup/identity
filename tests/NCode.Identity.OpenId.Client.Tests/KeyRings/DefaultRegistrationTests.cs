@@ -14,6 +14,7 @@ using NCode.Jose;
 using NCode.Jose.Secrets;
 using NCode.Jose.Secrets.Collections;
 using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.KeyRings;

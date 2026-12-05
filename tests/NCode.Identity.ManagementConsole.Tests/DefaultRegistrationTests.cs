@@ -12,6 +12,7 @@ using NCode.Identity.AspNetCore.Options;
 using NCode.Identity.Bff;
 using NCode.Identity.Bff.Options;
 using NCode.Identity.ManagementConsole.Options;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.ManagementConsole.Tests;
@@ -68,6 +69,17 @@ public class DefaultRegistrationTests : BaseTests
         Assert.Same(serviceCollection, builder.ServiceCollection);
         Assert.NotNull(builder.IdentityBffBuilder);
         Assert.Same(serviceCollection, builder.IdentityBffBuilder.ServiceCollection);
+    }
+
+    [Fact]
+    public void AddManagementConsole_WithConfiguration_RegistersItsMarkerInTheCollection()
+    {
+        var serviceCollection = CreateServices();
+
+        var builder = serviceCollection.AddManagementConsole(CreateConfiguration());
+
+        Assert.Same(serviceCollection, builder.ServiceCollection);
+        Assert.True(serviceCollection.IsRegistered<ManagementConsole>());
     }
 
     [Fact]

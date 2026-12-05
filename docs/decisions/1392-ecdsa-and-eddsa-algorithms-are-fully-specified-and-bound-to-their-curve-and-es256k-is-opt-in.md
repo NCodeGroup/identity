@@ -81,8 +81,8 @@ algorithm.
    only on the JOSE and Secrets abstractions. It registers the secp256k1 `EccCurveSpecification` (OID `1.3.132.0.10`,
    `crv` `secp256k1`), through which the `ecc` key type generates, imports and publishes keys on the curve, and the
    `ES256K` specification (RFC 8812). Each is registered once as an instance with `TryAddEnumerableInstance` from
-   `NCode.Identity.Registration`, because `TryAddEnumerable` keeps one registration per implementation type and would
-   drop the application's other curves and specifications.
+   `NCode.Registration`, because `TryAddEnumerable` keeps one registration per implementation type and would drop the
+   application's other curves and specifications.
 
 9. **Registration is gated on a platform probe.** `Secp256k1Curve.IsSupported` creates a secp256k1 key and signs and
    verifies with it. Where the probe fails, as on macOS, `AddSecp256k1()` registers nothing, so discovery, the JWKS and

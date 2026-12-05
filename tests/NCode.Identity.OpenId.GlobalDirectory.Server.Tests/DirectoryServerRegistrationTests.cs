@@ -12,8 +12,8 @@ using Microsoft.Extensions.Options;
 using Moq;
 using NCode.Identity.Json;
 using NCode.Identity.OpenId.Client;
-using NCode.Identity.Registration;
 using NCode.Identity.Secrets.Persistence;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Server;

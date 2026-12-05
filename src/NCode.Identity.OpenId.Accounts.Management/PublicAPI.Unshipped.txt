@@ -1,4 +1,4 @@
 #nullable enable
 NCode.Identity.OpenId.Accounts.Management.DefaultRegistration
-NCode.Identity.OpenId.Accounts.Management.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!)
-NCode.Identity.OpenId.Accounts.Management.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!).AddLocalAccountManagement(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Accounts.LocalAccountLibrary>! localAccountStore) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!
+NCode.Identity.OpenId.Accounts.Management.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!)
+NCode.Identity.OpenId.Accounts.Management.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!).AddLocalAccountManagement(NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Accounts.LocalAccountLibrary>! localAccountStore) -> NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!

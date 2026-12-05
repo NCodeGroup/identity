@@ -11,8 +11,8 @@ using NCode.Identity.OpenId.Persistence.EntityFramework.Core.GlobalDirectory;
 using NCode.Identity.OpenId.Persistence.EntityFramework.Core.Stores;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.Persistence;
-using NCode.Identity.Registration;
 using NCode.Identity.Secrets.Persistence.Protection;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Persistence.EntityFramework.Core;
 

@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.Dispatch;
 

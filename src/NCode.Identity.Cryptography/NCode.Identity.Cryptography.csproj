@@ -10,7 +10,6 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.Cryptography.Abstractions\NCode.Identity.Cryptography.Abstractions.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
     </ItemGroup>
 
     <ItemGroup>
@@ -18,5 +17,6 @@
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
         <PackageReference Include="NCode.Buffers" />
         <PackageReference Include="NCode.Disposables" />
+        <PackageReference Include="NCode.Registration" />
     </ItemGroup>
 </Project>

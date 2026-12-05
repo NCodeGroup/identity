@@ -7,9 +7,9 @@ using Microsoft.Extensions.Options;
 using NCode.Identity.Events;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.Authentication.Auditing.Streams;
-using NCode.Identity.Registration;
 using NCode.Identity.Settings;
 using NCode.LiveCollections;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Authentication.Auditing;
 

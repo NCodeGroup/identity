@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 using NCode.Identity.Mail.AmazonSes.Facades;
 using NCode.Identity.Mail.AmazonSes.Options;
 using NCode.Identity.Mail.Mime;
-using NCode.Identity.Registration;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.Mail.AmazonSes.Tests;

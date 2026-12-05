@@ -4,11 +4,11 @@
 using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NCode.Identity.Registration;
 using NCode.Jose;
 using NCode.Jwt.Claims;
 using NCode.Jwt.Encoding;
 using NCode.Jwt.Validation;
+using NCode.Registration;
 
 namespace NCode.Jwt;
 

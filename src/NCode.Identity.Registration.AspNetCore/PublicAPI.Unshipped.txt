@@ -3,9 +3,9 @@ NCode.Identity.Registration.AspNetCore.DefaultRegistration
 NCode.Identity.Registration.AspNetCore.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
 NCode.Identity.Registration.AspNetCore.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddEndpointGroupRouting() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 NCode.Identity.Registration.AspNetCore.EndpointProviderRegistration
-NCode.Identity.Registration.AspNetCore.EndpointProviderRegistration.extension(NCode.Identity.Registration.IServiceBuilder!)
-NCode.Identity.Registration.AspNetCore.EndpointProviderRegistration.extension(NCode.Identity.Registration.IServiceBuilder!).AddEndpointGroup<T>() -> void
-NCode.Identity.Registration.AspNetCore.EndpointProviderRegistration.extension(NCode.Identity.Registration.IServiceBuilder!).AddEndpointProvider<T>() -> void
+NCode.Identity.Registration.AspNetCore.EndpointProviderRegistration.extension(NCode.Registration.IServiceBuilder!)
+NCode.Identity.Registration.AspNetCore.EndpointProviderRegistration.extension(NCode.Registration.IServiceBuilder!).AddEndpointGroup<T>() -> void
+NCode.Identity.Registration.AspNetCore.EndpointProviderRegistration.extension(NCode.Registration.IServiceBuilder!).AddEndpointProvider<T>() -> void
 NCode.Identity.Registration.AspNetCore.EndpointRouteBuilderExtensions
 NCode.Identity.Registration.AspNetCore.EndpointRouteBuilderExtensions.extension(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!)
 NCode.Identity.Registration.AspNetCore.EndpointRouteBuilderExtensions.extension(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!).MapEndpointGroups() -> void

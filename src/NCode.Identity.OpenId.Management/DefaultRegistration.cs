@@ -18,9 +18,9 @@ using NCode.Identity.OpenId.Management.Principals;
 using NCode.Identity.OpenId.Management.ResourceServers;
 using NCode.Identity.OpenId.Management.Transfers;
 using NCode.Identity.OpenId.Tenants;
-using NCode.Identity.Registration;
 using NCode.Identity.Registration.AspNetCore;
 using NCode.Mediator;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Management;
 

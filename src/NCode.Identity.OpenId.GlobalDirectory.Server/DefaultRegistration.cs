@@ -15,6 +15,7 @@ using NCode.Identity.OpenId.GlobalDirectory.Server.Stores;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Tokens;
 using NCode.Identity.Persistence;
 using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Server;
 

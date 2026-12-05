@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Registration;
 using NCode.Identity.Registration.AspNetCore;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints;
 

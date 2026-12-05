@@ -14,9 +14,6 @@
 
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
+        <PackageReference Include="NCode.Registration" />
     </ItemGroup>
 </Project>
