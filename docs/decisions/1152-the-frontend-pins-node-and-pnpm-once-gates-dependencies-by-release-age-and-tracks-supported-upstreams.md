@@ -55,9 +55,9 @@ newest major its upstream supports.
      machine's architecture, under the nvs home `.template/Use-Node.ps1` reads, to its `PATH`, comparing versions
      numerically. Its fail-fast when no Node of the pinned major is available is
      [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md)'s.
-   - `build/frontend-install.ps1` prepends the newest NVS install of that major, the folder the AppHost prepends, or
-     else dot-sources `.template/Use-Node.ps1`, which adds the release through nvs when it is missing, and fails when
-     the `node` on `PATH` is another major.
+   - `build/frontend-install.ps1` dot-sources `build/Use-PinnedNode.ps1`, which prepends the newest NVS install of that
+     major, the folder the AppHost prepends, or else dot-sources `.template/Use-Node.ps1`, which adds the release
+     through nvs when it is missing, and fails when the `node` on `PATH` is another major.
    - Documentation names the file, not a number.
 2. **Values that cannot read the file move with it, in one change.**
    - `engines.node` states the runtime's floor (`>=26.0.0`). It is also what invalidates Turborepo's task cache when the
@@ -158,6 +158,7 @@ newest major its upstream supports.
   [`.github/dependabot.yml`](../../.github/dependabot.yml),
   [`.github/workflows/frontend.yml`](../../.github/workflows/frontend.yml),
   [`build/frontend-install.ps1`](../../build/frontend-install.ps1),
+  [`build/Use-PinnedNode.ps1`](../../build/Use-PinnedNode.ps1),
   [`hosts/NCode.Identity.OpenId.LocalDev/Program.cs`](../../hosts/NCode.Identity.OpenId.LocalDev/Program.cs)
 - Issues [#147](https://github.com/NCodeGroup/identity/issues/147) and
   [#153](https://github.com/NCodeGroup/identity/issues/153)
