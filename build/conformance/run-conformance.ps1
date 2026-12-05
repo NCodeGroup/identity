@@ -26,7 +26,7 @@
 .NOTES
     Prerequisites (see `build/conformance/README.md`):
       - Docker (Compose v2) and a real Python 3 on PATH (not the Windows Store alias); the .NET SDK and NVS for the
-        pre-flight (`build/frontend-install.ps1` adds the Node major pinned in `frontend/.node-version` and the
+        pre-flight (`build/frontend-install.ps1` puts the Node major pinned in `.node-version` on PATH and installs the
         pinned pnpm).
       - Hosts-file entries `127.0.0.1  localhost.emobix.co.uk` (the suite's external base URL) and
         `127.0.0.1  host.docker.internal` (the OP issuer, probed from the host).
