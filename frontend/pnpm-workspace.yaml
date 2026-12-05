@@ -11,8 +11,8 @@ shamefullyHoist: false
 autoInstallPeers: true
 strictPeerDependencies: false
 
-# `@types/node` describes the Node runtime pinned in .node-version, so every copy (including the peers Vite and Vitest
-# auto-install) resolves to the root devDependency's range instead of the newest major (ADR-1152).
+# `@types/node` describes the Node runtime pinned in the repository's .node-version, so every copy (including the peers
+# Vite and Vitest auto-install) resolves to the root devDependency's range instead of the newest major (ADR-1152).
 overrides:
   '@types/node': '$@types/node'
   # Lift the copies that security advisories name to their first fixed release, until every dependent asks for it:
