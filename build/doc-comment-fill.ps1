@@ -55,10 +55,10 @@
     ./build/doc-comment-fill.ps1
 
 .EXAMPLE
-    ./build/doc-comment-fill.ps1 -Path src/NCode.Identity.Time/TimeProviderExtensions.cs -Base origin/main
+    ./build/doc-comment-fill.ps1 -Path src/NCode.Jose.Time/TimeProviderExtensions.cs -Base origin/main
 
 .EXAMPLE
-    ./build/doc-comment-fill.ps1 -Path src/NCode.Identity.Time/TimeProviderExtensions.cs -Fix
+    ./build/doc-comment-fill.ps1 -Path src/NCode.Jose.Time/TimeProviderExtensions.cs -Fix
 #>
 [CmdletBinding()]
 param(

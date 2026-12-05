@@ -240,10 +240,11 @@ public static class JsonElements
     {
         /// <summary>
         /// Parses one JSON value from UTF-8 text held in a sequence of segments, such as a buffered HTTP response body,
-        /// into a detached <see cref="JsonElement"/> with nothing to dispose, as <see cref="JsonElement.Parse(string, JsonDocumentOptions)"/>
-        /// does for contiguous text. It honors every <see cref="JsonDocumentOptions"/> member, as
-        /// <see cref="JsonElement.Parse(ReadOnlySpan{byte}, JsonDocumentOptions)"/> does. The text must hold exactly one
-        /// value (RFC 8259 §2): anything after it but whitespace is malformed.
+        /// into a detached <see cref="JsonElement"/> with nothing to dispose, as
+        /// <see cref="JsonElement.Parse(string, JsonDocumentOptions)"/> does for contiguous text. It honors every
+        /// <see cref="JsonDocumentOptions"/> member, as
+        /// <see cref="JsonElement.Parse(ReadOnlySpan{byte}, JsonDocumentOptions)"/> does. The text must hold exactly
+        /// one value (RFC 8259 §2): anything after it but whitespace is malformed.
         /// </summary>
         /// <param name="utf8Json">The UTF-8 JSON text.</param>
         /// <param name="options">The options that control the reader during parsing.</param>
@@ -281,12 +282,16 @@ public static class JsonElements
             jsonElement.IsNullOrUndefined() ? EmptyObject : jsonElement;
 
         /// <summary>
-        /// Attempts to get the value of a JSON property with the specified name, converting it to <typeparamref name="T"/>.
+        /// Attempts to get the value of a JSON property with the specified name, converting it to
+        /// <typeparamref name="T"/>.
         /// </summary>
         /// <param name="propertyName">The name of the JSON property to get.</param>
-        /// <param name="value">When this method returns, contains the value of the JSON property if it was successfully found and converted to <typeparamref name="T"/>.</param>
-        /// <typeparam name="T">The target type the JSON property value is converted to. See <see cref="TryGetValue{T}"/> for the supported types.</typeparam>
-        /// <returns><c>true</c> if the operation succeeded; otherwise, <c>false</c> if the JSON property wasn't found or the value wasn't able to be converted to <typeparamref name="T"/>.</returns>
+        /// <param name="value">When this method returns, contains the value of the JSON property if it was successfully
+        /// found and converted to <typeparamref name="T"/>.</param>
+        /// <typeparam name="T">The target type the JSON property value is converted to. See
+        /// <see cref="TryGetValue{T}"/> for the supported types.</typeparam>
+        /// <returns><c>true</c> if the operation succeeded; otherwise, <c>false</c> if the JSON property wasn't found
+        /// or the value wasn't able to be converted to <typeparamref name="T"/>.</returns>
         public bool TryGetPropertyValue<T>(string propertyName, [MaybeNullWhen(false)] out T value)
         {
             if (!jsonElement.TryGetProperty(propertyName, out var property))
@@ -404,23 +409,25 @@ public static class JsonElements
         /// <summary>
         /// Attempts to convert this JSON value to <typeparamref name="T"/>.
         /// </summary>
-        /// <param name="value">When this method returns, contains the converted value if the conversion succeeded.</param>
+        /// <param name="value">When this method returns, contains the converted value if the conversion
+        /// succeeded.</param>
         /// <typeparam name="T">
         /// The target type the JSON value is converted to. Supported types (and their <see cref="Nullable{T}"/>
         /// counterparts) are: <see cref="JsonElement"/> (returned as-is); <see cref="string"/>, <see cref="bool"/>,
-        /// <see cref="Guid"/>, <see cref="DateTime"/>, <see cref="DateTimeOffset"/>, <see cref="byte"/>[]; the
-        /// integer types <see cref="sbyte"/>, <see cref="byte"/>, <see cref="short"/>, <see cref="ushort"/>,
-        /// <see cref="int"/>, <see cref="uint"/>, <see cref="long"/>, <see cref="ulong"/>; and the real types
-        /// <see cref="float"/>, <see cref="double"/>, <see cref="decimal"/>. A JSON number requested as
-        /// <see cref="DateTime"/> or <see cref="DateTimeOffset"/> is interpreted as an RFC 7519 <c>NumericDate</c>
-        /// (integer or fractional Unix seconds, UTC; see <see cref="TryGetNumericDate"/>). A JSON string requested as a
-        /// date/time or <see cref="Guid"/> is parsed leniently (any format the corresponding <c>TryParse</c> accepts,
-        /// invariant culture), matching <see cref="ObjectJsonConverter"/>:
-        /// a <c>Z</c>/UTC value is <see cref="DateTimeKind.Utc"/>, an explicit offset is <see cref="DateTimeKind.Local"/>,
-        /// and a zone-less value is labeled <see cref="DateTimeKind.Utc"/> (never <see cref="DateTimeKind.Unspecified"/>).
-        /// A <see cref="byte"/>[] is decoded from either base64 or base64url.
+        /// <see cref="Guid"/>, <see cref="DateTime"/>, <see cref="DateTimeOffset"/>, <see cref="byte"/>[]; the integer
+        /// types <see cref="sbyte"/>, <see cref="byte"/>, <see cref="short"/>, <see cref="ushort"/>, <see cref="int"/>,
+        /// <see cref="uint"/>, <see cref="long"/>, <see cref="ulong"/>; and the real types <see cref="float"/>,
+        /// <see cref="double"/>, <see cref="decimal"/>. A JSON number requested as <see cref="DateTime"/> or
+        /// <see cref="DateTimeOffset"/> is interpreted as an RFC 7519 <c>NumericDate</c> (integer or fractional Unix
+        /// seconds, UTC; see <see cref="TryGetNumericDate"/>). A JSON string requested as a date/time or
+        /// <see cref="Guid"/> is parsed leniently (any format the corresponding <c>TryParse</c> accepts, invariant
+        /// culture), matching <see cref="ObjectJsonConverter"/>: a <c>Z</c>/UTC value is
+        /// <see cref="DateTimeKind.Utc"/>, an explicit offset is <see cref="DateTimeKind.Local"/>, and a zone-less
+        /// value is labeled <see cref="DateTimeKind.Utc"/> (never <see cref="DateTimeKind.Unspecified"/>). A
+        /// <see cref="byte"/>[] is decoded from either base64 or base64url.
         /// </typeparam>
-        /// <returns><c>true</c> if the value was converted to <typeparamref name="T"/>; otherwise, <c>false</c>.</returns>
+        /// <returns><c>true</c> if the value was converted to <typeparamref name="T"/>; otherwise,
+        /// <c>false</c>.</returns>
         public bool TryGetValue<T>([MaybeNullWhen(false)] out T value)
         {
             // JsonElement (or object) is returned as-is, including Null/Undefined kinds.

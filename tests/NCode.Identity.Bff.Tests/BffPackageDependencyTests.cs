@@ -52,7 +52,6 @@ public class BffPackageDependencyTests : BaseTests
                 name.EndsWith(".Abstractions", StringComparison.Ordinal)
                 || name == "NCode.Identity.Jwk"
                 || name == "NCode.Identity.Registration"
-                || name == "NCode.Identity.Json"
                 || name == "NCode.Identity.Time"
                 || name == "NCode.Identity.AspNetCore";
 

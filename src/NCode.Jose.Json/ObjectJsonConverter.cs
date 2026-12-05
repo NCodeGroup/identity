@@ -21,11 +21,13 @@ namespace NCode.Identity.Json;
 /// <remarks>
 /// Scalar mapping, with the defaults from <see cref="ObjectJsonConverterOptions.Default"/>:
 /// <list type="bullet">
-/// <item><description><c>null</c> → <see langword="null"/>; <c>true</c>/<c>false</c> → <see cref="bool"/>.</description></item>
+/// <item><description><c>null</c> → <see langword="null"/>; <c>true</c>/<c>false</c> →
+/// <see cref="bool"/>.</description></item>
 /// <item><description>Integer numbers → the narrowest of <see cref="int"/>, <see cref="long"/>, <see cref="ulong"/>,
 /// then <see cref="BigInteger"/> (see <see cref="ObjectJsonConverterOptions.Integer"/> /
 /// <see cref="ObjectJsonConverterOptions.AllowBigInteger"/>).</description></item>
-/// <item><description>Real numbers → <see cref="double"/> (see <see cref="ObjectJsonConverterOptions.Real"/>).</description></item>
+/// <item><description>Real numbers → <see cref="double"/> (see
+/// <see cref="ObjectJsonConverterOptions.Real"/>).</description></item>
 /// <item><description>Strings are coerced to the most specific matching CLR type — <see cref="DateTimeOffset"/>,
 /// <see cref="Guid"/>, or a numeric type — falling back to <see cref="string"/> (see
 /// <see cref="ObjectJsonConverterOptions.DateString"/>, <see cref="ObjectJsonConverterOptions.CoerceStringToGuid"/>,

@@ -1,20 +1,19 @@
 # NCode.Identity.Time
 
-The time values the JWT, CWT and OAuth specifications and NCode.Identity's settings define: `NumericDate` whole-second
-precision, the periods a timer accepts (`TimerPeriod`), the span between two instants (`TimePeriod`), and the
-`DateTime`, `DateTimeOffset` and `TimeProvider` extensions that work in those units.
+The periods NCode.Identity's settings and tokens define: the periods a timer accepts (`TimerPeriod`) and the span
+between two instants, such as a token's lifetime (`TimePeriod`).
 
 ## Registration
 
-The package registers nothing: its types are values and extension methods. Code that reads the clock takes a
-`TimeProvider` from dependency injection, which ASP.NET Core and the generic host register.
+The package registers nothing: its types are values.
 
 ## Related Packages
 
 - Any NCode.Identity package may reference this one: it sits below every capability
   ([ADR-1500](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
-- `NCode.Identity.Json` reads and writes `NumericDate` claims, and `NCode.Identity.Jwt` and `NCode.Identity.Cwt`
-  validate token lifetimes with these values.
+  No package of the NCode.Jose product references it
+  ([ADR-1543](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
+- `NCode.Jose.Time` holds the whole-second `NumericDate` helpers.
 
 ## Documentation
 

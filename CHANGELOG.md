@@ -221,25 +221,26 @@ Until the first stable release, the [Unreleased] section describes the product a
   `AddSettingsLibrary()`), `NCode.Identity.Claims(.Abstractions)` (the claims serializer and claims service,
   `AddClaimsLibrary()`) and `NCode.Identity.Cryptography(.Abstractions)` (random keys, hashing and the registered binary
   encoders, `AddCryptographyLibrary()`). Foundation packages hold the family's building blocks on one technology for the
-  family and its consumers alike: `NCode.Identity.Json`, `NCode.Identity.Time` (with `TimerPeriod` and `TimePeriod`) and
-  `NCode.Identity.AspNetCore`, whose contracts `NCode.Identity.AspNetCore.Abstractions` holds (the HTTP result
-  contracts, `HttpResultException`, `UriDescriptor` and the front-channel endpoint metadata).
-  `NCode.Identity.Persistence.Abstractions` holds every persistence contract, and `NCode.Identity.OpenId.Abstractions`
-  references `NCode.Identity.Registration.AspNetCore` directly because it exposes `ReadOnlyEndpointDisposition` on its
-  public surface. Apart from the composition roots, the hosts and an Entity Framework slice's reference to its
-  framework, an implementation references no other implementation and collaborates through abstractions resolved from
-  DI; a host registers the default password hasher with `AddDefaultPasswordHasher()` beside
-  `AddLocalAccountEntityFramework()`
-  ([#758](https://github.com/NCodeGroup/identity/issues/758),
+  family and its consumers alike: `NCode.Jose.Json`, `NCode.Jose.Time`, `NCode.Identity.Json` (the persisted-payload
+  serializer), `NCode.Identity.Time` (`TimerPeriod` and `TimePeriod`) and `NCode.Identity.AspNetCore`, whose contracts
+  `NCode.Identity.AspNetCore.Abstractions` holds (the HTTP result contracts, `HttpResultException`, `UriDescriptor` and
+  the front-channel endpoint metadata). `NCode.Identity.Persistence.Abstractions` holds every persistence contract, and
+  `NCode.Identity.OpenId.Abstractions` references `NCode.Identity.Registration.AspNetCore` directly because it exposes
+  `ReadOnlyEndpointDisposition` on its public surface. Apart from the composition roots, the hosts and an Entity
+  Framework slice's reference to its framework, an implementation references no other implementation and collaborates
+  through abstractions resolved from DI; a host registers the default password hasher with `AddDefaultPasswordHasher()`
+  beside `AddLocalAccountEntityFramework()` ([#758](https://github.com/NCodeGroup/identity/issues/758),
   [#802](https://github.com/NCodeGroup/identity/issues/802),
-  [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
+  [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
+  [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
-- **The `NCode.Identity.Json` foundation package holds the shared `JsonElement` helpers.** `JsonElements` (`EmptyObject`,
-  `OrEmptyObject`, `IsNullOrUndefined`, `TryGetPropertyValue<T>`, namespace `NCode.Identity.Json`) is the single home for
-  `JsonElement` helpers, so the persistence layer and any package beneath `NCode.Identity.*` reuse it without an ASP.NET
-  Core framework reference. Detached JSON parsing uses `JsonElement.Parse(string)`
+- **The `NCode.Jose.Json` foundation package holds the shared `JsonElement` helpers.** `JsonElements` (`EmptyObject`,
+  `OrEmptyObject`, `IsNullOrUndefined`, `TryGetPropertyValue<T>`, namespace `NCode.Identity.Json`) is the single home
+  for `JsonElement` helpers, so the persistence layer and any package beneath `NCode.Identity.*` reuse it without an
+  ASP.NET Core framework reference. Detached JSON parsing uses `JsonElement.Parse(string)`
   ([#758](https://github.com/NCodeGroup/identity/issues/758),
-  [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
+  [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
+  [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
 - **General ASP.NET Core helpers live in the `NCode.Identity.AspNetCore` foundation package.** `.WithNoStore()` and
   `HttpResponse.SetNoStore()` are in the `NCode.Identity.AspNetCore` namespace, because an Abstractions package holds contracts
@@ -820,17 +821,18 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)).
 
-- **`IJoseSerializer` works on a parsed `JoseToken`, defined in a contracts-only abstractions package.** `Parse(string)`
-  returns a `JoseToken` once, exposing the JOSE header through `JoseToken.Header` before validation or decryption, and
-  `DecodeAsync` / `DeserializeAsync<T>` / `VerifyJws` operate on that parsed token; one-shot overloads accept a raw token
-  `string`. `JoseToken` is an abstract base in `NCode.Identity.Jose.Abstractions` with a `JoseSerializationFormat` and
-  two sealed subclasses, `CompactJwt` (compact serialization) and `JsonJwt` (flattened/general JSON serialization), and
-  `DecodedJwt` is constructed from a `JoseToken`. Typed `DeserializeAsync<T>` / `VerifyJws<T>` come as explicit
-  no-options / with-options overload pairs, with no optional-parameter overloads, satisfying the public-API analyzer.
-  `NCode.Identity.Jose.Abstractions` holds contracts only and references only `NCode.Jose.Secrets.Abstractions`, not
-  `NCode.Identity.Json`, `Microsoft.Extensions.Primitives` or `NCode.Buffers`: `CompactJwt` exposes its segments as
-  zero-allocation `ReadOnlyMemory<char>` slices that the implementation computes by span-splitting the token once,
-  keeping the abstractions package free of logic and heavy transitive references.
+- **`IJoseSerializer` works on a parsed `JoseToken`, defined in a contracts-only abstractions package.**
+  `Parse(string)` returns a `JoseToken` once, exposing the JOSE header through `JoseToken.Header` before validation or
+  decryption, and `DecodeAsync` / `DeserializeAsync<T>` / `VerifyJws` operate on that parsed token; one-shot overloads
+  accept a raw token `string`. `JoseToken` is an abstract base in `NCode.Identity.Jose.Abstractions` with a
+  `JoseSerializationFormat` and two sealed subclasses, `CompactJwt` (compact serialization) and `JsonJwt`
+  (flattened/general JSON serialization), and `DecodedJwt` is constructed from a `JoseToken`. Typed
+  `DeserializeAsync<T>` / `VerifyJws<T>` come as explicit no-options / with-options overload pairs, with no
+  optional-parameter overloads, satisfying the public-API analyzer. `NCode.Identity.Jose.Abstractions` holds contracts
+  only and references only `NCode.Jose.Secrets.Abstractions`, not `NCode.Jose.Json`, `Microsoft.Extensions.Primitives`
+  or `NCode.Buffers`: `CompactJwt` exposes its segments as zero-allocation `ReadOnlyMemory<char>` slices that the
+  implementation computes by span-splitting the token once, keeping the abstractions package free of logic and heavy
+  transitive references ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
 - **The JOSE library creates and validates DPoP proofs.** `IDPoPProofService`, registered by `AddJoseLibrary()`, signs a
   `dpop+jwt` proof through `CreateProofAsync` (RFC 9449) with any asymmetric `JoseSigningCredentials`. The proof embeds the public `jwk` and
@@ -3074,13 +3076,14 @@ Until the first stable release, the [Unreleased] section describes the product a
   issues [#415](https://github.com/NCodeGroup/identity/issues/415),
   [#421](https://github.com/NCodeGroup/identity/issues/421)).
 
-- **The protocol client accepts an `expires_in` written with a zero fraction.** A pushed authorization response or token
-  response whose `expires_in` is a whole number written as `60.0` or `6e1` is read as 60 seconds, and a non-zero
-  fraction such as `60.5` is rejected with `OpenIdProviderException`. `NCode.Identity.Json` provides
+- **The protocol client accepts an `expires_in` written with a zero fraction.** A pushed authorization response or
+  token response whose `expires_in` is a whole number written as `60.0` or `6e1` is read as 60 seconds, and a non-zero
+  fraction such as `60.5` is rejected with `OpenIdProviderException`. `NCode.Jose.Json` provides
   `JsonElement.TryGetWholeInt32`, `TryGetPropertyWholeInt32` and `WholeInt32JsonConverter` for such values, and
-  `NCode.Identity.OpenId.Client.Abstractions` references `NCode.Identity.Json`
-  ([ADR-1123](docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md), issue
-  [#352](https://github.com/NCodeGroup/identity/issues/352)).
+  `NCode.Identity.OpenId.Client.Abstractions` references `NCode.Jose.Json`
+  ([ADR-1123](docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md),
+  issue [#352](https://github.com/NCodeGroup/identity/issues/352),
+  [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
 - **The backend-for-frontend core (`NCode.Identity.Bff`).** The `NCode.Identity.Bff` and
   `NCode.Identity.Bff.Abstractions` packages make an ASP.NET Core app the confidential OAuth client of its browser
@@ -4081,13 +4084,13 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#758](https://github.com/NCodeGroup/identity/issues/758),
   [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
 
-- **`NCode.Identity.Json.ObjectJsonConverter` deserializes loosely-typed JSON.** The public `System.Text.Json` converter in the
-  `NCode.Identity.Json` foundation package reads JSON into an `object` graph (objects → `Dictionary<string, object?>`,
-  arrays → `List<object?>`) for any package to reuse, beside the `JsonElements` helpers. `ObjectJsonConverterOptions`
-  (passed to the constructor; `ObjectJsonConverter.Default` is the shared default instance) drives scalar mapping.
-  `ObjectJsonConverterOptions.Default` is lenient — most-specific integers, `double` reals, and strings coerced to the
-  most specific matching type (`DateTimeOffset`, then `Guid`, then a numeric type) before `string` — where the built-in
-  `System.Text.Json` behavior is narrower. Each facet is configurable: integer handling
+- **`NCode.Identity.Json.ObjectJsonConverter` deserializes loosely-typed JSON.** The public `System.Text.Json` converter
+  in the `NCode.Jose.Json` foundation package reads JSON into an `object` graph (objects →
+  `Dictionary<string, object?>`, arrays → `List<object?>`) for any package to reuse, beside the `JsonElements` helpers.
+  `ObjectJsonConverterOptions` (passed to the constructor; `ObjectJsonConverter.Default` is the shared default instance)
+  drives scalar mapping. `ObjectJsonConverterOptions.Default` is lenient — most-specific integers, `double` reals, and
+  strings coerced to the most specific matching type (`DateTimeOffset`, then `Guid`, then a numeric type) before
+  `string` — where the built-in `System.Text.Json` behavior is narrower. Each facet is configurable: integer handling
   (`ObjectJsonIntegerHandling.MostSpecific` / `Int64`), real handling (`ObjectJsonRealHandling.Double` / `Decimal`),
   oversized integers (`AllowBigInteger` → `System.Numerics.BigInteger` rather than a lossy `double`), date-string
   parsing (`ObjectJsonDateStringHandling.None` / `DateTime` / `DateTimeOffset`), and `CoerceStringToGuid` /
@@ -4098,19 +4101,20 @@ Until the first stable release, the [Unreleased] section describes the product a
   Both helpers share the same lenient, invariant-culture date/time parsing (`DateCoercion`), so they recognize the same
   formats (including date-only values and non-hyphenated `Guid`s) and normalize kind identically: a `Z`/UTC value is
   `Utc`, an explicit offset is `Local`, and a zone-less value is `Utc` (never `Unspecified`), so a parsed `DateTime` is
-  never treated as machine-local downstream.
+  never treated as machine-local downstream ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
-- **`NCode.Identity.Json.UriJsonConverter` and `NCode.Identity.Json.DelegatingJsonConverter<TInterface, TImplementation>` are reusable
-  converters.** Both live in the `NCode.Identity.Json` foundation package beside `ObjectJsonConverter` and `JsonElements`.
-  `UriJsonConverter` round-trips `System.Uri` with absolute/relative fidelity and has a shared, stateless
-  `UriJsonConverter.Singleton`. `DelegatingJsonConverter<TInterface, TImplementation>` serializes an interface by
-  delegating to a concrete implementation and has no singleton, because it carries mutable `MatchExact` state per
-  interface/implementation pair. The OpenID-coupled `StringValuesJsonConverter` (which relies on
-  `OpenIdProtocol.ParameterSeparatorChar`) and the claims, message, and JWK converters live in their domain packages,
-  so `NCode.Identity.Json` stays dependency-free.
+- **`NCode.Identity.Json.UriJsonConverter` and
+  `NCode.Identity.Json.DelegatingJsonConverter<TInterface, TImplementation>` are reusable converters.** Both live in the
+  `NCode.Identity.Json` foundation package beside the persisted-payload serializer. `UriJsonConverter` round-trips
+  `System.Uri` with absolute/relative fidelity and has a shared, stateless `UriJsonConverter.Singleton`.
+  `DelegatingJsonConverter<TInterface, TImplementation>` serializes an interface by delegating to a concrete
+  implementation and has no singleton, because it carries mutable `MatchExact` state per interface/implementation pair.
+  The OpenID-coupled `StringValuesJsonConverter` (which relies on `OpenIdProtocol.ParameterSeparatorChar`) and the
+  claims, message, and JWK converters live in their domain packages, so `NCode.Identity.Json` stays dependency-free
+  ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
-- **`NCode.Identity.Json.ObjectGraphExtensions.TryGetValue<T>` reads typed values from loosely-typed object graphs, tolerant of
-  numeric width.** The accessor lives in the `NCode.Identity.Json` foundation package beside `JsonElements` and
+- **`NCode.Identity.Json.ObjectGraphExtensions.TryGetValue<T>` reads typed values from loosely-typed object graphs,
+  tolerant of numeric width.** The accessor lives in the `NCode.Jose.Json` foundation package beside `JsonElements` and
   `ObjectJsonConverter`, keeping logic out of the abstractions packages. Its receiver is the common
   `IEnumerable<KeyValuePair<string, object>>` base of `IDictionary<string, object>` and
   `IReadOnlyDictionary<string, object>`, so a single overload serves both interface-typed callers — and any concrete
@@ -4119,13 +4123,15 @@ Until the first stable release, the [Unreleased] section describes the product a
   out-of-range read fails rather than wraps), and a boxed integer requested as `DateTimeOffset`/`DateTime` is read as an
   RFC 7519 `NumericDate` (Unix seconds, UTC), matching the `JsonElement` path; both paths share the internal
   `DateCoercion` helper, so they cannot drift. A JWT's caller-supplied `iat`, `nbf`, and `exp` are honored whatever
-  integer width the claim boxed as.
+  integer width the claim boxed as ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
-- **The `NCode.Identity.Time` foundation package holds the whole-second time helpers.** `DateTimeExtensions`,
+- **The `NCode.Jose.Time` foundation package holds the whole-second time helpers.** `DateTimeExtensions`,
   `DateTimeOffsetExtensions` and `TimeProviderExtensions` (`WithPrecisionInSeconds`, `GetUtcNowWithPrecisionInSeconds`,
-  `GetTimestampWithPrecisionInSeconds`) live in namespace `NCode.Identity.Time`, so `NCode.Identity.Jose.Abstractions` holds no
-  logic ([ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md), issue
-  [#31](https://github.com/NCodeGroup/identity/issues/31)).
+  `GetTimestampWithPrecisionInSeconds`) live in namespace `NCode.Identity.Time`, so `NCode.Identity.Jose.Abstractions`
+  holds no logic
+  ([ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
+  issue [#31](https://github.com/NCodeGroup/identity/issues/31),
+  [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
 - **Every namespace is named for its purpose, and a contract, its DTOs and its default implementation share it** (issue
   [#27](https://github.com/NCodeGroup/identity/issues/27)). Across each `.Abstractions`/implementation pair:
@@ -5613,10 +5619,11 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **JSON is parsed into detached elements only.** `JsonDocument.Parse`, `ParseAsync`, `ParseValue` and `TryParseValue`
   are banned (`RS0030`) in production and test code, which parse with `JsonElement.Parse` and read a stream with
   `JsonSerializer.Deserialize<JsonElement>`, so no code owns a `JsonDocument` that leaks its pooled buffers when it is
-  not disposed. `NCode.Identity.Json` provides the static extension `JsonElement.Parse(ReadOnlySequence<byte>)`, which reads one
-  value from a segmented buffer, honors every `JsonDocumentOptions` member and refuses trailing content. A parsed value
-  is named `jsonElement`, never `document`, including the parameter of `IPersistedPayloadSerializer.Deserialize`
-  ([#386](https://github.com/NCodeGroup/identity/issues/386)).
+  not disposed. `NCode.Jose.Json` provides the static extension `JsonElement.Parse(ReadOnlySequence<byte>)`, which reads
+  one value from a segmented buffer, honors every `JsonDocumentOptions` member and refuses trailing content. A parsed
+  value is named `jsonElement`, never `document`, including the parameter of `IPersistedPayloadSerializer.Deserialize`
+  ([#386](https://github.com/NCodeGroup/identity/issues/386),
+  [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
 - **Text is encoded and decoded only through strict encodings.** The compact `b64=false` JWS signature covers the
   payload's real UTF-8 bytes, non-ASCII characters included. DPoP proof validation rejects a non-ASCII access token.

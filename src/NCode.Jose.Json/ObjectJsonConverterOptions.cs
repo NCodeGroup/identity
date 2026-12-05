@@ -48,8 +48,7 @@ public sealed class ObjectJsonConverterOptions
         ObjectJsonIntegerHandling.MostSpecific;
 
     /// <summary>
-    /// Gets how a JSON real number is mapped to a CLR type. The default is
-    /// <see cref="ObjectJsonRealHandling.Double"/>.
+    /// Gets how a JSON real number is mapped to a CLR type. The default is <see cref="ObjectJsonRealHandling.Double"/>.
     /// </summary>
     public ObjectJsonRealHandling Real { get; init; } = ObjectJsonRealHandling.Double;
 
@@ -62,8 +61,8 @@ public sealed class ObjectJsonConverterOptions
 
     /// <summary>
     /// Gets whether a JSON string is interpreted as a date/time. The default is
-    /// <see cref="ObjectJsonDateStringHandling.DateTimeOffset"/>; set to <see cref="ObjectJsonDateStringHandling.None"/>
-    /// to keep date-like strings as <see cref="string"/>.
+    /// <see cref="ObjectJsonDateStringHandling.DateTimeOffset"/>; set to
+    /// <see cref="ObjectJsonDateStringHandling.None"/> to keep date-like strings as <see cref="string"/>.
     /// </summary>
     public ObjectJsonDateStringHandling DateString { get; init; } =
         ObjectJsonDateStringHandling.DateTimeOffset;

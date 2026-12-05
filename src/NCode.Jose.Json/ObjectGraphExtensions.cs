@@ -194,14 +194,16 @@ public static class ObjectGraphExtensions
         /// <param name="value">When this method returns, the value converted to <typeparamref name="T"/> if the key was
         /// found and convertible; otherwise, the default value for <typeparamref name="T"/>.</param>
         /// <typeparam name="T">The target type.</typeparam>
-        /// <returns><c>true</c> if a value with the specified key was found and converted; otherwise, <c>false</c>.</returns>
+        /// <returns><c>true</c> if a value with the specified key was found and converted; otherwise,
+        /// <c>false</c>.</returns>
         /// <remarks>
         /// Beyond an exact runtime-type match, a boxed numeric value is converted across the integer widths
         /// (<see cref="sbyte"/>…<see cref="ulong"/>, <see cref="BigInteger"/>) and real types
-        /// (<see cref="float"/>/<see cref="double"/>/<see cref="decimal"/>) with range checks — so a value does not have
-        /// to be read back as the exact CLR width it happened to box as. A boxed number requested as
+        /// (<see cref="float"/>/<see cref="double"/>/<see cref="decimal"/>) with range checks — so a value does not
+        /// have to be read back as the exact CLR width it happened to box as. A boxed number requested as
         /// <see cref="DateTimeOffset"/> or <see cref="DateTime"/> is interpreted as an RFC 7519 <c>NumericDate</c>
-        /// (integer or fractional Unix seconds, UTC; see <see cref="DateCoercion.TryFromNumericDate(double, out DateTimeOffset)"/>).
+        /// (integer or fractional Unix seconds, UTC; see
+        /// <see cref="DateCoercion.TryFromNumericDate(double, out DateTimeOffset)"/>).
         /// </remarks>
         public bool TryGetValue<T>(string key, [MaybeNullWhen(false)] out T value)
         {
