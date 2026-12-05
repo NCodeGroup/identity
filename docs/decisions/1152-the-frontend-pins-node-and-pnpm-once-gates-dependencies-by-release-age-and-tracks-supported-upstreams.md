@@ -3,7 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-10-19
 - **Deciders:** NCode Group
-- **Refines:** [project-template ADR-0009](project-template/0009-new-dependency-versions-wait-a-cooldown.md)
+- **Refines:** [project-template ADR-0009](project-template/0009-new-dependency-versions-wait-a-cooldown.md),
+  [project-template ADR-0200](project-template/0200-nodejs-comes-from-nvs-and-a-node-version-file.md)
 
 ## Context
 
@@ -22,6 +23,9 @@ policy for how fast new dependency releases enter the lockfile. These forces sha
   install), `engines.node`, the `@types/node` ranges, the Dockerfiles and the documentation all need the Node major.
   When each states it separately, a runtime move has to find every one, and each lookup can select an install its own
   way, such as sorting `22.9.0` above `22.22.2` as text.
+- **An agent's shell has no Node until something selects it.** The gate runs `brand/vendor-brand.mjs`, nvs is a shell
+  function a profile loads, and nvs's `nvs.ps1` run without arguments opens an interactive menu that a non-interactive
+  shell cannot answer.
 - **pnpm 10 blocks dependency install scripts by default** and only warns about the ones it skipped (here, esbuild's
   `postinstall`).
 - **Two gates meet on one resolution.** On pnpm 10.16 and later Dependabot applies its `cooldown` to the whole
@@ -39,14 +43,20 @@ The frontend runs on Node 26 with pnpm 10. Each version is pinned in exactly one
 by pnpm's own tooling and never by Corepack, one three-day window gates every resolution, and each tool stays on the
 newest major its upstream supports.
 
-1. **The frontend runs on Node 26.** `frontend/.node-version` is the single source of the Node major, and everything that
-   can read a file reads it:
-   - CI uses `actions/setup-node`'s `node-version-file`.
-   - The AppHost reads the file relative to its own project directory and prepends the newest NVS install of that major
-     to its `PATH`, comparing versions numerically. Its fail-fast when no Node of the pinned major is available is
+1. **The frontend runs on Node 26.** `.node-version` at the repository root is the single source of the Node major, and
+   everything that can read a file reads it:
+   - CI and the Copilot cloud agent's setup use `actions/setup-node`'s `node-version-file`.
+   - The project template's nvs scripts, which its `uses_node` answer brings in (project-template ADR-0200):
+     `AGENTS.md`'s Landing section names `./.template/Use-Node.ps1` as its `prelude`, so the workflow commands
+     dot-source it before the gate and each Done-when command, and it puts the release on `PATH` through nvs without
+     nvs's menu; the dev container installs the release with `.template/Initialize-Nvs.ps1`; and nvs finds the file from
+     any folder of the repository.
+   - The AppHost reads the file at the repository root and prepends the newest NVS install of that major to its `PATH`,
+     comparing versions numerically. Its fail-fast when no Node of the pinned major is available is
      [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md)'s.
-   - `build/frontend-install.ps1` adds that major through NVS when it is missing, and fails when the `node` on `PATH` is
-     another major.
+   - `build/frontend-install.ps1` prepends the newest NVS install of that major, the folder the AppHost prepends, or
+     else dot-sources `.template/Use-Node.ps1`, which adds the release through nvs when it is missing, and fails when
+     the `node` on `PATH` is another major.
    - Documentation names the file, not a number.
 2. **Values that cannot read the file move with it, in one change.**
    - `engines.node` states the runtime's floor (`>=26.0.0`). It is also what invalidates Turborepo's task cache when the
@@ -112,8 +122,12 @@ newest major its upstream supports.
 - **A one-day release-age window.** Rejected: it is shorter than the template's cooldown, which ADR-0009 forbids.
 - **pnpm 9 without a gate.** Rejected: it has no `minimumReleaseAge`, so the lockfile would admit a release the day it
   appears.
-- **Chosen:** a single `.node-version` read by every consumer that can read a file, pnpm provisioned from its pin, one
-  three-day window in both tools, and each tool on the newest major its upstream supports.
+- **A pin under `frontend/` with a prelude script of this repository's own.** Rejected: the template's `Use-Node.ps1`,
+  `Initialize-Nvs.ps1` and `uses_node` answer, and nvs from the repository's other folders, look for the pin at the
+  root, so a pin under `frontend/` needs a second file that must agree with it or a script that repeats the template's.
+- **Chosen:** a single `.node-version` at the repository root, read by every consumer that can read a file and selected
+  through the template's nvs scripts, pnpm provisioned from its pin, one three-day window in both tools, and each tool
+  on the newest major its upstream supports.
 
 ## Consequences
 
@@ -131,10 +145,12 @@ newest major its upstream supports.
   `ERR_PNPM_NO_MATURE_MATCHING_VERSION`.
 - TypeScript 7's faster type checking is not used until typescript-eslint supports it.
 - Security updates are never delayed by the window.
+- An agent's session needs no Node set up by hand: the Landing section's prelude selects it before the gate.
 
 ## References
 
-- [`frontend/.node-version`](../../frontend/.node-version),
+- [`.node-version`](../../.node-version),
+  [`.template/Use-Node.ps1`](../../.template/Use-Node.ps1),
   [`frontend/package.json`](../../frontend/package.json),
   [`frontend/pnpm-workspace.yaml`](../../frontend/pnpm-workspace.yaml),
   [`frontend/eslint.config.js`](../../frontend/eslint.config.js),
@@ -147,7 +163,8 @@ newest major its upstream supports.
 - [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md) (the
   frontend platform), [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md),
   [ADR-1248](1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md),
-  [project-template ADR-0009](project-template/0009-new-dependency-versions-wait-a-cooldown.md)
+  [project-template ADR-0009](project-template/0009-new-dependency-versions-wait-a-cooldown.md),
+  [project-template ADR-0200](project-template/0200-nodejs-comes-from-nvs-and-a-node-version-file.md)
 - Node.js: [release schedule](https://github.com/nodejs/Release#release-schedule);
   [`build: stop distributing Corepack`](https://github.com/nodejs/node/pull/57617)
 - pnpm: [installation](https://pnpm.io/installation);
