@@ -16,7 +16,7 @@
     - each file problem `vendor-brand.mjs --check` names for either lock, and a failed check that names none;
     - the two locks naming different releases.
 
-    Needs Node.js on PATH, the major frontend/.node-version pins.
+    Needs Node.js on PATH, the release .node-version names.
 
 .PARAMETER Kit
     The brand kit's folder. Defaults to brand under the repository root.
@@ -93,7 +93,8 @@ function Test-Kit([string]$Folder, [string]$Label, [string]$Scanned, [string[]]$
 }
 
 if (-not (Get-Command node -CommandType Application -ErrorAction SilentlyContinue)) {
-    throw 'build/brand-kit.ps1 needs Node.js on PATH, the major frontend/.node-version pins.'
+    throw ('build/brand-kit.ps1 needs Node.js on PATH, the release .node-version names: ' +
+        'run . ./.template/Use-Node.ps1 first.')
 }
 
 $problems = @(

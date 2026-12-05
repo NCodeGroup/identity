@@ -6,7 +6,7 @@
     Checks build/brand-kit.ps1 against fixture kits and against the repository's own kit.
 
 .DESCRIPTION
-    Needs Node.js on PATH, the major frontend/.node-version pins.
+    Needs Node.js on PATH, the release .node-version names.
 #>
 [CmdletBinding()]
 param()
