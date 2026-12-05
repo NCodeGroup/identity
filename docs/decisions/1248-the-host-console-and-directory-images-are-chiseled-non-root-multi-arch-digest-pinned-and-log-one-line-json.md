@@ -18,7 +18,8 @@ Three more forces shape the images:
   operating-system fixes unless something moves it on purpose.
 - A log aggregator parses what the container writes to standard output. A stack trace that spans lines becomes many
   entries unless the image writes one object per line.
-- The version of the Node toolchain has one source, `frontend/.node-version`, and the Dockerfile must agree with it.
+- The version of the Node toolchain has one source, `.node-version` at the repository root, and the Dockerfile must
+  agree with it.
 
 ## Decision
 
@@ -87,7 +88,7 @@ publishes the image adds its source, version and revision.
   takes a build argument. The `# syntax=docker/dockerfile:1` frontend stays unpinned.
 - The Node major is a literal. The Definition of Done's `node image pins` stage (`build/node-image-pins.ps1`) fails
   unless every `FROM` of a host Dockerfile that names a Node image names `node:<major>-trixie-slim@sha256:<digest>` for
-  the major in `frontend/.node-version`. The .NET major moves with the target framework.
+  the major in `.node-version`. The .NET major moves with the target framework.
 - Dependabot's weekly `docker` entry covers the three Dockerfile directories with at most 5 pull requests, a 3-day
   cooldown, the groups `docker-base-images` and `docker-security`, and `version-update:semver-major` ignored. It runs
   while [#36](https://github.com/NCodeGroup/identity/issues/36) pauses the other ecosystems, because a digest gets

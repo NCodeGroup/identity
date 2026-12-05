@@ -129,7 +129,8 @@ over shared, scoped `@ncodegroup/identity-*` packages, and a layering rule keeps
 - Every surface inherits the design system, the management client, the boot sequence and the build tooling, and a fix to
   the gate lands once. Its test suite covers abandoned and late loads, StrictMode remounts and a loader replaced after a
   failure.
-- The Node and pnpm toolchain stays isolated under `frontend/` and does not touch the .NET Definition of Done.
+- The pnpm workspace stays under `frontend/`, and the .NET Definition of Done installs none of it; the Node.js release
+  it runs on is pinned at the repository root, in `.node-version`.
 - The layering is a maintained convention, written in [`frontend/README.md`](../../frontend/README.md). State in a
   presentational component or logic in a component breaks Storybook and unit isolation.
 - The serving host and the bundle are coupled through the bootstrap document: the host must publish one the bundle
