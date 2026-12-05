@@ -16,12 +16,12 @@ using NCode.Identity.OpenId.LocalDev.Frontend;
 // globally linked, the AppHost (launched by VS Code) does not inherit it, so the frontend resources fail to start.
 var builder = DistributedApplication.CreateBuilder(args);
 
-// The frontend's Node major is pinned once, in frontend/.node-version, which CI and NVS read too. The guard puts
-// the newest NVS-managed install of that major on this process's PATH (the child resources inherit it), then fails the
-// AppHost at startup, naming ./build/frontend-install.ps1, when no Node of the pinned major is available or
+// The frontend's Node major is pinned once, in .node-version at the repository root, which CI and NVS read too. The
+// guard puts the newest NVS-managed install of that major on this process's PATH (the child resources inherit it), then
+// fails the AppHost at startup, naming ./build/frontend-install.ps1, when no Node of the pinned major is available or
 // node_modules does not match the pnpm pin and lockfile (ADR-1071).
-var frontendDirectory = Path.Combine(builder.AppHostDirectory, "..", "..", "frontend");
-new FrontendToolchainGuard(frontendDirectory).EnsureReady();
+var repositoryRoot = Path.Combine(builder.AppHostDirectory, "..", "..");
+new FrontendToolchainGuard(repositoryRoot).EnsureReady();
 
 // Every OP instance started below shares the one dev database, so they must all unwrap the same master keys: they are
 // handed the same development root key, as a key file (ADR-1235). The key is generated once per machine, outside the

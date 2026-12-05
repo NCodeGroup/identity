@@ -101,10 +101,11 @@ public class FrontendPinsTests : IDisposable
     [Fact]
     public void Read_WhenFilesExist_ReturnsPins()
     {
-        Directory.CreateDirectory(Root);
+        var frontendDirectory = Path.Combine(Root, "frontend");
+        Directory.CreateDirectory(frontendDirectory);
         File.WriteAllText(Path.Combine(Root, ".node-version"), "v26.1.0\n", SecureEncoding.UTF8);
         File.WriteAllText(
-            Path.Combine(Root, "package.json"),
+            Path.Combine(frontendDirectory, "package.json"),
             """{ "packageManager": "pnpm@10.34.7+sha512.abc" }""",
             SecureEncoding.UTF8
         );

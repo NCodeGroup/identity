@@ -14,6 +14,12 @@ The build scripts under `build/` are PowerShell 7 and run under `Set-StrictMode 
 - **An argument to a native command expands only a bare variable.** `gh api -f body=$replies[$id]` passes the
   dictionary's type name followed by `[$id]`, because `[...]` and `.Member` stay literal text. Pass an indexed or member
   value as a subexpression: `-f "body=$($replies[$id])"`.
+- **A script that unsets or restores an environment variable passes `[NullString]::Value`, never `$null`.** PowerShell
+  converts the `$null` argument of `[System.Environment]::SetEnvironmentVariable($name, $null)` to an empty string, so
+  the variable is set to `''` instead of removed, and `Test-Path env:<name>` stays `True`. A fixture test that runs in
+  `build/dod.ps1`'s own process and restores a variable that was unset with `$null` leaves it blank for every later
+  stage, and its own cases still pass, because a blank value is as falsy as an absent one (`Set-EnvironmentValue` in
+  `build/tests/Use-PinnedNode.tests.ps1`).
 - **A pattern that validates a whole value anchors with `\z`, names digits as `[0-9]` and states its case.** In .NET
   `$` also matches before a trailing line break, `\d` matches any Unicode digit and `-match` ignores case, so
   `-match '^\d+$'` accepts a value that ends in a line break or is written in Arabic-Indic digits. Write

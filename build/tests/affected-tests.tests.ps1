@@ -80,6 +80,8 @@ try {
     Write-FrontendSuite $frontendFixture 'tests/F.EndToEnd.Tests/F.EndToEnd.Tests.csproj' '@x/app'
     $result = & $selector -Root $frontendFixture -ChangedPath $frontendPath
     Assert-Selection 'a frontend path selects the suites that serve built bundles' $result $false '' 'tests/F.EndToEnd.Tests/F.EndToEnd.Tests.csproj'
+    $result = & $selector -Root $frontendFixture -ChangedPath '.node-version'
+    Assert-Selection 'the Node pin selects the suites that serve built bundles' $result $false '' 'tests/F.EndToEnd.Tests/F.EndToEnd.Tests.csproj'
 
     $hostFixture = New-Fixture 'hosts'
     Write-Project $hostFixture 'hosts/H/H.csproj' @('..\..\src\B\B.csproj')

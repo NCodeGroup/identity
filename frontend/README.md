@@ -39,26 +39,25 @@ We deliberately use pnpm's strict, symlinked `node_modules` rather than Yarn Plu
 zero-installs: PnP needs patches for the Vite + Storybook + emotion/MUI stack and zero-installs would
 bloat the repo (see [ADR-1064](../docs/decisions/1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md)).
 
-The Node major version is pinned once, in [`.node-version`](.node-version) (Node 26). CI reads it
-(`node-version-file`), the Aspire AppHost and `build/frontend-install.ps1` read it to select the NVS install, and NVS
-and fnm honor it, so each repo selects its own Node (nvm reads only `.nvmrc`). `engines.node` states the same
-major as the floor — it is also what makes Turborepo's cache miss when the runtime changes — and `@types/node` tracks
-that major, not the newest release
-([ADR-1152](../docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)). Moving to a
-new major changes `.node-version`, `engines.node`, the `@types/node` ranges, and the Node image of the host
+The Node major version is pinned once, in [`.node-version`](../.node-version) at the repository root (Node 26). CI reads
+it (`node-version-file`), the Aspire AppHost and `build/frontend-install.ps1` read it to select the NVS install, the
+gate's prelude `./.template/Use-Node.ps1` selects it through nvs, and NVS and fnm honor it from any folder of the
+repository (nvm reads only `.nvmrc`). `engines.node` states the same major as the floor — it is also what makes
+Turborepo's cache miss when the runtime changes — and `@types/node` tracks that major, not the newest release
+([ADR-1152](../docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)).
+Moving to a new major changes `.node-version`, `engines.node`, the `@types/node` ranges, and the Node image of the host
 [`Dockerfile`](../hosts/NCode.Identity.OpenId.Host/Dockerfile) together; the Definition of Done checks that image's
 major. With NVS: `nvs auto on` switches automatically on `cd`; it only lasts for the current shell, so persist it in
-your shell profile:
+your shell profile. `./.template/Initialize-Nvs.ps1` sets up nvs in both profiles, and `nvs auto on` goes after its
+block:
 
 ```powershell
-# pwsh — $PROFILE.CurrentUserAllHosts (profile.ps1; covers the terminal and the VS Code PowerShell host)
+# pwsh — $PROFILE.CurrentUserAllHosts, after the nvs block Initialize-Nvs.ps1 adds
 if (Get-Command nvs -ErrorAction SilentlyContinue) { nvs auto on }
 ```
 
 ```sh
-# Git Bash — ~/.bashrc (and have ~/.bash_profile source ~/.bashrc, since Git Bash starts a login shell)
-export NVS_HOME="$HOME/AppData/Local/nvs"
-[ -s "$NVS_HOME/nvs.sh" ] && . "$NVS_HOME/nvs.sh"
+# Git Bash — ~/.bashrc, after the nvs block Initialize-Nvs.ps1 adds
 command -v nvs >/dev/null 2>&1 && nvs auto on
 ```
 
@@ -366,14 +365,15 @@ conformance-dashboard Vite dev server (`conformance`, :5175). Aspire gates each 
 for ordered startup, logs, and traces.
 
 One-time setup (**required** before the first launch, and again whenever dependencies or the pinned Node/pnpm change):
-run [`build/frontend-install.ps1`](../build/frontend-install.ps1). It adds the Node major pinned in
-[`.node-version`](.node-version) through NVS when it is missing, installs the pinned pnpm beside it, and installs the
-pnpm workspace. The AppHost does **not** auto-install (concurrent per-app installs collide on a pnpm workspace), so
-this script is the single installer. The AppHost automatically puts that **NVS-managed Node** (and the pnpm beside it)
-first on `PATH` for the frontend resources — no global `nvs link` required. Before it starts any resource, the AppHost
-also checks the toolchain and **stops at startup** (naming `build/frontend-install.ps1`) when no Node of the pinned
-major is available, or when `node_modules` was installed by another pnpm than the `packageManager` pin or before the
-last `pnpm-lock.yaml` change
+run [`build/frontend-install.ps1`](../build/frontend-install.ps1). It puts the Node major pinned in
+[`.node-version`](../.node-version) on `PATH` (the newest NVS install of that major, or else the release
+`.template/Use-Node.ps1` selects through nvs, adding it when it is missing), installs the pinned pnpm beside it, and
+installs the pnpm workspace. The AppHost does **not** auto-install (concurrent per-app installs collide on a pnpm
+workspace), so this script is the single installer. The AppHost automatically puts that **NVS-managed Node** (and the
+pnpm beside it) first on `PATH` for the frontend resources — no global `nvs link` required. Before it starts any
+resource, the AppHost also checks the toolchain and **stops at startup** (naming `build/frontend-install.ps1`) when no
+Node of the pinned major is available, or when `node_modules` was installed by another pnpm than the `packageManager`
+pin or before the last `pnpm-lock.yaml` change
 ([ADR-1071](../docs/decisions/1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md)).
 
 > **Self-healing / repair.** If a surface fails at dev time with Vite `Failed to resolve import "react-redux"` (or any

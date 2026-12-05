@@ -84,12 +84,12 @@ jobs:
         shell: pwsh
         run: ./build/Test-DotnetSupport.ps1
 
-      # The gate's brand kit stage runs brand/vendor-brand.mjs on the Node major pinned once, in frontend/.node-version
+      # The gate's brand kit stage runs brand/vendor-brand.mjs on the Node major pinned once, in .node-version
       # (ADR-1152, ADR-1492).
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: frontend/.node-version
+          node-version-file: .node-version
 
       # The one gate. dod.ps1 sets CI=true internally, which promotes NuGet vulnerability advisories (NU1901-1904) to
       # errors on top of the always-on warnings-as-errors. Under GitHub Actions it also writes the job summary (stage

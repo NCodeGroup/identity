@@ -1,15 +1,16 @@
 #!/usr/bin/env pwsh
 # One-time frontend bootstrap: ensures the repo-pinned Node and pnpm are reachable and installs the pnpm workspace.
 #
-# Orchestration is owned by .NET Aspire now (see docs/decisions/1071): the `Aspire: Full stack (F5)` launch starts the
-# AppHost, which runs each app's own `dev` script with deterministic, health-gated ordering. This script no longer
-# runs `pnpm dev` — it only prepares the workspace so Aspire can spawn pnpm/node:
-#   - The Node major is pinned once, in frontend/.node-version (CI and the AppHost read it too). With NVS, this
-#     script adds that major when it is missing, and the AppHost prepends the same install to its PATH, so no
-#     `nvs link` is needed. Any other version manager works as long as `node` on PATH is the pinned major.
-#   - pnpm is the exact version the workspace's "packageManager" field pins. Node no longer bundles Corepack, so this
-#     script installs that version with the pinned Node's npm, into its global prefix — for NVS, the Node directory
-#     itself, so Aspire finds pnpm next to node.
+# .NET Aspire owns orchestration (docs/decisions/1071): the `Aspire: Full stack (F5)` launch starts the AppHost, which
+# runs each app's own `dev` script with deterministic, health-gated ordering. This script prepares the workspace so
+# Aspire can spawn pnpm and node:
+#   - The Node major is pinned once, in .node-version at the repository root (CI, the AppHost and the gate's prelude
+#     read it too). This script puts the newest NVS install of that major on PATH, the folder the AppHost prepends, or
+#     else the release .template/Use-Node.ps1 selects through nvs, so no `nvs link` is needed. Any other version manager
+#     works as long as `node` on PATH is the pinned major.
+#   - pnpm is the exact version the workspace's "packageManager" field pins. Node bundles no Corepack, so this script
+#     installs that version with the pinned Node's npm into npm's global prefix, whose executables folder under NVS is
+#     the folder that holds node, so Aspire finds pnpm next to node.
 #   - Installing the pnpm workspace once from the root avoids the per-app installs Aspire would otherwise run
 #     concurrently against the shared, symlinked node_modules.
 #   - The ASP.NET Core development certificate is exported as PEM to ~/.ncode/identity/dev-cert (or the directory in
@@ -26,36 +27,6 @@
 # is the one command that fixes a corrupted frontend node_modules.
 
 $ErrorActionPreference = 'Stop'
-
-# Returns the major of a Node version string ("26", "26.12.0", or "v26.12.0").
-function Get-NodeMajor {
-    param([Parameter(Mandatory)][string] $Version)
-
-    return [int] ($Version.Trim().TrimStart('v') -split '\.')[0]
-}
-
-# Returns the x64 directory of the newest NVS-managed install of the given Node major, or $null when there is none.
-# Versions compare numerically (22.9.0 < 22.22.2), never as strings — the AppHost selects the same way.
-function Find-NvsNode {
-    param([Parameter(Mandatory)][int] $Major)
-
-    if (-not $env:LOCALAPPDATA) {
-        return $null
-    }
-
-    $nvsNodeRoot = Join-Path $env:LOCALAPPDATA 'nvs/node'
-    $installs = Get-ChildItem -Path $nvsNodeRoot -Directory -Filter "$Major.*" -ErrorAction SilentlyContinue |
-        ForEach-Object {
-            $version = $null
-            if ([version]::TryParse($_.Name, [ref] $version) -and $version.Major -eq $Major) {
-                [pscustomobject] @{ Version = $version; Directory = Join-Path $_.FullName 'x64' }
-            }
-        } |
-        Where-Object { Test-Path -LiteralPath $_.Directory } |
-        Sort-Object -Property Version -Descending
-
-    return @($installs)[0].Directory
-}
 
 # Returns $false when any workspace package is missing a directly-declared dependency under its own node_modules.
 # pnpm's isolated layout (`shamefullyHoist: false`) symlinks every DIRECT dependency into the owning package's
@@ -94,27 +65,13 @@ function Test-FrontendNodeModulesIntact {
     return $true
 }
 
-$frontendDir = (Join-Path $PSScriptRoot '..' | Join-Path -ChildPath 'frontend')
-$nodeMajor = Get-NodeMajor (Get-Content -LiteralPath (Join-Path $frontendDir '.node-version') -Raw)
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$frontendDir = Join-Path $repoRoot 'frontend'
 
-# Put the NVS-managed Node of the pinned major on PATH for this process (Node is not on the global PATH unless
-# `nvs link`ed), adding it through NVS first when it is missing.
-$nodeDir = Find-NvsNode $nodeMajor
-if (-not $nodeDir -and (Get-Command nvs -ErrorAction SilentlyContinue)) {
-    Write-Host "Adding Node $nodeMajor (frontend/.node-version) with NVS..." -ForegroundColor Yellow
-    nvs add $nodeMajor
-    $nodeDir = Find-NvsNode $nodeMajor
-}
-if ($nodeDir) {
-    $env:PATH = $nodeDir + [IO.Path]::PathSeparator + $env:PATH
-}
-
-$nodeVersion = if (Get-Command node -ErrorAction SilentlyContinue) { node --version }
-if (-not $nodeVersion -or (Get-NodeMajor $nodeVersion) -ne $nodeMajor) {
-    $found = if ($nodeVersion) { "'node' on PATH is $nodeVersion" } else { "'node' is not on PATH" }
-    throw ("Node.js $nodeMajor (pinned in frontend/.node-version) was not found; $found. Install NVS and " +
-        "re-run this script, which adds the pinned major ('nvs add $nodeMajor').")
-}
+# build/Use-PinnedNode.ps1 puts the .node-version release on PATH and leaves its major in $nodeMajor and its version in
+# $nodeVersion: the newest NVS install of that major, the folder the AppHost prepends, so pnpm goes beside it, else the
+# release the project template's selector puts there through nvs.
+. (Join-Path $PSScriptRoot 'Use-PinnedNode.ps1') -RepositoryRoot $repoRoot
 
 # Install the exact pnpm the workspace pins into the selected Node's npm global prefix, unless it is already there, and
 # put that prefix first on PATH so this script runs the same pnpm the AppHost will.

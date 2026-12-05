@@ -50,8 +50,9 @@ holds the script and the AppHost to the same file names, encoding and variable n
 2. A real **Python 3** on PATH. The Windows Microsoft Store `python` alias is on PATH but fails when run, so it
    does not count.
 3. **[NVS](https://github.com/jasongin/nvs)** for the pre-flight;
-   [`build/frontend-install.ps1`](../frontend-install.ps1) adds the Node major pinned in
-   [`frontend/.node-version`](../../frontend/.node-version), puts it on PATH, and installs the pinned pnpm.
+   [`build/frontend-install.ps1`](../frontend-install.ps1) puts the Node major pinned in
+   [`.node-version`](../../.node-version) on PATH, adding it through NVS when it is missing, and installs the pinned
+   pnpm.
 4. Hosts-file entries so both origins resolve to loopback from the host:
     ```
     127.0.0.1  localhost.emobix.co.uk

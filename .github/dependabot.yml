@@ -81,9 +81,9 @@ updates:
     cooldown:
       default-days: 3
     ignore:
-      # `@types/node` describes the Node runtime, so its major must equal the one pinned in frontend/.node-version
-      # (which CI, NVS, and the Aspire AppHost all read). Types from a newer major let code compile against APIs the
-      # runtime lacks. Bump the runtime and this major together, deliberately (ADR-1152).
+      # `@types/node` describes the Node runtime, so its major must equal the one pinned in .node-version at the
+      # repository root (which CI, NVS, and the Aspire AppHost all read). Types from a newer major let code compile
+      # against APIs the runtime lacks. Bump the runtime and this major together, deliberately (ADR-1152).
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
       # TypeScript 7 (the native compiler) no longer ships the JavaScript compiler API that typescript-eslint parses
@@ -129,10 +129,10 @@ updates:
         applies-to: security-updates
         patterns: ['*']
 
-  # The host, management console and global directory images' base images (ADR-1248). The three images share their
-  # .NET base images, so one pull request moves them together. A digest pin receives operating-system and runtime fixes
-  # only through this stream, so it runs while issue #36 pauses the other ecosystems. A runtime major moves deliberately, together with
-  # frontend/.node-version or the target framework, so semver-major updates are ignored.
+  # The host, management console and global directory images' base images (ADR-1248). The three images share their .NET
+  # base images, so one pull request moves them together. A digest pin receives operating-system and runtime fixes only
+  # through this stream, so it runs while issue #36 pauses the other ecosystems. A runtime major moves deliberately,
+  # together with .node-version or the target framework, so semver-major updates are ignored.
   - package-ecosystem: docker
     directories:
       - /hosts/NCode.Identity.OpenId.Host

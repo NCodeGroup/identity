@@ -41,8 +41,8 @@ merged result passed the full gate.
    - A global build input selects all tests: anything under `build/` or `.config/`, `global.json`, `nuget.config`,
      `version.json`, `NCode.Identity.slnx`, `.editorconfig`, any `BannedSymbols*.txt` file, any `Directory.*` file and
      any `.runsettings` file.
-   - A path under `frontend/` maps to every end-to-end suite whose project file names frontend packages in
-     `EndToEndFrontendPackages`, because those suites serve the bundles the workspace builds
+   - A path under `frontend/`, and `.node-version`, map to every end-to-end suite whose project file names frontend
+     packages in `EndToEndFrontendPackages`, because those suites serve the bundles the workspace builds
      ([ADR-1430](1430-end-to-end-suites-run-the-bff-and-the-hosts-built-pages-in-real-browsers-in-their-own-gate.md)).
    - Every other path maps to the `.csproj` under `src/`, `hosts/`, `analyzers/` or `tests/` whose directory is its
      longest prefix. A path under no project (`docs/`, `charts/`, `.github/`) selects nothing; the checks of the host

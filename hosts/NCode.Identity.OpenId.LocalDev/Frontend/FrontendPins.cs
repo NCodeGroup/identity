@@ -8,7 +8,7 @@ using NCode.Buffers;
 namespace NCode.Identity.OpenId.LocalDev.Frontend;
 
 /// <summary>
-/// Provides the toolchain versions that the frontend workspace pins: the Node major version from
+/// Provides the toolchain versions that the frontend workspace pins: the Node major version from the repository's
 /// <c>.node-version</c> and the pnpm version from the <c>packageManager</c> field of <c>package.json</c>.
 /// </summary>
 /// <param name="NodeMajor">The pinned Node major version.</param>
@@ -50,7 +50,7 @@ internal sealed record FrontendPins(int NodeMajor, string PnpmVersion)
         {
             var trimmedNodeVersionText = nodeVersionText.Trim();
             throw new InvalidOperationException(
-                $"frontend/.node-version must start with the Node major number, found '{trimmedNodeVersionText}'."
+                $".node-version must start with the Node major number, found '{trimmedNodeVersionText}'."
             );
         }
 
@@ -87,15 +87,16 @@ internal sealed record FrontendPins(int NodeMajor, string PnpmVersion)
     }
 
     /// <summary>
-    /// Reads the pins from the <c>.node-version</c> and <c>package.json</c> files of a frontend directory.
+    /// Reads the pins from the repository's <c>.node-version</c> and the frontend workspace's <c>package.json</c>.
     /// </summary>
-    /// <param name="frontendDirectory">The directory that contains the frontend workspace.</param>
+    /// <param name="repositoryRoot">The repository root, which holds <c>.node-version</c> and the <c>frontend</c>
+    /// workspace.</param>
     /// <returns>The pinned Node major and pnpm version.</returns>
-    internal static FrontendPins Read(string frontendDirectory)
+    internal static FrontendPins Read(string repositoryRoot)
     {
-        var nodeVersionPath = Path.Combine(frontendDirectory, ".node-version");
+        var nodeVersionPath = Path.Combine(repositoryRoot, ".node-version");
         var nodeVersionText = File.ReadAllText(nodeVersionPath, SecureEncoding.UTF8);
-        var packageJsonPath = Path.Combine(frontendDirectory, "package.json");
+        var packageJsonPath = Path.Combine(repositoryRoot, "frontend", "package.json");
         var packageJsonText = File.ReadAllText(packageJsonPath, SecureEncoding.UTF8);
 
         return Parse(nodeVersionText, packageJsonText);

@@ -156,3 +156,9 @@ never brings a number the project already uses
 | [0127](0127-the-data-protection-key-ring-is-shared-and-encrypted-at-rest.md) | The Data Protection key ring is shared, encrypted at rest, and checked when the host starts |
 | [0128](0128-liveness-never-checks-dependencies-readiness-does.md) | Liveness never checks dependencies; readiness does, and neither shows details publicly |
 | [0129](0129-browser-facing-requests-are-safe-by-construction.md) | Local return URLs, no state change on `GET`, antiforgery, `__Host-` cookies, no overposting, `404` for the unseen |
+
+## Node.js
+
+| ADR | Decision |
+| --- | --- |
+| [0200](0200-nodejs-comes-from-nvs-and-a-node-version-file.md) | A project that needs Node.js selects it with nvs and a `.node-version` file; scripts put it on `PATH` for agents (amended by 0040) |

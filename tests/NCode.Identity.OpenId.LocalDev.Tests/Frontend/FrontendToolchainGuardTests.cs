@@ -24,11 +24,9 @@ public class FrontendToolchainGuardTests : IDisposable
         }
     }
 
-    private string FrontendDirectory => Path.Combine(Root, "frontend");
-
     private void WriteFile(string relativePath, string text)
     {
-        var path = Path.Combine(FrontendDirectory, relativePath);
+        var path = Path.Combine(Root, relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text, SecureEncoding.UTF8);
     }
@@ -39,21 +37,23 @@ public class FrontendToolchainGuardTests : IDisposable
     )
     {
         WriteFile(".node-version", "26\n");
-        WriteFile("package.json", """{"packageManager":"pnpm@10.34.7+sha512.abc"}""");
-        WriteFile(Path.Combine("node_modules", ".modules.yaml"), modulesText);
-        WriteFile(Path.Combine("node_modules", ".pnpm", "lock.yaml"), LockText);
-        WriteFile("pnpm-lock.yaml", lockText);
+        WriteFile(
+            Path.Combine("frontend", "package.json"),
+            """{"packageManager":"pnpm@10.34.7+sha512.abc"}"""
+        );
+        WriteFile(Path.Combine("frontend", "node_modules", ".modules.yaml"), modulesText);
+        WriteFile(Path.Combine("frontend", "node_modules", ".pnpm", "lock.yaml"), LockText);
+        WriteFile(Path.Combine("frontend", "pnpm-lock.yaml"), lockText);
     }
 
-    private Mock<FrontendToolchainGuard> CreateGuard(
-        string? nodeVersion,
-        string? nvsNodeRoot = null
-    )
+    private Mock<FrontendToolchainGuard> CreateGuard(string? nodeVersion, NvsLayout? layout = null)
     {
-        var mock = Mocks.Create<FrontendToolchainGuard>(FrontendDirectory);
+        var nvsLayout = layout ?? new NvsLayout(Path.Combine(Root, "nvs"), "x64");
+
+        var mock = Mocks.Create<FrontendToolchainGuard>(Root);
         mock.CallBase = true;
 
-        mock.Setup(x => x.GetNvsNodeRoot()).Returns(nvsNodeRoot).Verifiable();
+        mock.Setup(x => x.GetNvsLayout()).Returns(nvsLayout).Verifiable();
         mock.Setup(x => x.ReadNodeVersion()).Returns(nodeVersion).Verifiable();
 
         return mock;
@@ -197,11 +197,10 @@ public class FrontendToolchainGuardTests : IDisposable
     public void EnsureReady_WhenNvsHasThePinnedMajor_PrependsItToPath()
     {
         CreateFrontend();
-        var nvsNodeRoot = Path.Combine(Root, "nvs", "node");
-        var nodeDirectory = Path.Combine(nvsNodeRoot, "26.1.0", "x64");
+        var nodeDirectory = Path.Combine(Root, "nvs", "node", "26.1.0", "x64");
         Directory.CreateDirectory(nodeDirectory);
         const string oldPath = "old-path";
-        var guard = CreateGuard("v26.1.0", nvsNodeRoot);
+        var guard = CreateGuard("v26.1.0");
 
         guard.Setup(x => x.GetPath()).Returns(oldPath).Verifiable();
         guard.Setup(x => x.SetPath($"{nodeDirectory}{Path.PathSeparator}{oldPath}")).Verifiable();
@@ -213,9 +212,21 @@ public class FrontendToolchainGuardTests : IDisposable
     public void EnsureReady_WhenNvsHasNoInstallOfThePinnedMajor_DoesNotChangePath()
     {
         CreateFrontend();
-        var nvsNodeRoot = Path.Combine(Root, "nvs", "node");
-        Directory.CreateDirectory(Path.Combine(nvsNodeRoot, "24.1.0", "x64"));
-        var guard = CreateGuard("v26.1.0", nvsNodeRoot);
+        Directory.CreateDirectory(Path.Combine(Root, "nvs", "node", "24.1.0", "x64"));
+        var guard = CreateGuard("v26.1.0");
+
+        guard.Setup(x => x.SetPath(It.IsAny<string>())).Verifiable(Times.Never());
+
+        guard.Object.EnsureReady();
+    }
+
+    [Fact]
+    public void EnsureReady_WhenThereIsNoNvsBinarySubdirectory_DoesNotChangePath()
+    {
+        CreateFrontend();
+        Directory.CreateDirectory(Path.Combine(Root, "nvs", "node", "26.1.0", "x64"));
+        var layout = new NvsLayout(Path.Combine(Root, "nvs"), null);
+        var guard = CreateGuard("v26.1.0", layout);
 
         guard.Setup(x => x.SetPath(It.IsAny<string>())).Verifiable(Times.Never());
 

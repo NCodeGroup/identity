@@ -580,10 +580,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   root key.
 
 - **The AppHost fails fast when the frontend toolchain is stale.** Before any resource starts it requires a Node of the
-  major pinned in `frontend/.node-version` and a `node_modules` that matches the pinned pnpm and `pnpm-lock.yaml`,
-  and otherwise stops with one message that names `./build/frontend-install.ps1`
-  ([ADR-1071](docs/decisions/1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md), issue
-  [#401](https://github.com/NCodeGroup/identity/issues/401)).
+  major pinned in `.node-version` at the repository root and a `node_modules` that matches the pinned pnpm and
+  `pnpm-lock.yaml`, and otherwise stops with one message that names `./build/frontend-install.ps1`
+  ([ADR-1071](docs/decisions/1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md),
+  issues [#401](https://github.com/NCodeGroup/identity/issues/401) and
+  [#1042](https://github.com/NCodeGroup/identity/issues/1042)).
 
 - **The standalone Vite surfaces serve HTTPS outside Aspire too.** `./build/frontend-install.ps1` exports the ASP.NET
   Core development certificate as PEM, and the `ncode:serve-over-https` preset plugin serves it when `pnpm dev` runs
@@ -787,16 +788,17 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1152](docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)).
 
 - **The frontend runs on Node 26, and its Node and pnpm versions are each set in one place.** Node 26 is in Active LTS
-  and supported until 2029-04-30. `frontend/.node-version` is the only place the Node major is set: CI reads it
-  (`node-version-file`), and so do the Aspire AppHost and `build/frontend-install.ps1`, which pick the NVS install by
-  version, and the Definition of Done checks the host and console Dockerfiles' Node image against it. `engines.node` is
-  `>=26.0.0` and `@types/node` is 26. `build/frontend-install.ps1` adds the pinned Node through NVS if it is missing and
-  installs, without Corepack, the exact pnpm the `packageManager` field pins; CI uses `pnpm/action-setup`. pnpm is
-  10.34, the newest major Dependabot supports, because Dependabot cannot read the lockfile pnpm 12 writes (issue
-  [#153](https://github.com/NCodeGroup/identity/issues/153)). Every pnpm setting lives in `pnpm-workspace.yaml`, and a
-  dependency's install script fails `pnpm install` until it is allowed or denied there; esbuild's is denied because
-  esbuild does not need it
-  ([ADR-1152](docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)).
+  and supported until 2029-04-30. `.node-version` at the repository root is the only place the Node major is set: CI
+  reads it (`node-version-file`), and so do the Aspire AppHost and `build/frontend-install.ps1`, which pick the NVS
+  install by version, and the Definition of Done checks the host and console Dockerfiles' Node image against it.
+  `engines.node` is `>=26.0.0` and `@types/node` is 26. `build/frontend-install.ps1` puts the pinned Node on `PATH`,
+  adding it through nvs if it is missing, and installs, without Corepack, the exact pnpm the `packageManager` field
+  pins; CI uses `pnpm/action-setup`. pnpm is 10.34, the newest major Dependabot supports, because Dependabot cannot read
+  the lockfile pnpm 12 writes (issue [#153](https://github.com/NCodeGroup/identity/issues/153)). Every pnpm setting
+  lives in `pnpm-workspace.yaml`, and a dependency's install script fails `pnpm install` until it is allowed or denied
+  there; esbuild's is denied because esbuild does not need it
+  ([ADR-1152](docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md),
+  [#1042](https://github.com/NCodeGroup/identity/issues/1042)).
 
 - **Frontend tests fail on warnings, and frontend coverage holds a floor.** A test that logs `console.error` or
   `console.warn` fails, through a console guard in the test-only `@ncodegroup/identity-test-support` workspace (the

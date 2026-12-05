@@ -480,10 +480,12 @@ and `merge` is `auto` (project-template ADR-0065); the epics that span the famil
 organization's private planning repository, so `planning` is `NCodeGroup/planning` (project-template ADR-0057); `gate`
 is the push protocol's local pre-push gate
 ([ADR-1263](docs/decisions/1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md));
-NCode Review reviews every pull request (`.github/workflows/code-review.yml`), so `review-bots` is `ncode-review`;
-nothing needs a shell set up, so `prelude` is `none`; a plan's title is already the conventional commit subject the
-squash merge takes, so `pr-format` is `none`; and problems with the template's shipped text are fixed in the template's
-public repository, so `template-feedback` is `NCodeGroup/project-template`.
+NCode Review reviews every pull request (`.github/workflows/code-review.yml`), so `review-bots` is `ncode-review`; the
+gate's `brand kit` stage runs Node.js, so `prelude` is `./.template/Use-Node.ps1`, the project template's selector,
+which puts the release `.node-version` names on `PATH` through nvs (project-template ADR-0200); a plan's title is
+already the conventional commit subject the squash merge takes, so `pr-format` is `none`; and problems with the
+template's shipped text are fixed in the template's public repository, so `template-feedback` is
+`NCodeGroup/project-template`.
 
 - integrate: pull-request
 - release: tag+release
@@ -499,7 +501,7 @@ public repository, so `template-feedback` is `NCodeGroup/project-template`.
 - review-bots: ncode-review
 - max-review-rounds: 3
 - planning: NCodeGroup/planning
-- prelude: none
+- prelude: ./.template/Use-Node.ps1
 - template-feedback: NCodeGroup/project-template
 
 A plan with a `Release:` line also sets the `version` and `appVersion` of `charts/ncode-identity-host/Chart.yaml` and

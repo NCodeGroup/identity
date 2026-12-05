@@ -57,15 +57,15 @@ built frontend bundles in the same browsers.**
    `EndToEndFrontendPackages` names the frontend packages whose built bundles it serves: the entrypoint installs the
    pnpm workspace with `--frozen-lockfile` and builds those packages with `turbo` before it builds the suite, so it
    needs pnpm on `PATH`. [`build/test-projects.ps1`](../../build/test-projects.ps1) reads both properties, and
-   `affected-tests.ps1` selects such a suite for every change under `frontend/`.
+   `affected-tests.ps1` selects such a suite for every change under `frontend/` and to `.node-version`.
 
 4. **A CI job, `End-to-end`, is a required check.** [`.github/workflows/e2e.yml`](../../.github/workflows/e2e.yml) has
    the triggers and tiers of `ci.yml`
    ([ADR-1263](1263-branches-and-pull-requests-run-an-affected-gate-and-the-merge-queue-runs-the-full-gate.md)): the
    affected suites on a pull request into `main`, every suite in the merge queue, on `main` and on the release lines. It
    reports on every pull request, and it is a required check of the `main` and `release-lines` rulesets. The job sets up
-   the Node major `frontend/.node-version` pins and the pnpm `frontend/package.json` pins with the actions and pins of
-   Frontend CI, and caches the pnpm store.
+   the Node major `.node-version` pins and the pnpm `frontend/package.json` pins with the actions and pins of Frontend
+   CI, and caches the pnpm store.
 
 5. **Playwright for .NET, driven by xUnit.** The BFF, the origin pages and the fixtures run in the test process, in
    one language and one runner, with the existing JUnit logger. The suites do not use Node Playwright in
@@ -182,8 +182,8 @@ built frontend bundles in the same browsers.**
 - A Keycloak bump arrives as a Dependabot pull request that the check validates.
 - WebKit is proven only off Windows; CI covers it on Linux.
 - A test that shows the BFF failing against Keycloak or a browser is a finding about the BFF.
-- A change under `frontend/`, to the OP or console host or to a package either composes runs the pages suite in a pull
-  request, and every run of it builds the three bundles first.
+- A change under `frontend/` or to `.node-version`, to the OP or console host or to a package either composes runs the
+  pages suite in a pull request, and every run of it builds the three bundles first.
 - The `End-to-end` job and a developer who runs the pages suite need Node and pnpm.
 - A developer runs the pages suite without Docker; a run that includes the BFF suite needs it.
 
