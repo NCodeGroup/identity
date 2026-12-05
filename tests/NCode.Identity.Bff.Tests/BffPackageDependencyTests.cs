@@ -48,8 +48,8 @@ public class BffPackageDependencyTests : BaseTests
             )
                 continue;
 
-            // The foundation packages, the NCode.Jose product's NCode.Jose.Json, NCode.Jose.Time and NCode.Jwk among them,
-            // are referenced by any package (ADR-1500).
+            // The foundation packages, the NCode.Jose product's NCode.Jose.Json, NCode.Jose.Time and NCode.Jwk among
+            // them, are referenced by any package (ADR-1500).
             var isAllowed =
                 name.EndsWith(".Abstractions", StringComparison.Ordinal)
                 || name == "NCode.Identity.Time"
