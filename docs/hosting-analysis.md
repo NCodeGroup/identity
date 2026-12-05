@@ -556,7 +556,8 @@ The prices of the vendors the platform runs on
 ([ADR-1521](decisions/1521-the-hosted-platform-runs-production-on-akamai-lke-in-washington-dc-and-its-lab-on-oci-oke-basic-in-phoenix.md)),
 verified 2026-10-18 unless a row says otherwise. AWS's are in [§11](#11-growth-path-aws), Azure's in
 [§8](#8-devtest-and-conformance-on-azure-visual-studio-credit) and the key management services' in
-[§7](#7-root-key-and-remote-keys-kms).
+[§7](#7-root-key-and-remote-keys-kms). [Better Stack](#better-stack-evaluated-and-not-chosen) closes the section: a
+vendor priced against production and not chosen.
 
 ### Kubernetes compute, load balancer, bandwidth
 
@@ -606,6 +607,56 @@ only that promptness, because the replicas converge through their polls and the 
 it with the `valkey` connection string (TLS and an access-control user in production:
 `valkey:6380,ssl=true,user=identity,password=…`); a replica that cannot reach it reports not ready on the `valkey`
 health check and fails those checks closed.
+
+### Better Stack, evaluated and not chosen
+
+Better Stack, known for its observability products, also sells servers, managed Kubernetes, managed databases and load
+balancers. Its prices were captured 2026-12-05 from `betterstack.com/pricing` and its cloud docs, for Portland
+(`us-west-2`) billed yearly: billed monthly they are about 17% higher, and in Philadelphia about 7% higher.
+
+| Product | Smallest plan | Notes |
+| --- | --- | --- |
+| **Shared server** | 1 vCPU / 1 GB / 20 GB NVMe **$6.05**; 2 vCPU / 2 GB **$13.49** | Intel or AMD, no Arm; billed hourly up to a monthly cap |
+| **Dedicated server** | 2 vCPU / 8 GB / 80 GB NVMe **$39.53** | Dedicated AMD vCPUs |
+| **Managed Kubernetes** | Control plane **free** | One control plane per cluster, with no HA option; no cluster autoscaler; no ingress controller; ReadWriteOnce volumes at $0.10/GB-month; a cluster lives in one data center |
+| **Load balancer** | LB1 (10,000 connections, 5 services) **$53.48** | Provisioned by a `LoadBalancer` Service |
+| **Managed PostgreSQL** | PG1 (64 GB NVMe; 100 direct and 400 pooled connections) **$53.23** per node | PgBouncer built in; each replica is billed as a node; replicas are asynchronous, in the same data center, and promoted after about 90 s, losing unreplicated writes; vCPU and RAM per plan, PostgreSQL versions, backup retention, point-in-time recovery and backup download are not stated _(verify)_ |
+| **Managed Valkey** | VK1 (3 GB) **$53.23** per node | HA and persistence _(verify)_ |
+| **Bandwidth** | 5 TB a month, pooled, then **$0.005/GB** | Ingress free; IPv4 $2.50 an address, IPv6 free |
+| **Object storage, KMS** | Not offered | An object storage cache in front of the operator's own S3 bucket, from $15.50 |
+
+Its locations are Portland, Philadelphia and Prague, one data center each, with no availability zones; the pages name no
+data center operator and publish no SLA. It lists a Terraform provider, Pulumi and a REST API _(verify)_, and SOC 2 Type
+2 (under NDA), GDPR and ISO 27001 data centers.
+
+Production priced on it:
+
+| Item | Akamai ([§1](#1-topology)) | Better Stack |
+| --- | --- | --- |
+| 4 nodes | 4 × 1 vCPU / 2 GB, **$48** | 4 × 2 vCPU / 2 GB, **~$54** |
+| Load balancer | NodeBalancer, **$10** | LB1, **~$53** |
+| PostgreSQL with HA | 3 × 1 GB, **$37** | Primary and one replica, **~$106** |
+| HA control plane (paid plans) | **+$60** | Not offered |
+| **Total** | **$95**, or **$155** with HA | **~$213**, with no HA control plane at any price |
+
+- **Its minimum plans set its price.** The load balancer and each database node start at about $53, so production costs
+  more than twice Akamai's, about what EKS costs ([§11](#11-growth-path-aws)) without its availability zones.
+- **It has no HA control plane**, which the cluster that hosts paid plans runs ([Stages](#stages)).
+- **It is no growth path.** Each location is one data center, so it adds nothing Akamai lacks; AWS's availability zones
+  are what the growth path buys.
+- **It does not replace the lab:** it has no free allowance and no Arm servers.
+- **The platform's AWS services stay either way.** It offers no key management service and no object storage, so the
+  root key stays in AWS KMS and backups in S3.
+- **Too much is unstated** for an identity provider's host: an SLA, the data center operator, the database plans' vCPU
+  and RAM, backup retention and point-in-time recovery.
+- **Each plan holds more.** PG1's 400 pooled connections far exceed the ~25 of Akamai's 1 GB plan _(verify)_
+  ([Capacity of the launch cluster](#capacity-of-the-launch-cluster)), and a dedicated 2 vCPU / 8 GB node at $39.53
+  suits a dedicated cell ([§12](#12-shared-and-dedicated-cells)). Price it again once the platform outgrows Akamai's
+  smallest plans.
+- **Philadelphia is a few milliseconds from AWS `us-east-1`** _(measure)_, against Washington, DC's 1–2 ms
+  ([The production region](#the-production-region)).
+- **Its "10x cheaper than AWS" claim** rests on one example, a 32 vCPU dedicated server sending 200 TB a month, far from
+  this platform's profile.
 
 ## 6. Traefik, mTLS, and tenant PKI
 
