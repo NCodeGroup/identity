@@ -50,13 +50,20 @@ test and benchmark projects, that references anything outside that set.**
    release (ADR-1541); any `Microsoft.AspNetCore.*` package and any `FrameworkReference`;
    `NCode.Extensions.DataProtection` (ADR-1540).
 4. **The check.** One file, `build/NCode.Jose.Boundary.targets`, imported by `Directory.Build.targets`, lists the
-   packages as `NCodeJoseProject` items and the allowed packages as `NCodeJoseAllowedPackage` items, with `Project`
-   metadata on an SDK one package alone may take. Its target `RequireNCodeJoseBoundary` runs after `ResolveReferences`
-   for a project the list names and for that project's `.Tests` and `.Benchmarks` projects. It fails a shipping project
-   with a `ProjectReference` outside the list, a `PackageReference` without `PrivateAssets="all"` outside the allowed
-   list or outside its `Project`, or a `FrameworkReference`; it fails a test or benchmark project with a
-   `ProjectReference` outside the list. The error names the project, the reference and this record, and
-   `build/tests/build-guards.tests.ps1` proves that a reference across the boundary fails.
+   packages as `NCodeJoseProject` items, the registration builder as an `NCodeJoseAllowedProject` item and the allowed
+   packages as `NCodeJoseAllowedPackage` items, with `Project` metadata on an SDK one package alone may take. Its target
+   `RequireNCodeJoseBoundary` runs after `ResolveReferences` for a project the list names and for that project's
+   `.Tests` and `.Benchmarks` projects. It fails a shipping project with a `ProjectReference` outside the list and the
+   registration builder, a `PackageReference` outside the allowed list or outside its `Project`, or a
+   `FrameworkReference`; it fails a test or benchmark project with a `ProjectReference` outside the list. A reference
+   with `PrivateAssets="all"`, such as the repository's analyzers, and a reference the SDK or `Directory.Packages.props`
+   adds reach no consumer, and the target skips them. Its target `RequireNCodeJoseNamespaces` fails the same projects
+   when the root namespace or a namespace a source file declares does not start with the package ID without
+   `.Abstractions`
+   ([ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+   decision 5). Each error names the project, the reference or the file, and its record, and
+   `build/tests/build-guards.tests.ps1` proves that a reference across the boundary and a namespace outside the package
+   ID fail the build.
 5. **Direction.** NCode.Identity's packages reference the product's as any consumer does; a reference the other way
    fails the build.
 6. **Direct references.** The check reads the references a project declares; an allowed package's own dependencies are

@@ -43,11 +43,13 @@ product shares takes the prefix `NCode.Jose.`.**
    `NCode.Jose.Secrets.Abstractions` and `NCode.Jose.Secrets` (keys, key types, key material, key collections and the
    remote-key contracts), which keeps the vocabulary of its types: `SecretKey`, `SecretsLibrary`, `AddSecretsLibrary()`.
 5. **Namespaces.** A package's root namespace is its ID without `.Abstractions`, so a pair is one namespace across two
-   assemblies (ADR-1500 decision 2), and each folder keeps its sub-namespace under that root:
-   `NCode.Identity.Jose.Algorithms` is `NCode.Jose.Algorithms`, `NCode.Identity.Jose.SdJwt.Issuance` is
-   `NCode.Jwt.SdJwt.Issuance`, `NCode.Identity.Secrets.Keys` is `NCode.Jose.Secrets.Keys`. Types, markers and
-   registration methods keep their names: `JoseLibrary`, `JwtLibrary`, `CoseLibrary`, `CwtLibrary`, `SecretsLibrary`,
-   `AddJoseLibrary()`, `AddSdJwt()`.
+   assemblies (ADR-1500 decision 2), and each folder is a sub-namespace under that root, such as
+   `NCode.Jose.Algorithms`, `NCode.Jwt.SdJwt.Issuance` and `NCode.Jose.Secrets.Keys`; a test or benchmark project
+   declares its namespaces under the root of the package it covers. Types, markers and registration methods keep their
+   names: `JoseLibrary`, `JwtLibrary`, `CoseLibrary`, `CwtLibrary`, `SecretsLibrary`, `AddJoseLibrary()`, `AddSdJwt()`.
+   The build fails a project of the product that declares a namespace outside its root
+   ([ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)
+   decision 4).
 6. **Tests and benchmarks** take the package's name with `.Tests` or `.Benchmarks`.
 7. **Everything else keeps `NCode.Identity`.** Secrets management, the persisted-payload serializer, timer and time
    periods, the KMS key wrappers and every other package keep ADR-1500's names.

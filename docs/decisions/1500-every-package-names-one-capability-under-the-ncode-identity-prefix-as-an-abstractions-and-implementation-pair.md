@@ -26,15 +26,14 @@ into each consumer. Abstractions hold no service logic, so a helper with service
 package of contracts and an implementation beside it; the building blocks on one technology are foundation packages that
 any package may reference.**
 
-1. **Prefix.** Every package carries `NCode.Identity` in its project, folder, assembly, root namespace (and
-   sub-namespaces such as `.Options`), test project, `InternalsVisibleTo`, public API files and solution entry. A
+1. **Prefix.** Every package of NCode.Identity carries `NCode.Identity` in its project, folder, assembly, root namespace
+   (and sub-namespaces such as `.Options`), test project, `InternalsVisibleTo`, public API files and solution entry. A
    package takes an `NCode.*` name of its own only when a second product consumes it, and then lives in a repository
-   with its own versioning. The key model's pair, `NCode.Jose.Secrets.Abstractions` and `NCode.Jose.Secrets`, and the
-   foundations `NCode.Jose.Json` and `NCode.Jose.Time` belong to the NCode.Jose product, which
+   with its own versioning. The packages of the NCode.Jose product, which
    [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
-   names, and carry that product's prefix in their project, folder, assembly, test project and solution entry
-   ([ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md),
-   [ADR-1543](1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
+   names, carry that product's names in the same places, and
+   [ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)
+   bounds what they reference.
 2. **Pairs.** A capability's `.Abstractions` package holds contracts and data, and the form rules of the values its
    contracts carry: pure checks and builders over the BCL and the family's `NCode.Buffers` library, such as
    `TenantIdentifierRules`, `CellLabelRules`, `AbsoluteUri`, `DatabaseRoleNameRules` with the Postgres identifier
@@ -67,11 +66,11 @@ any package may reference.**
    abstractions resolved from DI: `NCode.Identity.OpenId.Authentication` uses the OpenID core's services through
    `NCode.Identity.OpenId.Abstractions`, and the Entity Framework accounts slice uses the `IPasswordHasher` that a host
    registers with `AddDefaultPasswordHasher()` from `NCode.Identity.OpenId.Accounts`.
-5. **Foundation packages.** `NCode.Identity.Json`, `NCode.Jwk`, `NCode.Identity.Time` and
-   `NCode.Identity.AspNetCore(.Abstractions)` may be referenced by any package, and so may the NCode.Jose product's
-   foundations `NCode.Jose.Json` and `NCode.Jose.Time`. A foundation package references only
-   `NCode.Identity.Registration`, other foundation packages and the NCode.Jose foundations, and a new one needs a second
-   package of the family that consumes it; a capability that only one package consumes belongs in that package.
+5. **Foundation packages.** `NCode.Identity.Json`, `NCode.Identity.Time` and `NCode.Identity.AspNetCore(.Abstractions)`
+   may be referenced by any package, and so may the NCode.Jose product's `NCode.Jose.Json`, `NCode.Jose.Time` and
+   `NCode.Jwk`. A foundation package references only `NCode.Identity.Registration`, other foundation packages and those
+   three NCode.Jose packages, and a new one needs a second package of the family that consumes it; a capability that
+   only one package consumes belongs in that package.
 6. **JSON.** `JsonElements`, in `NCode.Jose.Json`, is the one JSON helper home: `TryGetPropertyValue<T>`,
    `IsNullOrUndefined`, `OrEmptyObject` and `Parse`. `NCode.Identity.Json` holds the one serializer of the payloads the
    family stores at rest as JSON, `IPersistedPayloadSerializer` with `IPersistedPayloadUpcaster` and
