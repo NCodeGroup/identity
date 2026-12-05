@@ -4,7 +4,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>NCode.Cwt</RootNamespace>
-        <Description>Contracts of CBOR Web Tokens (CWT, RFC 8392) for NCode.Identity: the claims set, the issuer and the validator with its fail-closed validation parameters.</Description>
+        <Description>Contracts of CBOR Web Tokens (CWT, RFC 8392) for NCode.Jose: the claims set, the issuer and the validator with its fail-closed validation parameters.</Description>
     </PropertyGroup>
 
     <ItemGroup>
