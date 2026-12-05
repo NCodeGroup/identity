@@ -48,13 +48,15 @@ public class FrontendToolchainGuardTests : IDisposable
 
     private Mock<FrontendToolchainGuard> CreateGuard(
         string? nodeVersion,
-        string? nvsNodeRoot = null
+        string? nvsNodeRoot = null,
+        string? binarySubdirectory = "x64"
     )
     {
         var mock = Mocks.Create<FrontendToolchainGuard>(Root);
         mock.CallBase = true;
 
         mock.Setup(x => x.GetNvsNodeRoot()).Returns(nvsNodeRoot).Verifiable();
+        mock.Setup(x => x.GetNvsBinarySubdirectory()).Returns(binarySubdirectory).Verifiable();
         mock.Setup(x => x.ReadNodeVersion()).Returns(nodeVersion).Verifiable();
 
         return mock;
@@ -217,6 +219,19 @@ public class FrontendToolchainGuardTests : IDisposable
         var nvsNodeRoot = Path.Combine(Root, "nvs", "node");
         Directory.CreateDirectory(Path.Combine(nvsNodeRoot, "24.1.0", "x64"));
         var guard = CreateGuard("v26.1.0", nvsNodeRoot);
+
+        guard.Setup(x => x.SetPath(It.IsAny<string>())).Verifiable(Times.Never());
+
+        guard.Object.EnsureReady();
+    }
+
+    [Fact]
+    public void EnsureReady_WhenThereIsNoNvsBinarySubdirectory_DoesNotChangePath()
+    {
+        CreateFrontend();
+        var nvsNodeRoot = Path.Combine(Root, "nvs", "node");
+        Directory.CreateDirectory(Path.Combine(nvsNodeRoot, "26.1.0", "x64"));
+        var guard = CreateGuard("v26.1.0", nvsNodeRoot, binarySubdirectory: null);
 
         guard.Setup(x => x.SetPath(It.IsAny<string>())).Verifiable(Times.Never());
 
