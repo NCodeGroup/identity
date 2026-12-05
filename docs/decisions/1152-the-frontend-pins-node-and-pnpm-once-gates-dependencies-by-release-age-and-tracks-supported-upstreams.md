@@ -71,8 +71,8 @@ newest major its upstream supports.
 3. **`@types/node` tracks the runtime major.** The `pnpm-workspace.yaml` override `'@types/node': '$@types/node'` forces
    every transitive and auto-installed copy to the root range, and Dependabot ignores its majors, so a runtime move is
    its own deliberate change.
-4. **pnpm is provisioned from its own pin, not through Corepack.** The `packageManager` field pins the exact version.
-   CI installs it with `pnpm/action-setup`, pinned to a commit like every third-party action, which also caches the pnpm
+4. **pnpm is provisioned from its own pin, not through Corepack.** The `packageManager` field pins the exact version. CI
+   installs it with `pnpm/action-setup`, pinned to a commit like every third-party action, which also caches the pnpm
    store. Locally, `build/frontend-install.ps1` installs that version with the pinned Node's npm into npm's global
    prefix; under NVS the folder of that prefix's executables is the Node directory the AppHost prepends, so `pnpm`
    resolves beside `node`. A globally installed pnpm switches to the pin by itself (`manage-package-manager-versions`).
