@@ -29,11 +29,12 @@ any package may reference.**
 1. **Prefix.** Every package carries `NCode.Identity` in its project, folder, assembly, root namespace (and
    sub-namespaces such as `.Options`), test project, `InternalsVisibleTo`, public API files and solution entry. A
    package takes an `NCode.*` name of its own only when a second product consumes it, and then lives in a repository
-   with its own versioning. The key model's pair, `NCode.Jose.Secrets.Abstractions` and `NCode.Jose.Secrets`, belongs to
-   the NCode.Jose product, which
+   with its own versioning. The key model's pair, `NCode.Jose.Secrets.Abstractions` and `NCode.Jose.Secrets`, and the
+   foundations `NCode.Jose.Json` and `NCode.Jose.Time` belong to the NCode.Jose product, which
    [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
-   names, and carries that product's prefix in its project, folder, assembly, test project and solution entry
-   ([ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)).
+   names, and carry that product's prefix in their project, folder, assembly, test project and solution entry
+   ([ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md),
+   [ADR-1543](1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
 2. **Pairs.** A capability's `.Abstractions` package holds contracts and data, and the form rules of the values its
    contracts carry: pure checks and builders over the BCL and the family's `NCode.Buffers` library, such as
    `TenantIdentifierRules`, `CellLabelRules`, `AbsoluteUri`, `DatabaseRoleNameRules` with the Postgres identifier
@@ -67,16 +68,18 @@ any package may reference.**
    `NCode.Identity.OpenId.Abstractions`, and the Entity Framework accounts slice uses the `IPasswordHasher` that a host
    registers with `AddDefaultPasswordHasher()` from `NCode.Identity.OpenId.Accounts`.
 5. **Foundation packages.** `NCode.Identity.Json`, `NCode.Identity.Jwk`, `NCode.Identity.Time` and
-   `NCode.Identity.AspNetCore(.Abstractions)` may be referenced by any package. A foundation package references only
-   `NCode.Identity.Registration` and other foundation packages, and a new one needs a second package of the family that
-   consumes it; a capability that only one package consumes belongs in that package.
-6. **JSON.** `NCode.Identity.Json.JsonElements` is the one JSON helper home: `TryGetPropertyValue<T>`,
-   `IsNullOrUndefined`, `OrEmptyObject` and `Parse`. `NCode.Identity.Json` also holds the one serializer of the
-   payloads the family stores at rest as JSON, `IPersistedPayloadSerializer` with `IPersistedPayloadUpcaster` and
+   `NCode.Identity.AspNetCore(.Abstractions)` may be referenced by any package, and so may the NCode.Jose product's
+   foundations `NCode.Jose.Json` and `NCode.Jose.Time`. A foundation package references only
+   `NCode.Identity.Registration`, other foundation packages and the NCode.Jose foundations, and a new one needs a second
+   package of the family that consumes it; a capability that only one package consumes belongs in that package.
+6. **JSON.** `JsonElements`, in `NCode.Jose.Json`, is the one JSON helper home: `TryGetPropertyValue<T>`,
+   `IsNullOrUndefined`, `OrEmptyObject` and `Parse`. `NCode.Identity.Json` holds the one serializer of the payloads the
+   family stores at rest as JSON, `IPersistedPayloadSerializer` with `IPersistedPayloadUpcaster` and
    `PersistedPayloadVersionAttribute`, and its registration `AddPersistedPayloadSerializer()`, so every package that
-   stores such a payload registers and uses the one serializer without referencing another implementation.
+   stores such a payload registers and uses the one serializer without referencing another implementation
+   ([ADR-1543](1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
 7. **Time.** `NCode.Identity.Time` holds `TimerPeriod`, the range of periods a timer accepts, and `TimePeriod`, the span
-   between two instants such as a token's lifetime, as two types. It also holds the whole-second helpers
+   between two instants such as a token's lifetime, as two types. `NCode.Jose.Time` holds the whole-second helpers
    `WithPrecisionInSeconds()` on `DateTime` and `DateTimeOffset`, and `GetUtcNowWithPrecisionInSeconds()` and
    `GetTimestampWithPrecisionInSeconds()` on `TimeProvider`, so a stored time equals the `NumericDate` it round-trips
    through a JWT.
