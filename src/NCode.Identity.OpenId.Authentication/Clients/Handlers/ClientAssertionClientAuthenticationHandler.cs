@@ -381,7 +381,7 @@ internal abstract class ClientAssertionClientAuthenticationHandler(
             return false;
         }
 
-        // The NCode.Identity.Json property readers throw on anything but a JSON object.
+        // The NCode.Jose.Json property readers throw on anything but a JSON object.
         return element.ValueKind == JsonValueKind.Object;
     }
 }
