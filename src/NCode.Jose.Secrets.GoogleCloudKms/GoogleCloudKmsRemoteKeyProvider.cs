@@ -13,11 +13,11 @@ using Google.Protobuf.Reflection;
 using Grpc.Core;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
-using NCode.Identity.Secrets.GoogleCloudKms.Facades;
-using NCode.Identity.Secrets.GoogleCloudKms.Options;
+using NCode.Jose.Secrets.GoogleCloudKms.Facades;
+using NCode.Jose.Secrets.GoogleCloudKms.Options;
 using NCode.Jose.Secrets.RemoteKeys;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms;
+namespace NCode.Jose.Secrets.GoogleCloudKms;
 
 /// <summary>
 /// Provides an implementation of <see cref="IRemoteKeyProvider"/> that creates signing and decryption keys in Google

@@ -6,7 +6,7 @@ using Amazon.KeyManagementService;
 using Amazon.Runtime;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AwsKms.Facades;
+namespace NCode.Jose.Secrets.AwsKms.Facades;
 
 /// <summary>
 /// Creates the configuration of every <see cref="AmazonKeyManagementServiceClient"/>, so that the retry of a failed

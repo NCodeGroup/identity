@@ -4,7 +4,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Options;
+namespace NCode.Jose.Secrets.AzureKeyVault.Options;
 
 /// <summary>
 /// Validates the Azure Key Vault remote key provider options when the host starts, so a malformed vault URI stops the

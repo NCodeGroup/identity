@@ -10,6 +10,7 @@ using NCode.Identity.Secrets.AzureKeyVault.Facades;
 using NCode.Identity.Secrets.AzureKeyVault.Options;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence;
+using NCode.Jose.Secrets.AzureKeyVault.Facades;
 
 namespace NCode.Identity.Secrets.AzureKeyVault;
 

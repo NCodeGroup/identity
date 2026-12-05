@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AwsKms;
+namespace NCode.Jose.Secrets.AwsKms;
 
 /// <summary>
 /// Contains the rules for the ARN of an AWS KMS key or alias: whether a value is one, and which region it names.

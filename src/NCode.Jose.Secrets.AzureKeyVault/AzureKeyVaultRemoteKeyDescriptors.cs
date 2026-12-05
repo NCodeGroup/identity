@@ -3,12 +3,11 @@
 
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Secrets.AzureKeyVault.Options;
-using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.AzureKeyVault.Options;
 using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jose.Secrets.RemoteKeys;
 
-namespace NCode.Identity.Secrets.AzureKeyVault;
+namespace NCode.Jose.Secrets.AzureKeyVault;
 
 /// <summary>
 /// Describes the Azure Key Vault remote key provider and its rows of the mapping from a JOSE algorithm to the Azure Key

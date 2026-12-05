@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Amazon.KeyManagementService;
-using NCode.Identity.Secrets.AwsKms.Facades;
+using NCode.Jose.Secrets.AwsKms.Facades;
 using Xunit;
 
-namespace NCode.Identity.Secrets.AwsKms.Tests.Facades;
+namespace NCode.Jose.Secrets.AwsKms.Tests.Facades;
 
 public class DefaultAwsKmsClientFactoryTests
 {

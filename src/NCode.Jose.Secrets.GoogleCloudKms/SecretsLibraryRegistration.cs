@@ -7,12 +7,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets.GoogleCloudKms.Facades;
-using NCode.Identity.Secrets.GoogleCloudKms.Options;
-using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.GoogleCloudKms.Facades;
+using NCode.Jose.Secrets.GoogleCloudKms.Options;
 using NCode.Jose.Secrets.RemoteKeys;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms;
+namespace NCode.Jose.Secrets.GoogleCloudKms;
 
 /// <summary>
 /// Provides opt-in extension methods that register the Google Cloud Key Management Service remote key provider on the

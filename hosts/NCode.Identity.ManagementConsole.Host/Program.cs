@@ -5,10 +5,10 @@ using NCode.Identity.AspNetCore;
 using NCode.Identity.Bff.Antiforgery;
 using NCode.Identity.Bff.Hardening;
 using NCode.Identity.ManagementConsole;
-using NCode.Identity.Secrets.AwsKms;
-using NCode.Identity.Secrets.AzureKeyVault;
-using NCode.Identity.Secrets.GoogleCloudKms;
 using NCode.Identity.SharedState.Valkey;
+using NCode.Jose.Secrets.AwsKms;
+using NCode.Jose.Secrets.AzureKeyVault;
+using NCode.Jose.Secrets.GoogleCloudKms;
 
 // COMPOSITION-ONLY HOST: this file is a flat list of turnkey Add*/Use*/Map* calls. Reusable or
 // developer-only startup logic does NOT belong here — put it in the owning package as an extension

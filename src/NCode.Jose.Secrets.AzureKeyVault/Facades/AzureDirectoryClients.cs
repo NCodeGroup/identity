@@ -7,7 +7,7 @@ using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
+namespace NCode.Jose.Secrets.AzureKeyVault.Facades;
 
 /// <summary>
 /// Owns the <see cref="DefaultAzureCredential"/> that requests tokens for a Microsoft Entra directory, or for the

@@ -3,12 +3,11 @@
 
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Secrets.AwsKms.Options;
-using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.AwsKms.Options;
 using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jose.Secrets.RemoteKeys;
 
-namespace NCode.Identity.Secrets.AwsKms;
+namespace NCode.Jose.Secrets.AwsKms;
 
 /// <summary>
 /// Describes the AWS KMS remote key provider and its rows of the mapping from a JOSE algorithm to the AWS Key

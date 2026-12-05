@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AwsKms.Options;
+namespace NCode.Jose.Secrets.AwsKms.Options;
 
 /// <summary>
 /// Contains the options for the AWS Key Management Service remote key provider, bound from the

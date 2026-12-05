@@ -7,12 +7,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets.AwsKms.Facades;
-using NCode.Identity.Secrets.AwsKms.Options;
-using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.AwsKms.Facades;
+using NCode.Jose.Secrets.AwsKms.Options;
 using NCode.Jose.Secrets.RemoteKeys;
 
-namespace NCode.Identity.Secrets.AwsKms;
+namespace NCode.Jose.Secrets.AwsKms;
 
 /// <summary>
 /// Provides opt-in extension methods that register the AWS Key Management Service remote key provider on the

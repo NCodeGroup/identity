@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AzureKeyVault;
+namespace NCode.Jose.Secrets.AzureKeyVault;
 
 /// <summary>
 /// Contains the rules for the identifier of a key in Azure Key Vault or Managed HSM: whether a value is one, and

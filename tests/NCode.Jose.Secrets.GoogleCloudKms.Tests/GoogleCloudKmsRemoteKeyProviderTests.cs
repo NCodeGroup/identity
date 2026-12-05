@@ -12,13 +12,12 @@ using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Moq;
 using NCode.Buffers;
-using NCode.Identity.Secrets.GoogleCloudKms.Facades;
-using NCode.Identity.Secrets.GoogleCloudKms.Options;
-using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.GoogleCloudKms.Facades;
+using NCode.Jose.Secrets.GoogleCloudKms.Options;
 using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms.Tests;
+namespace NCode.Jose.Secrets.GoogleCloudKms.Tests;
 
 public class GoogleCloudKmsRemoteKeyProviderTests : BaseTests
 {

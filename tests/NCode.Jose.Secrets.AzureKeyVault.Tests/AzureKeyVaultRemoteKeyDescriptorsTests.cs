@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using NCode.Identity.Secrets.AzureKeyVault.Options;
-using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.AzureKeyVault.Options;
 using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Tests;
+namespace NCode.Jose.Secrets.AzureKeyVault.Tests;
 
 public class AzureKeyVaultRemoteKeyDescriptorsTests
 {

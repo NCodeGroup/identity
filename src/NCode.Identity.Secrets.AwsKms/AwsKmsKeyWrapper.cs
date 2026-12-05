@@ -12,6 +12,7 @@ using NCode.Buffers;
 using NCode.Identity.Secrets.AwsKms.Facades;
 using NCode.Identity.Secrets.AwsKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
+using NCode.Jose.Secrets.AwsKms;
 
 namespace NCode.Identity.Secrets.AwsKms;
 

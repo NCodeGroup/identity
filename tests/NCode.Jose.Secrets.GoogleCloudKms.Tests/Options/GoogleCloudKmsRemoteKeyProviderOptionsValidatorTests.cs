@@ -1,10 +1,10 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Secrets.GoogleCloudKms.Options;
+using NCode.Jose.Secrets.GoogleCloudKms.Options;
 using Xunit;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms.Tests.Options;
+namespace NCode.Jose.Secrets.GoogleCloudKms.Tests.Options;
 
 public class GoogleCloudKmsRemoteKeyProviderOptionsValidatorTests
 {

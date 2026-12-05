@@ -3,7 +3,7 @@
 
 using Azure.Core;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
+namespace NCode.Jose.Secrets.AzureKeyVault.Facades;
 
 /// <summary>
 /// Configures the retry of every Azure Key Vault client that the package creates: the SDK retries a transient failure

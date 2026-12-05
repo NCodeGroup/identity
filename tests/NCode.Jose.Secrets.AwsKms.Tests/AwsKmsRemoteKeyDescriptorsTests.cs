@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using NCode.Identity.Secrets.AwsKms.Options;
-using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.AwsKms.Options;
 using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
-namespace NCode.Identity.Secrets.AwsKms.Tests;
+namespace NCode.Jose.Secrets.AwsKms.Tests;
 
 public class AwsKmsRemoteKeyDescriptorsTests
 {
