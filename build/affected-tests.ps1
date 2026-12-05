@@ -31,7 +31,7 @@
     ./build/affected-tests.ps1
 
 .EXAMPLE
-    ./build/affected-tests.ps1 -ChangedPath 'src/NCode.Identity.Time/TimeProviderExtensions.cs'
+    ./build/affected-tests.ps1 -ChangedPath 'src/NCode.Jose.Time/TimeProviderExtensions.cs'
 #>
 [CmdletBinding()]
 param(
