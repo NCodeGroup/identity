@@ -38,6 +38,10 @@
     The node image pins stage runs the fixture tests of ./build/node-image-pins.ps1, which end with the repository's own
     Dockerfiles: each FROM that names a Node image pins, by digest, the major .node-version names (ADR-1152, ADR-1248).
 
+    The pinned node stage runs the fixture tests of ./build/Use-PinnedNode.ps1, which ./build/frontend-install.ps1
+    dot-sources to put the Node.js release .node-version names on PATH: the newest NVS install of its major under the
+    nvs home, else .template/Use-Node.ps1's selection.
+
     The image checks stage runs the fixture tests of ./build/image-contract.ps1 and of each host Dockerfile's
     Dockerfile.test.ps1 against stand-in inspections, and checks that each Dockerfile sets the settings, port and
     labels its check requires (ADR-1248).
@@ -292,6 +296,13 @@ try {
     # with the repository's own Dockerfiles.
     Invoke-Step 'node image pins' {
         & (Join-Path $PSScriptRoot 'tests\node-image-pins.tests.ps1')
+        $global:LASTEXITCODE = 0
+    }
+
+    # Pinned node gate: build/frontend-install.ps1 puts the .node-version release on PATH through
+    # build/Use-PinnedNode.ps1, whose fixture tests drive each NVS layout. Build-free.
+    Invoke-Step 'pinned node' {
+        & (Join-Path $PSScriptRoot 'tests\Use-PinnedNode.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 

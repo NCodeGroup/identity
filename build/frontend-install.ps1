@@ -28,47 +28,6 @@
 
 $ErrorActionPreference = 'Stop'
 
-# Returns the major of a Node version string ("26", "26.12.0", or "v26.12.0").
-function Get-NodeMajor {
-    param([Parameter(Mandatory)][string] $Version)
-
-    return [int] ($Version.Trim().TrimStart('v') -split '\.')[0]
-}
-
-# Returns the folder that holds node of the newest NVS install of the given Node major for this machine's architecture,
-# or $null when there is none. The nvs home is the one .template/Use-Node.ps1 reads. Versions compare numerically
-# (22.9.0 < 22.22.2), never as strings; the AppHost selects the same way.
-function Find-NvsNode {
-    param([Parameter(Mandatory)][int] $Major)
-
-    $architecture = switch ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) {
-        X64 { 'x64' }
-        Arm64 { 'arm64' }
-        X86 { 'x86' }
-        default { $null }
-    }
-    if (-not $architecture) {
-        return $null
-    }
-
-    $binarySubdirectory = if ($IsWindows) { $architecture } else { Join-Path $architecture 'bin' }
-    $nvsHome = if ($env:NVS_HOME) { $env:NVS_HOME }
-    elseif ($IsWindows) { Join-Path $env:LOCALAPPDATA 'nvs' }
-    else { Join-Path $HOME '.nvs' }
-    $nvsNodeRoot = Join-Path $nvsHome 'node'
-    $installs = Get-ChildItem -Path $nvsNodeRoot -Directory -Filter "$Major.*" -ErrorAction SilentlyContinue |
-        ForEach-Object {
-            $version = $null
-            if ([version]::TryParse($_.Name, [ref] $version) -and $version.Major -eq $Major) {
-                [pscustomobject] @{ Version = $version; Directory = Join-Path $_.FullName $binarySubdirectory }
-            }
-        } |
-        Where-Object { Test-Path -LiteralPath $_.Directory } |
-        Sort-Object -Property Version -Descending
-
-    return @($installs)[0].Directory
-}
-
 # Returns $false when any workspace package is missing a directly-declared dependency under its own node_modules.
 # pnpm's isolated layout (`shamefullyHoist: false`) symlinks every DIRECT dependency into the owning package's
 # node_modules (transitives live in the shared .pnpm store), so a missing entry is a reliable corruption signal.
@@ -108,26 +67,11 @@ function Test-FrontendNodeModulesIntact {
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $frontendDir = Join-Path $repoRoot 'frontend'
-$nodeMajor = Get-NodeMajor (Get-Content -LiteralPath (Join-Path $repoRoot '.node-version') -Raw)
 
-# The newest NVS install of the pinned major is the folder the AppHost prepends, so pnpm goes beside it. Without one,
-# the project template's selector puts the .node-version release on PATH through nvs, adding it when it is missing.
-$nodeDir = Find-NvsNode $nodeMajor
-if ($nodeDir) {
-    $env:PATH = $nodeDir + [IO.Path]::PathSeparator + $env:PATH
-}
-else {
-    $ErrorActionPreference = 'Continue'
-    . (Join-Path $repoRoot '.template' 'Use-Node.ps1')
-    $ErrorActionPreference = 'Stop'
-}
-
-$nodeVersion = if (Get-Command node -ErrorAction SilentlyContinue) { node --version }
-if (-not $nodeVersion -or (Get-NodeMajor $nodeVersion) -ne $nodeMajor) {
-    $found = if ($nodeVersion) { "'node' on PATH is $nodeVersion" } else { "'node' is not on PATH" }
-    throw ("Node.js $nodeMajor (pinned in .node-version) was not found; $found. Run " +
-        "./.template/Initialize-Nvs.ps1, which sets up nvs and installs that release, then re-run this script.")
-}
+# build/Use-PinnedNode.ps1 puts the .node-version release on PATH and leaves its major in $nodeMajor and its version in
+# $nodeVersion: the newest NVS install of that major, the folder the AppHost prepends, so pnpm goes beside it, else the
+# release the project template's selector puts there through nvs.
+. (Join-Path $PSScriptRoot 'Use-PinnedNode.ps1') -RepositoryRoot $repoRoot
 
 # Install the exact pnpm the workspace pins into the selected Node's npm global prefix, unless it is already there, and
 # put that prefix first on PATH so this script runs the same pnpm the AppHost will.
