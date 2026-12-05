@@ -13,9 +13,9 @@ using NCode.Identity.OpenId.Messages;
 using NCode.Identity.OpenId.Messages.Parameters;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
-using NCode.Identity.Time;
 using NCode.Jose;
 using NCode.Jose.Json;
+using NCode.Jose.Time;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Authentication.Subject;

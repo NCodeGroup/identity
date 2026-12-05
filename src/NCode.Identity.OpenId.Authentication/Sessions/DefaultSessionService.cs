@@ -9,7 +9,7 @@ using NCode.Identity.OpenId.Authentication.Persistence;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Time;
+using NCode.Jose.Time;
 
 namespace NCode.Identity.OpenId.Authentication.Sessions;
 

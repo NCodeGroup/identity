@@ -3,7 +3,7 @@
 
 using Microsoft.Extensions.Time.Testing;
 
-namespace NCode.Identity.Time.Tests;
+namespace NCode.Jose.Time.Tests;
 
 public sealed class TimeProviderExtensionsTests
 {

@@ -3,7 +3,7 @@
 
 using NCode.Identity.OpenId.Authentication.Persistence;
 using NCode.Identity.OpenId.Persistence.Stores;
-using NCode.Identity.Time;
+using NCode.Jose.Time;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Authentication.Sessions;

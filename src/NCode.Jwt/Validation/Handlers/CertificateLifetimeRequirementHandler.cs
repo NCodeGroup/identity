@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Time;
+using NCode.Jose.Time;
 
 namespace NCode.Jwt.Validation;
 

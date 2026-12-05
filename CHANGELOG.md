@@ -4124,8 +4124,7 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **The `NCode.Jose.Time` foundation package holds the whole-second time helpers.** `DateTimeExtensions`,
   `DateTimeOffsetExtensions` and `TimeProviderExtensions` (`WithPrecisionInSeconds`, `GetUtcNowWithPrecisionInSeconds`,
-  `GetTimestampWithPrecisionInSeconds`) live in namespace `NCode.Identity.Time`, so `NCode.Jose.Abstractions` holds no
-  logic
+  `GetTimestampWithPrecisionInSeconds`) live in namespace `NCode.Jose.Time`, so `NCode.Jose.Abstractions` holds no logic
   ([ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
   issue [#31](https://github.com/NCodeGroup/identity/issues/31),
   [#1016](https://github.com/NCodeGroup/identity/issues/1016)).

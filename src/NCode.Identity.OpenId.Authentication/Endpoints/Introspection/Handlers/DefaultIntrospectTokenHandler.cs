@@ -11,9 +11,9 @@ using NCode.Identity.OpenId.Authentication.ResourceServers;
 using NCode.Identity.OpenId.Authentication.Subject;
 using NCode.Identity.OpenId.Authentication.Tokens;
 using NCode.Identity.OpenId.Contexts;
-using NCode.Identity.Time;
 using NCode.Jose;
 using NCode.Jose.Json;
+using NCode.Jose.Time;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Introspection.Handlers;

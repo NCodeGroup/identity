@@ -5,7 +5,7 @@ using System.Formats.Cbor;
 using NCode.Cose;
 using NCode.Cwt.Claims;
 using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Time;
+using NCode.Jose.Time;
 
 namespace NCode.Cwt.Validation;
 

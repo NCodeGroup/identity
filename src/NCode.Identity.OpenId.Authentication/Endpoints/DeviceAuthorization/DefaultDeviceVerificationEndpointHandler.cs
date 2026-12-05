@@ -15,7 +15,7 @@ using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Errors;
 using NCode.Identity.OpenId.Results;
 using NCode.Identity.Registration.AspNetCore;
-using NCode.Identity.Time;
+using NCode.Jose.Time;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.DeviceAuthorization;
 

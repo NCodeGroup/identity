@@ -14,8 +14,8 @@ using NCode.Identity.Bff.Navigation;
 using NCode.Identity.Bff.Sessions;
 using NCode.Identity.OpenId;
 using NCode.Identity.OpenId.Client;
-using NCode.Identity.Time;
 using NCode.Jose;
+using NCode.Jose.Time;
 
 namespace NCode.Identity.Bff.Login;
 
