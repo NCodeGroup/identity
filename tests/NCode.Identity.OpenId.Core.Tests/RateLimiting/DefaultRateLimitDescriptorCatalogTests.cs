@@ -3,11 +3,11 @@
 
 using Microsoft.Extensions.Primitives;
 using Moq;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Authentication.RateLimiting;
 using NCode.Identity.OpenId.Persistence;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.RateLimiting;

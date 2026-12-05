@@ -5,8 +5,6 @@ using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Moq;
 using Moq.Protected;
-using NCode.Collections.Providers;
-using NCode.Collections.Providers.PeriodicPolling;
 using NCode.Disposables;
 using NCode.Identity.OpenId.Environments;
 using NCode.Identity.OpenId.Persistence.DataContracts;
@@ -16,6 +14,8 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Teams;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
+using NCode.LiveCollections.PeriodicPolling;
 using NCode.PropertyBag;
 using Xunit;
 
@@ -458,8 +458,8 @@ public sealed class DefaultOpenIdTeamFactoryTests
                     It.IsAny<It.IsAnyType>(),
                     It.IsAny<IReadOnlyCollection<Setting>>(),
                     It.IsAny<TimeSpan>(),
-                    It.IsAny<RefreshCollectionAsyncDelegate<Setting, It.IsAnyType>>(),
-                    It.IsAny<HandleExceptionAsyncDelegate?>()
+                    It.IsAny<RefreshCollectionCallback<Setting, It.IsAnyType>>(),
+                    It.IsAny<HandleExceptionCallback?>()
                 )
             )
             .Callback(

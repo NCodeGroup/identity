@@ -4,12 +4,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Locales;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.OpenId.Tenants.Keys;
 using NCode.Identity.Registration;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.OpenId.Settings;
 

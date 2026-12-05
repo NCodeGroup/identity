@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Microsoft.Extensions.Primitives;
-using NCode.Collections.Providers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.EdDsa.KeyTypes;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.Jose.EdDsa.Algorithms;
 

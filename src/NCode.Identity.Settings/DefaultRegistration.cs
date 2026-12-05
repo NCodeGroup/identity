@@ -4,8 +4,8 @@
 using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NCode.Collections.Providers;
 using NCode.Identity.Registration;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.Settings;
 
@@ -30,7 +30,7 @@ public static class DefaultRegistration
 
             var newBuilder = serviceCollection.NewBuilder<SettingsLibrary>();
 
-            serviceCollection.AddCollectionProviders();
+            serviceCollection.AddLiveCollections();
 
             serviceCollection.TryAddSingleton<
                 ISettingDescriptorCollectionProvider,

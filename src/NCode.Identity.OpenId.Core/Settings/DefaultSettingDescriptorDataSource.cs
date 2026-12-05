@@ -5,12 +5,12 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Primitives;
-using NCode.Collections.Providers;
 using NCode.Identity.Jose;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Connections;
 using NCode.Identity.OpenId.Locales;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 using static NCode.Identity.Settings.SettingMerge;
 
 namespace NCode.Identity.OpenId.Settings;

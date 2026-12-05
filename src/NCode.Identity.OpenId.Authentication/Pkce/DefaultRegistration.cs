@@ -3,9 +3,9 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NCode.Collections.Providers;
 using NCode.Identity.Registration;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.OpenId.Authentication.Pkce;
 

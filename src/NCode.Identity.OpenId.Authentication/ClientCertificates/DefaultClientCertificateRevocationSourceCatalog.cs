@@ -4,7 +4,7 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
-using NCode.Collections.Providers;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.OpenId.Authentication.ClientCertificates;
 

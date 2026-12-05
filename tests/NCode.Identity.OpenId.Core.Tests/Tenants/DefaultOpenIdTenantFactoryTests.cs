@@ -8,8 +8,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
 using Moq.Protected;
-using NCode.Collections.Providers;
-using NCode.Collections.Providers.PeriodicPolling;
 using NCode.Disposables;
 using NCode.Identity.AspNetCore;
 using NCode.Identity.OpenId.Environments;
@@ -26,6 +24,8 @@ using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
+using NCode.LiveCollections.PeriodicPolling;
 using NCode.PropertyBag;
 using Xunit;
 
@@ -1099,7 +1099,7 @@ public sealed class DefaultOpenIdTenantFactoryTests
             .Returns([])
             .Verifiable();
 
-        RefreshCollectionAsyncDelegate<SecretKey, PersistedTenant>? refresh = null;
+        RefreshCollectionCallback<SecretKey, PersistedTenant>? refresh = null;
         var dataSource = mocks.Create<IAsyncDisposableCollectionDataSource<SecretKey>>();
         var dataSourceFactory = mocks.Create<ICollectionDataSourceFactory>();
         dataSourceFactory
@@ -1108,13 +1108,13 @@ public sealed class DefaultOpenIdTenantFactoryTests
                     persistedTenant,
                     It.IsAny<IReadOnlyCollection<SecretKey>>(),
                     It.IsAny<TimeSpan>(),
-                    It.IsAny<RefreshCollectionAsyncDelegate<SecretKey, PersistedTenant>>(),
-                    It.IsAny<HandleExceptionAsyncDelegate?>()
+                    It.IsAny<RefreshCollectionCallback<SecretKey, PersistedTenant>>(),
+                    It.IsAny<HandleExceptionCallback?>()
                 )
             )
             .Callback(
                 new InvocationAction(invocation =>
-                    refresh = (RefreshCollectionAsyncDelegate<SecretKey, PersistedTenant>?)
+                    refresh = (RefreshCollectionCallback<SecretKey, PersistedTenant>?)
                         invocation.Arguments[3]
                 )
             )
@@ -1320,8 +1320,8 @@ public sealed class DefaultOpenIdTenantFactoryTests
                     It.IsAny<It.IsAnyType>(),
                     It.IsAny<IReadOnlyCollection<Setting>>(),
                     It.IsAny<TimeSpan>(),
-                    It.IsAny<RefreshCollectionAsyncDelegate<Setting, It.IsAnyType>>(),
-                    It.IsAny<HandleExceptionAsyncDelegate?>()
+                    It.IsAny<RefreshCollectionCallback<Setting, It.IsAnyType>>(),
+                    It.IsAny<HandleExceptionCallback?>()
                 )
             )
             .Callback(

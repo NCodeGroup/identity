@@ -3,12 +3,12 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Authentication.Clients.Coherence;
 using NCode.Identity.OpenId.Authentication.Clients.Handlers;
 using NCode.Identity.OpenId.Teams;
 using NCode.Identity.Registration;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;

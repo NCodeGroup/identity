@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Microsoft.Extensions.Options;
-using NCode.Collections.Providers;
-using NCode.Collections.Providers.PeriodicPolling;
 using NCode.Disposables;
 using NCode.Identity.OpenId.Environments;
 using NCode.Identity.OpenId.Persistence;
@@ -13,6 +11,8 @@ using NCode.Identity.OpenId.Platform;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
+using NCode.LiveCollections.PeriodicPolling;
 using NCode.PropertyBag;
 
 namespace NCode.Identity.OpenId.Teams;

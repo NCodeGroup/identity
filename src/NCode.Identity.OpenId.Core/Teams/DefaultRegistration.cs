@@ -3,10 +3,10 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NCode.Collections.Providers;
 using NCode.Identity.Registration;
 using NCode.Identity.Settings;
 using NCode.Identity.SharedState;
+using NCode.LiveCollections;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Teams;

@@ -90,8 +90,8 @@ NCode.Identity.Secrets.Collections.ISecretKeyCollectionFactory
 NCode.Identity.Secrets.Collections.ISecretKeyCollectionFactory.Create(System.Collections.Generic.IEnumerable<NCode.Identity.Secrets.Keys.SecretKey!>! items) -> NCode.Identity.Secrets.Collections.ISecretKeyCollection!
 NCode.Identity.Secrets.Collections.ISecretKeyCollectionProvider
 NCode.Identity.Secrets.Collections.ISecretKeyCollectionProviderFactory
-NCode.Identity.Secrets.Collections.ISecretKeyCollectionProviderFactory.Create(NCode.Collections.Providers.ICollectionDataSource<NCode.Identity.Secrets.Keys.SecretKey!>! dataSource, bool owns) -> NCode.Identity.Secrets.Collections.ISecretKeyCollectionProvider!
-NCode.Identity.Secrets.Collections.ISecretKeyCollectionProviderFactory.Create(System.Collections.Generic.IEnumerable<NCode.Collections.Providers.ICollectionDataSource<NCode.Identity.Secrets.Keys.SecretKey!>!>! dataSources, bool owns) -> NCode.Identity.Secrets.Collections.ISecretKeyCollectionProvider!
+NCode.Identity.Secrets.Collections.ISecretKeyCollectionProviderFactory.Create(NCode.LiveCollections.ICollectionDataSource<NCode.Identity.Secrets.Keys.SecretKey!>! dataSource, bool owns) -> NCode.Identity.Secrets.Collections.ISecretKeyCollectionProvider!
+NCode.Identity.Secrets.Collections.ISecretKeyCollectionProviderFactory.Create(System.Collections.Generic.IEnumerable<NCode.LiveCollections.ICollectionDataSource<NCode.Identity.Secrets.Keys.SecretKey!>!>! dataSources, bool owns) -> NCode.Identity.Secrets.Collections.ISecretKeyCollectionProvider!
 NCode.Identity.Secrets.Collections.ISecretKeyCollectionProviderFactory.CreateStatic(System.Collections.Generic.IEnumerable<NCode.Identity.Secrets.Keys.SecretKey!>! secretKeys) -> NCode.Identity.Secrets.Collections.ISecretKeyCollectionProvider!
 NCode.Identity.Secrets.KeyMaterial.ISecretKeyFactory
 NCode.Identity.Secrets.KeyMaterial.ISecretKeyFactory.Create(NCode.Identity.Secrets.Keys.KeyMetadata metadata, System.Security.Cryptography.X509Certificates.X509Certificate2! certificate) -> NCode.Identity.Secrets.Keys.AsymmetricSecretKey!

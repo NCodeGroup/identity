@@ -21,7 +21,7 @@ NCode.Identity.Settings.IReadOnlySettingCollection.TryGetValue(string! settingNa
 NCode.Identity.Settings.IReadOnlySettingCollection.TryGetValue<TValue>(NCode.Identity.Settings.SettingKey<TValue> key, out TValue value) -> bool
 NCode.Identity.Settings.IReadOnlySettingCollectionProvider
 NCode.Identity.Settings.IReadOnlySettingCollectionProviderFactory
-NCode.Identity.Settings.IReadOnlySettingCollectionProviderFactory.Create(System.Collections.Generic.IEnumerable<NCode.Collections.Providers.ICollectionDataSource<NCode.Identity.Settings.Setting!>!>! dataSources, bool owns = false) -> NCode.Identity.Settings.IReadOnlySettingCollectionProvider!
+NCode.Identity.Settings.IReadOnlySettingCollectionProviderFactory.Create(System.Collections.Generic.IEnumerable<NCode.LiveCollections.ICollectionDataSource<NCode.Identity.Settings.Setting!>!>! dataSources, bool owns = false) -> NCode.Identity.Settings.IReadOnlySettingCollectionProvider!
 NCode.Identity.Settings.ISettingCollection
 NCode.Identity.Settings.ISettingCollection.Remove<TValue>(NCode.Identity.Settings.SettingKey<TValue> key) -> bool
 NCode.Identity.Settings.ISettingCollection.Set(NCode.Identity.Settings.Setting! setting) -> void

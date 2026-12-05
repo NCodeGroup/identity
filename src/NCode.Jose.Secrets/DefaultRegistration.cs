@@ -4,12 +4,12 @@
 using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NCode.Collections.Providers;
 using NCode.Identity.Registration;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.RemoteKeys;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.Secrets;
 
@@ -70,7 +70,7 @@ public static class DefaultRegistration
         {
             var builder = serviceCollection.NewBuilder<SecretsLibrary>();
 
-            serviceCollection.AddCollectionProviders();
+            serviceCollection.AddLiveCollections();
 
             // The key-type descriptors log through ILogger<T>, so the library registers logging itself and composes
             // without the host having registered it first; AddLogging is idempotent.
