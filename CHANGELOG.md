@@ -359,18 +359,18 @@ Until the first stable release, the [Unreleased] section describes the product a
   a pull request in the merge queue counted as landing under `merge: auto`; `.template/Test-MergeGate.ps1 -Landing`,
   which, given `-PullRequest <number>`, counts NCode Review's approver as set up from its approval of the pull request's
   head where the approver's secret can't be read (project-template ADR-0091); and `build/Install-Dotnet.ps1` and
-  `build/Test-DotnetSupport.ps1`, which need PowerShell 7.6 or later. They also include every command, prompt and
-  agent the template ships, except `execute-step`, ending its run by filing each problem it met with the template's
-  shipped text as a `feedback` issue in the repository `- template-feedback: NCodeGroup/project-template` in the
-  Landing section names, and each lesson about this repository as a follow-up, commenting on an open issue that
-  already covers one (project-template ADR-0092); a plan's follow-up whose files are in another repository, written
-  with that repository first, filed there by `/ship-plan` (project-template ADR-0093); `/run-epic` reading a Ready
-  story's comments again right before it starts the story and leaving one that has a `Plan snapshot.` comment; and
-  `/plan-template-update` recording each template version an update takes as a `- Template <tag>:` decision, which
-  `/ship-plan` lists in the update's pull request description. The template's `file_header_template` is the
-  two-line SPDX header [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md)
-  enforces, and `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's
-  own: the `project_owned_files` answer names them, so template updates leave them alone
+  `build/Test-DotnetSupport.ps1`, which need PowerShell 7.6 or later. They also include every command, prompt and agent
+  the template ships, except `execute-step`, ending its run by filing each problem it met with the template's shipped
+  text as a `feedback` issue in the repository `- template-feedback: NCodeGroup/project-template` in the Landing section
+  names, and each lesson about this repository as a follow-up, commenting on an open issue that already covers one
+  (project-template ADR-0092); a plan's follow-up whose files are in another repository, written with that repository
+  first, filed there by `/ship-plan` (project-template ADR-0093); `/run-epic` reading a Ready story's comments again
+  right before it starts the story and leaving one that has a `Plan snapshot.` comment; and `/plan-template-update`
+  recording each template version an update takes as a `- Template <tag>:` decision, which `/ship-plan` lists in the
+  update's pull request description. The template's `file_header_template` is the two-line SPDX header
+  [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
+  `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's own: the
+  `project_owned_files` answer names them, so template updates leave them alone
   ([#516](https://github.com/NCodeGroup/identity/issues/516), [#536](https://github.com/NCodeGroup/identity/issues/536),
   [#542](https://github.com/NCodeGroup/identity/issues/542), [#855](https://github.com/NCodeGroup/identity/issues/855),
   [#899](https://github.com/NCodeGroup/identity/issues/899), [#900](https://github.com/NCodeGroup/identity/issues/900),

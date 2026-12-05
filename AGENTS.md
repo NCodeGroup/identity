@@ -457,8 +457,8 @@ run in, which `/ship-plan`, `/run-issues`, `/address-feedback` and `/run-feedbac
 `template-feedback`: `NCodeGroup/project-template`, the default; the repository where every command and prompt the
 template ships, except `execute-step`, files each problem its run met with a shipped command, script or file, as an
 issue labelled `feedback`, or comments on an open one that covers it; `none` files none, and the lessons a run learns
-about this project go where `follow-ups` says (project-template ADR-0092). Here the `main` ruleset already requires
-pull requests through the merge queue
+about this project go where `follow-ups` says (project-template ADR-0092). Here the `main` ruleset already requires pull
+requests through the merge queue
 ([ADR-1261](docs/decisions/1261-the-main-branch-takes-only-reviewed-pull-requests-squash-merged-by-the-merge-queue-past-required-checks.md)),
 so `protect` is `none`; every plan that ships is a release tagged on `main`, whose merge publishes the GitHub release
 and the release's images, charts and OpenAPI document at its version
