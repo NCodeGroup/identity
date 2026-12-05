@@ -24,7 +24,7 @@ all of this list.
   `./build/Get-TestRuntimes.ps1` names. `./build/Install-Dotnet.ps1` installs both beside the .NET that runs `dotnet`,
   or into the folder `-InstallDir` names; run it as an administrator, or with `sudo`, when .NET is installed
   system-wide. The net10 targeting pack restores automatically.
-- PowerShell 7.4+ (`pwsh`) to run the Definition-of-Done script and `./build/Install-Dotnet.ps1`.
+- PowerShell 7.6+ (`pwsh`) to run the Definition-of-Done script and `./build/Install-Dotnet.ps1`.
 - Local tools: run `dotnet tool restore` once after cloning to install the repo-pinned **CSharpier** formatter.
 - Git hooks: run `git config core.hooksPath .githooks` once after cloning to enable the repo-versioned
   `.githooks/pre-push` hook, which refuses a push to the default branch when the Landing section of `AGENTS.md` says
