@@ -74,8 +74,8 @@ newest major its upstream supports.
 4. **pnpm is provisioned from its own pin, not through Corepack.** The `packageManager` field pins the exact version.
    CI installs it with `pnpm/action-setup`, pinned to a commit like every third-party action, which also caches the pnpm
    store. Locally, `build/frontend-install.ps1` installs that version with the pinned Node's npm into npm's global
-   prefix; under NVS that prefix is the Node directory the AppHost prepends, so `pnpm` resolves beside `node`. A
-   globally installed pnpm switches to the pin by itself (`manage-package-manager-versions`).
+   prefix; under NVS the folder of that prefix's executables is the Node directory the AppHost prepends, so `pnpm`
+   resolves beside `node`. A globally installed pnpm switches to the pin by itself (`manage-package-manager-versions`).
 5. **pnpm stays on 10, the newest major Dependabot supports.** Dependabot never bumps `packageManager`, so the pin moves
    only deliberately. Issue [#153](https://github.com/NCodeGroup/identity/issues/153) tracks pnpm 12 with
    `devEngines.runtime`.
@@ -136,7 +136,8 @@ newest major its upstream supports.
   `@types/node` ranges and the Dockerfiles' Node image, plus whatever code the new types break; CI, the AppHost, the
   bootstrap script and the documentation follow the file.
 - `apps/conformance-runner` types its JWKs as `webcrypto.JsonWebKey`, and `KeyObject.export({ format: 'jwk' })` is typed.
-- The AppHost's NVS lookup is Windows-only; any other version manager works when `node` on `PATH` is the pinned major.
+- The AppHost's NVS lookup covers the `x64`, `arm64` and `x86` installs under the nvs home on Windows, Linux and macOS;
+  any other version manager works when `node` on `PATH` is the pinned major.
 - A new dependency with an install script fails `pnpm install` until someone records a decision in `allowBuilds`. pnpm
   keeps an `ignoredBuilds` entry in `node_modules/.modules.yaml` for a package it does not rebuild, so a `node_modules`
   installed before the decision existed keeps failing until it is deleted and reinstalled.

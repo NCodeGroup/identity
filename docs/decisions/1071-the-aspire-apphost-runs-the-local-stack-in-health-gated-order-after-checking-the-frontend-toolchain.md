@@ -102,11 +102,12 @@ links and force-reinstalls only when one is missing or broken. The AppHost never
 Before declaring any resource, the composition-only `Program.cs` calls `FrontendToolchainGuard.EnsureReady()`. The
 guard and its internal helpers `NvsNode`, `WorkspaceInstall` and `FrontendPins` live under `Frontend/`.
 
-1. **Node.** On Windows the guard prepends the `x64` directory of the newest numeric NVS install of the major in the
-   repository root's `.node-version` to `PATH`, without duplicates. On every OS it then runs `node --version` (10 s
-   timeout) with that `PATH` and requires its major to equal the pinned major. This covers both a `node` of another
-   major and no `node` at all. The test is equality with the pinned major, not the `engines.node` range, because the
-   repository pins one major
+1. **Node.** The guard prepends to `PATH`, without duplicates, the directory that holds `node` in the newest numeric NVS
+   install of the major in the repository root's `.node-version`. That directory is the machine's architecture folder
+   (`x64`, `arm64` or `x86`) under the version's folder on Windows and its `bin` folder elsewhere, under the nvs home
+   `.template/Use-Node.ps1` reads. On every OS the guard then runs `node --version` (10 s timeout) with that `PATH` and
+   requires its major to equal the pinned major. This covers both a `node` of another major and no `node` at all. The
+   test is equality with the pinned major, not the `engines.node` range, because the repository pins one major
    ([ADR-1152](1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)).
 2. **Workspace.** The guard reads files that pnpm writes. `node_modules/.modules.yaml` (JSON despite its extension) must
    name `pnpm@<version>` from `frontend/package.json`'s `packageManager`, which catches a pnpm pin change.
@@ -119,10 +120,10 @@ guard and its internal helpers `NvsNode`, `WorkspaceInstall` and `FrontendPins` 
 4. **No opt-out.** Fail-fast costs one command to repair, so there is no switch. The guard does not check pnpm on
    `PATH`.
 
-The guard's ambient seams (the NVS root, `PATH` and the `node --version` call) are `internal virtual` passthroughs
-excluded from coverage, and `tests/NCode.Identity.OpenId.LocalDev.Tests` overrides them. That project references the
-AppHost and sees its internals through `InternalsVisibleTo`, so `build/affected-tests.ps1` selects it when the AppHost
-changes.
+The guard's ambient seams (the NVS root, the NVS binary subdirectory, `PATH` and the `node --version` call) are
+`internal virtual` passthroughs excluded from coverage, and `tests/NCode.Identity.OpenId.LocalDev.Tests` overrides them.
+That project references the AppHost and sees its internals through `InternalsVisibleTo`, so `build/affected-tests.ps1`
+selects it when the AppHost changes.
 
 ## Options considered
 
