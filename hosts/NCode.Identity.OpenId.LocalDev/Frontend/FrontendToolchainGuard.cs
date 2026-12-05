@@ -13,8 +13,9 @@ namespace NCode.Identity.OpenId.LocalDev.Frontend;
 /// Fails the AppHost at startup, with one message that names the repair command, when the frontend toolchain is not
 /// ready: no Node of the pinned major is available, or the installed pnpm workspace no longer matches the repository.
 /// </summary>
-/// <param name="frontendDirectory">The directory that contains the frontend workspace.</param>
-internal class FrontendToolchainGuard(string frontendDirectory)
+/// <param name="repositoryRoot">The repository root, which holds <c>.node-version</c> and the <c>frontend</c>
+/// workspace.</param>
+internal class FrontendToolchainGuard(string repositoryRoot)
 {
     /// <summary>
     /// The command that repairs a stale or missing frontend toolchain.
@@ -148,16 +149,17 @@ internal class FrontendToolchainGuard(string frontendDirectory)
         if (nodeVersion is null)
         {
             problems.Add(
-                $"Node.js {pins.NodeMajor} (pinned in frontend/.node-version) was not found: NVS has no install of it and 'node' is not on PATH."
+                $"Node.js {pins.NodeMajor} (pinned in .node-version) was not found: NVS has no install of it and 'node' is not on PATH."
             );
         }
         else if (FrontendPins.ParseNodeMajor(nodeVersion) != pins.NodeMajor)
         {
             problems.Add(
-                $"Node.js {pins.NodeMajor} is pinned in frontend/.node-version, but 'node' on PATH is {nodeVersion}."
+                $"Node.js {pins.NodeMajor} is pinned in .node-version, but 'node' on PATH is {nodeVersion}."
             );
         }
 
+        var frontendDirectory = Path.Combine(repositoryRoot, "frontend");
         var workspaceProblems = WorkspaceInstall.FindProblems(frontendDirectory, pins.PnpmVersion);
         problems.AddRange(workspaceProblems);
 
@@ -171,7 +173,7 @@ internal class FrontendToolchainGuard(string frontendDirectory)
     /// <exception cref="InvalidOperationException">The toolchain is not ready.</exception>
     internal void EnsureReady()
     {
-        var pins = FrontendPins.Read(frontendDirectory);
+        var pins = FrontendPins.Read(repositoryRoot);
 
         var nvsNodeRoot = GetNvsNodeRoot();
         if (nvsNodeRoot is not null)

@@ -24,11 +24,9 @@ public class FrontendToolchainGuardTests : IDisposable
         }
     }
 
-    private string FrontendDirectory => Path.Combine(Root, "frontend");
-
     private void WriteFile(string relativePath, string text)
     {
-        var path = Path.Combine(FrontendDirectory, relativePath);
+        var path = Path.Combine(Root, relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text, SecureEncoding.UTF8);
     }
@@ -39,10 +37,13 @@ public class FrontendToolchainGuardTests : IDisposable
     )
     {
         WriteFile(".node-version", "26\n");
-        WriteFile("package.json", """{"packageManager":"pnpm@10.34.7+sha512.abc"}""");
-        WriteFile(Path.Combine("node_modules", ".modules.yaml"), modulesText);
-        WriteFile(Path.Combine("node_modules", ".pnpm", "lock.yaml"), LockText);
-        WriteFile("pnpm-lock.yaml", lockText);
+        WriteFile(
+            Path.Combine("frontend", "package.json"),
+            """{"packageManager":"pnpm@10.34.7+sha512.abc"}"""
+        );
+        WriteFile(Path.Combine("frontend", "node_modules", ".modules.yaml"), modulesText);
+        WriteFile(Path.Combine("frontend", "node_modules", ".pnpm", "lock.yaml"), LockText);
+        WriteFile(Path.Combine("frontend", "pnpm-lock.yaml"), lockText);
     }
 
     private Mock<FrontendToolchainGuard> CreateGuard(
@@ -50,7 +51,7 @@ public class FrontendToolchainGuardTests : IDisposable
         string? nvsNodeRoot = null
     )
     {
-        var mock = Mocks.Create<FrontendToolchainGuard>(FrontendDirectory);
+        var mock = Mocks.Create<FrontendToolchainGuard>(Root);
         mock.CallBase = true;
 
         mock.Setup(x => x.GetNvsNodeRoot()).Returns(nvsNodeRoot).Verifiable();
