@@ -42,18 +42,22 @@ public class BffPackageDependencyTests : BaseTests
         foreach (var reference in assembly.GetReferencedAssemblies())
         {
             var name = reference.Name ?? string.Empty;
-            if (!name.StartsWith("NCode.Identity.", StringComparison.Ordinal))
+            if (
+                !name.StartsWith("NCode.Identity.", StringComparison.Ordinal)
+                && !IsNCodeJosePackage(name)
+            )
                 continue;
 
-            // NCode.Jwk is the JWK model library the abstractions themselves expose (ADR-1119), not an
-            // implementation package.
-            // The registration builder and the foundation packages are referenced by any package (ADR-1500).
+            // The registration builder and the foundation packages, the NCode.Jose product's NCode.Jose.Json,
+            // NCode.Jose.Time and NCode.Jwk among them, are referenced by any package (ADR-1500).
             var isAllowed =
                 name.EndsWith(".Abstractions", StringComparison.Ordinal)
-                || name == "NCode.Jwk"
                 || name == "NCode.Identity.Registration"
                 || name == "NCode.Identity.Time"
-                || name == "NCode.Identity.AspNetCore";
+                || name == "NCode.Identity.AspNetCore"
+                || name == "NCode.Jose.Json"
+                || name == "NCode.Jose.Time"
+                || name == "NCode.Jwk";
 
             Assert.True(isAllowed, name);
         }
@@ -73,4 +77,12 @@ public class BffPackageDependencyTests : BaseTests
             Assert.True(isRuntime, name);
         }
     }
+
+    // The NCode.Jose product's packages (ADR-1538), which the family references as any consumer does (ADR-1544).
+    private static bool IsNCodeJosePackage(string name) =>
+        name.StartsWith("NCode.Jose", StringComparison.Ordinal)
+        || name.StartsWith("NCode.Jwk", StringComparison.Ordinal)
+        || name.StartsWith("NCode.Jwt", StringComparison.Ordinal)
+        || name.StartsWith("NCode.Cose", StringComparison.Ordinal)
+        || name.StartsWith("NCode.Cwt", StringComparison.Ordinal);
 }

@@ -27,7 +27,7 @@ public class BffBlazorClientPackageDependencyTests : BaseTests
             var name = reference.Name ?? string.Empty;
             if (
                 !name.StartsWith("NCode.Identity.", StringComparison.Ordinal)
-                && !name.StartsWith("NCode.Jose.", StringComparison.Ordinal)
+                && !IsNCodeJosePackage(name)
             )
                 continue;
 
@@ -55,4 +55,12 @@ public class BffBlazorClientPackageDependencyTests : BaseTests
     }
 
     #endregion
+
+    // The NCode.Jose product's packages (ADR-1538), which the family references as any consumer does (ADR-1544).
+    private static bool IsNCodeJosePackage(string name) =>
+        name.StartsWith("NCode.Jose", StringComparison.Ordinal)
+        || name.StartsWith("NCode.Jwk", StringComparison.Ordinal)
+        || name.StartsWith("NCode.Jwt", StringComparison.Ordinal)
+        || name.StartsWith("NCode.Cose", StringComparison.Ordinal)
+        || name.StartsWith("NCode.Cwt", StringComparison.Ordinal);
 }
