@@ -179,5 +179,6 @@
         <Project Path="tests/NCode.Identity.Persistence.Abstractions.Tests/NCode.Identity.Persistence.Abstractions.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Registration.Tests/NCode.Identity.Registration.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Time.Tests/NCode.Identity.Time.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.Time.Tests/NCode.Jose.Time.Tests.csproj" />
     </Folder>
 </Solution>
