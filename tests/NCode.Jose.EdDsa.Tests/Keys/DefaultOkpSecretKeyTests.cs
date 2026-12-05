@@ -4,12 +4,12 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Jose.EdDsa.Keys;
 using NCode.Jose.EdDsa.KeyTypes;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Jose.EdDsa.Tests.Keys;

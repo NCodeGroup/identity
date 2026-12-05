@@ -4,7 +4,7 @@
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 
-namespace NCode.Identity.Secrets.KeyTypes;
+namespace NCode.Jose.Secrets.KeyTypes;
 
 /// <summary>
 /// Provides the default implementation of <see cref="ISecretKeyTypeCatalog"/>, indexing the registered

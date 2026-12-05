@@ -10,10 +10,10 @@ using NCode.Buffers;
 using NCode.Cose.Algorithms;
 using NCode.Cose.Cbor;
 using NCode.Cose.Options;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
 
 namespace NCode.Cose.Keys;

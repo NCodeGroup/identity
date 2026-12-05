@@ -3,11 +3,11 @@
 
 using System.Security.Cryptography;
 using NCode.Buffers;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
 using NCode.Jwk;
 
-namespace NCode.Identity.Secrets.KeyTypes;
+namespace NCode.Jose.Secrets.KeyTypes;
 
 /// <summary>
 /// The built-in <see cref="ISecretKeyTypeDescriptor"/> for <see cref="SecretKeyTypes.Symmetric"/> keys. Symmetric keys

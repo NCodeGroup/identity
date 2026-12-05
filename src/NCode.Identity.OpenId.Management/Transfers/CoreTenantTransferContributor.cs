@@ -8,9 +8,9 @@ using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Transfers;
 

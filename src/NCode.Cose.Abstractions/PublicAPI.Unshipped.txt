@@ -123,8 +123,8 @@ NCode.Cose.Algorithms.ICoseAlgorithmCatalog.Algorithms.get -> System.Collections
 NCode.Cose.Algorithms.ICoseAlgorithmCatalog.TryGet(int identifier, out NCode.Cose.Algorithms.CoseAlgorithmBinding? binding) -> bool
 NCode.Cose.CoseCredentials
 NCode.Cose.CoseCredentials.Algorithm.get -> NCode.Cose.Algorithms.CoseAlgorithm!
-NCode.Cose.CoseCredentials.CoseCredentials(NCode.Identity.Secrets.Keys.SecretKey! secretKey, NCode.Cose.Algorithms.CoseAlgorithm! algorithm) -> void
-NCode.Cose.CoseCredentials.SecretKey.get -> NCode.Identity.Secrets.Keys.SecretKey!
+NCode.Cose.CoseCredentials.CoseCredentials(NCode.Jose.Secrets.Keys.SecretKey! secretKey, NCode.Cose.Algorithms.CoseAlgorithm! algorithm) -> void
+NCode.Cose.CoseCredentials.SecretKey.get -> NCode.Jose.Secrets.Keys.SecretKey!
 NCode.Cose.CoseDecryptionParameters
 NCode.Cose.CoseDecryptionParameters.ClockSkew.get -> System.TimeSpan
 NCode.Cose.CoseDecryptionParameters.ClockSkew.init -> void
@@ -133,7 +133,7 @@ NCode.Cose.CoseDecryptionParameters.DetachedContent.get -> System.ReadOnlyMemory
 NCode.Cose.CoseDecryptionParameters.DetachedContent.init -> void
 NCode.Cose.CoseDecryptionParameters.ExternalAad.get -> System.ReadOnlyMemory<byte>
 NCode.Cose.CoseDecryptionParameters.ExternalAad.init -> void
-NCode.Cose.CoseDecryptionParameters.Keys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>!
+NCode.Cose.CoseDecryptionParameters.Keys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>!
 NCode.Cose.CoseDecryptionParameters.Keys.init -> void
 NCode.Cose.CoseDecryptionParameters.UnderstoodCriticalHeaders.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Cose.CoseLabel>!
 NCode.Cose.CoseDecryptionParameters.UnderstoodCriticalHeaders.init -> void
@@ -232,7 +232,7 @@ NCode.Cose.CoseVerificationParameters.DetachedContent.get -> System.ReadOnlyMemo
 NCode.Cose.CoseVerificationParameters.DetachedContent.init -> void
 NCode.Cose.CoseVerificationParameters.ExternalAad.get -> System.ReadOnlyMemory<byte>
 NCode.Cose.CoseVerificationParameters.ExternalAad.init -> void
-NCode.Cose.CoseVerificationParameters.Keys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>!
+NCode.Cose.CoseVerificationParameters.Keys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>!
 NCode.Cose.CoseVerificationParameters.Keys.init -> void
 NCode.Cose.CoseVerificationParameters.UnderstoodCriticalHeaders.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Cose.CoseLabel>!
 NCode.Cose.CoseVerificationParameters.UnderstoodCriticalHeaders.init -> void
@@ -248,7 +248,7 @@ NCode.Cose.CoseVerifiedMessage.Algorithm.init -> void
 NCode.Cose.CoseVerifiedMessage.Content.get -> System.ReadOnlyMemory<byte>
 NCode.Cose.CoseVerifiedMessage.Content.init -> void
 NCode.Cose.CoseVerifiedMessage.CoseVerifiedMessage() -> void
-NCode.Cose.CoseVerifiedMessage.Key.get -> NCode.Identity.Secrets.Keys.SecretKey!
+NCode.Cose.CoseVerifiedMessage.Key.get -> NCode.Jose.Secrets.Keys.SecretKey!
 NCode.Cose.CoseVerifiedMessage.Key.init -> void
 NCode.Cose.CoseVerifiedMessage.MessageType.get -> NCode.Cose.CoseMessageType
 NCode.Cose.CoseVerifiedMessage.MessageType.init -> void
@@ -313,10 +313,10 @@ NCode.Cose.Keys.CoseKeyTypeDescriptor.RequiresAlgorithm.init -> void
 NCode.Cose.Keys.CoseKeyTypeDescriptors
 NCode.Cose.Keys.CoseKeyTypeIdentifiers
 NCode.Cose.Keys.ICoseKeyConverter
-NCode.Cose.Keys.ICoseKeyConverter.ReadPublicKey(System.ReadOnlyMemory<byte> encodedKey) -> NCode.Identity.Secrets.Keys.SecretKey!
-NCode.Cose.Keys.ICoseKeyConverter.ReadPublicKeySet(System.ReadOnlyMemory<byte> encodedKeySet) -> System.Collections.Generic.IReadOnlyList<NCode.Identity.Secrets.Keys.SecretKey!>!
-NCode.Cose.Keys.ICoseKeyConverter.WritePublicKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> byte[]!
-NCode.Cose.Keys.ICoseKeyConverter.WritePublicKeySet(System.Collections.Generic.IEnumerable<NCode.Identity.Secrets.Keys.SecretKey!>! secretKeys) -> byte[]!
+NCode.Cose.Keys.ICoseKeyConverter.ReadPublicKey(System.ReadOnlyMemory<byte> encodedKey) -> NCode.Jose.Secrets.Keys.SecretKey!
+NCode.Cose.Keys.ICoseKeyConverter.ReadPublicKeySet(System.ReadOnlyMemory<byte> encodedKeySet) -> System.Collections.Generic.IReadOnlyList<NCode.Jose.Secrets.Keys.SecretKey!>!
+NCode.Cose.Keys.ICoseKeyConverter.WritePublicKey(NCode.Jose.Secrets.Keys.SecretKey! secretKey) -> byte[]!
+NCode.Cose.Keys.ICoseKeyConverter.WritePublicKeySet(System.Collections.Generic.IEnumerable<NCode.Jose.Secrets.Keys.SecretKey!>! secretKeys) -> byte[]!
 NCode.Cose.Keys.ICoseKeyTypeCatalog
 NCode.Cose.Keys.ICoseKeyTypeCatalog.Curves.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Cose.Keys.CoseEllipticCurve!>!
 NCode.Cose.Keys.ICoseKeyTypeCatalog.KeyTypes.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Cose.Keys.CoseKeyTypeDescriptor!>!

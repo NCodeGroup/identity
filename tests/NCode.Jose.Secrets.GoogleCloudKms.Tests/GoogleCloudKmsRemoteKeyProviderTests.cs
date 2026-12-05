@@ -14,7 +14,8 @@ using Moq;
 using NCode.Buffers;
 using NCode.Identity.Secrets.GoogleCloudKms.Facades;
 using NCode.Identity.Secrets.GoogleCloudKms.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms.Tests;

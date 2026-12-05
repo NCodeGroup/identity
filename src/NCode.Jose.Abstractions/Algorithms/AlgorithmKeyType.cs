@@ -4,8 +4,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose.Algorithms;
 

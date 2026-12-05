@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Http;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Errors;
 using NCode.Identity.OpenId.Exceptions;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Settings;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 

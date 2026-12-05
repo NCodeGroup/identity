@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.RemoteKeys;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 /// <summary>
 /// Provides an <see cref="EccSecretKey"/> whose private half a key management service holds. The key keeps the

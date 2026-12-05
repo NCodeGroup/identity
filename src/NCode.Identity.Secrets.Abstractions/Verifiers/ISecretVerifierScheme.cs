@@ -4,7 +4,7 @@
 using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.Secrets.Verifiers;
 

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using NCode.Identity.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.KeyMaterial;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 // See the note on AkpSecretKey: ML-DSA PKCS#8 DER is [Experimental] (SYSLIB5006) but spec-fixed (RFC 9881). See ADR-1118.
 #pragma warning disable SYSLIB5006

@@ -6,9 +6,9 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using NCode.Buffers;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
 
 namespace NCode.Jose.Tests.ContributedKeyTypes;

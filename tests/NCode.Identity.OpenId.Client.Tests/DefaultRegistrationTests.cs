@@ -16,9 +16,9 @@ using NCode.Identity.OpenId.Client.ProofOfPossession;
 using NCode.Identity.OpenId.Client.Tokens;
 using NCode.Identity.OpenId.Client.UserInfo;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets;
 using NCode.Identity.SharedState;
 using NCode.Jose;
+using NCode.Jose.Secrets;
 using NCode.Jwt;
 using Xunit;
 

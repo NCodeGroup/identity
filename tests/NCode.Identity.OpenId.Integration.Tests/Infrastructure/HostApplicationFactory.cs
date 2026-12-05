@@ -796,7 +796,7 @@ public class HostApplicationFactory : WebApplicationFactory<HostApiMarker>
             RetiresWhen = DateTimeOffset.UnixEpoch.AddYears(100),
             // A certificate is persisted as its crypto family plus the x509 encoding (ADR-1104).
             SecretType = SecretTypes.Rsa,
-            SecretEncoding = NCode.Identity.Secrets.SecretEncodings.X509,
+            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.X509,
             KeySizeBits = keySizeBits,
             EncodedValue = BinaryTextEncoding.EncodeToString(
                 certificateBytes,
@@ -927,7 +927,7 @@ public class HostApplicationFactory : WebApplicationFactory<HostApiMarker>
             ExpiresWhen = DateTimeOffset.UnixEpoch.AddYears(100),
             RetiresWhen = DateTimeOffset.UnixEpoch.AddYears(100),
             SecretType = SecretTypes.Rsa,
-            SecretEncoding = NCode.Identity.Secrets.SecretEncodings.X509,
+            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.X509,
             KeySizeBits = keySizeBits,
             EncodedValue = BinaryTextEncoding.EncodeToString(
                 certificateBytes,

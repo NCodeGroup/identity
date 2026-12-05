@@ -4,7 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Provides lookup over the descriptors of remote key providers and the rows of the mapping vocabulary that

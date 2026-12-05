@@ -4,10 +4,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.OpenId.Locales;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets;
 using NCode.Identity.Settings;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets;
 using NCode.LiveCollections;
 using Xunit;
 

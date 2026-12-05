@@ -4,7 +4,7 @@
 using JetBrains.Annotations;
 using NCode.Identity.OpenId.Management.Contracts.Secrets;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Secrets;
 

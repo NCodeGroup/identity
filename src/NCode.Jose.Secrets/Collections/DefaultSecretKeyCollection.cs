@@ -3,9 +3,9 @@
 
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
-namespace NCode.Identity.Secrets.Collections;
+namespace NCode.Jose.Secrets.Collections;
 
 /// <summary>
 /// Provides a default implementation for the <see cref="ISecretKeyCollection"/> interface. The collection is sorted

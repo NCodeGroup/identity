@@ -7,12 +7,12 @@ using System.Text.Json;
 using Jose;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Algorithms.KeyManagement;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.Secrets.RemoteKeys;
 using JoseException = NCode.Jose.Exceptions.JoseException;
 using JoseInvalidAlgorithmException = NCode.Jose.Exceptions.JoseInvalidAlgorithmException;
 

@@ -8,12 +8,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using JetBrains.Annotations;
 using NCode.Buffers;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Json;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
 using NCode.Jwk;
 
-namespace NCode.Identity.Secrets.KeyTypes;
+namespace NCode.Jose.Secrets.KeyTypes;
 
 // See the note on AkpSecretKey: ML-DSA PKCS#8 / SPKI DER is [Experimental] (SYSLIB5006) but spec-fixed (RFC 9881). See ADR-1118.
 #pragma warning disable SYSLIB5006

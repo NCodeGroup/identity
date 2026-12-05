@@ -5,8 +5,8 @@ using System.Buffers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose.Algorithms;
 

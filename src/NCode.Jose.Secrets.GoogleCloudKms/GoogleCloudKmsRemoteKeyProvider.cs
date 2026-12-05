@@ -15,7 +15,7 @@ using Microsoft.Extensions.Options;
 using NCode.Buffers;
 using NCode.Identity.Secrets.GoogleCloudKms.Facades;
 using NCode.Identity.Secrets.GoogleCloudKms.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms;
 

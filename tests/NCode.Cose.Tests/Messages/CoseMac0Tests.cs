@@ -3,7 +3,7 @@
 
 using NCode.Buffers;
 using NCode.Cose.Algorithms;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Cose.Tests.Messages;
 

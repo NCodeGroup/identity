@@ -8,13 +8,13 @@ using NCode.Cose.Algorithms;
 using NCode.Cose.Cbor;
 using NCode.Cose.Keys;
 using NCode.Cose.Options;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.EdDsa;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
 
 namespace NCode.Cose.Tests.Keys;
 

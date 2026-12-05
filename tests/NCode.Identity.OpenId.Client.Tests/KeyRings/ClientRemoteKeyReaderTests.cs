@@ -6,10 +6,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using NCode.Identity.OpenId.Client.KeyRings;
 using NCode.Identity.OpenId.Client.Options;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Jose;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.KeyRings;

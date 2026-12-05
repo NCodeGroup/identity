@@ -7,10 +7,10 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using NCode.Buffers;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Exceptions;
 using NCode.Jose.Json;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose;
 

@@ -4,7 +4,7 @@
 using System.Collections.Frozen;
 using JetBrains.Annotations;
 using NCode.Cose;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Cwt.Issuance;
 

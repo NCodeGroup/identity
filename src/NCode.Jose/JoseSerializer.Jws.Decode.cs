@@ -5,8 +5,8 @@ using System.Buffers;
 using System.Diagnostics;
 using System.Text;
 using NCode.Buffers;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Json;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose;
 

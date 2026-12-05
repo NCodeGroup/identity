@@ -4,11 +4,11 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Secp256k1.KeyTypes;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Jose.Secp256k1.Tests;

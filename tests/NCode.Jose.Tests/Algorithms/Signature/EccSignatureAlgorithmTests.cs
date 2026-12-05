@@ -3,8 +3,8 @@
 
 using System.Security.Cryptography;
 using Jose.netstandard1_4;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms.Signature;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose.Tests.Algorithms.Signature;
 

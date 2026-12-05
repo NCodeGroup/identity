@@ -4,8 +4,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwt.SdJwt.Verification;
 
 namespace NCode.Jwt.SdJwt.Tests.Verification;

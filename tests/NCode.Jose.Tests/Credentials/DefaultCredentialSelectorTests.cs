@@ -3,11 +3,11 @@
 
 using System.Security.Cryptography;
 using Microsoft.Extensions.Time.Testing;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Algorithms.AuthenticatedEncryption;
 using NCode.Jose.Algorithms.KeyManagement;
 using NCode.Jose.Credentials;
+using NCode.Jose.Secrets.Keys;
 using NCode.Jose.Tests.Algorithms.Signature;
 
 namespace NCode.Jose.Tests.Credentials;

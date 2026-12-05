@@ -4,9 +4,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.OpenId.SecretProtection;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Protection;
+using NCode.Jose.Secrets;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.SecretProtection;

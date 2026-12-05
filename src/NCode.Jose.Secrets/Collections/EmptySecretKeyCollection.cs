@@ -3,9 +3,9 @@
 
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
-namespace NCode.Identity.Secrets.Collections;
+namespace NCode.Jose.Secrets.Collections;
 
 /// <summary>
 /// Provides an <see cref="ISecretKeyCollection"/> implementation that is empty.

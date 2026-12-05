@@ -3,7 +3,7 @@
 
 using System.Security.Claims;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 using NCode.PropertyBag;
 
 namespace NCode.Jwt.Validation;

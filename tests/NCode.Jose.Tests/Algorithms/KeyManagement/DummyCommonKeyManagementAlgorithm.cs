@@ -4,9 +4,9 @@
 using System.Buffers;
 using System.Security.Cryptography;
 using System.Text.Json;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Algorithms.KeyManagement;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose.Tests.Algorithms.KeyManagement;
 

@@ -4,8 +4,9 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Secrets.AzureKeyVault.Options;
-using NCode.Identity.Secrets.KeyTypes;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.AzureKeyVault;
 

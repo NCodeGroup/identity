@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics.CodeAnalysis;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Keys;
 using AlgorithmType = NCode.Jose.Algorithms.AlgorithmType;
 using IAlgorithmCollection = NCode.Jose.Algorithms.IAlgorithmCollection;
 using KeyedAlgorithm = NCode.Jose.Algorithms.KeyedAlgorithm;

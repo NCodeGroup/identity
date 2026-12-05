@@ -8,11 +8,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
 using NCode.Disposables;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Keys;
 using JoseException = NCode.Jose.Exceptions.JoseException;
 
 namespace NCode.Jose.Tests;

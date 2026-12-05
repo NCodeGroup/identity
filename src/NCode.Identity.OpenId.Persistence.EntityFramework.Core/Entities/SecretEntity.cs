@@ -107,8 +107,8 @@ public sealed class SecretEntity : ISupportConcurrencyToken
 
     /// <summary>
     /// Gets a value that specifies how the stored key material is encoded — an axis orthogonal to
-    /// <see cref="SecretType"/> that distinguishes private (<c>PKCS#8</c>) from public (SPKI) asymmetric material.
-    /// See <see cref="NCode.Identity.Secrets.SecretEncodings"/> for possible values.
+    /// <see cref="SecretType"/> that distinguishes private (<c>PKCS#8</c>) from public (SPKI) asymmetric material. See
+    /// <see cref="NCode.Jose.Secrets.SecretEncodings"/> for possible values.
     /// </summary>
     [Unicode(false)]
     [MaxLength(SecretMaxLengths.SecretEncoding)]

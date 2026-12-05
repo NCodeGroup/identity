@@ -4,11 +4,11 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Primitives;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Jose.Algorithms.AuthenticatedEncryption;
 using NCode.Jose.Algorithms.Compression;
 using NCode.Jose.Algorithms.KeyManagement;
 using NCode.Jose.Algorithms.Signature;
+using NCode.Jose.Secrets.KeyTypes;
 using NCode.LiveCollections;
 
 namespace NCode.Jose.Algorithms;

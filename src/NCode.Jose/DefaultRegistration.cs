@@ -5,11 +5,11 @@ using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Algorithms.KeyManagement;
 using NCode.Jose.Credentials;
 using NCode.Jose.DPoP;
+using NCode.Jose.Secrets;
 using NCode.LiveCollections;
 
 namespace NCode.Jose;

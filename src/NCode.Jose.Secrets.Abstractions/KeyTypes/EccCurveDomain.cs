@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using JetBrains.Annotations;
 using NCode.Buffers;
 
-namespace NCode.Identity.Secrets.KeyTypes;
+namespace NCode.Jose.Secrets.KeyTypes;
 
 /// <summary>
 /// Describes the domain of a short-Weierstrass elliptic curve <c>y² = x³ + ax + b</c> over the prime field of order

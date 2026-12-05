@@ -7,7 +7,7 @@ using NCode.Cose.Cbor;
 using NCode.Cose.Messages;
 using NCode.Cose.Options;
 using NCode.Cose.Randomness;
-using NCode.Identity.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.KeyMaterial;
 
 namespace NCode.Cose;
 

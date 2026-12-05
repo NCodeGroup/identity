@@ -52,7 +52,7 @@ NCode.Cwt.Issuance.CwtIssuanceParameters.AdditionalClaims.get -> System.Collecti
 NCode.Cwt.Issuance.CwtIssuanceParameters.AdditionalClaims.init -> void
 NCode.Cwt.Issuance.CwtIssuanceParameters.Audiences.get -> System.Collections.Generic.IReadOnlyList<string!>!
 NCode.Cwt.Issuance.CwtIssuanceParameters.Audiences.init -> void
-NCode.Cwt.Issuance.CwtIssuanceParameters.ConfirmationKey.get -> NCode.Identity.Secrets.Keys.SecretKey?
+NCode.Cwt.Issuance.CwtIssuanceParameters.ConfirmationKey.get -> NCode.Jose.Secrets.Keys.SecretKey?
 NCode.Cwt.Issuance.CwtIssuanceParameters.ConfirmationKey.init -> void
 NCode.Cwt.Issuance.CwtIssuanceParameters.Credentials.get -> NCode.Cose.CoseCredentials!
 NCode.Cwt.Issuance.CwtIssuanceParameters.Credentials.init -> void
@@ -84,7 +84,7 @@ NCode.Cwt.Validation.CwtValidationParameters
 NCode.Cwt.Validation.CwtValidationParameters.ClockSkew.get -> System.TimeSpan
 NCode.Cwt.Validation.CwtValidationParameters.ClockSkew.init -> void
 NCode.Cwt.Validation.CwtValidationParameters.CwtValidationParameters() -> void
-NCode.Cwt.Validation.CwtValidationParameters.DecryptionKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>?
+NCode.Cwt.Validation.CwtValidationParameters.DecryptionKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>?
 NCode.Cwt.Validation.CwtValidationParameters.DecryptionKeys.init -> void
 NCode.Cwt.Validation.CwtValidationParameters.ExternalAad.get -> System.ReadOnlyMemory<byte>
 NCode.Cwt.Validation.CwtValidationParameters.ExternalAad.init -> void
@@ -108,7 +108,7 @@ NCode.Cwt.Validation.CwtValidationParameters.UntaggedMessageType.get -> NCode.Co
 NCode.Cwt.Validation.CwtValidationParameters.UntaggedMessageType.init -> void
 NCode.Cwt.Validation.CwtValidationParameters.ValidAlgorithms.get -> System.Collections.Generic.IReadOnlyCollection<int>!
 NCode.Cwt.Validation.CwtValidationParameters.ValidAlgorithms.init -> void
-NCode.Cwt.Validation.CwtValidationParameters.ValidationKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>?
+NCode.Cwt.Validation.CwtValidationParameters.ValidationKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>?
 NCode.Cwt.Validation.CwtValidationParameters.ValidationKeys.init -> void
 NCode.Cwt.Validation.CwtValidationParameters.ValidAudiences.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
 NCode.Cwt.Validation.CwtValidationParameters.ValidAudiences.init -> void

@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose;
 

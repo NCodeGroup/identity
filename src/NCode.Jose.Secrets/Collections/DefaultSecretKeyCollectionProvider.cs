@@ -1,10 +1,10 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 using NCode.LiveCollections;
 
-namespace NCode.Identity.Secrets.Collections;
+namespace NCode.Jose.Secrets.Collections;
 
 /// <summary>
 /// Provides a default implementation for the <see cref="ISecretKeyCollectionProvider"/> abstraction.

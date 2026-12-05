@@ -4,7 +4,7 @@
 using System.Buffers;
 using System.Text.Json;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose;
 

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using NCode.Identity.OpenId.Tenants.Keys;
-using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Core.Tenants.Keys;
 

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Jose;
 

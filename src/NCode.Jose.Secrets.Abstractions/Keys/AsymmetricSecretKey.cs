@@ -8,7 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 using JetBrains.Annotations;
 using NCode.Buffers;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 /// <summary>
 /// Common abstractions for all secret keys using <c>asymmetric</c> cryptographic keys. Holds the shared

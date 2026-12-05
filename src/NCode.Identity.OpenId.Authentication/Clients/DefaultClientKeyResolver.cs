@@ -9,10 +9,10 @@ using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.Logging;
 using NCode.Identity.OpenId.Authentication.OutboundHttp;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Jose.Json;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 

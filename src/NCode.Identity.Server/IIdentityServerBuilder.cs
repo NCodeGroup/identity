@@ -11,11 +11,11 @@ using NCode.Identity.OpenId.Authentication;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Management;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Settings;
 using NCode.Identity.SharedState;
 using NCode.Jose;
+using NCode.Jose.Secrets;
 using NCode.Jwt;
 
 namespace NCode.Identity.Server;

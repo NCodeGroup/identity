@@ -9,11 +9,11 @@ using Moq;
 using NCode.Buffers;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Server.Recovery;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.Server.Tests.Recovery;

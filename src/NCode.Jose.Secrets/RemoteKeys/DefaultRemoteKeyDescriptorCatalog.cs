@@ -4,7 +4,7 @@
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Provides the default implementation of <see cref="IRemoteKeyDescriptorCatalog"/>. It holds the provider descriptors

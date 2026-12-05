@@ -23,16 +23,16 @@ equation is arithmetic on public constants, so the check does not need the platf
 Elliptic curves are one extensible catalog, curves are selected by identity, and a point is checked against its curve
 before the platform imports it.
 
-1. **One catalog.** `IEccCurveCatalog` (`NCode.Jose.Secrets.Abstractions`, namespace `NCode.Identity.Secrets.KeyTypes`)
-   is the single source of curve knowledge for generation, validation, JWK publication and the console.
+1. **One catalog.** `IEccCurveCatalog` (`NCode.Jose.Secrets.Abstractions`, namespace `NCode.Jose.Secrets.KeyTypes`) is
+   the single source of curve knowledge for generation, validation, JWK publication and the console.
    `DefaultEccCurveCatalog` in `NCode.Jose.Secrets` seeds P-256, P-384 and P-521 and merges every registered
    `EccCurveSpecification` service, so one registered specification enables a curve everywhere.
 2. **A specification carries its domain.** `EccCurveSpecification` holds `CurveName` (the `crv`), `CurveSizeBits`, the
-   `ECCurve` and a required `Domain`. `EccCurveDomain` (`NCode.Identity.Secrets.KeyTypes`) holds the prime `p` and the
+   `ECCurve` and a required `Domain`. `EccCurveDomain` (`NCode.Jose.Secrets.KeyTypes`) holds the prime `p` and the
    coefficients `a` and `b` of the short-Weierstrass equation `y² ≡ x³ + ax + b (mod p)`. P-256, P-384, P-521 and
    secp256k1 use constants built with `EccCurveDomain.FromHex`, so their check is platform-independent. An application
-   curve supplies constants or `EccCurveDomain.FromCurve(ECCurve)`, which reads the domain of another curve the
-   platform supports, such as brainpoolP256r1.
+   curve supplies constants or `EccCurveDomain.FromCurve(ECCurve)`, which reads the domain of another curve the platform
+   supports, such as brainpoolP256r1.
 3. **Curves are selected by identity.** `TryGetByName` and `TryGetByCurve` (the key's actual named-curve OID) name a
    key's `crv` unambiguously. A size (`GetByCurveSizeBits`) selects a curve only when no other curve shares it
    ([ADR-1398](1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)).

@@ -3,9 +3,10 @@
 
 using System.Buffers;
 using NCode.Buffers;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.Persistence.DataContracts;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.KeyTypes;
 
 namespace NCode.Identity.Secrets.Persistence;
 

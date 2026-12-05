@@ -8,9 +8,9 @@ using System.Text.Json;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
 using NCode.Disposables;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose;
 

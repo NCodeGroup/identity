@@ -3,8 +3,8 @@
 
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Cose.Algorithms;
 

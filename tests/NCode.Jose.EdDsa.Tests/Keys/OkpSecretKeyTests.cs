@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.EdDsa.Keys;
+using NCode.Jose.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Jose.EdDsa.Tests.Keys;

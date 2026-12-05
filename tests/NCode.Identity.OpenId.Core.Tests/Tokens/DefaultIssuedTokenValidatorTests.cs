@@ -9,10 +9,10 @@ using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Settings;
 using NCode.Jose;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.Keys;
 using NCode.Jwt.Validation;
 using Xunit;
 

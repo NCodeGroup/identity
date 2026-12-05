@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Jose.Secp256k1.KeyTypes;
+using NCode.Jose.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Jose.Secp256k1.Tests.KeyTypes;

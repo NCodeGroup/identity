@@ -4,8 +4,8 @@
 using System.Text.Json;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Settings;
+using NCode.Jose.Secrets.Collections;
 using NCode.PropertyBag;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;

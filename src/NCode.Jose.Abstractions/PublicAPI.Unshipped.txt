@@ -2,7 +2,7 @@
 NCode.Jose.Algorithms.EccSignatureAlgorithmSpecification
 NCode.Jose.Algorithms.EccSignatureAlgorithmSpecification.Code.get -> string!
 NCode.Jose.Algorithms.EccSignatureAlgorithmSpecification.Code.init -> void
-NCode.Jose.Algorithms.EccSignatureAlgorithmSpecification.Curve.get -> NCode.Identity.Secrets.KeyTypes.EccCurveSpecification!
+NCode.Jose.Algorithms.EccSignatureAlgorithmSpecification.Curve.get -> NCode.Jose.Secrets.KeyTypes.EccCurveSpecification!
 NCode.Jose.Algorithms.EccSignatureAlgorithmSpecification.Curve.init -> void
 NCode.Jose.Algorithms.EccSignatureAlgorithmSpecification.EccSignatureAlgorithmSpecification() -> void
 NCode.Jose.Algorithms.EccSignatureAlgorithmSpecification.HashAlgorithmName.get -> System.Security.Cryptography.HashAlgorithmName
@@ -21,14 +21,14 @@ abstract NCode.Jose.Algorithms.CompressionAlgorithm.Decompress(System.ReadOnlySp
 abstract NCode.Jose.Algorithms.KeyedAlgorithm.KeyTypes.get -> System.Collections.Generic.IReadOnlyList<NCode.Jose.Algorithms.AlgorithmKeyType!>!
 abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.GetEncryptedContentKeySizeBytes(int kekSizeBits, int cekSizeBytes) -> int
 abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.GetLegalCekByteSizes(int kekSizeBits) -> System.Collections.Generic.IEnumerable<System.Security.Cryptography.KeySizes!>!
-abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.NewKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Collections.Generic.IDictionary<string!, object!>! header, System.Span<byte> contentKey) -> void
-abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.TryUnwrapKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Text.Json.JsonElement header, System.ReadOnlySpan<byte> encryptedContentKey, System.Span<byte> contentKey, out int bytesWritten) -> bool
-abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.WrapKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Collections.Generic.IDictionary<string!, object!>! header, System.ReadOnlySpan<byte> contentKey, System.Buffers.IBufferWriter<byte>! encryptedContentKeyWriter) -> void
-abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.WrapNewKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Collections.Generic.IDictionary<string!, object!>! header, System.Span<byte> contentKey, System.Buffers.IBufferWriter<byte>! encryptedContentKeyWriter) -> void
+abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.NewKey(NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Collections.Generic.IDictionary<string!, object!>! header, System.Span<byte> contentKey) -> void
+abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.TryUnwrapKey(NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Text.Json.JsonElement header, System.ReadOnlySpan<byte> encryptedContentKey, System.Span<byte> contentKey, out int bytesWritten) -> bool
+abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.WrapKey(NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Collections.Generic.IDictionary<string!, object!>! header, System.ReadOnlySpan<byte> contentKey, System.Buffers.IBufferWriter<byte>! encryptedContentKeyWriter) -> void
+abstract NCode.Jose.Algorithms.KeyManagementAlgorithm.WrapNewKey(NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Collections.Generic.IDictionary<string!, object!>! header, System.Span<byte> contentKey, System.Buffers.IBufferWriter<byte>! encryptedContentKeyWriter) -> void
 abstract NCode.Jose.Algorithms.SignatureAlgorithm.GetSignatureSizeBytes(int keySizeBits) -> int
 abstract NCode.Jose.Algorithms.SignatureAlgorithm.HashAlgorithmName.get -> System.Security.Cryptography.HashAlgorithmName
-abstract NCode.Jose.Algorithms.SignatureAlgorithm.TrySign(NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<byte> inputData, System.Span<byte> signature, out int bytesWritten) -> bool
-abstract NCode.Jose.Algorithms.SignatureAlgorithm.Verify(NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<byte> inputData, System.ReadOnlySpan<byte> signature) -> bool
+abstract NCode.Jose.Algorithms.SignatureAlgorithm.TrySign(NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<byte> inputData, System.Span<byte> signature, out int bytesWritten) -> bool
+abstract NCode.Jose.Algorithms.SignatureAlgorithm.Verify(NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<byte> inputData, System.ReadOnlySpan<byte> signature) -> bool
 abstract NCode.Jose.JoseEncoder.EncodeAsync(string! payload, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
 abstract NCode.Jose.JoseEncoder.EncodeAsync(System.Buffers.IBufferWriter<char>! tokenWriter, string! payload, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 abstract NCode.Jose.JoseEncoder.EncodeAsync(System.Buffers.IBufferWriter<char>! tokenWriter, System.ReadOnlyMemory<byte> payload, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
@@ -236,9 +236,9 @@ NCode.Jose.Algorithms.IAlgorithmCollection.TryGetKeyManagementAlgorithm(string! 
 NCode.Jose.Algorithms.IAlgorithmCollection.TryGetSignatureAlgorithm(string! algorithmCode, out NCode.Jose.Algorithms.SignatureAlgorithm! algorithm) -> bool
 NCode.Jose.Algorithms.IAlgorithmCollectionProvider
 NCode.Jose.Algorithms.IEcdhKeyAgreement
-NCode.Jose.Algorithms.IEcdhKeyAgreement.Agree(NCode.Identity.Secrets.Keys.SecretKey! recipientKey, NCode.Identity.Secrets.Keys.SecretKey! ephemeralPublicKey, System.Span<byte> sharedSecret) -> void
-NCode.Jose.Algorithms.IEcdhKeyAgreement.AgreeWithEphemeralKey(NCode.Identity.Secrets.Keys.SecretKey! recipientKey, System.Buffers.IBufferWriter<byte>! ephemeralPublicKeyWriter, System.Span<byte> sharedSecret) -> void
-NCode.Jose.Algorithms.IEcdhKeyAgreement.GetSharedSecretSizeBytes(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> int
+NCode.Jose.Algorithms.IEcdhKeyAgreement.Agree(NCode.Jose.Secrets.Keys.SecretKey! recipientKey, NCode.Jose.Secrets.Keys.SecretKey! ephemeralPublicKey, System.Span<byte> sharedSecret) -> void
+NCode.Jose.Algorithms.IEcdhKeyAgreement.AgreeWithEphemeralKey(NCode.Jose.Secrets.Keys.SecretKey! recipientKey, System.Buffers.IBufferWriter<byte>! ephemeralPublicKeyWriter, System.Span<byte> sharedSecret) -> void
+NCode.Jose.Algorithms.IEcdhKeyAgreement.GetSharedSecretSizeBytes(NCode.Jose.Secrets.Keys.SecretKey! secretKey) -> int
 NCode.Jose.Algorithms.KeyAlgorithmDeclaration
 NCode.Jose.Algorithms.KeyedAlgorithm
 NCode.Jose.Algorithms.KeyedAlgorithm.AcceptsOnly<TKey>() -> bool
@@ -253,26 +253,26 @@ NCode.Jose.CompactJwt
 NCode.Jose.CompactJwt.CompactJwt(string! protectionType, System.Text.Json.JsonElement header, string! encodedToken, System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<char>>! segments) -> void
 NCode.Jose.CompactJwt.Segments.get -> System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<char>>!
 NCode.Jose.Credentials.ICredentialSelector
-NCode.Jose.Credentials.ICredentialSelector.TryGetEncryptionCredentials(NCode.Jose.Algorithms.IAlgorithmCollection! candidateAlgorithms, System.Collections.Generic.IEnumerable<string!>! preferredKeyManagementAlgorithms, System.Collections.Generic.IEnumerable<string!>! preferredAuthenticatedEncryptionAlgorithms, System.Collections.Generic.IEnumerable<string!>! preferredCompressionAlgorithms, System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>! candidateKeys, out NCode.Jose.Credentials.JoseEncryptionCredentials! credentials) -> bool
-NCode.Jose.Credentials.ICredentialSelector.TryGetSigningCredentials(NCode.Jose.Algorithms.IAlgorithmCollection! candidateAlgorithms, System.Collections.Generic.IEnumerable<string!>! preferredSignatureAlgorithms, System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>! candidateKeys, out NCode.Jose.Credentials.JoseSigningCredentials! credentials) -> bool
+NCode.Jose.Credentials.ICredentialSelector.TryGetEncryptionCredentials(NCode.Jose.Algorithms.IAlgorithmCollection! candidateAlgorithms, System.Collections.Generic.IEnumerable<string!>! preferredKeyManagementAlgorithms, System.Collections.Generic.IEnumerable<string!>! preferredAuthenticatedEncryptionAlgorithms, System.Collections.Generic.IEnumerable<string!>! preferredCompressionAlgorithms, System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>! candidateKeys, out NCode.Jose.Credentials.JoseEncryptionCredentials! credentials) -> bool
+NCode.Jose.Credentials.ICredentialSelector.TryGetSigningCredentials(NCode.Jose.Algorithms.IAlgorithmCollection! candidateAlgorithms, System.Collections.Generic.IEnumerable<string!>! preferredSignatureAlgorithms, System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>! candidateKeys, out NCode.Jose.Credentials.JoseSigningCredentials! credentials) -> bool
 NCode.Jose.Credentials.JoseCredentials
-NCode.Jose.Credentials.JoseCredentials.JoseCredentials(NCode.Identity.Secrets.Keys.SecretKey! SecretKey) -> void
-NCode.Jose.Credentials.JoseCredentials.SecretKey.get -> NCode.Identity.Secrets.Keys.SecretKey!
+NCode.Jose.Credentials.JoseCredentials.JoseCredentials(NCode.Jose.Secrets.Keys.SecretKey! SecretKey) -> void
+NCode.Jose.Credentials.JoseCredentials.SecretKey.get -> NCode.Jose.Secrets.Keys.SecretKey!
 NCode.Jose.Credentials.JoseCredentials.SecretKey.init -> void
 NCode.Jose.Credentials.JoseEncryptionCredentials
 NCode.Jose.Credentials.JoseEncryptionCredentials.AuthenticatedEncryptionAlgorithm.get -> NCode.Jose.Algorithms.AuthenticatedEncryptionAlgorithm!
 NCode.Jose.Credentials.JoseEncryptionCredentials.AuthenticatedEncryptionAlgorithm.init -> void
 NCode.Jose.Credentials.JoseEncryptionCredentials.CompressionAlgorithm.get -> NCode.Jose.Algorithms.CompressionAlgorithm?
 NCode.Jose.Credentials.JoseEncryptionCredentials.CompressionAlgorithm.init -> void
-NCode.Jose.Credentials.JoseEncryptionCredentials.JoseEncryptionCredentials(NCode.Identity.Secrets.Keys.SecretKey! SecretKey, NCode.Jose.Algorithms.KeyManagementAlgorithm! KeyManagementAlgorithm, NCode.Jose.Algorithms.AuthenticatedEncryptionAlgorithm! AuthenticatedEncryptionAlgorithm, NCode.Jose.Algorithms.CompressionAlgorithm? CompressionAlgorithm = null) -> void
+NCode.Jose.Credentials.JoseEncryptionCredentials.JoseEncryptionCredentials(NCode.Jose.Secrets.Keys.SecretKey! SecretKey, NCode.Jose.Algorithms.KeyManagementAlgorithm! KeyManagementAlgorithm, NCode.Jose.Algorithms.AuthenticatedEncryptionAlgorithm! AuthenticatedEncryptionAlgorithm, NCode.Jose.Algorithms.CompressionAlgorithm? CompressionAlgorithm = null) -> void
 NCode.Jose.Credentials.JoseEncryptionCredentials.KeyManagementAlgorithm.get -> NCode.Jose.Algorithms.KeyManagementAlgorithm!
 NCode.Jose.Credentials.JoseEncryptionCredentials.KeyManagementAlgorithm.init -> void
 NCode.Jose.Credentials.JoseKeyManagementCredentials
-NCode.Jose.Credentials.JoseKeyManagementCredentials.JoseKeyManagementCredentials(NCode.Identity.Secrets.Keys.SecretKey! SecretKey, NCode.Jose.Algorithms.KeyManagementAlgorithm! KeyManagementAlgorithm) -> void
+NCode.Jose.Credentials.JoseKeyManagementCredentials.JoseKeyManagementCredentials(NCode.Jose.Secrets.Keys.SecretKey! SecretKey, NCode.Jose.Algorithms.KeyManagementAlgorithm! KeyManagementAlgorithm) -> void
 NCode.Jose.Credentials.JoseKeyManagementCredentials.KeyManagementAlgorithm.get -> NCode.Jose.Algorithms.KeyManagementAlgorithm!
 NCode.Jose.Credentials.JoseKeyManagementCredentials.KeyManagementAlgorithm.init -> void
 NCode.Jose.Credentials.JoseSigningCredentials
-NCode.Jose.Credentials.JoseSigningCredentials.JoseSigningCredentials(NCode.Identity.Secrets.Keys.SecretKey! SecretKey, NCode.Jose.Algorithms.SignatureAlgorithm! SignatureAlgorithm) -> void
+NCode.Jose.Credentials.JoseSigningCredentials.JoseSigningCredentials(NCode.Jose.Secrets.Keys.SecretKey! SecretKey, NCode.Jose.Algorithms.SignatureAlgorithm! SignatureAlgorithm) -> void
 NCode.Jose.Credentials.JoseSigningCredentials.SignatureAlgorithm.get -> NCode.Jose.Algorithms.SignatureAlgorithm!
 NCode.Jose.Credentials.JoseSigningCredentials.SignatureAlgorithm.init -> void
 NCode.Jose.Exceptions.JoseCredentialsNotFoundException
@@ -302,24 +302,24 @@ NCode.Jose.Exceptions.JoseInvalidSignatureException.JoseInvalidSignatureExceptio
 NCode.Jose.IJoseSerializer
 NCode.Jose.IJoseSerializer.CreateEncoder(NCode.Jose.JoseEncryptionOptions! encryptionOptions) -> NCode.Jose.JoseEncoder!
 NCode.Jose.IJoseSerializer.CreateEncoder(NCode.Jose.JoseSigningOptions! signingOptions) -> NCode.Jose.JoseEncoder!
-NCode.Jose.IJoseSerializer.DecodeAsync(NCode.Jose.JoseToken! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
-NCode.Jose.IJoseSerializer.DecodeAsync(NCode.Jose.JoseToken! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Buffers.IBufferWriter<byte>! payload, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
-NCode.Jose.IJoseSerializer.DecodeAsync(string! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
-NCode.Jose.IJoseSerializer.DeserializeAsync<T>(NCode.Jose.JoseToken! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T?>
-NCode.Jose.IJoseSerializer.DeserializeAsync<T>(NCode.Jose.JoseToken! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Text.Json.JsonSerializerOptions? jsonOptions, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T?>
-NCode.Jose.IJoseSerializer.DeserializeAsync<T>(string! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T?>
-NCode.Jose.IJoseSerializer.DeserializeAsync<T>(string! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Text.Json.JsonSerializerOptions? jsonOptions, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T?>
+NCode.Jose.IJoseSerializer.DecodeAsync(NCode.Jose.JoseToken! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
+NCode.Jose.IJoseSerializer.DecodeAsync(NCode.Jose.JoseToken! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Buffers.IBufferWriter<byte>! payload, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+NCode.Jose.IJoseSerializer.DecodeAsync(string! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
+NCode.Jose.IJoseSerializer.DeserializeAsync<T>(NCode.Jose.JoseToken! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T?>
+NCode.Jose.IJoseSerializer.DeserializeAsync<T>(NCode.Jose.JoseToken! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Text.Json.JsonSerializerOptions? jsonOptions, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T?>
+NCode.Jose.IJoseSerializer.DeserializeAsync<T>(string! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T?>
+NCode.Jose.IJoseSerializer.DeserializeAsync<T>(string! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Text.Json.JsonSerializerOptions? jsonOptions, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T?>
 NCode.Jose.IJoseSerializer.Parse(string! token) -> NCode.Jose.JoseToken!
-NCode.Jose.IJoseSerializer.VerifyJws(NCode.Jose.JoseToken! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<byte> detachedPayload) -> void
-NCode.Jose.IJoseSerializer.VerifyJws(NCode.Jose.JoseToken! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<char> detachedPayload) -> void
-NCode.Jose.IJoseSerializer.VerifyJws(string! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<byte> detachedPayload) -> void
-NCode.Jose.IJoseSerializer.VerifyJws(string! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<char> detachedPayload) -> void
-NCode.Jose.IJoseSerializer.VerifyJws<T>(NCode.Jose.JoseToken! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, T detachedPayload) -> void
-NCode.Jose.IJoseSerializer.VerifyJws<T>(NCode.Jose.JoseToken! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, T detachedPayload, System.Text.Json.JsonSerializerOptions? jsonOptions) -> void
-NCode.Jose.IJoseSerializer.VerifyJws<T>(string! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, T detachedPayload) -> void
-NCode.Jose.IJoseSerializer.VerifyJws<T>(string! token, NCode.Identity.Secrets.Keys.SecretKey! secretKey, T detachedPayload, System.Text.Json.JsonSerializerOptions? jsonOptions) -> void
+NCode.Jose.IJoseSerializer.VerifyJws(NCode.Jose.JoseToken! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<byte> detachedPayload) -> void
+NCode.Jose.IJoseSerializer.VerifyJws(NCode.Jose.JoseToken! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<char> detachedPayload) -> void
+NCode.Jose.IJoseSerializer.VerifyJws(string! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<byte> detachedPayload) -> void
+NCode.Jose.IJoseSerializer.VerifyJws(string! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.ReadOnlySpan<char> detachedPayload) -> void
+NCode.Jose.IJoseSerializer.VerifyJws<T>(NCode.Jose.JoseToken! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, T detachedPayload) -> void
+NCode.Jose.IJoseSerializer.VerifyJws<T>(NCode.Jose.JoseToken! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, T detachedPayload, System.Text.Json.JsonSerializerOptions? jsonOptions) -> void
+NCode.Jose.IJoseSerializer.VerifyJws<T>(string! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, T detachedPayload) -> void
+NCode.Jose.IJoseSerializer.VerifyJws<T>(string! token, NCode.Jose.Secrets.Keys.SecretKey! secretKey, T detachedPayload, System.Text.Json.JsonSerializerOptions? jsonOptions) -> void
 NCode.Jose.IRemoteKeyProver
-NCode.Jose.IRemoteKeyProver.ProveAsync(NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+NCode.Jose.IRemoteKeyProver.ProveAsync(NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 NCode.Jose.JoseClaimNames
 NCode.Jose.JoseClaimNames.Header
 NCode.Jose.JoseClaimNames.Json
@@ -408,11 +408,11 @@ static NCode.Jose.Algorithms.TokenHash.Compute(NCode.Jose.Algorithms.HashFunctio
 static NCode.Jose.Algorithms.TokenHash.Verify(NCode.Jose.Algorithms.HashFunctionDelegate! hashFunction, System.ReadOnlySpan<char> value, System.ReadOnlySpan<char> tokenHash, System.Span<byte> hashBuffer) -> bool
 static NCode.Jose.JoseTokenTypes.AreSame(string? left, string? right) -> bool
 static NCode.Jose.JoseTokenTypes.Normalize(string! tokenType) -> string!
-virtual NCode.Jose.Algorithms.KeyedAlgorithm.IsKeyCompatible(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> bool
+virtual NCode.Jose.Algorithms.KeyedAlgorithm.IsKeyCompatible(NCode.Jose.Secrets.Keys.SecretKey! secretKey) -> bool
 virtual NCode.Jose.Algorithms.KeyManagementAlgorithm.SupportsKeyWrapping.get -> bool
-virtual NCode.Jose.Algorithms.KeyManagementAlgorithm.UnwrapKeyAsync(NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.Text.Json.JsonElement header, System.ReadOnlyMemory<byte> encryptedContentKey, System.Memory<byte> contentKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
-virtual NCode.Jose.Algorithms.SignatureAlgorithm.GetTokenHashFunction(NCode.Identity.Secrets.Keys.SecretKey! secretKey, out int hashSizeBytes) -> NCode.Jose.Algorithms.HashFunctionDelegate!
-virtual NCode.Jose.Algorithms.SignatureAlgorithm.SignAsync(NCode.Identity.Secrets.Keys.SecretKey! secretKey, System.ReadOnlyMemory<byte> inputData, System.Memory<byte> signature, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
+virtual NCode.Jose.Algorithms.KeyManagementAlgorithm.UnwrapKeyAsync(NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.Text.Json.JsonElement header, System.ReadOnlyMemory<byte> encryptedContentKey, System.Memory<byte> contentKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
+virtual NCode.Jose.Algorithms.SignatureAlgorithm.GetTokenHashFunction(NCode.Jose.Secrets.Keys.SecretKey! secretKey, out int hashSizeBytes) -> NCode.Jose.Algorithms.HashFunctionDelegate!
+virtual NCode.Jose.Algorithms.SignatureAlgorithm.SignAsync(NCode.Jose.Secrets.Keys.SecretKey! secretKey, System.ReadOnlyMemory<byte> inputData, System.Memory<byte> signature, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
 NCode.Jose.DPoP.DPoPProof
 NCode.Jose.DPoP.DPoPProof.Algorithm.get -> string!
 NCode.Jose.DPoP.DPoPProof.Algorithm.init -> void
@@ -458,7 +458,7 @@ NCode.Jose.Algorithms.AlgorithmCollectionExtensions.extension(NCode.Jose.Algorit
 NCode.Jose.Algorithms.AlgorithmKeyType.Accepts(System.Type! keyClrType) -> bool
 NCode.Jose.Algorithms.AlgorithmKeyType.AlgorithmKeyType(System.Type! keyClrType, System.Collections.Generic.IEnumerable<System.Security.Cryptography.KeySizes!>! keyBitSizes) -> void
 NCode.Jose.Algorithms.AlgorithmKeyType.Curves.get -> System.Collections.Generic.IReadOnlyList<NCode.Jose.Algorithms.AlgorithmCurve!>!
-NCode.Jose.Algorithms.AlgorithmKeyType.IsKeyCompatible(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> bool
+NCode.Jose.Algorithms.AlgorithmKeyType.IsKeyCompatible(NCode.Jose.Secrets.Keys.SecretKey! secretKey) -> bool
 NCode.Jose.Algorithms.AlgorithmKeyType.IsLegalCurve(string? curve, int keySizeBits) -> bool
 NCode.Jose.Algorithms.AlgorithmKeyType.IsLegalSize(int keySizeBits) -> bool
 NCode.Jose.Algorithms.AlgorithmKeyType.KeyBitSizes.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.KeySizes!>!
@@ -473,7 +473,7 @@ static NCode.Jose.Algorithms.EccSignatureAlgorithmSpecification.Es512.get -> NCo
 NCode.Jose.Algorithms.IEcdhKeyAgreement.AlgorithmKeyType.get -> NCode.Jose.Algorithms.AlgorithmKeyType!
 NCode.Jose.Algorithms.KeyAlgorithmDeclaration.Algorithm.get -> string!
 NCode.Jose.Algorithms.KeyAlgorithmDeclaration.Algorithm.init -> void
-NCode.Jose.Algorithms.KeyAlgorithmDeclaration.Key.get -> NCode.Identity.Secrets.Keys.SecretKey!
+NCode.Jose.Algorithms.KeyAlgorithmDeclaration.Key.get -> NCode.Jose.Secrets.Keys.SecretKey!
 NCode.Jose.Algorithms.KeyAlgorithmDeclaration.Key.init -> void
 NCode.Jose.Algorithms.KeyAlgorithmDeclaration.KeyAlgorithmDeclaration() -> void
 NCode.Jose.Algorithms.KeyAlgorithmDeclaration.Use.get -> string?

@@ -5,9 +5,9 @@ using System.Buffers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
 
 namespace NCode.Jose.Algorithms.KeyManagement;
 

@@ -7,8 +7,8 @@ using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Clients.Handlers;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets.Keys;
 using NCode.Jwt.Validation;
 using Xunit;
 

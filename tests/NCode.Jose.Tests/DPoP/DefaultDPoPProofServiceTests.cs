@@ -6,11 +6,11 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using NCode.Buffers;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
 using NCode.Jose.DPoP;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose.Tests.DPoP;
 

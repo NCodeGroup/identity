@@ -3,7 +3,7 @@
 
 using Moq;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 public class RemoteKeyResolutionTests : BaseTests
 {

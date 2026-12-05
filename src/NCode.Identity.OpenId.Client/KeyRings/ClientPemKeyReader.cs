@@ -3,8 +3,8 @@
 
 using System.Security.Cryptography;
 using NCode.Buffers;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Client.KeyRings;
 

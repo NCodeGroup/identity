@@ -5,7 +5,7 @@ using System.Buffers;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 // ML-DSA PKCS#8 / SubjectPublicKeyInfo DER container formats are marked [Experimental] (SYSLIB5006) in .NET 10, but
 // their encoding is fixed by the published RFC 9881 (ML-DSA X.509 / PKCS#8 algorithm identifiers) and consumed by

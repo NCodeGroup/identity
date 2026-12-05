@@ -8,7 +8,8 @@ using Amazon.KeyManagementService.Model;
 using Moq;
 using NCode.Identity.Secrets.AwsKms.Facades;
 using NCode.Identity.Secrets.AwsKms.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.Secrets.AwsKms.Tests;

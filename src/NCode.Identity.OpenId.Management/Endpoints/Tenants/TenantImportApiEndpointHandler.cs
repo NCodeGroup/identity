@@ -27,12 +27,12 @@ using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.Persistence;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Registration.AspNetCore;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence.Protection;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Exceptions;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Tenants;
 

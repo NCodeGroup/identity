@@ -10,7 +10,7 @@ using Amazon.KeyManagementService.Model;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Secrets.AwsKms.Facades;
 using NCode.Identity.Secrets.AwsKms.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.AwsKms;
 

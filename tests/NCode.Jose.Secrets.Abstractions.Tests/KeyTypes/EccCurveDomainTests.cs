@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using NCode.Buffers;
 
-namespace NCode.Identity.Secrets.KeyTypes;
+namespace NCode.Jose.Secrets.KeyTypes;
 
 public class EccCurveDomainTests
 {

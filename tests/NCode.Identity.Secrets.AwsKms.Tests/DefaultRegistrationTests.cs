@@ -13,6 +13,7 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets;
 using Xunit;
 
 namespace NCode.Identity.Secrets.AwsKms.Tests;

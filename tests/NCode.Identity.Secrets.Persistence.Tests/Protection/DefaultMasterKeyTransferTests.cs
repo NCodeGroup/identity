@@ -8,12 +8,12 @@ using Microsoft.Extensions.Time.Testing;
 using Moq;
 using NCode.Buffers;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.Secrets.Persistence.Protection;
 

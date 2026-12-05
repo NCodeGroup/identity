@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 using NCode.Jwk;
 
-namespace NCode.Identity.Secrets;
+namespace NCode.Jose.Secrets;
 
 /// <summary>
 /// Contains constants for the <see cref="KeyMetadata.Use"/> property. Its values are the JSON Web Key <c>use</c> values

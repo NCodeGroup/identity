@@ -3,7 +3,7 @@
 
 using System.Security.Cryptography;
 
-namespace NCode.Identity.Secrets.KeyMaterial;
+namespace NCode.Jose.Secrets.KeyMaterial;
 
 public class KeySizesUtilityTests
 {

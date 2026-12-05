@@ -3,7 +3,8 @@
 
 using System.Security.Cryptography;
 using NCode.Identity.Secrets.AwsKms.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.Secrets.AwsKms.Tests;

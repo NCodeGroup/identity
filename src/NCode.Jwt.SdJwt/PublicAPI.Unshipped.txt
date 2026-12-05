@@ -118,11 +118,11 @@ NCode.Jwt.SdJwt.SelectiveDisclosureJwt.KeyBindingJwt.get -> string?
 NCode.Jwt.SdJwt.SelectiveDisclosureJwt.SelectiveDisclosureJwt(string! issuerSignedJwt, System.Collections.Generic.IEnumerable<NCode.Jwt.SdJwt.Disclosure!>! disclosures, string? keyBindingJwt) -> void
 NCode.Jwt.SdJwt.Verification.IConfirmationKeyResolver
 NCode.Jwt.SdJwt.Verification.IConfirmationKeyResolver.Member.get -> string!
-NCode.Jwt.SdJwt.Verification.IConfirmationKeyResolver.ResolveAsync(System.Text.Json.JsonElement confirmation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.Secrets.Keys.SecretKey?>
+NCode.Jwt.SdJwt.Verification.IConfirmationKeyResolver.ResolveAsync(System.Text.Json.JsonElement confirmation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jose.Secrets.Keys.SecretKey?>
 NCode.Jwt.SdJwt.Verification.ISdJwtVerifier
 NCode.Jwt.SdJwt.Verification.ISdJwtVerifier.VerifyAsync(string! presentation, NCode.Jwt.SdJwt.Verification.SdJwtVerificationParameters! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jwt.SdJwt.Verification.SdJwtVerificationResult!>
 NCode.Jwt.SdJwt.Verification.SdJwtKeyBinding
-NCode.Jwt.SdJwt.Verification.SdJwtKeyBinding.HolderKey.get -> NCode.Identity.Secrets.Keys.SecretKey!
+NCode.Jwt.SdJwt.Verification.SdJwtKeyBinding.HolderKey.get -> NCode.Jose.Secrets.Keys.SecretKey!
 NCode.Jwt.SdJwt.Verification.SdJwtKeyBinding.HolderKey.init -> void
 NCode.Jwt.SdJwt.Verification.SdJwtKeyBinding.IssuedAt.get -> System.DateTimeOffset
 NCode.Jwt.SdJwt.Verification.SdJwtKeyBinding.IssuedAt.init -> void

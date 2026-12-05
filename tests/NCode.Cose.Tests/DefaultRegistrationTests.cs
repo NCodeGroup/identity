@@ -6,8 +6,8 @@ using Microsoft.Extensions.Options;
 using NCode.Cose.Algorithms;
 using NCode.Cose.Keys;
 using NCode.Cose.Options;
-using NCode.Identity.Secrets;
 using NCode.Jose;
+using NCode.Jose.Secrets;
 
 namespace NCode.Cose.Tests;
 

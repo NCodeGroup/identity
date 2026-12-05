@@ -36,9 +36,9 @@ public sealed class ClientRegistration(
     public string AuthenticationMethod { get; } = ValidateNotEmpty(authenticationMethod);
 
     /// <summary>
-    /// Gets the name of the keyed <see cref="NCode.Identity.Secrets.Collections.ISecretKeyCollectionProvider"/>
-    /// holding the client's credentials and the private keys that decrypt the ID tokens, logout tokens and UserInfo
-    /// responses encrypted to it.
+    /// Gets the name of the keyed <see cref="NCode.Jose.Secrets.Collections.ISecretKeyCollectionProvider"/> holding the
+    /// client's credentials and the private keys that decrypt the ID tokens, logout tokens and UserInfo responses
+    /// encrypted to it.
     /// </summary>
     public string? KeyRing { get; init; }
 

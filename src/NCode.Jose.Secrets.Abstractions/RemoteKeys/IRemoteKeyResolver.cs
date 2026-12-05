@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Resolves the provider and the row for a key that a key management service holds, and reads the key's public half

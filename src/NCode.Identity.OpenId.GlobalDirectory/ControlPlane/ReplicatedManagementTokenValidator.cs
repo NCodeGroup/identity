@@ -7,10 +7,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Management.ControlPlane;
-using NCode.Identity.Secrets.Collections;
 using NCode.Identity.SharedState;
 using NCode.Jose;
 using NCode.Jose.DPoP;
+using NCode.Jose.Secrets.Collections;
 using NCode.Jwt;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.ControlPlane;

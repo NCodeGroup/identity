@@ -11,8 +11,8 @@ using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.OpenId.Platform;
 using NCode.Identity.OpenId.SecretProtection;
 using NCode.Identity.Secrets.Persistence.Options;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.SharedState;
+using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.SecretProtection;

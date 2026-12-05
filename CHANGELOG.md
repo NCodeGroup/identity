@@ -1431,12 +1431,12 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md),
   [ADR-1067](docs/decisions/1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md)).
 
-- **The secret-key types live in purpose-based namespaces.** `NCode.Identity.Secrets.KeyTypes` holds the secret-key type
-  descriptors, the type catalog and the ECC-curve / ML-DSA reference data; `NCode.Identity.Secrets.Collections` holds
-  the `ISecretKeyCollection` family and its ordering comparer; `NCode.Identity.Secrets.KeyMaterial` holds
-  `ISecretKeyFactory`, the generate / import / export parameter and result DTOs, the material protector and the key-size
-  / data-protector helpers; and `NCode.Jose.EdDsa.KeyTypes` holds `OkpSecretKeyTypeDescriptor` and its OKP curve
-  support, matching the family's `…Keys` / `…Algorithms` house style.
+- **The secret-key types live in purpose-based namespaces.** `NCode.Jose.Secrets.KeyTypes` holds the secret-key type
+  descriptors, the type catalog and the ECC-curve / ML-DSA reference data; `NCode.Jose.Secrets.Collections` holds the
+  `ISecretKeyCollection` family and its ordering comparer; `NCode.Jose.Secrets.KeyMaterial` holds `ISecretKeyFactory`,
+  the generate / import / export parameter and result DTOs, the material protector and the key-size / data-protector
+  helpers; and `NCode.Jose.EdDsa.KeyTypes` holds `OkpSecretKeyTypeDescriptor` and its OKP curve support, matching the
+  family's `…Keys` / `…Algorithms` house style.
 
 - **A single extensible `IEccCurveCatalog` selects elliptic curves by identity (name or OID), not by size.** Same-size
   curves (such as `secp256k1` and `P-256`) are distinguished for both key generation and JWK `crv` naming:

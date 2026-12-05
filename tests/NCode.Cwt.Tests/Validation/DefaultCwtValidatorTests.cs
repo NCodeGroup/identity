@@ -6,7 +6,7 @@ using NCode.Cose;
 using NCode.Cose.Algorithms;
 using NCode.Cwt.Issuance;
 using NCode.Cwt.Validation;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Cwt.Tests.Validation;
 

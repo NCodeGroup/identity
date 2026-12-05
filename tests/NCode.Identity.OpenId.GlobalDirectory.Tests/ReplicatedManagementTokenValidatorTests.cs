@@ -9,10 +9,10 @@ using Moq;
 using NCode.Buffers;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory.ControlPlane;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.SharedState;
 using NCode.Jose.DPoP;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.Keys;
 using NCode.Jwk;
 using Xunit;
 

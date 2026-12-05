@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using Jose;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Algorithms.Signature;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose.Tests.Algorithms.Signature;
 

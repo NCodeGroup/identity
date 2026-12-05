@@ -9,6 +9,7 @@ using NCode.Identity.Secrets.GoogleCloudKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Options;
 using NCode.Identity.Secrets.Persistence;
+using NCode.Jose.Secrets;
 using Xunit;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms.Tests;

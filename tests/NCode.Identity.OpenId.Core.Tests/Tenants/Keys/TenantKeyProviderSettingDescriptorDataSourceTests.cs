@@ -4,8 +4,8 @@
 using Moq;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants.Keys;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.Settings;
+using NCode.Jose.Secrets.RemoteKeys;
 using NCode.LiveCollections;
 using Xunit;
 

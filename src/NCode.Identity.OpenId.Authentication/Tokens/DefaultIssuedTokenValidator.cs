@@ -8,9 +8,9 @@ using NCode.Identity.OpenId.Authentication.Settings;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose;
 using NCode.Jose.Json;
+using NCode.Jose.Secrets.Keys;
 using NCode.Jwt.Validation;
 
 namespace NCode.Identity.OpenId.Authentication.Tokens;

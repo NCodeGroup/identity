@@ -1,47 +1,47 @@
 #nullable enable
-NCode.Identity.Secrets.DefaultRegistration
-NCode.Identity.Secrets.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
-NCode.Identity.Secrets.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddSecretsLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.AkpSecretKeyTypeDescriptor(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector! secretKeyMaterialProtector) -> void
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Identity.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Identity.Secrets.Keys.SecretKey!
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.ExportPublicKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> NCode.Identity.Secrets.KeyMaterial.ExportedPublicKey?
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.GenerateKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.IsAsymmetric.get -> bool
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.KeyClrType.get -> System.Type!
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.KeyType.get -> string!
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.SupportsPublicKeyExport.get -> bool
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-NCode.Identity.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.ValidateGeneration(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters) -> string?
-NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor
-NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.SecretKeyTypeDescriptor() -> void
-NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.SecretKeyFactory.get -> NCode.Identity.Secrets.KeyMaterial.ISecretKeyFactory!
-NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.IsAsymmetric.get -> bool
-abstract NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.KeyClrType.get -> System.Type!
-abstract NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Jwk.JsonWebKeyTypeDescriptor?
-abstract NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.KeyType.get -> string!
-override abstract NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
-virtual NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.SupportsPublicKeyExport.get -> bool
-virtual NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-abstract NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.ValidateGeneration(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters) -> string?
-abstract NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.GenerateKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
-virtual NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
-abstract NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Identity.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Identity.Secrets.Keys.SecretKey!
-static NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.ExportPkcs8<TWriter>(System.Security.Cryptography.AsymmetricAlgorithm! algorithm, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
-static NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.RejectCurveIfPresent(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters) -> string?
-NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor
-NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.AsymmetricSecretKeyTypeDescriptor(NCode.Identity.Secrets.KeyMaterial.ISecretKeyFactory! secretKeyFactory) -> void
-override NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.ExportPublicKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> NCode.Identity.Secrets.KeyMaterial.ExportedPublicKey?
-abstract NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.WritePublicKeyJwk(NCode.Identity.Secrets.Keys.AsymmetricSecretKey! secretKey) -> System.Text.Json.Nodes.JsonObject?
-virtual NCode.Identity.Secrets.KeyTypes.SecretKeyTypeDescriptor.ExportPublicKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> NCode.Identity.Secrets.KeyMaterial.ExportedPublicKey?
-override NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
-override NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Identity.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Identity.Secrets.Keys.SecretKey!
-abstract NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.ParseJwkPublicKey(System.Text.Json.JsonElement root) -> (byte[]! SubjectPublicKeyInfo, int KeySizeBits)
-abstract NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.ImportPublicKeyPem(string! pem) -> (byte[]! SubjectPublicKeyInfo, int KeySizeBits)
-abstract NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.TryGetCertificateKeySizeBits(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, out int keySizeBits) -> bool
-abstract NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.CreatePrivateKeyFromPkcs8(NCode.Identity.Secrets.Keys.KeyMetadata metadata, System.ReadOnlySpan<byte> pkcs8) -> NCode.Identity.Secrets.Keys.SecretKey!
-abstract NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.CreatePublicKeyFromSpki(NCode.Identity.Secrets.Keys.KeyMetadata metadata, System.ReadOnlySpan<byte> subjectPublicKeyInfo) -> NCode.Identity.Secrets.Keys.SecretKey!
-static NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.GetRequiredBase64UrlMember(System.Text.Json.JsonElement root, string! memberName) -> byte[]!
-override NCode.Identity.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+NCode.Jose.Secrets.DefaultRegistration
+NCode.Jose.Secrets.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
+NCode.Jose.Secrets.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddSecretsLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.AkpSecretKeyTypeDescriptor(NCode.Jose.Secrets.KeyMaterial.ISecretKeyMaterialProtector! secretKeyMaterialProtector) -> void
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Jose.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Jose.Secrets.Keys.SecretKey!
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.ExportPublicKey(NCode.Jose.Secrets.Keys.SecretKey! secretKey) -> NCode.Jose.Secrets.KeyMaterial.ExportedPublicKey?
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.GenerateKeyMaterial<TWriter>(NCode.Jose.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, ref TWriter keyMaterial) -> NCode.Jose.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Jose.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Jose.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.IsAsymmetric.get -> bool
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.KeyClrType.get -> System.Type!
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.KeyType.get -> string!
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.SupportsPublicKeyExport.get -> bool
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+NCode.Jose.Secrets.KeyTypes.AkpSecretKeyTypeDescriptor.ValidateGeneration(NCode.Jose.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters) -> string?
+NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor
+NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.SecretKeyTypeDescriptor() -> void
+NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.SecretKeyFactory.get -> NCode.Jose.Secrets.KeyMaterial.ISecretKeyFactory!
+NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.IsAsymmetric.get -> bool
+abstract NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.KeyClrType.get -> System.Type!
+abstract NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Jwk.JsonWebKeyTypeDescriptor?
+abstract NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.KeyType.get -> string!
+override abstract NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
+virtual NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.SupportsPublicKeyExport.get -> bool
+virtual NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+abstract NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.ValidateGeneration(NCode.Jose.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters) -> string?
+abstract NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.GenerateKeyMaterial<TWriter>(NCode.Jose.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, ref TWriter keyMaterial) -> NCode.Jose.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
+virtual NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Jose.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Jose.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
+abstract NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Jose.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Jose.Secrets.Keys.SecretKey!
+static NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.ExportPkcs8<TWriter>(System.Security.Cryptography.AsymmetricAlgorithm! algorithm, ref TWriter keyMaterial) -> NCode.Jose.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
+static NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.RejectCurveIfPresent(NCode.Jose.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters) -> string?
+NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor
+NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.AsymmetricSecretKeyTypeDescriptor(NCode.Jose.Secrets.KeyMaterial.ISecretKeyFactory! secretKeyFactory) -> void
+override NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.ExportPublicKey(NCode.Jose.Secrets.Keys.SecretKey! secretKey) -> NCode.Jose.Secrets.KeyMaterial.ExportedPublicKey?
+abstract NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.WritePublicKeyJwk(NCode.Jose.Secrets.Keys.AsymmetricSecretKey! secretKey) -> System.Text.Json.Nodes.JsonObject?
+virtual NCode.Jose.Secrets.KeyTypes.SecretKeyTypeDescriptor.ExportPublicKey(NCode.Jose.Secrets.Keys.SecretKey! secretKey) -> NCode.Jose.Secrets.KeyMaterial.ExportedPublicKey?
+override NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Jose.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Jose.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
+override NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Jose.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Jose.Secrets.Keys.SecretKey!
+abstract NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.ParseJwkPublicKey(System.Text.Json.JsonElement root) -> (byte[]! SubjectPublicKeyInfo, int KeySizeBits)
+abstract NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.ImportPublicKeyPem(string! pem) -> (byte[]! SubjectPublicKeyInfo, int KeySizeBits)
+abstract NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.TryGetCertificateKeySizeBits(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, out int keySizeBits) -> bool
+abstract NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.CreatePrivateKeyFromPkcs8(NCode.Jose.Secrets.Keys.KeyMetadata metadata, System.ReadOnlySpan<byte> pkcs8) -> NCode.Jose.Secrets.Keys.SecretKey!
+abstract NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.CreatePublicKeyFromSpki(NCode.Jose.Secrets.Keys.KeyMetadata metadata, System.ReadOnlySpan<byte> subjectPublicKeyInfo) -> NCode.Jose.Secrets.Keys.SecretKey!
+static NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.GetRequiredBase64UrlMember(System.Text.Json.JsonElement root, string! memberName) -> byte[]!
+override NCode.Jose.Secrets.KeyTypes.AsymmetricSecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!

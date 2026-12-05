@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Secrets.Keys;
 using NCode.Jose.EdDsa.KeyTypes;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Jose.EdDsa.Keys;
 

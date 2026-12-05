@@ -145,7 +145,7 @@ NCode.Identity.Server.IIdentityServerBuilder.OpenIdClientLibraryBuilder.get -> N
 NCode.Identity.Server.IIdentityServerBuilder.OpenIdCoreLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.OpenIdCoreLibrary>!
 NCode.Identity.Server.IIdentityServerBuilder.OpenIdManagementLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Management.OpenIdManagementLibrary>!
 NCode.Identity.Server.IIdentityServerBuilder.SecretPersistenceLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.SecretsLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.SecretsLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
 NCode.Identity.Server.IIdentityServerBuilder.SharedStateLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.SharedState.SharedStateLibrary>!
 const NCode.Identity.Server.Frontend.FrontendBootstrapOptions.DefaultSectionName = "Frontend" -> string!
 NCode.Identity.Server.Frontend.FrontendBootstrapOptions
@@ -255,7 +255,7 @@ NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.Error.get -> strin
 NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.KeyRing.get -> string?
 NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.RunAsync(System.IServiceProvider! services, System.IO.TextWriter! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
 static NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.Parse(System.Collections.Generic.IReadOnlyList<string!>! args) -> NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine?
-static NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.RunStandaloneAsync(string![]! args, System.IO.TextWriter! output, System.Action<NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!, Microsoft.Extensions.Configuration.IConfiguration!>? configureSecrets, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
+static NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.RunStandaloneAsync(string![]! args, System.IO.TextWriter! output, System.Action<NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!, Microsoft.Extensions.Configuration.IConfiguration!>? configureSecrets, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>
 static NCode.Identity.Server.Recovery.DirectoryClientJwksCommandLine.Usage.get -> string!
 NCode.Identity.Server.IHostCommand
 NCode.Identity.Server.IHostCommand.RunAsync(System.IServiceProvider! services, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<int>

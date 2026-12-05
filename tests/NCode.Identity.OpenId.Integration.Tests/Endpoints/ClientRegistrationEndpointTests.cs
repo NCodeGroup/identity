@@ -715,7 +715,7 @@ public class ClientRegistrationEndpointTests
 
         var secrets = await factory.GetClientSecretsAsync(clientId, CancellationToken.None);
         var stored = Assert.Single(secrets);
-        Assert.Equal(NCode.Identity.Secrets.SecretEncodings.SymmetricRaw, stored.SecretEncoding);
+        Assert.Equal(NCode.Jose.Secrets.SecretEncodings.SymmetricRaw, stored.SecretEncoding);
         var revocationError = await ClientAuthenticationProbe.RevokeWithAssertionAsync(
             client,
             clientId,
@@ -742,7 +742,7 @@ public class ClientRegistrationEndpointTests
 
         var secrets = await factory.GetClientSecretsAsync(clientId, CancellationToken.None);
         var stored = Assert.Single(secrets);
-        Assert.Equal(NCode.Identity.Secrets.SecretEncodings.Verifier, stored.SecretEncoding);
+        Assert.Equal(NCode.Jose.Secrets.SecretEncodings.Verifier, stored.SecretEncoding);
         var revocationError = await ClientAuthenticationProbe.RevokeWithSecretAsync(
             client,
             clientId,
@@ -790,7 +790,7 @@ public class ClientRegistrationEndpointTests
 
         var secrets = await factory.GetClientSecretsAsync(clientId, CancellationToken.None);
         var stored = Assert.Single(secrets);
-        Assert.Equal(NCode.Identity.Secrets.SecretEncodings.SymmetricRaw, stored.SecretEncoding);
+        Assert.Equal(NCode.Jose.Secrets.SecretEncodings.SymmetricRaw, stored.SecretEncoding);
         var revocationError = await ClientAuthenticationProbe.RevokeWithAssertionAsync(
             client,
             clientId,
@@ -835,7 +835,7 @@ public class ClientRegistrationEndpointTests
         Assert.False(update.TryGetProperty("client_secret", out _));
         var secrets = await factory.GetClientSecretsAsync(clientId, CancellationToken.None);
         var stored = Assert.Single(secrets);
-        Assert.Equal(NCode.Identity.Secrets.SecretEncodings.Verifier, stored.SecretEncoding);
+        Assert.Equal(NCode.Jose.Secrets.SecretEncodings.Verifier, stored.SecretEncoding);
         Assert.Equal(SecretOrigins.Generated, stored.Origin);
         var revocationError = await ClientAuthenticationProbe.RevokeWithSecretAsync(
             client,
@@ -883,7 +883,7 @@ public class ClientRegistrationEndpointTests
         var stored = await factory.GetClientSecretsAsync(clientId, CancellationToken.None);
         Assert.Contains(stored, secret => secret.SecretType == SecretTypes.Rsa);
         var shared = Assert.Single(stored, secret => secret.SecretType == SecretTypes.Symmetric);
-        Assert.Equal(NCode.Identity.Secrets.SecretEncodings.Verifier, shared.SecretEncoding);
+        Assert.Equal(NCode.Jose.Secrets.SecretEncodings.Verifier, shared.SecretEncoding);
         var revocationError = await ClientAuthenticationProbe.RevokeWithSecretAsync(
             client,
             clientId,

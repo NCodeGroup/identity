@@ -103,7 +103,7 @@ NCode.Identity.Secrets.Persistence.GenerateSecretRequest.CreatedWhen.init -> voi
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.ExpiresWhen.get -> System.DateTimeOffset
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.ExpiresWhen.init -> void
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.GenerateSecretRequest() -> void
-NCode.Identity.Secrets.Persistence.GenerateSecretRequest.GenerationParameters.get -> NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters!
+NCode.Identity.Secrets.Persistence.GenerateSecretRequest.GenerationParameters.get -> NCode.Jose.Secrets.KeyMaterial.SecretKeyGenerationParameters!
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.GenerationParameters.init -> void
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.SecretId.get -> string!
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.SecretId.init -> void
@@ -134,10 +134,10 @@ NCode.Identity.Secrets.Persistence.SharedSecretRequest.Use.init -> void
 NCode.Identity.Secrets.Persistence.ISecretGenerator
 NCode.Identity.Secrets.Persistence.ISecretGenerator.GenerateSecret(NCode.Identity.Secrets.Persistence.Protection.ISecretProtector! protector, NCode.Identity.Secrets.Persistence.GenerateSecretRequest! request) -> NCode.Identity.Secrets.Persistence.GeneratedSecret!
 NCode.Identity.Secrets.Persistence.ISecretSerializer
-NCode.Identity.Secrets.Persistence.ISecretSerializer.DeserializePublicSecret(NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret! persistedSecret) -> NCode.Identity.Secrets.Keys.SecretKey!
-NCode.Identity.Secrets.Persistence.ISecretSerializer.DeserializeRemoteSecret(NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret! persistedSecret) -> NCode.Identity.Secrets.Keys.SecretKey!
-NCode.Identity.Secrets.Persistence.ISecretSerializer.DeserializeSecret(NCode.Identity.Secrets.Persistence.Protection.ISecretProtector! protector, NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret! persistedSecret) -> NCode.Identity.Secrets.Keys.SecretKey!
-NCode.Identity.Secrets.Persistence.ISecretSerializer.DeserializeSecrets(NCode.Identity.Secrets.Persistence.Protection.ISecretProtector! protector, System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret!>! persistedSecrets) -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>!
+NCode.Identity.Secrets.Persistence.ISecretSerializer.DeserializePublicSecret(NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret! persistedSecret) -> NCode.Jose.Secrets.Keys.SecretKey!
+NCode.Identity.Secrets.Persistence.ISecretSerializer.DeserializeRemoteSecret(NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret! persistedSecret) -> NCode.Jose.Secrets.Keys.SecretKey!
+NCode.Identity.Secrets.Persistence.ISecretSerializer.DeserializeSecret(NCode.Identity.Secrets.Persistence.Protection.ISecretProtector! protector, NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret! persistedSecret) -> NCode.Jose.Secrets.Keys.SecretKey!
+NCode.Identity.Secrets.Persistence.ISecretSerializer.DeserializeSecrets(NCode.Identity.Secrets.Persistence.Protection.ISecretProtector! protector, System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret!>! persistedSecrets) -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>!
 NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.KeyId.get -> string?
 NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.KeyId.init -> void
 NCode.Identity.Secrets.Persistence.SecretMaxLengths
@@ -153,7 +153,7 @@ NCode.Identity.Secrets.Persistence.ISecretImporter
 NCode.Identity.Secrets.Persistence.ISecretImporter.ImportSecret(NCode.Identity.Secrets.Persistence.SecretKeyImportRequest! request) -> NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret!
 NCode.Identity.Secrets.Persistence.IRemoteSecretDestroyer
 NCode.Identity.Secrets.Persistence.IRemoteSecretDestroyer.DestroyAsync(System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret!>! removedSecrets) -> System.Threading.Tasks.ValueTask
-NCode.Identity.Secrets.Persistence.IRemoteSecretDestroyer.DestroyKeyAsync(NCode.Identity.Secrets.RemoteKeys.RemoteKeyReference reference) -> System.Threading.Tasks.ValueTask<bool>
+NCode.Identity.Secrets.Persistence.IRemoteSecretDestroyer.DestroyKeyAsync(NCode.Jose.Secrets.RemoteKeys.RemoteKeyReference reference) -> System.Threading.Tasks.ValueTask<bool>
 NCode.Identity.Secrets.Persistence.SecretKeyImportRequest
 NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.Algorithm.get -> string?
 NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.Algorithm.init -> void
@@ -264,7 +264,7 @@ static NCode.Identity.Secrets.Persistence.Protection.SecretProtectionContext.For
 static NCode.Identity.Secrets.Persistence.Protection.SecretProtectionContext.ForPersistedSecret(string! secretId) -> NCode.Identity.Secrets.Persistence.Protection.SecretProtectionContext
 NCode.Identity.Secrets.Persistence.SecretSerializerExtensions
 NCode.Identity.Secrets.Persistence.SecretSerializerExtensions.extension(NCode.Identity.Secrets.Persistence.ISecretSerializer!)
-NCode.Identity.Secrets.Persistence.SecretSerializerExtensions.extension(NCode.Identity.Secrets.Persistence.ISecretSerializer!).TryDeserializePublicSecret(NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret! persistedSecret, out NCode.Identity.Secrets.Keys.SecretKey? publicKey, out string? error) -> bool
+NCode.Identity.Secrets.Persistence.SecretSerializerExtensions.extension(NCode.Identity.Secrets.Persistence.ISecretSerializer!).TryDeserializePublicSecret(NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret! persistedSecret, out NCode.Jose.Secrets.Keys.SecretKey? publicKey, out string? error) -> bool
 NCode.Identity.Secrets.Persistence.ISecretSerializer.DeserializeVerifiers(NCode.Identity.Secrets.Persistence.Protection.ISecretProtector! protector, System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret!>! persistedSecrets) -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Verifiers.SecretVerifier!>!
 NCode.Identity.Secrets.Persistence.ISecretGenerator.GenerateSharedSecretVerifier(NCode.Identity.Secrets.Persistence.Protection.ISecretProtector! protector, NCode.Identity.Secrets.Persistence.SharedSecretRequest! request) -> NCode.Identity.Secrets.Persistence.GeneratedSecret!
 NCode.Identity.Secrets.Persistence.ISecretGenerator.GenerateReversibleSharedSecret(NCode.Identity.Secrets.Persistence.Protection.ISecretProtector! protector, NCode.Identity.Secrets.Persistence.SharedSecretRequest! request) -> NCode.Identity.Secrets.Persistence.GeneratedSecret!
@@ -442,8 +442,8 @@ static NCode.Identity.Secrets.Persistence.Protection.MasterKeyInfo.From(NCode.Id
 NCode.Identity.Secrets.Persistence.Protection.IMasterKeyRewrapper
 NCode.Identity.Secrets.Persistence.Protection.IMasterKeyRewrapper.RewrapAsync(NCode.Identity.Secrets.Persistence.Protection.MasterKeyRewrapRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.Secrets.Persistence.Protection.MasterKeyRewrapResult!>
 NCode.Identity.Secrets.Persistence.Protection.IMasterKeyTransfer
-NCode.Identity.Secrets.Persistence.Protection.IMasterKeyTransfer.ExportAsync(NCode.Identity.Secrets.Persistence.Protection.SecretOwner owner, NCode.Identity.Secrets.Keys.SecretKey! recipient, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
-NCode.Identity.Secrets.Persistence.Protection.IMasterKeyTransfer.ImportAsync(NCode.Identity.Secrets.Persistence.Protection.SecretOwner owner, string! package, NCode.Identity.Secrets.Keys.SecretKey! recipientPrivate, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.Secrets.Persistence.Protection.MasterKeyTransferResult!>
+NCode.Identity.Secrets.Persistence.Protection.IMasterKeyTransfer.ExportAsync(NCode.Identity.Secrets.Persistence.Protection.SecretOwner owner, NCode.Jose.Secrets.Keys.SecretKey! recipient, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
+NCode.Identity.Secrets.Persistence.Protection.IMasterKeyTransfer.ImportAsync(NCode.Identity.Secrets.Persistence.Protection.SecretOwner owner, string! package, NCode.Jose.Secrets.Keys.SecretKey! recipientPrivate, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.Secrets.Persistence.Protection.MasterKeyTransferResult!>
 NCode.Identity.Secrets.Persistence.Protection.MasterKeyRewrapRequest
 NCode.Identity.Secrets.Persistence.Protection.MasterKeyRewrapRequest.DryRun.get -> bool
 NCode.Identity.Secrets.Persistence.Protection.MasterKeyRewrapRequest.DryRun.init -> void
@@ -703,4 +703,4 @@ override NCode.Identity.Secrets.Persistence.Auditing.RootKeyAuditEvent.Resources
 const NCode.Identity.Secrets.Persistence.Protection.SecretOwner.PlatformOwnerId = "platform" -> string!
 static NCode.Identity.Secrets.Persistence.Protection.SecretOwner.Platform.get -> NCode.Identity.Secrets.Persistence.Protection.SecretOwner
 NCode.Identity.Secrets.Persistence.IPublicJwksReader
-NCode.Identity.Secrets.Persistence.IPublicJwksReader.TryRead(System.Text.Json.JsonElement jwks, out System.Collections.Generic.IReadOnlyList<NCode.Identity.Secrets.Keys.SecretKey!>? keys, out string? error) -> bool
+NCode.Identity.Secrets.Persistence.IPublicJwksReader.TryRead(System.Text.Json.JsonElement jwks, out System.Collections.Generic.IReadOnlyList<NCode.Jose.Secrets.Keys.SecretKey!>? keys, out string? error) -> bool
