@@ -73,10 +73,10 @@ helpers. `NCode.Identity.Json` keeps the persisted-payload serializer and the co
   — the package naming rule
 - [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [`JsonElements`](../../src/NCode.Identity.Json/JsonElements.cs) — the JSON helper home
+- [`JsonElements`](../../src/NCode.Jose.Json/JsonElements.cs) — the JSON helper home
 - [`DefaultPersistedPayloadSerializer`](../../src/NCode.Identity.Json/DefaultPersistedPayloadSerializer.cs) — the
   persisted-payload serializer
-- [`TimeProviderExtensions`](../../src/NCode.Identity.Time/TimeProviderExtensions.cs) — the whole-second helpers
+- [`TimeProviderExtensions`](../../src/NCode.Jose.Time/TimeProviderExtensions.cs) — the whole-second helpers
 - [`TimerPeriod`](../../src/NCode.Identity.Time/TimerPeriod.cs) — a period NCode.Identity keeps
 - [#1016](https://github.com/NCodeGroup/identity/issues/1016) (builds this decision)
 - [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)

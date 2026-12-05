@@ -6,8 +6,8 @@ using JetBrains.Annotations;
 namespace NCode.Identity.Json;
 
 /// <summary>
-/// Specifies how a JSON integer number is mapped to a CLR type when <see cref="ObjectJsonConverter"/> deserializes
-/// into a loosely-typed object graph.
+/// Specifies how a JSON integer number is mapped to a CLR type when <see cref="ObjectJsonConverter"/> deserializes into
+/// a loosely-typed object graph.
 /// </summary>
 [PublicAPI]
 public enum ObjectJsonIntegerHandling

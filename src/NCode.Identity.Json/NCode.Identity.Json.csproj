@@ -4,7 +4,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>NCode.Identity.Json</RootNamespace>
-        <Description>The JSON value model of JOSE, OAuth and OpenID Connect for NCode.Identity: NumericDate coercion, claim sets as object graphs, strict claim reads on JsonElement, the family's JSON converters, and the schema-versioned serializer of the payloads stored at rest as JSON.</Description>
+        <Description>The schema-versioned serializer of the payloads NCode.Identity stores at rest as JSON, and the JSON converters only NCode.Identity uses.</Description>
     </PropertyGroup>
 
     <ItemGroup>
@@ -12,8 +12,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-        <PackageReference Include="NCode.Buffers" />
     </ItemGroup>
 </Project>

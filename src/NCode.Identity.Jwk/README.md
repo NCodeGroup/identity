@@ -58,7 +58,7 @@ The package registers nothing: the key model is free of dependency injection, so
 
 ## Related Packages
 
-- `NCode.Identity.Json` holds the JSON value model this package builds on.
+- `NCode.Jose.Json` holds the JSON value model this package builds on.
 - `NCode.Jose.Secrets.Abstractions` and `NCode.Identity.Jose.Abstractions` use the key model for secret keys and for
   JOSE headers and key sets.
 

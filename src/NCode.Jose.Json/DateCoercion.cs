@@ -18,8 +18,8 @@ namespace NCode.Identity.Json;
 /// </summary>
 /// <remarks>
 /// Lenient parsing accepts far more than ISO 8601 (for example <c>"1.2"</c> or <c>"10:30"</c>, the latter resolved
-/// against the current date), so apply it only where the caller has already established that the text is meant to be
-/// a date/time — never to sniff whether an arbitrary string "looks like" one.
+/// against the current date), so apply it only where the caller has already established that the text is meant to be a
+/// date/time — never to sniff whether an arbitrary string "looks like" one.
 /// </remarks>
 [PublicAPI]
 public static class DateCoercion
@@ -155,7 +155,8 @@ public static class DateCoercion
     /// </summary>
     /// <param name="text">The text to parse; <see langword="null"/> is accepted and fails the parse.</param>
     /// <param name="value">When this method returns <see langword="true"/>, contains the parsed value.</param>
-    /// <returns><see langword="true"/> if <paramref name="text"/> was parsed; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if <paramref name="text"/> was parsed; otherwise,
+    /// <see langword="false"/>.</returns>
     public static bool TryParseDateTime(string? text, out DateTime value)
     {
         // RoundtripKind preserves Z -> Utc and offset -> Local without a machine-local shift of the UTC value.
@@ -187,7 +188,8 @@ public static class DateCoercion
     /// </summary>
     /// <param name="text">The text to parse; <see langword="null"/> is accepted and fails the parse.</param>
     /// <param name="value">When this method returns <see langword="true"/>, contains the parsed value.</param>
-    /// <returns><see langword="true"/> if <paramref name="text"/> was parsed; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if <paramref name="text"/> was parsed; otherwise,
+    /// <see langword="false"/>.</returns>
     public static bool TryParseDateTimeOffset(string? text, out DateTimeOffset value) =>
         // AssumeUniversal makes a zone-less value deterministically UTC; an explicit offset is preserved.
         DateTimeOffset.TryParse(

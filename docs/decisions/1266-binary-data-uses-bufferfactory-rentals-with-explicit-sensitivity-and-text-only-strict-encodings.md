@@ -31,8 +31,8 @@ become text, only through a strict encoding.
 ### Buffers
 
 1. **One source of buffers.** The family applies project-template ADR-0112's span, writer, pooling, clearing, sequence
-   and hot-path rules through `NCode.Buffers` (`BufferFactory`, `SecureMemoryPool<T>`, `SecureEncoding`,
-   `GetSpanLease`) over `Nerdbank.Streams`. `NCode.Identity.Json` depends on `NCode.Buffers`.
+   and hot-path rules through `NCode.Buffers` (`BufferFactory`, `SecureMemoryPool<T>`, `SecureEncoding`, `GetSpanLease`)
+   over `Nerdbank.Streams`. `NCode.Jose.Json` depends on `NCode.Buffers`.
 2. **Every pooled buffer comes from `BufferFactory`** (`Rent`, `CreatePooledBufferWriter`, `CreatePinnedArray`), and a
    contiguous writer that never holds a secret comes from `CreateArrayBufferWriter()`: public output, such as a public
    JWK or a JWKS, a wrapped key, or a document for the user's own browser. Code must not use a bare

@@ -215,12 +215,14 @@ than inlining the rationale.
   and [project-template ADR-0104](../../docs/decisions/project-template/0104-no-cross-assembly-internalsvisibleto.md).
 - 👁 **An implementation package references only `*.Abstractions` packages — never another implementation package.**
   Cross-implementation collaboration flows through an interface owned by an `*.Abstractions` package, resolved from DI;
-  the concrete type is registered by its own package's `DefaultRegistration.cs` (§4) and referenced in exactly one
-  place — the composition root (`AddIdentityServer()` on the `NCode.Identity.Registration` `IServiceBuilder<TMarker>` builder). A
-  new capability shared by more than one implementation therefore ships as an abstraction/implementation **pair**. An
-  implementation `.csproj` whose `ProjectReference` names a non-`Abstractions` package is a violation. A foundation package
-  (`NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore`) is the exception: any package may
-  reference it ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
+  the concrete type is registered by its own package's `DefaultRegistration.cs` (§4) and referenced in exactly one place
+  — the composition root (`AddIdentityServer()` on the `NCode.Identity.Registration` `IServiceBuilder<TMarker>`
+  builder). A new capability shared by more than one implementation therefore ships as an abstraction/implementation
+  **pair**. An implementation `.csproj` whose `ProjectReference` names a non-`Abstractions` package is a violation. A
+  foundation package (`NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore`, and the NCode.Jose
+  product's `NCode.Jose.Json` and `NCode.Jose.Time`) is the exception: any package may reference it
+  ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
+  [ADR-1543](../../docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
 - 👁 **An `.Abstractions` package holds contracts, data and the pure form rules of the values its contracts carry**
   (`TenantIdentifierRules`, `CellLabelRules`, `AbsoluteUri`, `DatabaseRoleNameRules` with the Postgres identifier
   quoting and runtime-role grant statements built on it, `PostgresIdentifiers` and `RuntimeRoleGrants`, and
@@ -1050,18 +1052,19 @@ invariants, and the Law of Demeter. The family adds:
 - **Dispose what you own** — template [Clean Code](csharp.instructions.md#clean-code); never leave an
   `HttpResponseMessage`, a `Stream` or an `IHttpClientFactory`-created client undisposed. **Parse JSON into a detached
   `JsonElement`** — template [Serialized and Stored Data](csharp.instructions.md#serialized-and-stored-data);
-  `NCode.Identity.Json` also parses a `ReadOnlySequence<byte>`, so a token segment decoded into a rented buffer parses straight
-  from the span, and a parsed `JsonElement` is named for what it holds, or `jsonElement`, never `document`.
-- **Read `JsonElement` members with the `NCode.Identity.Json.JsonElements` extension methods, not hand-rolled accessors.** Use
-  `TryGetPropertyValue<T>` / `TryGetValue<T>` — which convert by `ValueKind` and never throw — in place of a
-  `TryGetProperty(name, out var e) + e.ValueKind == JsonValueKind.X + e.GetString()/GetInt64()/…` chain (the bare
+  `NCode.Jose.Json` also parses a `ReadOnlySequence<byte>`, so a token segment decoded into a rented buffer parses
+  straight from the span, and a parsed `JsonElement` is named for what it holds, or `jsonElement`, never `document`.
+- **Read `JsonElement` members with the `NCode.Identity.Json.JsonElements` extension methods, not hand-rolled
+  accessors.** Use `TryGetPropertyValue<T>` / `TryGetValue<T>` — which convert by `ValueKind` and never throw — in place
+  of a `TryGetProperty(name, out var e) + e.ValueKind == JsonValueKind.X + e.GetString()/GetInt64()/…` chain (the bare
   `GetInt64()`/`GetString()` form also throws on a mismatched kind); `IsNullOrUndefined()` in place of a bare
   `ValueKind == JsonValueKind.Null` absence check; and `EmptyObject` / `OrEmptyObject()` in place of re-parsing `"{}"`.
   The property readers (`TryGetPropertyValue<T>`, `TryGetPropertyNumericDate`) call `JsonElement.TryGetProperty`, which
   throws `InvalidOperationException` on anything but an object, so JSON parsed from wire input — a token's header or
   payload, a request body — is rejected unless `ValueKind == JsonValueKind.Object` before its members are read.
-  Reference the **`NCode.Identity.Json`** foundation package — the shared home for these helpers
-  ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
+  Reference the **`NCode.Jose.Json`** foundation package — the shared home for these helpers
+  ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
+  [ADR-1543](../../docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
 - **Parse a date/time string with `NCode.Identity.Json.DateCoercion`, never a hand-rolled `DateTime(Offset).TryParse`.**
   `TryParseDateTimeOffset` / `TryParseDateTime` are the family's single lenient, invariant-culture date policy (zone-less
   → UTC, explicit offset honored, an out-of-range instant fails instead of clamping), so every package accepts the same
@@ -1080,15 +1083,16 @@ invariants, and the Law of Demeter. The family adds:
   [ADR-1123](../../docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md).
 - **Read a count of seconds a remote party sends (`expires_in`, `interval`) with `JsonElement.TryGetWholeInt32` /
   `TryGetPropertyWholeInt32`, or `[JsonConverter(typeof(WholeInt32JsonConverter))]` on a serialized member** — never
-  `JsonElement.TryGetInt32` or the serializer's default `int` handling. JSON has one number type, so a peer may write
-  60 as `60.0` or `6e1`, which the BCL readers reject; the `NCode.Identity.Json` readers accept any whole value in `int` range
+  `JsonElement.TryGetInt32` or the serializer's default `int` handling. JSON has one number type, so a peer may write 60
+  as `60.0` or `6e1`, which the BCL readers reject; the `NCode.Jose.Json` readers accept any whole value in `int` range
   and still refuse a non-zero fraction, a string, and an out-of-range number. See
   [ADR-1123](../../docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md).
-- **Stamp an instant that a JWT or a stored grant carries with `NCode.Identity.Time`'s whole-second helpers.** Use
+- **Stamp an instant that a JWT or a stored grant carries with `NCode.Jose.Time`'s whole-second helpers.** Use
   `TimeProvider.GetUtcNowWithPrecisionInSeconds()` (or `GetTimestampWithPrecisionInSeconds()` for ticks) and
   `WithPrecisionInSeconds()`, so a stored time equals the `NumericDate` it round-trips through. Reference the
-  the **`NCode.Identity.Time`** foundation package, the home for general time helpers. A helper with service logic never
-  lives in an `*.Abstractions` package; the pure form rules of the values a contract carries do. See [ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md).
+  **`NCode.Jose.Time`** foundation package, the home of the whole-second helpers. A helper with service logic never
+  lives in an `*.Abstractions` package; the pure form rules of the values a contract carries do. See
+  [ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md).
 - **Bound a received JWT's lifetime through the lifetime requirement, never with ad-hoc `exp` arithmetic.** Cap a
   client-supplied JWT (assertion, request object) with `ValidateTokenLifeTime(o => o.MaxLifetime = …)`, fed from a
   `Min`-merged `*_max_lifetime` setting; it measures from the earliest asserted `iat`/`nbf` (or now plus skew), so the

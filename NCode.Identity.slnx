@@ -105,9 +105,11 @@
         <Project Path="src/NCode.Identity.SharedState.Valkey/NCode.Identity.SharedState.Valkey.csproj" />
         <Project Path="src/NCode.Identity.SharedState/NCode.Identity.SharedState.csproj" />
         <Project Path="src/NCode.Identity.Json/NCode.Identity.Json.csproj" />
+        <Project Path="src/NCode.Jose.Json/NCode.Jose.Json.csproj" />
         <Project Path="src/NCode.Identity.Registration.AspNetCore/NCode.Identity.Registration.AspNetCore.csproj" />
         <Project Path="src/NCode.Identity.Registration/NCode.Identity.Registration.csproj" />
         <Project Path="src/NCode.Identity.Time/NCode.Identity.Time.csproj" />
+        <Project Path="src/NCode.Jose.Time/NCode.Jose.Time.csproj" />
     </Folder>
     <Folder Name="/tests/">
         <Project Path="tests/NCode.Identity.Analyzers.Tests/NCode.Identity.Analyzers.Tests.csproj" />
@@ -178,9 +180,11 @@
         <Project Path="tests/NCode.Identity.SharedState.Tests/NCode.Identity.SharedState.Tests.csproj" />
         <Project Path="tests/NCode.Identity.SharedState.Valkey.Tests/NCode.Identity.SharedState.Valkey.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Json.Tests/NCode.Identity.Json.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.Json.Tests/NCode.Jose.Json.Tests.csproj" />
         <Project Path="tests/NCode.Identity.OpenId.Setup.Tests/NCode.Identity.OpenId.Setup.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Persistence.Abstractions.Tests/NCode.Identity.Persistence.Abstractions.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Registration.Tests/NCode.Identity.Registration.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Time.Tests/NCode.Identity.Time.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.Time.Tests/NCode.Jose.Time.Tests.csproj" />
     </Folder>
 </Solution>
