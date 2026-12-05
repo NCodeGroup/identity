@@ -10,7 +10,7 @@ using NCode.Identity.AspNetCore;
 using NCode.Identity.Bff.Options;
 using NCode.Identity.Bff.Server;
 using NCode.Identity.ManagementConsole.Options;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.ManagementConsole;
 

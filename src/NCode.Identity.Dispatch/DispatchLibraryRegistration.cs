@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Dispatch.InProcess;
 using NCode.Identity.Dispatch.Options;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.Dispatch;
 

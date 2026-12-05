@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using NCode.Identity.AspNetCore.Options;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.AspNetCore;
 

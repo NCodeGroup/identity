@@ -14,7 +14,7 @@ NCode.Identity.OpenId.Persistence.EntityFramework.Configuration.SurrogateKeyAttr
 NCode.Identity.OpenId.Persistence.EntityFramework.Configuration.SurrogateKeyAttribute.SurrogateKeyAttribute() -> void
 NCode.Identity.OpenId.Persistence.EntityFramework.DefaultRegistration
 NCode.Identity.OpenId.Persistence.EntityFramework.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
-NCode.Identity.OpenId.Persistence.EntityFramework.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddEntityFrameworkPersistenceServices<TDbContext>() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Persistence.StoreManagerLibrary>!
+NCode.Identity.OpenId.Persistence.EntityFramework.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddEntityFrameworkPersistenceServices<TDbContext>() -> NCode.Registration.IServiceBuilder<NCode.Identity.Persistence.StoreManagerLibrary>!
 NCode.Identity.OpenId.Persistence.EntityFramework.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddStore<TDbContext, TService, TImplementation>() -> void
 NCode.Identity.OpenId.Persistence.EntityFramework.Entities.ISupportTenantEntity
 NCode.Identity.OpenId.Persistence.EntityFramework.Entities.ISupportTenantEntity.NormalizedTenantId.get -> string!

@@ -22,7 +22,6 @@ using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Setup;
 using NCode.Identity.OpenId.Tenants;
-using NCode.Identity.Registration;
 using NCode.Identity.Secrets.AwsKms.Options;
 using NCode.Identity.Secrets.AzureKeyVault.Options;
 using NCode.Identity.Secrets.GoogleCloudKms.Options;
@@ -40,6 +39,7 @@ using NCode.Jose.Secrets.Collections;
 using NCode.Jose.Secrets.GoogleCloudKms.Options;
 using NCode.Jose.Secrets.RemoteKeys;
 using NCode.Jwt;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.Server.Tests;

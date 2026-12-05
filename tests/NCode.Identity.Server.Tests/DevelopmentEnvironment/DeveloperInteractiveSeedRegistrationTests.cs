@@ -3,7 +3,7 @@
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Registration;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.Server.Tests;

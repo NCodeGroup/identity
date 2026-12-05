@@ -14,7 +14,6 @@ using NCode.Identity.OpenId;
 using NCode.Identity.OpenId.Authentication;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Management;
-using NCode.Identity.Registration;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Server.DevelopmentEnvironment.OpenApi;
 using NCode.Identity.Server.OpenApi;
@@ -23,6 +22,7 @@ using NCode.Identity.SharedState;
 using NCode.Jose;
 using NCode.Jose.Secrets;
 using NCode.Jwt;
+using NCode.Registration;
 
 namespace NCode.Identity.Server;
 

@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Json;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Authentication.Persistence;
 

@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using NCode.Cose;
 using NCode.Cwt.Issuance;
 using NCode.Cwt.Validation;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Cwt;
 

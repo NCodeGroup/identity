@@ -1,9 +1,9 @@
 #nullable enable
 const NCode.Identity.Secrets.Persistence.Options.LocalKeyWrapperOptions.DefaultSectionName = "SecretProtection:RootKeyProviders:Local" -> string!
 NCode.Identity.Secrets.Persistence.DefaultRegistration
-NCode.Identity.Secrets.Persistence.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!)
-NCode.Identity.Secrets.Persistence.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!).AddPersistenceLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
-NCode.Identity.Secrets.Persistence.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!).AddSecretKeyFormats() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
+NCode.Identity.Secrets.Persistence.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!)
+NCode.Identity.Secrets.Persistence.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!).AddPersistenceLibrary() -> NCode.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
+NCode.Identity.Secrets.Persistence.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!).AddSecretKeyFormats() -> NCode.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
 NCode.Identity.Secrets.Persistence.Options.LocalKeyWrapperOptions
 NCode.Identity.Secrets.Persistence.Options.LocalKeyWrapperOptions.Key.get -> string?
 NCode.Identity.Secrets.Persistence.Options.LocalKeyWrapperOptions.Key.set -> void

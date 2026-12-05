@@ -22,11 +22,11 @@ using NCode.Identity.Bff.RemoteApis;
 using NCode.Identity.Bff.Sessions;
 using NCode.Identity.Events;
 using NCode.Identity.OpenId.Client;
-using NCode.Identity.Registration;
 using NCode.Identity.SharedState;
 using NCode.Jose;
 using NCode.Jose.Secrets;
 using NCode.Jwt;
+using NCode.Registration;
 using Xunit;
 using Yarp.ReverseProxy.Forwarder;
 

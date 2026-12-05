@@ -2,7 +2,7 @@
 const NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.DirectoryFeedCheckpointEntity.SingletonKey = "directory-feed" -> string!
 NCode.Identity.OpenId.Persistence.EntityFramework.Core.DefaultRegistration
 NCode.Identity.OpenId.Persistence.EntityFramework.Core.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
-NCode.Identity.OpenId.Persistence.EntityFramework.Core.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddEntityFrameworkCorePersistence<TDbContext>() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Persistence.StoreManagerLibrary>!
+NCode.Identity.OpenId.Persistence.EntityFramework.Core.DefaultRegistration.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddEntityFrameworkCorePersistence<TDbContext>() -> NCode.Registration.IServiceBuilder<NCode.Identity.Persistence.StoreManagerLibrary>!
 NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.AuditRecordEntity.Cell.get -> string!
 NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.AuditRecordEntity.Cell.init -> void
 NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities.ClientEntity

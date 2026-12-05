@@ -9,7 +9,7 @@ using NCode.Identity.OpenId.Accounts.Stores;
 using NCode.Identity.OpenId.Connections;
 using NCode.Identity.Persistence;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Registration;
+using NCode.Registration;
 
 namespace NCode.Identity.OpenId.Accounts.AspNetIdentity;
 

@@ -9,8 +9,8 @@ abstract NCode.Identity.OpenId.Messages.Parsers.ParameterLoader.Write(System.Tex
 abstract NCode.Identity.OpenId.Messages.Parsers.ParameterParser<T>.GetStringValues(NCode.Identity.OpenId.Environments.OpenIdEnvironment! openIdEnvironment, NCode.Identity.OpenId.Messages.Parameters.ParameterDescriptor descriptor, T? parsedValue) -> Microsoft.Extensions.Primitives.StringValues
 abstract NCode.Identity.OpenId.Messages.Parsers.ParameterParser<T>.Parse(NCode.Identity.OpenId.Environments.OpenIdEnvironment! openIdEnvironment, NCode.Identity.OpenId.Messages.Parameters.ParameterDescriptor descriptor, Microsoft.Extensions.Primitives.StringValues stringValues) -> T?
 NCode.Identity.OpenId.Messages.DefaultRegistration
-NCode.Identity.OpenId.Messages.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder!)
-NCode.Identity.OpenId.Messages.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder!).AddMessageFactory<TMessage>() -> void
+NCode.Identity.OpenId.Messages.DefaultRegistration.extension(NCode.Registration.IServiceBuilder!)
+NCode.Identity.OpenId.Messages.DefaultRegistration.extension(NCode.Registration.IServiceBuilder!).AddMessageFactory<TMessage>() -> void
 NCode.Identity.OpenId.Messages.OpenIdMessage
 NCode.Identity.OpenId.Messages.OpenIdMessage.Initialize(NCode.Identity.OpenId.Environments.OpenIdEnvironment! openIdEnvironment) -> void
 NCode.Identity.OpenId.Messages.OpenIdMessage.Initialize(NCode.Identity.OpenId.Environments.OpenIdEnvironment! openIdEnvironment, System.Collections.Generic.IEnumerable<NCode.Identity.OpenId.Messages.Parameters.IParameter!>! parameters, bool cloneParameters = false) -> void

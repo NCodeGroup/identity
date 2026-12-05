@@ -1,8 +1,8 @@
 #nullable enable
 const NCode.Identity.OpenId.GlobalDirectory.DirectoryClientOptions.SectionName = "Directory" -> string!
 NCode.Identity.OpenId.GlobalDirectory.DefaultRegistration
-NCode.Identity.OpenId.GlobalDirectory.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!)
-NCode.Identity.OpenId.GlobalDirectory.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!).AddOpenIdDirectoryClient(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!
+NCode.Identity.OpenId.GlobalDirectory.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!)
+NCode.Identity.OpenId.GlobalDirectory.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!).AddOpenIdDirectoryClient(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!
 NCode.Identity.OpenId.GlobalDirectory.DirectoryClientOptions
 NCode.Identity.OpenId.GlobalDirectory.DirectoryClientOptions.AttemptTimeout.get -> System.TimeSpan
 NCode.Identity.OpenId.GlobalDirectory.DirectoryClientOptions.AttemptTimeout.set -> void

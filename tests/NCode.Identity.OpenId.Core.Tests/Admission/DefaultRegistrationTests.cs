@@ -6,9 +6,9 @@ using Microsoft.Extensions.Options;
 using NCode.Identity.OpenId.Authentication;
 using NCode.Identity.OpenId.Authentication.Admission;
 using NCode.Identity.OpenId.Authentication.Metrics;
-using NCode.Identity.Registration;
 using NCode.Identity.Settings;
 using NCode.LiveCollections;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Admission;

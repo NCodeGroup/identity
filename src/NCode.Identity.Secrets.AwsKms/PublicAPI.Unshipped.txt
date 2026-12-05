@@ -1,8 +1,8 @@
 #nullable enable
 const NCode.Identity.Secrets.AwsKms.Options.AwsKmsKeyWrapperOptions.DefaultSectionName = "SecretProtection:RootKeyProviders:AwsKms" -> string!
 NCode.Identity.Secrets.AwsKms.DefaultRegistration
-NCode.Identity.Secrets.AwsKms.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!)
-NCode.Identity.Secrets.AwsKms.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!).AddAwsKmsKeyWrapper(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
+NCode.Identity.Secrets.AwsKms.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!)
+NCode.Identity.Secrets.AwsKms.DefaultRegistration.extension(NCode.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!).AddAwsKmsKeyWrapper(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
 NCode.Identity.Secrets.AwsKms.Options.AwsKmsKeyWrapperOptions
 NCode.Identity.Secrets.AwsKms.Options.AwsKmsKeyWrapperOptions.AllowedRegions.get -> System.Collections.Generic.List<string!>!
 NCode.Identity.Secrets.AwsKms.Options.AwsKmsKeyWrapperOptions.AllowedRegions.set -> void

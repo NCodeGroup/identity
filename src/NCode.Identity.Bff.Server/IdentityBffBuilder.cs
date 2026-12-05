@@ -9,11 +9,11 @@ using NCode.Identity.AspNetCore;
 using NCode.Identity.Events;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Client.KeyRings;
-using NCode.Identity.Registration;
 using NCode.Identity.SharedState;
 using NCode.Jose;
 using NCode.Jose.Secrets;
 using NCode.Jwt;
+using NCode.Registration;
 
 namespace NCode.Identity.Bff.Server;
 

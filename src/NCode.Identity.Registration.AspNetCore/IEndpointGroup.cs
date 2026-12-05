@@ -4,6 +4,7 @@
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
+using NCode.Registration;
 
 namespace NCode.Identity.Registration.AspNetCore;
 

@@ -12,7 +12,7 @@ using NCode.Identity.AspNetCore.Options;
 using NCode.Identity.Bff;
 using NCode.Identity.Bff.Options;
 using NCode.Identity.ManagementConsole.Options;
-using NCode.Identity.Registration;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.ManagementConsole.Tests;

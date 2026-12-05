@@ -8,9 +8,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using NCode.Identity.OpenId.Management.Clients;
 using NCode.Identity.OpenId.Tenants;
-using NCode.Identity.Registration;
 using NCode.Identity.Server.DevelopmentEnvironment;
 using NCode.Mediator;
+using NCode.Registration;
 
 namespace NCode.Identity.Server;
 

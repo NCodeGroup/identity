@@ -4,7 +4,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.Dispatch;
 using NCode.Identity.Mail;
-using NCode.Identity.Registration;
+using NCode.Registration;
 using Xunit;
 
 namespace NCode.Identity.Server.Tests;

@@ -4,12 +4,12 @@
 using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NCode.Identity.Registration;
 using NCode.Jose.Secrets.Collections;
 using NCode.Jose.Secrets.KeyMaterial;
 using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jose.Secrets.RemoteKeys;
 using NCode.LiveCollections;
+using NCode.Registration;
 
 namespace NCode.Jose.Secrets;
 
