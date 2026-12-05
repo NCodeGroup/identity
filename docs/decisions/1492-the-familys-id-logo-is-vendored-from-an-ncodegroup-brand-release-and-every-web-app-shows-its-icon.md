@@ -176,8 +176,8 @@ against the SHA-256 its lock pins. Each web app carries copies of the kit's brow
   `brand/` that such an address names keeps its path.
 - A build file that packs or embeds a file from `brand/` makes every project depend on it. The host images are
   published without packing, so their build context does not hold `brand/`.
-- `./build/dod.ps1` needs Node.js on `PATH`, and the CI jobs that run it install the major `frontend/.node-version`
-  pins.
+- `./build/dod.ps1` needs Node.js on `PATH`: the CI jobs that run it install the release `.node-version` names, and the
+  Landing section's prelude, `./.template/Use-Node.ps1`, puts it on `PATH` before an agent runs the gate.
 - Taking a release needs the GitHub CLI, signed in, to download its archive and verify its attestation; checking the kit
   needs neither the network nor `gh`.
 - Every tab shows the tile.
