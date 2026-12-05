@@ -266,8 +266,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.173.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.173.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.175.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.175.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps the catalog, `## [Unreleased]` and the entry files in `changelog.d/`,
   under `### Added` and `### Security`, writing the entries it adds to a file of its own so plans that run at the same
@@ -359,7 +359,15 @@ Until the first stable release, the [Unreleased] section describes the product a
   a pull request in the merge queue counted as landing under `merge: auto`; `.template/Test-MergeGate.ps1 -Landing`,
   which, given `-PullRequest <number>`, counts NCode Review's approver as set up from its approval of the pull request's
   head where the approver's secret can't be read (project-template ADR-0091); and `build/Install-Dotnet.ps1` and
-  `build/Test-DotnetSupport.ps1`, which need PowerShell 7.6 or later. The template's `file_header_template` is the
+  `build/Test-DotnetSupport.ps1`, which need PowerShell 7.6 or later. They also include every command, prompt and
+  agent the template ships, except `execute-step`, ending its run by filing each problem it met with the template's
+  shipped text as a `feedback` issue in the repository `- template-feedback: NCodeGroup/project-template` in the
+  Landing section names, and each lesson about this repository as a follow-up, commenting on an open issue that
+  already covers one (project-template ADR-0092); a plan's follow-up whose files are in another repository, written
+  with that repository first, filed there by `/ship-plan` (project-template ADR-0093); `/run-epic` reading a Ready
+  story's comments again right before it starts the story and leaving one that has a `Plan snapshot.` comment; and
+  `/plan-template-update` recording each template version an update takes as a `- Template <tag>:` decision, which
+  `/ship-plan` lists in the update's pull request description. The template's `file_header_template` is the
   two-line SPDX header [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md)
   enforces, and `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's
   own: the `project_owned_files` answer names them, so template updates leave them alone
