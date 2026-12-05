@@ -29,8 +29,11 @@ namespace NCode.Identity.Server;
 /// <summary>
 /// Provides the default implementation of <see cref="IIdentityServerBuilder"/>.
 /// </summary>
-internal sealed class IdentityServerBuilder : ServiceBuilder<IdentityServer>, IIdentityServerBuilder
+internal sealed class IdentityServerBuilder : IIdentityServerBuilder
 {
+    /// <inheritdoc />
+    public IServiceCollection ServiceCollection { get; }
+
     /// <inheritdoc />
     public IDataProtectionBuilder DataProtectionBuilder { get; }
 
@@ -78,8 +81,10 @@ internal sealed class IdentityServerBuilder : ServiceBuilder<IdentityServer>, II
     /// </summary>
     /// <param name="serviceCollection">The <see cref="IServiceCollection"/> to add services to.</param>
     public IdentityServerBuilder(IServiceCollection serviceCollection)
-        : base(serviceCollection)
     {
+        ServiceCollection = serviceCollection;
+        serviceCollection.AddRegistrationMarker<IdentityServer>();
+
         serviceCollection.AddEventServices();
 
         // The in-process, self-scheduling job dispatcher is the default adapter; a host swaps in a durable or
@@ -143,4 +148,9 @@ internal sealed class IdentityServerBuilder : ServiceBuilder<IdentityServer>, II
             options.AddDocumentTransformer<BootstrapTokenExampleDocumentTransformer>();
         });
     }
+
+    /// <inheritdoc />
+    public IServiceBuilder<TNewMarker> NewBuilder<TNewMarker>()
+        where TNewMarker : IRegistrationMarker<TNewMarker>, new() =>
+        ServiceCollection.NewBuilder<TNewMarker>();
 }
