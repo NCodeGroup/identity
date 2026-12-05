@@ -189,7 +189,7 @@ and the docs say "tenant root key" or "team root key". A team's key is held per 
 - **A bring-your-own key for the platform owner.** Its master keys protect the host's own data.
 - **A reference parameter on `IKeyWrapper.WrapAsync`, a wrapper per reference, or a marker interface.** The first
   forces wrappers that give it no meaning to throw, the second duplicates client caches, and the third has no members
-  (as [ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md)
+  (as [ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)
   concludes).
 - **Stored credentials, the identity only on the owner record, or a random external ID.** A stored secret can leak; a
   row under an earlier identity could not be read mid-rewrap; a random ID must be shown anyway, while the owner-derived
@@ -217,7 +217,7 @@ rotating on every change of key.
 ## References
 
 - [ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md),
-  [ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md),
+  [ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md),
   [ADR-1407](1407-a-master-key-rotates-its-data-keys-are-rewrapped-and-it-is-destroyed-once-unnamed.md),
   [ADR-1408](1408-an-offline-host-command-rewraps-every-master-key-under-the-configured-root-and-recovery-keys.md),
   [ADR-1416](1416-a-replica-that-may-have-missed-announcements-evicts-only-teams-and-tenants-whose-row-changed.md),

@@ -7,7 +7,7 @@
 ## Context
 
 `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` each hold two roles over one service
-([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md)). A
+([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)). A
 remote-key provider (`AwsKmsRemoteKeyProvider`, …) implements the key model's `IRemoteKeyProvider` for keys the service
 holds ([ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
 [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
@@ -19,9 +19,12 @@ A key wrapper (`AwsKmsKeyWrapper`, …) implements secrets management's `IKeyWra
 registered by `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`, the one reason each adapter
 references `NCode.Identity.Secrets.Persistence.Abstractions`.
 
-Both roles share each adapter's internal client factory (`IAwsKmsClientFactory`, `IAzureKeyVaultClientFactory`,
+Both roles share each adapter's client factory (`IAwsKmsClientFactory`, `IAzureKeyVaultClientFactory`,
 `IGoogleCloudKmsClientFactory`) and key identifier parsers (`AwsKmsKeyArn`, `AzureKeyVaultKeyId`,
-`GoogleCloudKmsKeyName`, `GoogleCloudKmsChecksum`).
+`GoogleCloudKmsKeyName`, `GoogleCloudKmsChecksum`). The client factories also take an access identity, which only the
+key wrapper uses: `KeyAccess` and `KeyAccessClientCache` are secrets management, and the key wrapper reaches an owner's
+key through an assumed identity
+([ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)).
 
 The AWS and Google Cloud adapters post-configure both roles' allowed regions from `KeyResidencyOptions`, which the
 server sets to its cell's cloud regions
@@ -44,18 +47,24 @@ provider's package for the service's client and applies the deployment's key res
    registration builder
    ([ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md))
    and no NCode.Identity project.
-2. **The service's client is the provider package's public seam.** A type both roles use is public in the provider
-   package: the client factory interface and its default and the key identifier parsers. A type only the key wrapper
-   uses goes to the key-wrapper package as an internal type. Each registration registers the client factory with
-   `TryAdd`.
+2. **The service's client is the provider package's public seam.** The service's client with the deployment's own
+   credentials is public in the provider package: `IAwsKmsClientFactory`, `IAzureKeyVaultClientFactory`,
+   `IGoogleCloudKmsClientFactory`, their `Default…` implementations, `AwsKmsClientConfiguration`,
+   `AzureDirectoryClients` and the key identifier parsers. The clients that reach an owner's key through an access
+   identity are the key-wrapper package's internal access-client factory, such as `IAwsKmsKeyAccessClientFactory`,
+   which runs a call without an access through the provider's factory. Each registration registers the client
+   factory with `TryAdd`.
 3. **Key-wrapper packages.** `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` keep their names
    and hold the key wrapper, its options and `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`.
    Each references its provider package, a layered reference as a MIME mail transport's to `NCode.Identity.Mail.Mime` is
    (ADR-1500 decision 4), `NCode.Identity.Secrets.Abstractions` and `NCode.Identity.Secrets.Persistence.Abstractions`.
 4. **Key residency stays in NCode.Identity.** The AWS and Google Cloud key-wrapper packages hold the post-configuration
-   that applies `KeyResidencyOptions` to both roles' allowed regions, and `AddIdentityServer()` registers it whenever it
-   registers either role. A host outside NCode.Identity limits a provider's regions through the provider's own
-   `AllowedRegions`.
+   that applies `KeyResidencyOptions` to both roles' allowed regions, and `Add<Vendor>KeyWrapper()` registers it for
+   both. The identity server's `AddConfiguration` registers every key wrapper, with no configuration gate, because a
+   wrapper stays inert until the root or an owner selects it
+   ([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)
+   decision 8), and each remote key provider whose configuration section exists. A host outside NCode.Identity limits a
+   provider's regions through the provider's own `AllowedRegions`.
 5. **Destruction.** The provider's `ListKeysAsync` and `DestroyKeyAsync` are the product's; the job that sweeps keys no
    stored secret names, and its stored-reference lookup, stay in `NCode.Identity.Secrets.Persistence` (ADR-1478).
 
@@ -73,18 +82,15 @@ provider's package for the service's client and applies the deployment's key res
 
 ## Consequences
 
-- [#1015](https://github.com/NCodeGroup/identity/issues/1015) builds the split, splits each adapter's tests with it, has
-  `AddIdentityServer()` register both roles of each configured adapter, and rewrites ADR-1260 and the records that name
-  the adapter packages.
 - A host that signs with KMS-held keys takes no key-wrapping code and no persistence contract.
-- Smell: a provider package that references an NCode.Identity project, or a key wrapper with its own copy of the
-  service's client.
+- Smell: a provider package that references an NCode.Identity project or names `KeyAccess`, or a key wrapper with its
+  own copy of the service's client.
 
 ## References
 
 - [ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md) —
   the key hierarchy and the root key
-- [ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md) — the
+- [ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md) — the
   key wrapper contract and the adapter packages
 - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) — keys held in a key
   management service
@@ -104,10 +110,14 @@ provider's package for the service's client and applies the deployment's key res
   the registration builder
 - [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md) — no cross-assembly
   internals
-- [`SecretsLibraryRegistration`](../../src/NCode.Identity.Secrets.AwsKms/SecretsLibraryRegistration.cs) — the remote-key
+- [`SecretsLibraryRegistration`](../../src/NCode.Jose.Secrets.AwsKms/SecretsLibraryRegistration.cs) — the remote-key
   provider's registration
 - [`DefaultRegistration`](../../src/NCode.Identity.Secrets.AwsKms/DefaultRegistration.cs) — the key wrapper's
   registration
+- [`IAwsKmsKeyAccessClientFactory`](../../src/NCode.Identity.Secrets.AwsKms/Facades/IAwsKmsKeyAccessClientFactory.cs)
+  — the key wrapper's access-client factory
+- [`KeyManagementServiceRegistration`](../../src/NCode.Identity.Server/SecretProtection/KeyManagementServiceRegistration.cs)
+  — the identity server's registration of both roles
 - [`AwsKmsKeyResidencyOptionsSetup`](../../src/NCode.Identity.Secrets.AwsKms/Options/AwsKmsKeyResidencyOptionsSetup.cs)
   — the key residency post-configuration
 - [#1015](https://github.com/NCodeGroup/identity/issues/1015) (builds this decision)

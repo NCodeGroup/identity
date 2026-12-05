@@ -6,8 +6,8 @@
 |                    |                                                                                                                                                                                                                                                                                                                       |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Status**         | Available: a tenant's signing and encryption keys, in AWS KMS, Azure Key Vault (and Managed HSM) and Google Cloud KMS, chosen per tenant; a background sweep of the keys no stored secret names                                                                                                                         |
-| **Packages**       | `NCode.Jose.Secrets.Abstractions` (the remote vocabulary), `NCode.Jose.Secrets` and `NCode.Identity.Secrets.Persistence` (the key, its storage and its destruction), `NCode.Identity.Jose.Abstractions` and `NCode.Identity.Jose` (the asynchronous signing and decryption seams), `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` (the providers), `NCode.Identity.OpenId.Core` (the setting, the rollover and the sweep) |
-| **Key decisions**  | [ADR-1471](../decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md), [ADR-1472](../decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md), [ADR-1260](../decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md), [ADR-1474](../decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md), [ADR-1476](../decisions/1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md), [ADR-1478](../decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md), [ADR-1485](../decisions/1485-the-host-chart-enables-server-kms-vendors-and-holds-console-key-rings-under-the-consoles-identity.md), [ADR-1404](../decisions/1404-a-tenants-provisioned-keys-roll-over-ahead-of-retirement-and-expire-after-a-grace.md) |
+| **Packages**       | `NCode.Jose.Secrets.Abstractions` (the remote vocabulary), `NCode.Jose.Secrets` and `NCode.Identity.Secrets.Persistence` (the key, its storage and its destruction), `NCode.Identity.Jose.Abstractions` and `NCode.Identity.Jose` (the asynchronous signing and decryption seams), `NCode.Jose.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` (the providers), `NCode.Identity.OpenId.Core` (the setting, the rollover and the sweep) |
+| **Key decisions**  | [ADR-1471](../decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md), [ADR-1472](../decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md), [ADR-1260](../decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md), [ADR-1474](../decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md), [ADR-1476](../decisions/1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md), [ADR-1478](../decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md), [ADR-1485](../decisions/1485-the-host-chart-enables-server-kms-vendors-and-holds-console-key-rings-under-the-consoles-identity.md), [ADR-1404](../decisions/1404-a-tenants-provisioned-keys-roll-over-ahead-of-retirement-and-expire-after-a-grace.md) |
 | **Operator guide** | The reference host's [Remote keys](../../hosts/NCode.Identity.OpenId.Host/README.md#remote-keys); the tenant setting `tenant_key_provider`; the configuration sections `SecretProtection:RemoteKeys` and `SecretProtection:RemoteKeyProviders`; the Helm chart's `secretProtection.remoteKeys` and `secretProtection.remoteKeyProviders` values, in its [Tenant keys in a key management service](../../charts/ncode-identity-host/README.md#tenant-keys-in-a-key-management-service) |
 
 ## The promises
@@ -90,8 +90,9 @@ sequenceDiagram
 - Synchronous twins beside the asynchronous members,
   blocking on a task, signing before encoding, a callback on the credentials and verifying a remote decryption another
   way: [ADR-1472, Options considered](../decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md#options-considered).
-- Separate provider packages:
-  [ADR-1260, Options considered](../decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md#options-considered).
+- One package per service that holds both roles, each role with its own copy of the service's client, and the client in
+  a package of its own:
+  [ADR-1542, Options considered](../decisions/1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md#options-considered).
   A retry layer of the family's over the SDK's:
   [ADR-1474](../decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
   decision 8.
@@ -196,18 +197,19 @@ A deployment that registers Azure Key Vault or Google Cloud KMS provisions `RSA-
 ## Configuration
 
 A deployment registers a provider with `AddAwsKmsRemoteKeyProvider`, `AddAzureKeyVaultRemoteKeyProvider` or
-`AddGoogleCloudKmsRemoteKeyProvider`, which bind their options strictly from a configuration section, validate them
-when the host starts and reuse the key wrapper's client with the deployment's own identity. A provider whose region,
-vault URI or key ring is set creates and lists keys (`RemoteKeyProviderDescriptor.CreatesKeys`), and the host does not
-start unless every such provider holds every provisioned signature and encryption key. A provider registered without
-one reads, signs with, decrypts with and destroys keys by their identifiers and binds a key a KMS already holds, but
-creates and lists none: `tenant_key_provider` cannot name it, the management API refuses to create a key in it, and the
-sweep skips it. Each package's `AddAwsKmsRemoteKeyProviderIfConfigured`,
-`AddAzureKeyVaultRemoteKeyProviderIfConfigured` and `AddGoogleCloudKmsRemoteKeyProviderIfConfigured` method registers
-its provider only when its section exists, and the reference host calls them. The providers register on the secrets
-library's builder (`IServiceBuilder<SecretsLibrary>`), so a BFF host registers them too. A BFF host, which creates no
-keys, registers the providers with `Add<Vendor>RemoteKeyProvider` and no section. A host without secret persistence,
-such as a BFF, needs no `SecretProtection:RemoteKeys`.
+`AddGoogleCloudKmsRemoteKeyProvider`, which bind their options strictly from a configuration section, validate them when
+the host starts and run their calls through the service's client, which each provider package holds and the service's
+key wrapper also uses. A provider whose region, vault URI or key ring is set creates and lists keys
+(`RemoteKeyProviderDescriptor.CreatesKeys`), and the host does not start unless every such provider holds every
+provisioned signature and encryption key. A provider registered without one reads, signs with, decrypts with and
+destroys keys by their identifiers and binds a key a KMS already holds, but creates and lists none:
+`tenant_key_provider` cannot name it, the management API refuses to create a key in it, and the sweep skips it. Each
+package's `AddAwsKmsRemoteKeyProviderIfConfigured`, `AddAzureKeyVaultRemoteKeyProviderIfConfigured` and
+`AddGoogleCloudKmsRemoteKeyProviderIfConfigured` method registers its provider only when its section exists, and the
+identity server's `AddConfiguration` calls them. The providers register on the secrets library's builder
+(`IServiceBuilder<SecretsLibrary>`), so a BFF host registers them too. A BFF host, which creates no keys, registers the
+providers with `Add<Vendor>RemoteKeyProvider` and no section. A host without secret persistence, such as a BFF, needs no
+`SecretProtection:RemoteKeys`.
 
 | Provider                    | Section                                                  | Settings                                                                                 |
 | --------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -449,7 +451,7 @@ the ECDH shared secret of one message passes through the replica, never the key.
 
 - Decisions: [ADR-1471](../decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
   [ADR-1472](../decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md),
-  [ADR-1260](../decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md),
+  [ADR-1260](../decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md),
   [ADR-1474](../decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
   [ADR-1476](../decisions/1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md),
   [ADR-1478](../decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
@@ -463,9 +465,9 @@ the ECDH shared secret of one message passes through the replica, never the key.
   [`IRemoteKeyProver`](../../src/NCode.Identity.Jose.Abstractions/IRemoteKeyProver.cs),
   [`SignatureAlgorithm`](../../src/NCode.Identity.Jose.Abstractions/Algorithms/SignatureAlgorithm.cs),
   [`DefaultRemoteSecretDestroyer`](../../src/NCode.Identity.Secrets.Persistence/DefaultRemoteSecretDestroyer.cs),
-  [`AwsKmsRemoteKeyProvider`](../../src/NCode.Identity.Secrets.AwsKms/AwsKmsRemoteKeyProvider.cs),
-  [`AzureKeyVaultRemoteKeyProvider`](../../src/NCode.Identity.Secrets.AzureKeyVault/AzureKeyVaultRemoteKeyProvider.cs),
-  [`GoogleCloudKmsRemoteKeyProvider`](../../src/NCode.Identity.Secrets.GoogleCloudKms/GoogleCloudKmsRemoteKeyProvider.cs),
+  [`AwsKmsRemoteKeyProvider`](../../src/NCode.Jose.Secrets.AwsKms/AwsKmsRemoteKeyProvider.cs),
+  [`AzureKeyVaultRemoteKeyProvider`](../../src/NCode.Jose.Secrets.AzureKeyVault/AzureKeyVaultRemoteKeyProvider.cs),
+  [`GoogleCloudKmsRemoteKeyProvider`](../../src/NCode.Jose.Secrets.GoogleCloudKms/GoogleCloudKmsRemoteKeyProvider.cs),
   [`DefaultTenantKeyPolicy`](../../src/NCode.Identity.OpenId.Core/Tenants/Keys/DefaultTenantKeyPolicy.cs),
   [`RemoteKeySweepService`](../../src/NCode.Identity.OpenId.Core/SecretProtection/RemoteKeySweepService.cs),
   [`RemoteKeySweepJobHandler`](../../src/NCode.Identity.OpenId.Core/SecretProtection/RemoteKeySweepJobHandler.cs)

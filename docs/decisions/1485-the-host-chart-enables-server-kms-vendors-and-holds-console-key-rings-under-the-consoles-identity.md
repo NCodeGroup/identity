@@ -15,7 +15,7 @@ without it the provider binds keys a key management service (KMS) already holds 
 The host chart refuses a release the host would refuse
 ([ADR-1458](1458-the-host-chart-deploys-the-server-and-an-opt-in-management-console-and-refuses-unsafe-releases.md))
 and mounts a vendor's workload credentials only into pods that use the vendor
-([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md),
+([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md),
 [ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)). Every chart value has a default,
 so a vendor's values under `secretProtection.remoteKeyProviders` always exist and cannot stand for a section that is
 absent. A chart that renders a provider only when its location is set gives a least-privilege identity, one without
@@ -126,7 +126,7 @@ identity of its own in the server's shapes.**
 ## References
 
 - [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md)
-- [ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md)
+- [ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)
 - [ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)
 - [ADR-1437](1437-the-management-console-is-a-confidential-client-whose-own-bff-host-serves-only-the-console.md)
 - [ADR-1458](1458-the-host-chart-deploys-the-server-and-an-opt-in-management-console-and-refuses-unsafe-releases.md)

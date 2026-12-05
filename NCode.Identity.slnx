@@ -95,6 +95,9 @@
         <Project Path="src/NCode.Identity.Secrets.GoogleCloudKms/NCode.Identity.Secrets.GoogleCloudKms.csproj" />
         <Project Path="src/NCode.Identity.Secrets.Persistence/NCode.Identity.Secrets.Persistence.csproj" />
         <Project Path="src/NCode.Jose.Secrets/NCode.Jose.Secrets.csproj" />
+        <Project Path="src/NCode.Jose.Secrets.AwsKms/NCode.Jose.Secrets.AwsKms.csproj" />
+        <Project Path="src/NCode.Jose.Secrets.AzureKeyVault/NCode.Jose.Secrets.AzureKeyVault.csproj" />
+        <Project Path="src/NCode.Jose.Secrets.GoogleCloudKms/NCode.Jose.Secrets.GoogleCloudKms.csproj" />
         <Project Path="src/NCode.Identity.Server/NCode.Identity.Server.csproj" />
         <Project Path="src/NCode.Identity.Settings.Abstractions/NCode.Identity.Settings.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Settings/NCode.Identity.Settings.csproj" />
@@ -166,6 +169,9 @@
         <Project Path="tests/NCode.Identity.Secrets.Persistence.Tests/NCode.Identity.Secrets.Persistence.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.Persistence.TestSupport/NCode.Identity.Secrets.Persistence.TestSupport.csproj" />
         <Project Path="tests/NCode.Jose.Secrets.Tests/NCode.Jose.Secrets.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.Secrets.AwsKms.Tests/NCode.Jose.Secrets.AwsKms.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.Secrets.AzureKeyVault.Tests/NCode.Jose.Secrets.AzureKeyVault.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.Secrets.GoogleCloudKms.Tests/NCode.Jose.Secrets.GoogleCloudKms.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.AwsKms.Tests/NCode.Identity.Secrets.AwsKms.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.AzureKeyVault.Tests/NCode.Identity.Secrets.AzureKeyVault.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.GoogleCloudKms.Tests/NCode.Identity.Secrets.GoogleCloudKms.Tests.csproj" />

@@ -683,7 +683,7 @@ Such a direct-TLS host does not enable `ProxyClientCertificate`
 
 Decided in
 [ADR-1235](decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md),
-[ADR-1260](decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md),
+[ADR-1260](decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md),
 [ADR-1471](decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) and
 [ADR-1479](decisions/1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md); provisioning
 the platform's root key and the cluster's access to it is [#177](https://github.com/NCodeGroup/identity/issues/177). The
@@ -699,7 +699,7 @@ document and JWKS; a cluster whose issuer is private needs IAM Roles Anywhere (i
 [#177](https://github.com/NCodeGroup/identity/issues/177)) or the `local` provider. Google Cloud KMS, by contrast,
 accepts an uploaded JWKS, so a private issuer is no obstacle there. The `azure-key-vault` and `google-cloud-kms`
 providers
-([ADR-1260](decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md))
+([ADR-1260](decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md))
 let a deployment keep its root key in either service instead.
 
 | Service                    | Key cost                                         | Sign-operation cost                                            | Throughput notes                                                         |

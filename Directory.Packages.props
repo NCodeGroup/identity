@@ -144,20 +144,22 @@
     <PackageVersion Include="AWSSDK.SimpleEmailV2" Version="4.1.1" />
   </ItemGroup>
 
-  <!-- Root key provider (NCode.Identity.Secrets.AwsKms only). AWSSDK.SecurityToken is loaded by the AWS SDK
-       at runtime to exchange a web identity token for credentials. -->
+  <!-- Remote key provider (NCode.Jose.Secrets.AwsKms only); NCode.Identity.Secrets.AwsKms takes the SDK through it.
+       AWSSDK.SecurityToken is loaded by the AWS SDK at runtime to exchange a web identity token for credentials. -->
   <ItemGroup>
     <PackageVersion Include="AWSSDK.KeyManagementService" Version="4.0.100.20" />
     <PackageVersion Include="AWSSDK.SecurityToken" Version="4.0.101.6" />
   </ItemGroup>
 
-  <!-- Root key provider (NCode.Identity.Secrets.AzureKeyVault only). -->
+  <!-- Remote key provider (NCode.Jose.Secrets.AzureKeyVault only); NCode.Identity.Secrets.AzureKeyVault takes the SDK
+       through it. -->
   <ItemGroup>
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
     <PackageVersion Include="Azure.Security.KeyVault.Keys" Version="4.10.2" />
   </ItemGroup>
 
-  <!-- Root key provider (NCode.Identity.Secrets.GoogleCloudKms only). -->
+  <!-- Remote key provider (NCode.Jose.Secrets.GoogleCloudKms only); NCode.Identity.Secrets.GoogleCloudKms takes the
+       SDK through it. -->
   <ItemGroup>
     <PackageVersion Include="Google.Cloud.Kms.V1" Version="3.27.0" />
   </ItemGroup>

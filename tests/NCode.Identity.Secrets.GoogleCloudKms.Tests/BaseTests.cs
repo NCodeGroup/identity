@@ -27,4 +27,12 @@ public abstract class BaseTests : IDisposable
 
     protected Mock<T> CreateLooseMock<T>(params object[] args)
         where T : class => MockRepository.Create<T>(MockBehavior.Loose, args);
+
+    protected Mock<T> CreatePartialMock<T>(params object[] args)
+        where T : class
+    {
+        var mock = CreateLooseMock<T>(args);
+        mock.CallBase = true;
+        return mock;
+    }
 }

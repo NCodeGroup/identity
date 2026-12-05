@@ -45,11 +45,11 @@ namespace NCode.Identity.Secrets.GoogleCloudKms;
 /// </remarks>
 // See ADR-1260, ADR-1414.
 internal class GoogleCloudKmsKeyWrapper(
-    IGoogleCloudKmsClientFactory clientFactory,
+    IGoogleCloudKmsKeyAccessClientFactory clientFactory,
     IOptions<GoogleCloudKmsKeyWrapperOptions> options
 ) : IReferencedKeyWrapper
 {
-    private IGoogleCloudKmsClientFactory ClientFactory { get; } = clientFactory;
+    private IGoogleCloudKmsKeyAccessClientFactory ClientFactory { get; } = clientFactory;
 
     private IOptions<GoogleCloudKmsKeyWrapperOptions> RootKeyOptions { get; } = options;
 
