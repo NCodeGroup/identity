@@ -63,9 +63,9 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   (EdDSA, X25519 / X448) and `NCode.Jose.Secp256k1` (ES256K), and the opt-in `NCode.Jwt.SdJwt`, Selective Disclosure for
   JWTs (RFC 9901) over the JWT library with the SD-JWT VC profile as data
   ([ADR-1405](docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md))
-- **COSE / CWT** — the opt-in `NCode.Identity.Cose(.Abstractions)`, CBOR Object Signing and Encryption (RFC 9052 / 9053)
-  over `System.Formats.Cbor` and the family's JOSE algorithms and secret keys, and the opt-in
-  `NCode.Identity.Cwt(.Abstractions)`, CBOR Web Tokens (RFC 8392) over it
+- **COSE / CWT** — the opt-in `NCode.Cose(.Abstractions)`, CBOR Object Signing and Encryption (RFC 9052 / 9053) over
+  `System.Formats.Cbor` and the family's JOSE algorithms and secret keys, and the opt-in `NCode.Cwt(.Abstractions)`,
+  CBOR Web Tokens (RFC 8392) over it
   ([ADR-1409](docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
   [ADR-1410](docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md))
 - **Key model** — `NCode.Jose.Secrets(.Abstractions)`, a package pair of the NCode.Jose product: keys, key types, key

@@ -8,7 +8,7 @@
 |                    |                                                                                                                                                                                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Status**         | Available: `COSE_Sign1`, `COSE_Sign`, `COSE_Mac0`, `COSE_Mac` and `COSE_Encrypt0` and `COSE_Encrypt` (RFC 9052 / 9053), public `COSE_Key`, and CWT issuance and validation (RFC 8392)            |
-| **Packages**       | `NCode.Identity.Cose(.Abstractions)` and `NCode.Identity.Cwt(.Abstractions)` over `NCode.Jose`                                                                                                   |
+| **Packages**       | `NCode.Cose(.Abstractions)` and `NCode.Cwt(.Abstractions)` over `NCode.Jose`                                                                                                                     |
 | **Key decisions**  | [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md), [ADR-1410](../decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md) |
 | **Operator guide** | None: the packages are libraries a host composes with `AddCoseLibrary()` and `AddCwtLibrary()`                                                                                                  |
 
@@ -86,8 +86,7 @@ HMAC 256/64, RSAES-OAEP with SHA-1 and RSASSA-PKCS1-v1_5 are offered as `CoseAlg
 
 > [!TIP]
 > [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
-> decision 4; `CoseAlgorithms` in `NCode.Identity.Cose.Abstractions` and `DefaultCoseAlgorithmCatalog` in
-> `NCode.Identity.Cose`.
+> decision 4; `CoseAlgorithms` in `NCode.Cose.Abstractions` and `DefaultCoseAlgorithmCatalog` in `NCode.Cose`.
 
 ## Keys mapped onto JSON Web Keys
 
@@ -101,7 +100,7 @@ are matched by the bytes (`CoseKeyIdentifiers`).
 
 > [!TIP]
 > [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
-> decision 9; `CoseKeyTypeDescriptors`, `CoseKeyIdentifiers` and `ICoseKeyConverter` in `NCode.Identity.Cose.Abstractions`.
+> decision 9; `CoseKeyTypeDescriptors`, `CoseKeyIdentifiers` and `ICoseKeyConverter` in `NCode.Cose.Abstractions`.
 
 ## Message processing
 
@@ -114,7 +113,7 @@ key transport.
 
 > [!TIP]
 > [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
-> decisions 2, 3 and 5 to 8; `DefaultCoseSerializer`, `CborGuard` and `CborMapWriter` in `NCode.Identity.Cose`.
+> decisions 2, 3 and 5 to 8; `DefaultCoseSerializer`, `CborGuard` and `CborMapWriter` in `NCode.Cose`.
 
 ## CWT validation
 
@@ -126,7 +125,7 @@ refused unless the caller names its audiences. The lifetime rule is the JWT vali
 
 > [!TIP]
 > [ADR-1410](../decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md)
-> decisions 3 to 8; `DefaultCwtValidator` and `CwtClaimsReader` in `NCode.Identity.Cwt`.
+> decisions 3 to 8; `DefaultCwtValidator` and `CwtClaimsReader` in `NCode.Cwt`.
 
 ## Limits and roadmap
 
@@ -146,5 +145,4 @@ refused unless the caller names its audiences. The lifetime rule is the JWT vali
   [ADR-1410](../decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md)
 - [RFC 9052](https://datatracker.ietf.org/doc/html/rfc9052), [RFC 9053](https://datatracker.ietf.org/doc/html/rfc9053),
   [RFC 8392](https://datatracker.ietf.org/doc/html/rfc8392)
-- `src/NCode.Identity.Cose`, `src/NCode.Identity.Cwt`, `tests/NCode.Identity.Cose.Tests`,
-  `tests/NCode.Identity.Cwt.Tests`
+- `src/NCode.Cose`, `src/NCode.Cwt`, `tests/NCode.Cose.Tests`, `tests/NCode.Cwt.Tests`

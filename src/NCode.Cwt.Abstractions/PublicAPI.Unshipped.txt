@@ -1,0 +1,132 @@
+#nullable enable
+const NCode.Cwt.CwtClaimKeys.Audience = 3 -> long
+const NCode.Cwt.CwtClaimKeys.Confirmation = 8 -> long
+const NCode.Cwt.CwtClaimKeys.CwtId = 7 -> long
+const NCode.Cwt.CwtClaimKeys.ExpirationTime = 4 -> long
+const NCode.Cwt.CwtClaimKeys.IssuedAt = 6 -> long
+const NCode.Cwt.CwtClaimKeys.Issuer = 1 -> long
+const NCode.Cwt.CwtClaimKeys.NotBefore = 5 -> long
+const NCode.Cwt.CwtClaimKeys.Scope = 9 -> long
+const NCode.Cwt.CwtClaimKeys.Subject = 2 -> long
+const NCode.Cwt.CwtConfirmationKeys.CoseKey = 1 -> long
+const NCode.Cwt.CwtConfirmationKeys.EncryptedCoseKey = 2 -> long
+const NCode.Cwt.CwtConfirmationKeys.KeyId = 3 -> long
+const NCode.Cwt.CwtConstants.MediaType = "application/cwt" -> string!
+const NCode.Cwt.CwtConstants.Tag = 61 -> ulong
+const NCode.Cwt.Validation.CwtValidationFailureCodes.Expired = "expired" -> string!
+const NCode.Cwt.Validation.CwtValidationFailureCodes.InvalidAudience = "invalid_audience" -> string!
+const NCode.Cwt.Validation.CwtValidationFailureCodes.InvalidClaim = "invalid_claim" -> string!
+const NCode.Cwt.Validation.CwtValidationFailureCodes.InvalidIssuer = "invalid_issuer" -> string!
+const NCode.Cwt.Validation.CwtValidationFailureCodes.InvalidLifetime = "invalid_lifetime" -> string!
+const NCode.Cwt.Validation.CwtValidationFailureCodes.InvalidToken = "invalid_token" -> string!
+const NCode.Cwt.Validation.CwtValidationFailureCodes.InvalidTokenType = "invalid_token_type" -> string!
+const NCode.Cwt.Validation.CwtValidationFailureCodes.MissingClaim = "missing_claim" -> string!
+const NCode.Cwt.Validation.CwtValidationFailureCodes.NotYetValid = "not_yet_valid" -> string!
+NCode.Cwt.CwtClaimKeys
+NCode.Cwt.CwtClaimsSet
+NCode.Cwt.CwtClaimsSet.Audiences.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NCode.Cwt.CwtClaimsSet.Audiences.init -> void
+NCode.Cwt.CwtClaimsSet.Claims.get -> System.Collections.Generic.IReadOnlyDictionary<NCode.Cose.CoseLabel, NCode.Cose.CoseValue!>!
+NCode.Cwt.CwtClaimsSet.Claims.init -> void
+NCode.Cwt.CwtClaimsSet.ConfirmationKey.get -> System.ReadOnlyMemory<byte>?
+NCode.Cwt.CwtClaimsSet.ConfirmationKey.init -> void
+NCode.Cwt.CwtClaimsSet.CwtClaimsSet() -> void
+NCode.Cwt.CwtClaimsSet.CwtId.get -> System.ReadOnlyMemory<byte>?
+NCode.Cwt.CwtClaimsSet.CwtId.init -> void
+NCode.Cwt.CwtClaimsSet.ExpiresAt.get -> System.DateTimeOffset?
+NCode.Cwt.CwtClaimsSet.ExpiresAt.init -> void
+NCode.Cwt.CwtClaimsSet.IssuedAt.get -> System.DateTimeOffset?
+NCode.Cwt.CwtClaimsSet.IssuedAt.init -> void
+NCode.Cwt.CwtClaimsSet.Issuer.get -> string?
+NCode.Cwt.CwtClaimsSet.Issuer.init -> void
+NCode.Cwt.CwtClaimsSet.NotBefore.get -> System.DateTimeOffset?
+NCode.Cwt.CwtClaimsSet.NotBefore.init -> void
+NCode.Cwt.CwtClaimsSet.Subject.get -> string?
+NCode.Cwt.CwtClaimsSet.Subject.init -> void
+NCode.Cwt.CwtConfirmationKeys
+NCode.Cwt.CwtConstants
+NCode.Cwt.CwtLibrary
+NCode.Cwt.CwtLibrary.CwtLibrary() -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters
+NCode.Cwt.Issuance.CwtIssuanceParameters.AdditionalClaims.get -> System.Collections.Generic.IReadOnlyDictionary<NCode.Cose.CoseLabel, NCode.Cose.CoseValue!>!
+NCode.Cwt.Issuance.CwtIssuanceParameters.AdditionalClaims.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.Audiences.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NCode.Cwt.Issuance.CwtIssuanceParameters.Audiences.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.ConfirmationKey.get -> NCode.Identity.Secrets.Keys.SecretKey?
+NCode.Cwt.Issuance.CwtIssuanceParameters.ConfirmationKey.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.Credentials.get -> NCode.Cose.CoseCredentials!
+NCode.Cwt.Issuance.CwtIssuanceParameters.Credentials.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.CwtId.get -> System.ReadOnlyMemory<byte>?
+NCode.Cwt.Issuance.CwtIssuanceParameters.CwtId.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.CwtIssuanceParameters() -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.EncryptionCredentials.get -> NCode.Cose.CoseCredentials?
+NCode.Cwt.Issuance.CwtIssuanceParameters.EncryptionCredentials.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.EncryptionRecipients.get -> NCode.Cose.CoseRecipients?
+NCode.Cwt.Issuance.CwtIssuanceParameters.EncryptionRecipients.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.ExpiresAt.get -> System.DateTimeOffset?
+NCode.Cwt.Issuance.CwtIssuanceParameters.ExpiresAt.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.IssuedAt.get -> System.DateTimeOffset?
+NCode.Cwt.Issuance.CwtIssuanceParameters.IssuedAt.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.Issuer.get -> string?
+NCode.Cwt.Issuance.CwtIssuanceParameters.Issuer.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.NotBefore.get -> System.DateTimeOffset?
+NCode.Cwt.Issuance.CwtIssuanceParameters.NotBefore.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.Subject.get -> string?
+NCode.Cwt.Issuance.CwtIssuanceParameters.Subject.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.TokenType.get -> string?
+NCode.Cwt.Issuance.CwtIssuanceParameters.TokenType.init -> void
+NCode.Cwt.Issuance.CwtIssuanceParameters.WriteCwtTag.get -> bool
+NCode.Cwt.Issuance.CwtIssuanceParameters.WriteCwtTag.init -> void
+NCode.Cwt.Issuance.ICwtIssuer
+NCode.Cwt.Issuance.ICwtIssuer.IssueAsync(NCode.Cwt.Issuance.CwtIssuanceParameters! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<byte[]!>
+NCode.Cwt.Validation.CwtValidationFailureCodes
+NCode.Cwt.Validation.CwtValidationParameters
+NCode.Cwt.Validation.CwtValidationParameters.ClockSkew.get -> System.TimeSpan
+NCode.Cwt.Validation.CwtValidationParameters.ClockSkew.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.CwtValidationParameters() -> void
+NCode.Cwt.Validation.CwtValidationParameters.DecryptionKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>?
+NCode.Cwt.Validation.CwtValidationParameters.DecryptionKeys.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.ExternalAad.get -> System.ReadOnlyMemory<byte>
+NCode.Cwt.Validation.CwtValidationParameters.ExternalAad.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.MaxLifetime.get -> System.TimeSpan?
+NCode.Cwt.Validation.CwtValidationParameters.MaxLifetime.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.RequiredClaims.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Cose.CoseLabel>!
+NCode.Cwt.Validation.CwtValidationParameters.RequiredClaims.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.RequireExpirationTime.get -> bool
+NCode.Cwt.Validation.CwtValidationParameters.RequireExpirationTime.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.RequireIssuedAt.get -> bool
+NCode.Cwt.Validation.CwtValidationParameters.RequireIssuedAt.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.RequireNotBefore.get -> bool
+NCode.Cwt.Validation.CwtValidationParameters.RequireNotBefore.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.ResolveValidationKeysAsync.get -> NCode.Cwt.Validation.ResolveCwtValidationKeysAsync?
+NCode.Cwt.Validation.CwtValidationParameters.ResolveValidationKeysAsync.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.TokenType.get -> string?
+NCode.Cwt.Validation.CwtValidationParameters.TokenType.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.UnderstoodCriticalHeaders.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Cose.CoseLabel>!
+NCode.Cwt.Validation.CwtValidationParameters.UnderstoodCriticalHeaders.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.UntaggedMessageType.get -> NCode.Cose.CoseMessageType?
+NCode.Cwt.Validation.CwtValidationParameters.UntaggedMessageType.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.ValidAlgorithms.get -> System.Collections.Generic.IReadOnlyCollection<int>!
+NCode.Cwt.Validation.CwtValidationParameters.ValidAlgorithms.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.ValidationKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>?
+NCode.Cwt.Validation.CwtValidationParameters.ValidationKeys.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.ValidAudiences.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+NCode.Cwt.Validation.CwtValidationParameters.ValidAudiences.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.ValidContentEncryptionAlgorithms.get -> System.Collections.Generic.IReadOnlyCollection<int>!
+NCode.Cwt.Validation.CwtValidationParameters.ValidContentEncryptionAlgorithms.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.ValidIssuers.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+NCode.Cwt.Validation.CwtValidationParameters.ValidIssuers.init -> void
+NCode.Cwt.Validation.CwtValidationParameters.ValidKeyDistributionAlgorithms.get -> System.Collections.Generic.IReadOnlyCollection<int>!
+NCode.Cwt.Validation.CwtValidationParameters.ValidKeyDistributionAlgorithms.init -> void
+NCode.Cwt.Validation.CwtValidationResult
+NCode.Cwt.Validation.CwtValidationResult.Claims.get -> NCode.Cwt.CwtClaimsSet?
+NCode.Cwt.Validation.CwtValidationResult.Decryption.get -> NCode.Cose.CoseVerifiedMessage?
+NCode.Cwt.Validation.CwtValidationResult.FailureCode.get -> string?
+NCode.Cwt.Validation.CwtValidationResult.FailureReason.get -> string?
+NCode.Cwt.Validation.CwtValidationResult.IsValid.get -> bool
+NCode.Cwt.Validation.CwtValidationResult.Message.get -> NCode.Cose.CoseVerifiedMessage?
+NCode.Cwt.Validation.ICwtValidator
+NCode.Cwt.Validation.ICwtValidator.ValidateAsync(System.ReadOnlyMemory<byte> token, NCode.Cwt.Validation.CwtValidationParameters! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Cwt.Validation.CwtValidationResult!>
+NCode.Cwt.Validation.ResolveCwtValidationKeysAsync
+static NCode.Cwt.Validation.CwtValidationResult.Fail(string! failureCode, string! failureReason) -> NCode.Cwt.Validation.CwtValidationResult!
+static NCode.Cwt.Validation.CwtValidationResult.Success(NCode.Cwt.CwtClaimsSet! claims, NCode.Cose.CoseVerifiedMessage! message, NCode.Cose.CoseVerifiedMessage? decryption) -> NCode.Cwt.Validation.CwtValidationResult!
