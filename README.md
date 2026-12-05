@@ -107,7 +107,7 @@ A project's top-level folder says whether it ships ([ADR-1501](docs/decisions/15
 
 | Area                 | Packages                                                                                                                           |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Foundation | `NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore(.Abstractions)` |
+| Foundation | `NCode.Jose.Json`, `NCode.Jose.Time`, `NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore(.Abstractions)` |
 | JOSE / JWT           | `NCode.Identity.Jose(.Abstractions)`, `.Jose.EdDsa`, `.Jose.Secp256k1`, `.Jose.SdJwt`, `.Jwt(.Abstractions)`, `.Jwk` |
 | COSE / CWT           | `NCode.Identity.Cose(.Abstractions)`, `NCode.Identity.Cwt(.Abstractions)`                                                          |
 | Key model            | `NCode.Jose.Secrets(.Abstractions)`                                                                                                |

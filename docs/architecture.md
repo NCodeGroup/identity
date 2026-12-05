@@ -28,7 +28,7 @@ flowchart LR
 
 | Component | Role |
 | --- | --- |
-| **Foundation** | The JSON value model and serializer of `NCode.Identity.Json`, the time primitives of `NCode.Identity.Time` and the page, response and host security of `NCode.Identity.AspNetCore(.Abstractions)`, which any package may reference. |
+| **Foundation** | The JSON value model of `NCode.Jose.Json` and the whole-second time helpers of `NCode.Jose.Time`, the persisted-payload serializer of `NCode.Identity.Json`, the timer and time periods of `NCode.Identity.Time` and the page, response and host security of `NCode.Identity.AspNetCore(.Abstractions)`, which any package may reference. |
 | **JOSE / JWT** | The key, key set and thumbprint model of `NCode.Identity.Jwk`, with the JOSE and JWT libraries `NCode.Identity.Jose(.Abstractions)` and `NCode.Identity.Jwt(.Abstractions)` and the opt-in algorithm packages `NCode.Identity.Jose.EdDsa` and `NCode.Identity.Jose.Secp256k1` and the opt-in `NCode.Identity.Jose.SdJwt`. |
 | **COSE / CWT** | The opt-in `NCode.Identity.Cose(.Abstractions)` for CBOR Object Signing and Encryption and the opt-in `NCode.Identity.Cwt(.Abstractions)` for CBOR Web Tokens over it. |
 | **Key model** | Keys, key types, key material, key collections and the remote-key contracts live in `NCode.Jose.Secrets(.Abstractions)`, which the JOSE, JWT, COSE and CWT libraries sign and encrypt with. |

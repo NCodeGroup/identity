@@ -50,11 +50,14 @@ A project under `tests/` whose name does not end in `.Tests` is a support projec
 compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-tests its logic
 ([ADR-1430](docs/decisions/1430-end-to-end-suites-run-the-bff-and-the-hosts-built-pages-in-real-browsers-in-their-own-gate.md)).
 
-- **Foundation** — `NCode.Identity.Json` (the JSON value model of JOSE, OAuth and OpenID Connect and the
-  schema-versioned serializer of the payloads stored at rest as JSON), `NCode.Identity.Time` (`NumericDate` precision,
-  timer and time periods) and `NCode.Identity.AspNetCore(.Abstractions)` (page and response security, front-channel
-  metadata, host hardening and the HTTP result contracts), which any package may reference
-  ([ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md))
+- **Foundation** — `NCode.Identity.Json` (the schema-versioned serializer of the payloads stored at rest as JSON),
+  `NCode.Identity.Time` (timer and time periods) and `NCode.Identity.AspNetCore(.Abstractions)` (page and response
+  security, front-channel metadata, host hardening and the HTTP result contracts), which any package may reference
+  ([ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)),
+  over the NCode.Jose product's foundations `NCode.Jose.Json` (the JSON value model of JOSE, OAuth and OpenID Connect
+  and its strict readers) and `NCode.Jose.Time` (`NumericDate` whole-second precision), which any package of either
+  product may reference
+  ([ADR-1543](docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md))
 - **JOSE / JWT** — `NCode.Identity.Jwk` (the JSON Web Key, key set and thumbprint model that the JOSE and Secrets
   libraries share), `NCode.Identity.Jose(.Abstractions)`, `NCode.Identity.Jwt(.Abstractions)`, and the opt-in algorithm
   packages `NCode.Identity.Jose.EdDsa` (EdDSA, X25519 / X448) and `NCode.Identity.Jose.Secp256k1` (ES256K), and the
