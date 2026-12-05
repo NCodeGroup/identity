@@ -38,7 +38,7 @@ its identifier before anything else can fail, signs into the buffer the caller s
 only when its descriptor says it has a key-creation location. The server destroys every key it created and could not
 keep.**
 
-1. **The contract is `IRemoteKeyProvider` (`NCode.Identity.Secrets.RemoteKeys`).** `CreateKeyAsync` answers
+1. **The contract is `IRemoteKeyProvider` (`NCode.Jose.Secrets.RemoteKeys`).** `CreateKeyAsync` answers
    `RemoteKeyCreationResult { KeyId }` as soon as the service reports the key.
    `GetPublicKeyAsync(RemotePublicKeyRequest, IBufferWriter<byte>, CancellationToken)` reads the public half into the
    caller's writer and checks usage, spec and algorithm against the row. `SignAsync`, `DecryptAsync` and

@@ -5,13 +5,13 @@ using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.KeyTypes;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.Secrets.RemoteKeys;
 using NCode.LiveCollections;
 
-namespace NCode.Identity.Secrets;
+namespace NCode.Jose.Secrets;
 
 /// <summary>
 /// Provides extension methods for <see cref="IServiceCollection"/> to register services required for managing identity

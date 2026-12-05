@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Describes one decryption for a <see cref="IRemoteKeyProvider"/> to perform.

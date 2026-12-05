@@ -3,7 +3,7 @@
 
 using Xunit;
 
-namespace NCode.Identity.Secrets.AwsKms.Tests;
+namespace NCode.Jose.Secrets.AwsKms.Tests;
 
 public class AwsKmsKeyArnTests
 {

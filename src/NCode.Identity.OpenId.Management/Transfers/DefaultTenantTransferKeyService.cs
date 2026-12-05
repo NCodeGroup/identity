@@ -4,10 +4,10 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.SharedState;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Management.Transfers;
 

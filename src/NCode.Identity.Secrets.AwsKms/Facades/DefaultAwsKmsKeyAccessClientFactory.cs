@@ -4,6 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Amazon.KeyManagementService;
 using NCode.Identity.Secrets.KeyWrapping;
+using NCode.Jose.Secrets.AwsKms.Facades;
 
 namespace NCode.Identity.Secrets.AwsKms.Facades;
 

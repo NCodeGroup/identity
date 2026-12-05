@@ -4,9 +4,9 @@
 using System.Buffers;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Identity.Secrets.Verifiers;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.Secrets.Persistence.Verifiers;
 

@@ -8,12 +8,12 @@ using Azure;
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Secrets.AzureKeyVault.Facades;
-using NCode.Identity.Secrets.AzureKeyVault.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.AzureKeyVault.Facades;
+using NCode.Jose.Secrets.AzureKeyVault.Options;
+using NCode.Jose.Secrets.RemoteKeys;
 using KvSignatureAlgorithm = Azure.Security.KeyVault.Keys.Cryptography.SignatureAlgorithm;
 
-namespace NCode.Identity.Secrets.AzureKeyVault;
+namespace NCode.Jose.Secrets.AzureKeyVault;
 
 /// <summary>
 /// Provides an implementation of <see cref="IRemoteKeyProvider"/> that creates signing and decryption keys in Azure Key

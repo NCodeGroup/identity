@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Identifies a key that a key management service holds: the name of the provider that reaches the service and the

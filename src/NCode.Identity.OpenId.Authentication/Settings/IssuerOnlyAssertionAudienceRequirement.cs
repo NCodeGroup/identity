@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using NCode.Identity.Jose;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Errors;
+using NCode.Jose;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.OpenId.Settings;
 

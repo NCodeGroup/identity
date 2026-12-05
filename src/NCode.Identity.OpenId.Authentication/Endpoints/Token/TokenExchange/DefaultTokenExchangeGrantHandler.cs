@@ -4,8 +4,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
-using NCode.Identity.Jose;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Token.Commands;
 using NCode.Identity.OpenId.Authentication.Endpoints.Token.Grants;
@@ -20,7 +18,9 @@ using NCode.Identity.OpenId.Messages;
 using NCode.Identity.OpenId.PrincipalResolution;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Time;
+using NCode.Jose;
+using NCode.Jose.Json;
+using NCode.Jose.Time;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Token.TokenExchange;
 

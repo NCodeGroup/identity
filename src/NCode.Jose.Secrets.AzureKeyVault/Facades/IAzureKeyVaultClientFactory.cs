@@ -5,7 +5,7 @@ using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
+namespace NCode.Jose.Secrets.AzureKeyVault.Facades;
 
 /// <summary>
 /// Runs calls with the Azure Key Vault cryptography client for a key and the key client for a vault, so the code that

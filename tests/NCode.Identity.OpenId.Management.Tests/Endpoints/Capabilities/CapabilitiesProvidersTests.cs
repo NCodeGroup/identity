@@ -5,17 +5,17 @@ using System.Buffers;
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Management.Contracts.Capabilities;
 using NCode.Identity.OpenId.Management.Endpoints.Secrets;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Capabilities;
 

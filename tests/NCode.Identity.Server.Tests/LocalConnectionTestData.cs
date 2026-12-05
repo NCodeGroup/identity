@@ -3,11 +3,11 @@
 
 using System.Text.Json;
 using Moq;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Accounts.Stores;
 using NCode.Identity.OpenId.Connections;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Stores;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.Server.Tests;
 

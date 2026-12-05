@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// The remote key provider that reaches a key management service and the row of the mapping vocabulary that applies to

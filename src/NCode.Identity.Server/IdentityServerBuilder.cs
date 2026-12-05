@@ -9,20 +9,20 @@ using NCode.Identity.Claims;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Dispatch;
 using NCode.Identity.Events;
-using NCode.Identity.Jose;
-using NCode.Identity.Jwt;
 using NCode.Identity.Mail;
 using NCode.Identity.OpenId;
 using NCode.Identity.OpenId.Authentication;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Management;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Server.DevelopmentEnvironment.OpenApi;
 using NCode.Identity.Server.OpenApi;
 using NCode.Identity.Settings;
 using NCode.Identity.SharedState;
+using NCode.Jose;
+using NCode.Jose.Secrets;
+using NCode.Jwt;
 
 namespace NCode.Identity.Server;
 

@@ -7,7 +7,7 @@ using NCode.Identity.OpenId.Authentication.Endpoints.Token.Messages;
 using NCode.Identity.OpenId.Authentication.Tokens;
 using NCode.Identity.OpenId.Authentication.Tokens.Models;
 using NCode.Identity.OpenId.Contexts;
-using NCode.Identity.Time;
+using NCode.Jose.Time;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Token.Ciba;
 

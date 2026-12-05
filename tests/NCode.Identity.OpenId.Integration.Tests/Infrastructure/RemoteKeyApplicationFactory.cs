@@ -4,7 +4,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 

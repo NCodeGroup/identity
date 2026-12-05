@@ -3,7 +3,7 @@
 
 using System.Security.Cryptography;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 /// <summary>
 /// Provides an <see cref="RsaSecretKey"/> that holds only the <b>public</b> half of an RSA key (as a

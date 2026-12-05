@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jwt.Validation;
+using NCode.Jose.Algorithms;
+using NCode.Jwt.Validation;
 
 namespace NCode.Identity.OpenId.Client.Tokens;
 

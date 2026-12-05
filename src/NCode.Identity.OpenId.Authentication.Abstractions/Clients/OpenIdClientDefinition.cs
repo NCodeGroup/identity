@@ -3,9 +3,9 @@
 
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Verifiers;
 using NCode.Identity.Settings;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 

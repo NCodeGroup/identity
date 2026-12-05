@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using NCode.Buffers;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Signs through the <see cref="IRemoteKeyProvider"/> of a <see cref="RemoteKeyBinding"/> and returns the signature in

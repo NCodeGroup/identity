@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using NCode.Identity.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.KeyMaterial;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 /// <summary>
 /// Provides a default implementation of the <see cref="RsaSecretKey"/> abstraction that holds the <c>PKCS#8</c> private

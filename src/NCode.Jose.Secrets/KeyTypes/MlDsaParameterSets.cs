@@ -4,7 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 
-namespace NCode.Identity.Secrets.KeyTypes;
+namespace NCode.Jose.Secrets.KeyTypes;
 
 /// <summary>
 /// The closed catalog of ML-DSA (FIPS 204) parameter sets supported by the <c>AKP</c> secret-key type:

@@ -3,6 +3,7 @@
 
 using NCode.Identity.Secrets.AwsKms.Options;
 using NCode.Identity.Secrets.Options;
+using NCode.Jose.Secrets.AwsKms.Options;
 using Xunit;
 
 namespace NCode.Identity.Secrets.AwsKms.Tests.Options;

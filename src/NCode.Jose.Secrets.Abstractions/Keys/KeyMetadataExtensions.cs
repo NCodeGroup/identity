@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 /// <summary>
 /// Provides extension methods for <see cref="KeyMetadata"/> that judge a key's lifecycle at an instant: whether it is

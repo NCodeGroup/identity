@@ -4,8 +4,6 @@
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using NCode.Identity.Jose;
-using NCode.Identity.Jwt.Validation;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.BackchannelAuthentication.Commands;
 using NCode.Identity.OpenId.Authentication.Endpoints.BackchannelAuthentication.Messages;
@@ -13,6 +11,8 @@ using NCode.Identity.OpenId.Authentication.Logging;
 using NCode.Identity.OpenId.Authentication.Settings;
 using NCode.Identity.OpenId.Errors;
 using NCode.Identity.OpenId.Settings;
+using NCode.Jose;
+using NCode.Jwt.Validation;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.BackchannelAuthentication.Handlers;

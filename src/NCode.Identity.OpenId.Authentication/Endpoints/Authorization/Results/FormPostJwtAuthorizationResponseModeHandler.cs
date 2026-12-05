@@ -3,7 +3,7 @@
 
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
-using NCode.Identity.Jwt.Encoding;
+using NCode.Jwt.Encoding;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Results;
 

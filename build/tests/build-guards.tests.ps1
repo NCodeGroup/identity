@@ -3,13 +3,14 @@
 
 <#
 .SYNOPSIS
-    Checks the guards of Directory.Build.targets (ADR-1197, ADR-1385, ADR-1501, ADR-1519) against fixture projects.
+    Checks the guards of Directory.Build.targets and build/NCode.Jose.Boundary.targets (ADR-1197, ADR-1385, ADR-1501,
+    ADR-1519, ADR-1538, ADR-1544) against fixture projects.
 
 .DESCRIPTION
-    Copies the repository's Directory.Build.targets into a temporary folder and writes SDK-less projects under its src/
-    and tests/ folders that set the properties and items of each case and import the copy. A project without an SDK
-    needs no restore, so the check runs no build of the repository: each case runs one guard's target on one project
-    and asserts the exit code and, for a refusal, the ADR the target's message cites.
+    Copies the repository's Directory.Build.targets and build/NCode.Jose.Boundary.targets into a temporary folder and
+    writes SDK-less projects, and C# sources for them, that set the properties and items of each case and import the
+    copy. A project without an SDK needs no restore, so the check runs no build of the repository: each case runs one
+    guard's target on one project and asserts the exit code and, for a refusal, the ADR the target's message cites.
 #>
 [CmdletBinding()]
 param()
@@ -18,9 +19,11 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repositoryTargets = Join-Path $PSScriptRoot '..' '..' 'Directory.Build.targets'
+$boundaryTargets = Join-Path $PSScriptRoot '..' 'NCode.Jose.Boundary.targets'
 $fixtureRoot = Join-Path ([System.IO.Path]::GetTempPath()) "identity-build-guards-$([guid]::NewGuid().ToString('N'))"
 $testCount = 0
 $projectCount = 0
+$sourceCount = 0
 
 # Writes a project that sets the given lines and then imports the copied targets, which sit two folders above it.
 function New-GuardProject([string]$Folder, [string[]]$Lines, [string]$ProjectName, [string]$ProjectFolder = 'Guard') {
@@ -56,8 +59,8 @@ function Assert-Passes([string]$Name, [string]$Target, [string]$Folder, [string[
     Pass $Name
 }
 
-function Assert-Refuses([string]$Name, [string]$Target, [string]$Folder, [string[]]$Lines, [string]$Adr, [string]$ProjectFolder = 'Guard') {
-    $path = New-GuardProject $Folder $Lines '' $ProjectFolder
+function Assert-Refuses([string]$Name, [string]$Target, [string]$Folder, [string[]]$Lines, [string]$Adr, [string]$ProjectFolder = 'Guard', [string]$ProjectName = '') {
+    $path = New-GuardProject $Folder $Lines $ProjectName $ProjectFolder
     $run = Invoke-Guard $path $Target
     if ($run.ExitCode -eq 0 -or -not $run.Output.Contains($Adr, [StringComparison]::Ordinal)) {
         throw "Test '$Name' expected $Target to refuse with $Adr, got exit code $($run.ExitCode): $($run.Output)"
@@ -65,9 +68,21 @@ function Assert-Refuses([string]$Name, [string]$Target, [string]$Folder, [string
     Pass $Name
 }
 
+# Writes a C# source file with the given text and returns the item that compiles it.
+function New-GuardSource([string]$Text) {
+    $directory = Join-Path $fixtureRoot 'sources'
+    $null = [System.IO.Directory]::CreateDirectory($directory)
+    $script:sourceCount++
+    $path = Join-Path $directory "Source$($script:sourceCount).cs"
+    [System.IO.File]::WriteAllText($path, $Text)
+    return "<ItemGroup><Compile Include=`"$path`" /></ItemGroup>"
+}
+
 try {
     $null = [System.IO.Directory]::CreateDirectory($fixtureRoot)
     Copy-Item -LiteralPath $repositoryTargets -Destination (Join-Path $fixtureRoot 'Directory.Build.targets')
+    $null = [System.IO.Directory]::CreateDirectory((Join-Path $fixtureRoot 'build'))
+    Copy-Item -LiteralPath $boundaryTargets -Destination (Join-Path $fixtureRoot 'build' 'NCode.Jose.Boundary.targets')
 
     $openTelemetry = '<ItemGroup><ReferencePath Include="OpenTelemetry.dll" NuGetPackageId="OpenTelemetry" /></ItemGroup>'
     $target = 'RejectOpenTelemetryOutsideItsPackage'
@@ -112,6 +127,40 @@ try {
     Assert-Passes 'a src project that leaves packing unset passes' $target 'src' @($source)
     Assert-Passes 'a src project with code beside generated code passes' $target 'src' @($intermediate, $generated, $source)
     Assert-Passes 'a tests project that does not pack passes' $target 'tests' @($notPackable)
+
+    $settings = '<ItemGroup><ProjectReference Include="..\NCode.Identity.Settings\NCode.Identity.Settings.csproj" /></ItemGroup>'
+    $aspNetCore = '<ItemGroup><PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" /></ItemGroup>'
+    $sharedFramework = '<ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup>'
+    $kmsSdk = '<ItemGroup><PackageReference Include="AWSSDK.KeyManagementService" /></ItemGroup>'
+    $productReferences = '<ItemGroup><ProjectReference Include="..\NCode.Jose.Abstractions\NCode.Jose.Abstractions.csproj" /><ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" /><ProjectReference Include="..\..\analyzers\NCode.Identity.Analyzers\NCode.Identity.Analyzers.csproj" PrivateAssets="all" /></ItemGroup>'
+    $allowedPackages = '<ItemGroup><PackageReference Include="NCode.Buffers" /><PackageReference Include="JetBrains.Annotations" PrivateAssets="All" /><FrameworkReference Include="Microsoft.NETCore.App" IsImplicitlyDefined="true" /></ItemGroup>'
+    $testReferences = '<ItemGroup><ProjectReference Include="..\..\src\NCode.Jose\NCode.Jose.csproj" /><PackageReference Include="Moq" /></ItemGroup>'
+    $target = 'RequireNCodeJoseBoundary'
+    Assert-Refuses 'a product package that references an NCode.Identity project is refused' $target 'src' @($settings) 'ADR-1544' 'Guard' 'NCode.Jose'
+    Assert-Refuses 'a product test project that references an NCode.Identity project is refused' $target 'tests' @($settings) 'ADR-1544' 'Guard' 'NCode.Jose.Tests'
+    Assert-Refuses 'the product benchmark project that references an NCode.Identity project is refused' $target 'benchmarks' @($settings) 'ADR-1544' 'Guard' 'NCode.Jose.EdDsa.Benchmarks'
+    Assert-Refuses 'a product package that references an ASP.NET Core package is refused' $target 'src' @($aspNetCore) 'ADR-1544' 'Guard' 'NCode.Jwt'
+    Assert-Refuses 'a product package that references a shared framework is refused' $target 'src' @($sharedFramework) 'ADR-1544' 'Guard' 'NCode.Jwt'
+    Assert-Refuses 'a service SDK outside its provider package is refused' $target 'src' @($kmsSdk) 'ADR-1544' 'Guard' 'NCode.Jose.Secrets'
+    Assert-Passes 'a service SDK in its provider package passes' $target 'src' @($kmsSdk) 'NCode.Jose.Secrets.AwsKms'
+    Assert-Passes 'a product package that references the product, the registration builder and allowed packages passes' $target 'src' @($productReferences, $allowedPackages) 'NCode.Jose'
+    Assert-Passes 'a product test project may reference any package' $target 'tests' @($testReferences) 'NCode.Jose.Tests'
+    Assert-Passes 'a project outside the product may reference NCode.Identity projects and ASP.NET Core' $target 'src' @($settings, $sharedFramework) 'NCode.Identity.OpenId.Core'
+
+    $identityNamespace = New-GuardSource "namespace NCode.Identity.Json;`n"
+    $prefixOnly = New-GuardSource "namespace NCode.JoseExtras;`n"
+    $jsonNamespace = New-GuardSource "namespace NCode.Jose.Json;`n"
+    $keysNamespace = New-GuardSource "namespace NCode.Jose.Secrets.Keys;`n"
+    $blockNamespace = New-GuardSource "namespace NCode.Jose.Tests.Algorithms`n{`n}`n"
+    $identityRoot = '<PropertyGroup><RootNamespace>NCode.Identity.Json</RootNamespace></PropertyGroup>'
+    $secretsRoot = '<PropertyGroup><RootNamespace>NCode.Jose.Secrets</RootNamespace></PropertyGroup>'
+    $target = 'RequireNCodeJoseNamespaces'
+    Assert-Refuses 'a product package that declares an NCode.Identity namespace is refused' $target 'src' @($identityNamespace) 'ADR-1538' 'Guard' 'NCode.Jose.Json'
+    Assert-Refuses 'a namespace that only begins with the package ID''s text is refused' $target 'src' @($prefixOnly) 'ADR-1538' 'Guard' 'NCode.Jose'
+    Assert-Refuses 'a product package whose root namespace is outside its package ID is refused' $target 'src' @($identityRoot, $jsonNamespace) 'ADR-1538' 'Guard' 'NCode.Jose.Json'
+    Assert-Passes 'an abstractions package declares namespaces under its ID without .Abstractions' $target 'src' @($secretsRoot, $keysNamespace) 'NCode.Jose.Secrets.Abstractions'
+    Assert-Passes 'a product test project declares block namespaces under its package ID' $target 'tests' @($blockNamespace) 'NCode.Jose.Tests'
+    Assert-Passes 'a project outside the product keeps its NCode.Identity namespace' $target 'src' @($identityNamespace) 'NCode.Identity.Json'
 }
 finally {
     if (Test-Path -LiteralPath $fixtureRoot) {

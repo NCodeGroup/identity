@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using NCode.Identity.OpenId.Persistence.EntityFramework.Core.Entities;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Secrets;
+using NCode.Jose.Secrets;
 
 namespace NCode.Identity.OpenId.Persistence.EntityFramework.Core.Stores;
 

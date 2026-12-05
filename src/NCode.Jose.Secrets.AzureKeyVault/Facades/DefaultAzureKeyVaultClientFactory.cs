@@ -6,7 +6,7 @@ using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
+namespace NCode.Jose.Secrets.AzureKeyVault.Facades;
 
 /// <summary>
 /// Provides the default implementation of <see cref="IAzureKeyVaultClientFactory"/>: one

@@ -1,10 +1,10 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Secrets.AwsKms.Options;
+using NCode.Jose.Secrets.AwsKms.Options;
 using Xunit;
 
-namespace NCode.Identity.Secrets.AwsKms.Tests.Options;
+namespace NCode.Jose.Secrets.AwsKms.Tests.Options;
 
 public class AwsKmsRemoteKeyProviderOptionsValidatorTests
 {

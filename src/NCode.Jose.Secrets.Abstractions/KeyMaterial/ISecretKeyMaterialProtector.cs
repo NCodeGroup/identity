@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.KeyMaterial;
+namespace NCode.Jose.Secrets.KeyMaterial;
 
 /// <summary>
 /// Protects a secret key's private material while the key is held in memory, and unprotects it for each use. Every key

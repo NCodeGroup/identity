@@ -5,6 +5,7 @@ using Azure.Security.KeyVault.Keys.Cryptography;
 using Moq;
 using NCode.Identity.Secrets.AzureKeyVault.Facades;
 using NCode.Identity.Secrets.KeyWrapping;
+using NCode.Jose.Secrets.AzureKeyVault.Facades;
 using Xunit;
 
 namespace NCode.Identity.Secrets.AzureKeyVault.Tests.Facades;

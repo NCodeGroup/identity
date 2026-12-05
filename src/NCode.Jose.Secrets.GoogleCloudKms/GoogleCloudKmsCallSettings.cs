@@ -4,7 +4,7 @@
 using Google.Api.Gax.Grpc;
 using Grpc.Core;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms;
+namespace NCode.Jose.Secrets.GoogleCloudKms;
 
 /// <summary>
 /// Contains the <see cref="CallSettings"/> of the calls to Google Cloud KMS: a call that is safe to repeat is retried,

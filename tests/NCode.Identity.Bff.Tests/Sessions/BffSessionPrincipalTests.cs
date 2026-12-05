@@ -3,7 +3,7 @@
 
 using System.Security.Claims;
 using NCode.Identity.Bff.Sessions;
-using NCode.Identity.Jose;
+using NCode.Jose;
 using Xunit;
 
 namespace NCode.Identity.Bff.Tests.Sessions;

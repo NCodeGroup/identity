@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Authentication.Endpoints.UserInfo.Commands;
+using NCode.Jose;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.UserInfo.Handlers;

@@ -3,7 +3,7 @@
 
 using System.Security.Claims;
 using System.Text.Json;
-using NCode.Identity.Jwt.Claims;
+using NCode.Jwt.Claims;
 
 namespace NCode.Identity.OpenId.Authentication.Tokens.Handlers;
 

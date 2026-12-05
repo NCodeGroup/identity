@@ -5,11 +5,11 @@ using System.Buffers;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
 using NCode.Buffers;
-using NCode.Identity.Jwk;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jwk;
 
-namespace NCode.Identity.Secrets.KeyTypes;
+namespace NCode.Jose.Secrets.KeyTypes;
 
 /// <summary>
 /// Provides the common base for <see cref="ISecretKeyTypeDescriptor"/> implementations, deriving the

@@ -6,6 +6,7 @@ using Amazon.Runtime;
 using Moq;
 using NCode.Identity.Secrets.AwsKms.Facades;
 using NCode.Identity.Secrets.KeyWrapping;
+using NCode.Jose.Secrets.AwsKms.Facades;
 using Xunit;
 
 namespace NCode.Identity.Secrets.AwsKms.Tests.Facades;

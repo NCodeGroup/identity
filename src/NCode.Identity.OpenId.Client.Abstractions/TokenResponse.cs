@@ -4,7 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using JetBrains.Annotations;
-using NCode.Identity.Json;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.OpenId.Client;
 

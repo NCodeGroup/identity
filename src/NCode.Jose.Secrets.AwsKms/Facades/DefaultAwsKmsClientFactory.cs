@@ -6,7 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using Amazon.KeyManagementService;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AwsKms.Facades;
+namespace NCode.Jose.Secrets.AwsKms.Facades;
 
 /// <summary>
 /// Provides the default implementation of <see cref="IAwsKmsClientFactory"/>: one

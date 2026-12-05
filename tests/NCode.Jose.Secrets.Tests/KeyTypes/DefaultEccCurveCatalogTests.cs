@@ -3,7 +3,7 @@
 
 using System.Security.Cryptography;
 
-namespace NCode.Identity.Secrets.KeyTypes;
+namespace NCode.Jose.Secrets.KeyTypes;
 
 public class DefaultEccCurveCatalogTests
 {

@@ -3,18 +3,18 @@
 
 using NCode.Identity.AspNetCore;
 using NCode.Identity.AspNetCore.OpenTelemetry;
-using NCode.Identity.Jose;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Client.KeyRings;
 using NCode.Identity.OpenId.GlobalDirectory.Host;
 using NCode.Identity.OpenId.GlobalDirectory.Server;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.AwsKms;
-using NCode.Identity.Secrets.AzureKeyVault;
-using NCode.Identity.Secrets.GoogleCloudKms;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.SharedState;
+using NCode.Jose;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.AwsKms;
+using NCode.Jose.Secrets.AzureKeyVault;
+using NCode.Jose.Secrets.GoogleCloudKms;
+using NCode.Jwt;
 
 // COMPOSITION-ONLY HOST: this file is a flat list of turnkey Add*/Use*/Map* calls. Reusable startup logic does NOT
 // belong here — put it in the owning package as an extension. See csharp-production.instructions.md §4. The 'migrate'

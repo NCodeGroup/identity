@@ -14,7 +14,7 @@ using NCode.Identity.Bff.Antiforgery;
 using NCode.Identity.Bff.Endpoints;
 using NCode.Identity.Bff.Server;
 using NCode.Identity.EndToEnd.TestSupport;
-using NCode.Identity.Jose;
+using NCode.Jose;
 
 namespace NCode.Identity.Bff.EndToEnd.Tests.Infrastructure;
 

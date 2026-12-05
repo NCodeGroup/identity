@@ -57,11 +57,11 @@ NCode.Identity.OpenId.Authentication.ClientCertificates.PresentedClientCertifica
 NCode.Identity.OpenId.Authentication.ClientCertificates.PresentedClientCertificate.PresentedClientCertificate(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate) -> void
 NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials
 NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.ClientJwtCredentials() -> void
-NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.ClientJwtCredentials(NCode.Identity.Jose.Credentials.JoseSigningCredentials? SigningCredentials, NCode.Identity.Jose.Credentials.JoseEncryptionCredentials? EncryptionCredentials) -> void
-NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.EncryptionCredentials.get -> NCode.Identity.Jose.Credentials.JoseEncryptionCredentials?
+NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.ClientJwtCredentials(NCode.Jose.Credentials.JoseSigningCredentials? SigningCredentials, NCode.Jose.Credentials.JoseEncryptionCredentials? EncryptionCredentials) -> void
+NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.EncryptionCredentials.get -> NCode.Jose.Credentials.JoseEncryptionCredentials?
 NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.EncryptionCredentials.init -> void
 NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.IsProtected.get -> bool
-NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.SigningCredentials.get -> NCode.Identity.Jose.Credentials.JoseSigningCredentials?
+NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.SigningCredentials.get -> NCode.Jose.Credentials.JoseSigningCredentials?
 NCode.Identity.OpenId.Authentication.Clients.ClientJwtCredentials.SigningCredentials.init -> void
 NCode.Identity.OpenId.Authentication.Clients.ClientJwtProtectionSettings
 NCode.Identity.OpenId.Authentication.Clients.ClientJwtProtectionSettings.ClientJwtProtectionSettings() -> void
@@ -96,7 +96,7 @@ NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.PrincipalId.
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.PrincipalId.init -> void
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.ResourceServerId.get -> string?
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.ResourceServerId.init -> void
-NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Secrets.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>!
+NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Secrets.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>!
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Secrets.init -> void
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Settings.get -> NCode.Identity.Settings.IReadOnlySettingCollection!
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Settings.init -> void
@@ -212,7 +212,7 @@ abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.ConfidentialC
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.IsConfidential.get -> bool
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.PropertyBag.get -> NCode.PropertyBag.IPropertyBag!
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.RedirectUris.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.SecretKeys.get -> NCode.Identity.Secrets.Collections.ISecretKeyCollection!
+abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.SecretKeys.get -> NCode.Jose.Secrets.Collections.ISecretKeyCollection!
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.Settings.get -> NCode.Identity.Settings.IReadOnlySettingCollection!
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdConfidentialClient.AuthenticationMethod.get -> string!
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdConfidentialClient.Confirmation.get -> System.Text.Json.JsonElement?
@@ -331,7 +331,7 @@ NCode.Identity.OpenId.Authentication.Clients.IClientCoherenceValidator
 NCode.Identity.OpenId.Authentication.Clients.IClientCoherenceValidator.ReadsChangedSetting(NCode.Identity.Settings.IReadOnlySettingCollection! previousSettings, NCode.Identity.Settings.IReadOnlySettingCollection! currentSettings) -> bool
 NCode.Identity.OpenId.Authentication.Clients.IClientCoherenceValidator.Validate(NCode.Identity.Settings.IReadOnlySettingCollection! tenantSettings, System.Text.Json.JsonElement clientSettings) -> System.Collections.Generic.IReadOnlyList<NCode.Identity.OpenId.Authentication.Clients.ClientCoherenceViolation>!
 NCode.Identity.OpenId.Authentication.Clients.IClientKeyResolver
-NCode.Identity.OpenId.Authentication.Clients.IClientKeyResolver.ResolveSecretKeysAsync(NCode.Identity.OpenId.Authentication.Clients.OpenIdClient! openIdClient, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.Secrets.Collections.ISecretKeyCollection!>
+NCode.Identity.OpenId.Authentication.Clients.IClientKeyResolver.ResolveSecretKeysAsync(NCode.Identity.OpenId.Authentication.Clients.OpenIdClient! openIdClient, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jose.Secrets.Collections.ISecretKeyCollection!>
 NCode.Identity.OpenId.Authentication.Clients.IOpenIdClientFactory
 NCode.Identity.OpenId.Authentication.Clients.IOpenIdClientFactory.CreateConfidentialClientAsync(NCode.Identity.OpenId.Contexts.OpenIdContext! openIdContext, NCode.Identity.OpenId.Authentication.Clients.OpenIdClient! publicClient, string! method, string? credentialId, System.Text.Json.JsonElement? confirmation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.Authentication.Clients.OpenIdConfidentialClient!>
 NCode.Identity.OpenId.Authentication.Clients.IOpenIdClientResolver
@@ -1032,14 +1032,14 @@ NCode.Identity.OpenId.Authentication.Endpoints.Token.TokenExchange.SubjectTokenV
 NCode.Identity.OpenId.Authentication.Endpoints.Token.TokenExchange.SubjectTokenValidationResult.TokenTypeIdentifier.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.AccessTokenValidationOptions() -> void
-NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.AdditionalDecryptionKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Keys.SecretKey!>!
+NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.AdditionalDecryptionKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>!
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.AdditionalDecryptionKeys.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.RequiredAudiences.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.RequiredAudiences.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.IIssuedTokenValidator
-NCode.Identity.OpenId.Authentication.Tokens.IIssuedTokenValidator.ValidateAccessTokenAsync(NCode.Identity.OpenId.Contexts.OpenIdContext! openIdContext, string! accessToken, NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.Jwt.Validation.JwtValidationResult!>
-NCode.Identity.OpenId.Authentication.Tokens.IIssuedTokenValidator.ValidateIdTokenAsync(NCode.Identity.OpenId.Contexts.OpenIdContext! openIdContext, string! idToken, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.Jwt.Validation.JwtValidationResult!>
-NCode.Identity.OpenId.Authentication.Tokens.IIssuedTokenValidator.ValidateIdTokenHintAsync(NCode.Identity.OpenId.Contexts.OpenIdContext! openIdContext, string! idTokenHint, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.Jwt.Validation.JwtValidationResult!>
+NCode.Identity.OpenId.Authentication.Tokens.IIssuedTokenValidator.ValidateAccessTokenAsync(NCode.Identity.OpenId.Contexts.OpenIdContext! openIdContext, string! accessToken, NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jwt.Validation.JwtValidationResult!>
+NCode.Identity.OpenId.Authentication.Tokens.IIssuedTokenValidator.ValidateIdTokenAsync(NCode.Identity.OpenId.Contexts.OpenIdContext! openIdContext, string! idToken, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jwt.Validation.JwtValidationResult!>
+NCode.Identity.OpenId.Authentication.Tokens.IIssuedTokenValidator.ValidateIdTokenHintAsync(NCode.Identity.OpenId.Contexts.OpenIdContext! openIdContext, string! idTokenHint, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jwt.Validation.JwtValidationResult!>
 NCode.Identity.OpenId.Settings.AuthorizationRequestProfileContext
 NCode.Identity.OpenId.Settings.AuthorizationRequestProfileContext.AuthorizationRequestProfileContext(NCode.Identity.OpenId.Contexts.OpenIdContext! OpenIdContext, NCode.Identity.OpenId.Authentication.Clients.OpenIdClient! Client, NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Messages.IAuthorizationRequest! Request, NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Results.AuthorizationResponseDelivery! Delivery) -> void
 NCode.Identity.OpenId.Settings.AuthorizationRequestProfileContext.Client.get -> NCode.Identity.OpenId.Authentication.Clients.OpenIdClient!
@@ -1252,7 +1252,7 @@ NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.Iden
 NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.ResolvedResourceServer() -> void
 NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.ResourceServerId.get -> string!
 NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.ResourceServerId.init -> void
-NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.SecretsProvider.get -> NCode.Identity.Secrets.Collections.ISecretKeyCollectionProvider!
+NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.SecretsProvider.get -> NCode.Jose.Secrets.Collections.ISecretKeyCollectionProvider!
 NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.SecretsProvider.init -> void
 NCode.Identity.OpenId.Authentication.ResourceServers.ResourceServerCredentialResolution
 NCode.Identity.OpenId.Authentication.ResourceServers.ResourceServerCredentialResolution.Audiences.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -1613,11 +1613,11 @@ NCode.Identity.OpenId.Authentication.Tokens.ITokenService.RotateRefreshTokenAsyn
 NCode.Identity.OpenId.Authentication.Tokens.ITokenService.ReissueRefreshTokenAsync(NCode.Identity.OpenId.Contexts.OpenIdContext! openIdContext, NCode.Identity.OpenId.Authentication.Clients.OpenIdClient! openIdClient, NCode.Identity.OpenId.Authentication.Tokens.Models.CreateSecurityTokenRequest tokenRequest, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.Authentication.Tokens.Models.IssuedRefreshToken?>
 NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy
 NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy.AccessTokenPolicy() -> void
-NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy.EncryptionCredentials.get -> NCode.Identity.Jose.Credentials.JoseEncryptionCredentials?
+NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy.EncryptionCredentials.get -> NCode.Jose.Credentials.JoseEncryptionCredentials?
 NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy.EncryptionCredentials.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy.Settings.get -> NCode.Identity.Settings.IReadOnlySettingCollection!
 NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy.Settings.init -> void
-NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy.SigningCredentials.get -> NCode.Identity.Jose.Credentials.JoseSigningCredentials!
+NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy.SigningCredentials.get -> NCode.Jose.Credentials.JoseSigningCredentials!
 NCode.Identity.OpenId.Authentication.Tokens.Models.AccessTokenPolicy.SigningCredentials.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.Models.CreateSecurityTokenRequest
 NCode.Identity.OpenId.Authentication.Tokens.Models.CreateSecurityTokenRequest.AccessToken.get -> string?
@@ -1666,11 +1666,11 @@ NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityToken.TokenType.init 
 NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityToken.TokenValue.get -> string!
 NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityToken.TokenValue.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext
-NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.EncryptionCredentials.get -> NCode.Identity.Jose.Credentials.JoseEncryptionCredentials?
+NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.EncryptionCredentials.get -> NCode.Jose.Credentials.JoseEncryptionCredentials?
 NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.EncryptionCredentials.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.SecurityTokenContext() -> void
-NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.SecurityTokenContext(NCode.Identity.OpenId.Authentication.Tokens.Models.CreateSecurityTokenRequest TokenRequest, NCode.Identity.Jose.Credentials.JoseSigningCredentials! SigningCredentials, NCode.Identity.Jose.Credentials.JoseEncryptionCredentials? EncryptionCredentials, string! TokenType) -> void
-NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.SigningCredentials.get -> NCode.Identity.Jose.Credentials.JoseSigningCredentials!
+NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.SecurityTokenContext(NCode.Identity.OpenId.Authentication.Tokens.Models.CreateSecurityTokenRequest TokenRequest, NCode.Jose.Credentials.JoseSigningCredentials! SigningCredentials, NCode.Jose.Credentials.JoseEncryptionCredentials? EncryptionCredentials, string! TokenType) -> void
+NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.SigningCredentials.get -> NCode.Jose.Credentials.JoseSigningCredentials!
 NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.SigningCredentials.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.TokenRequest.get -> NCode.Identity.OpenId.Authentication.Tokens.Models.CreateSecurityTokenRequest
 NCode.Identity.OpenId.Authentication.Tokens.Models.SecurityTokenContext.TokenRequest.init -> void

@@ -5,9 +5,6 @@ using System.Globalization;
 using System.Security.Claims;
 using Microsoft.Extensions.Primitives;
 using NCode.Identity.Cryptography;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Exceptions;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Messages;
@@ -21,6 +18,9 @@ using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
 using NCode.Identity.Time;
+using NCode.Jose;
+using NCode.Jose.Exceptions;
+using NCode.Jwt.Encoding;
 
 namespace NCode.Identity.OpenId.Authentication.Tokens;
 

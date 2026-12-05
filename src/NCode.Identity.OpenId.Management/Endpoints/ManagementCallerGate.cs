@@ -5,12 +5,12 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NCode.Identity.AspNetCore;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Management.Authorization;
 using NCode.Identity.OpenId.Management.ControlPlane;
 using NCode.Identity.OpenId.PrincipalResolution;
+using NCode.Jose;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Management.Endpoints;

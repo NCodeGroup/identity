@@ -7,11 +7,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets.AzureKeyVault.Facades;
-using NCode.Identity.Secrets.AzureKeyVault.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.AzureKeyVault.Facades;
+using NCode.Jose.Secrets.AzureKeyVault.Options;
+using NCode.Jose.Secrets.RemoteKeys;
 
-namespace NCode.Identity.Secrets.AzureKeyVault;
+namespace NCode.Jose.Secrets.AzureKeyVault;
 
 /// <summary>
 /// Provides opt-in extension methods that register the Azure Key Vault remote key provider on the secrets-library

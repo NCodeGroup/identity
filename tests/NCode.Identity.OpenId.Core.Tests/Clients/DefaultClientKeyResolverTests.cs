@@ -17,13 +17,13 @@ using NCode.Identity.OpenId.Authentication.Logging;
 using NCode.Identity.OpenId.Authentication.OutboundHttp;
 using NCode.Identity.OpenId.Core.Tests.OutboundHttp;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Settings;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients;

@@ -26,10 +26,9 @@ The COSE layer a CWT is issued and validated over is the opt-in COSE package fam
 A CWT is validated fail-closed under a policy the caller states, and no claim is read before the COSE layer verifies
 the message.
 
-1. **Two packages.** `NCode.Identity.Cwt.Abstractions` holds `CwtClaimsSet`, `ICwtValidator`, `ICwtIssuer`,
-   `CwtIssuanceParameters`, `CwtValidationParameters` and `CwtValidationFailureCodes`; `NCode.Identity.Cwt` implements
-   them over the COSE layer and references abstractions only. `AddCwtLibrary()` extends
-   `IServiceBuilder<CoseLibrary>`.
+1. **Two packages.** `NCode.Cwt.Abstractions` holds `CwtClaimsSet`, `ICwtValidator`, `ICwtIssuer`,
+   `CwtIssuanceParameters`, `CwtValidationParameters` and `CwtValidationFailureCodes`; `NCode.Cwt` implements them over
+   the COSE layer and references abstractions only. `AddCwtLibrary()` extends `IServiceBuilder<CoseLibrary>`.
 
 2. **Accepted shapes.** An authenticated message (`COSE_Sign1`, `COSE_Sign`, `COSE_Mac0` or `COSE_Mac`), optionally
    inside one encryption layer, with an optional leading tag 61. A token is tagged unless the caller names the message
@@ -104,5 +103,5 @@ the message.
   [ADR-1405](1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md),
   [ADR-1409](1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
 - Issue [#76](https://github.com/NCodeGroup/identity/issues/76)
-- `NCode.Identity.Cwt.Abstractions`: `ICwtValidator`, `CwtValidationParameters`, `ICwtIssuer`;
-  `NCode.Identity.Cwt`: `DefaultCwtValidator`, `DefaultCwtIssuer`, `CwtClaimsReader`
+- `NCode.Cwt.Abstractions`: `ICwtValidator`, `CwtValidationParameters`, `ICwtIssuer`; `NCode.Cwt`:
+  `DefaultCwtValidator`, `DefaultCwtIssuer`, `CwtClaimsReader`

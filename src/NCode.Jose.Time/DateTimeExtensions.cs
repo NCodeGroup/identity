@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Time;
+namespace NCode.Jose.Time;
 
 /// <summary>
 /// Provides extension methods for <see cref="DateTime"/> to truncate to the nearest second.

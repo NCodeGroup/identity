@@ -3,7 +3,7 @@
 
 using System.Numerics;
 
-namespace NCode.Identity.Json.Tests;
+namespace NCode.Jose.Json.Tests;
 
 public class ObjectGraphExtensionsTests
 {

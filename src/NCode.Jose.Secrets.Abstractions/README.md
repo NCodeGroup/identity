@@ -15,7 +15,7 @@ their implementations. A key type a package contributes is an `ISecretKeyTypeDes
 ## Related Packages
 
 - `NCode.Jose.Secrets` is the implementation.
-- `NCode.Identity.Jwk` holds the JSON Web Key model the key types publish their public halves in.
+- `NCode.Jwk` holds the JSON Web Key model the key types publish their public halves in.
 - `NCode.Identity.Secrets.Abstractions` holds secrets management over the key model: key wrapping, the client-secret
   verifiers and key residency.
 

@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
-namespace NCode.Identity.Secrets.KeyMaterial;
+namespace NCode.Jose.Secrets.KeyMaterial;
 
 /// <summary>
 /// Provides extensions methods for the <see cref="SecretKey"/> abstraction.

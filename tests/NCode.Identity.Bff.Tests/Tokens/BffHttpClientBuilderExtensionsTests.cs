@@ -6,11 +6,11 @@ using Microsoft.Extensions.Hosting;
 using Moq;
 using NCode.Identity.Bff.Tokens;
 using NCode.Identity.Events;
-using NCode.Identity.Jose;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
-using NCode.Identity.Secrets;
 using NCode.Identity.SharedState;
+using NCode.Jose;
+using NCode.Jose.Secrets;
+using NCode.Jwt;
 using Xunit;
 
 namespace NCode.Identity.Bff.Tests.Tokens;

@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Introspection.Commands;
 using NCode.Identity.OpenId.Authentication.Endpoints.Introspection.Handlers;
@@ -19,8 +18,9 @@ using NCode.Identity.OpenId.Authentication.Tokens;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
-using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Settings;
+using NCode.Jose;
+using NCode.Jose.Secrets.Collections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Endpoints.Introspection;

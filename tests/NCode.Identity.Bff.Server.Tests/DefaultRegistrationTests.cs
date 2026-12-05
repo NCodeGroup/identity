@@ -9,8 +9,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Bff.Options;
 using NCode.Identity.OpenId.Client;
-using NCode.Identity.Secrets.Collections;
 using NCode.Identity.SharedState;
+using NCode.Jose.Secrets.Collections;
 using Xunit;
 
 namespace NCode.Identity.Bff.Server.Tests;

@@ -4,7 +4,7 @@
 using System.Numerics;
 using System.Text.Json;
 
-namespace NCode.Identity.Json.Tests;
+namespace NCode.Jose.Json.Tests;
 
 // Audits that the two loosely-typed JSON mappers in NCode.Jose.Json stay consistent with each other:
 // ObjectJsonConverter (JSON -> most-specific CLR type, target unknown) and JsonElements.TryGetValue<T>

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics.CodeAnalysis;
-using NCode.Identity.Jwt;
-using NCode.Identity.Jwt.Validation;
+using NCode.Jwt;
+using NCode.Jwt.Validation;
 
 namespace NCode.Identity.OpenId.Client.Tokens;
 

@@ -3,6 +3,7 @@
 
 using Azure.Security.KeyVault.Keys.Cryptography;
 using NCode.Identity.Secrets.KeyWrapping;
+using NCode.Jose.Secrets.AzureKeyVault.Facades;
 
 namespace NCode.Identity.Secrets.AzureKeyVault.Facades;
 

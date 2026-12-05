@@ -4,11 +4,11 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.Persistence.Stores;
+using NCode.Jose.Json;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Endpoints;

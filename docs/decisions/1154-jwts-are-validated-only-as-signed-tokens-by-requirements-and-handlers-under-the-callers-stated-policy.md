@@ -42,9 +42,9 @@ and `IJwtValidator` (`ValidateAsync`), implemented by `DefaultJwtEncoder` and `D
 exists, because no consumer needs both.
 
 The contracts, the requirement records, the fluent builders, the exceptions, `IClaimsIdentityFactory` and
-`JsonClaimValueTypes` live in `NCode.Identity.Jwt.Abstractions` under `NCode.Identity.Jwt.Encoding`,
-`NCode.Identity.Jwt.Validation` and `NCode.Identity.Jwt.Claims`. The handlers, the evaluator, the key resolver and the
-claims factory live in `NCode.Identity.Jwt`. `NCode.Identity.OpenId.Authentication` references only the abstractions.
+`JsonClaimValueTypes` live in `NCode.Jwt.Abstractions` under `NCode.Jwt.Encoding`, `NCode.Jwt.Validation` and
+`NCode.Jwt.Claims`. The handlers, the evaluator, the key resolver and the claims factory live in `NCode.Jwt`.
+`NCode.Identity.OpenId.Authentication` references only the abstractions.
 
 ### Requirements and handlers
 
@@ -141,6 +141,5 @@ and the server's own tokens follow [ADR-1167](1167-the-server-validates-the-toke
 - [ADR-1187](1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md): the
   lifetime requirements the validator evaluates.
 - [ADR-1278](1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md): failure codes.
-- Code: `NCode.Identity.Jwt.Validation.DefaultJwtValidator`, `JwtValidationParameters`,
-  `JwtValidationParametersExtensions`, `JwtValidationContext`, `NCode.Identity.Jwt.DecodedJwt`,
-  `NCode.Identity.Jwt.Encoding.DefaultJwtEncoder`.
+- Code: `NCode.Jwt.Validation.DefaultJwtValidator`, `JwtValidationParameters`, `JwtValidationParametersExtensions`,
+  `JwtValidationContext`, `NCode.Jwt.DecodedJwt`, `NCode.Jwt.Encoding.DefaultJwtEncoder`.

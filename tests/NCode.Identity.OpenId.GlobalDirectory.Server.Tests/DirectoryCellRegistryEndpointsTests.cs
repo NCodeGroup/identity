@@ -12,8 +12,8 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence;
+using NCode.Jose.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Server;

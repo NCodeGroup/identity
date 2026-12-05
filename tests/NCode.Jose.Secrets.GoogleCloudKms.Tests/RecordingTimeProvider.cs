@@ -4,7 +4,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Time.Testing;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms.Tests;
+namespace NCode.Jose.Secrets.GoogleCloudKms.Tests;
 
 /// <summary>
 /// A fake time provider that records the due time of each timer that is created, so a test moves the fake time only

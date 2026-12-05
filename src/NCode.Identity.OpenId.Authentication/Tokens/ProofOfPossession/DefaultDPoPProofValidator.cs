@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Microsoft.AspNetCore.Http;
-using NCode.Identity.Jose.DPoP;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Errors;
 using NCode.Identity.OpenId.Settings;
+using NCode.Jose.DPoP;
 
 namespace NCode.Identity.OpenId.Authentication.Tokens.ProofOfPossession;
 

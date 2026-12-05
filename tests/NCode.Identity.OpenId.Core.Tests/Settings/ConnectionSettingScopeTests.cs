@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Authentication.Passwords;
 using NCode.Identity.OpenId.Connections;
 using NCode.Identity.OpenId.Locales;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets;
 using NCode.Identity.Settings;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets;
 using NCode.LiveCollections;
 using Xunit;
 

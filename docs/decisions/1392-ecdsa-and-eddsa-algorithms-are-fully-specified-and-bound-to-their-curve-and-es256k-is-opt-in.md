@@ -23,7 +23,7 @@ OpenID Connect computes `at_hash`, `c_hash` and `s_hash` from the signing algori
 
 Three more facts shape how `ES256K` is added:
 
-- The ECDSA signature algorithm is `internal` to `NCode.Identity.Jose`, and an implementation package references only
+- The ECDSA signature algorithm is `internal` to `NCode.Jose`, and an implementation package references only
   `*.Abstractions` packages
   ([ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
   An opt-in package can therefore neither construct it nor reference the JOSE library.
@@ -44,12 +44,12 @@ algorithm.
    incompatible key reads "The DPoP proof 'jwk' key size or curve is not supported by the '{alg}' algorithm.", because
    one message serves both causes.
 
-2. **An ECDSA algorithm is data.** `EccSignatureAlgorithmSpecification` in `NCode.Identity.Jose.Abstractions` names the
-   `alg` code, one `EccCurveSpecification` and the hash function. The JOSE library serves one internal
-   `EccSignatureAlgorithm` for every registered specification, and takes the key size and the signature size (twice the
-   curve's size in whole bytes) from the curve. `AddJoseLibrary()` registers `EccSignatureAlgorithmSpecification.Es256`,
-   `Es384` and `Es512`, bound to `EccCurveSpecification.P256`, `P384` and `P521`. The NIST curves are defined once, and
-   they also seed the curve catalog and the ECDH-ES agreement.
+2. **An ECDSA algorithm is data.** `EccSignatureAlgorithmSpecification` in `NCode.Jose.Abstractions` names the `alg`
+   code, one `EccCurveSpecification` and the hash function. The JOSE library serves one internal `EccSignatureAlgorithm`
+   for every registered specification, and takes the key size and the signature size (twice the curve's size in whole
+   bytes) from the curve. `AddJoseLibrary()` registers `EccSignatureAlgorithmSpecification.Es256`, `Es384` and `Es512`,
+   bound to `EccCurveSpecification.P256`, `P384` and `P521`. The NIST curves are defined once, and they also seed the
+   curve catalog and the ECDH-ES agreement.
 
 3. **The specifications are validated as a whole when composed.** Building the algorithm collection fails when a
    specification is null, its code is empty, whitespace or registered twice, or its curve is not the catalog's curve of
@@ -75,8 +75,8 @@ algorithm.
    profile governs, DPoP proofs included. FAPI 2.0 §5.4 permits "EdDSA (Ed25519 variant)", which `Ed25519` states
    exactly. The polymorphic `EdDSA`, which also accepts an `Ed448` key, and `Ed448` are outside it (issue #333).
 
-8. **`NCode.Identity.Jose.Secp256k1` is an opt-in package.** `AddSecp256k1()` extends `IServiceBuilder<JoseLibrary>`, so
-   a host cannot call it without the JOSE library
+8. **`NCode.Jose.Secp256k1` is an opt-in package.** `AddSecp256k1()` extends `IServiceBuilder<JoseLibrary>`, so a host
+   cannot call it without the JOSE library
    ([ADR-1069](1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md)). It depends
    only on the JOSE and Secrets abstractions. It registers the secp256k1 `EccCurveSpecification` (OID `1.3.132.0.10`,
    `crv` `secp256k1`), through which the `ecc` key type generates, imports and publishes keys on the curve, and the
@@ -137,7 +137,6 @@ algorithm.
   [ADR-1389](1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
   [ADR-1390](1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md),
   [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
-- `EccSignatureAlgorithmSpecification`, `AlgorithmKeyType` and `TokenHash` in `NCode.Identity.Jose.Abstractions`,
-  `DefaultAlgorithmDataSource` and `EccSignatureAlgorithm` in `NCode.Identity.Jose`, `Fapi2SecurityProfile` and
-  `DefaultGetIdTokenPayloadClaimsHandler` in `NCode.Identity.OpenId.Authentication`, and
-  `NCode.Identity.Jose.Secp256k1`
+- `EccSignatureAlgorithmSpecification`, `AlgorithmKeyType` and `TokenHash` in `NCode.Jose.Abstractions`,
+  `DefaultAlgorithmDataSource` and `EccSignatureAlgorithm` in `NCode.Jose`, `Fapi2SecurityProfile` and
+  `DefaultGetIdTokenPayloadClaimsHandler` in `NCode.Identity.OpenId.Authentication`, and `NCode.Jose.Secp256k1`

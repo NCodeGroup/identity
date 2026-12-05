@@ -13,9 +13,9 @@ using NCode.Identity.Bff.Endpoints;
 using NCode.Identity.Bff.Hardening;
 using NCode.Identity.Bff.Options;
 using NCode.Identity.Bff.Server;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Bff;

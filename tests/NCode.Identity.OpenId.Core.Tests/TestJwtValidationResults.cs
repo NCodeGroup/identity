@@ -3,9 +3,9 @@
 
 using System.Security.Claims;
 using System.Text.Json;
-using NCode.Identity.Jose;
-using NCode.Identity.Jwt;
-using NCode.Identity.Jwt.Validation;
+using NCode.Jose;
+using NCode.Jwt;
+using NCode.Jwt.Validation;
 using NCode.PropertyBag;
 
 namespace NCode.Identity.OpenId.Core.Tests;

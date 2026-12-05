@@ -15,12 +15,12 @@ using NCode.Identity.OpenId.Persistence.EntityFramework.Accounts;
 using NCode.Identity.OpenId.Persistence.EntityFramework.Core;
 using NCode.Identity.OpenId.Setup;
 using NCode.Identity.Registration.AspNetCore;
-using NCode.Identity.Secrets.AwsKms;
-using NCode.Identity.Secrets.AzureKeyVault;
-using NCode.Identity.Secrets.GoogleCloudKms;
 using NCode.Identity.Server;
 using NCode.Identity.Server.Recovery;
 using NCode.Identity.SharedState.Valkey;
+using NCode.Jose.Secrets.AwsKms;
+using NCode.Jose.Secrets.AzureKeyVault;
+using NCode.Jose.Secrets.GoogleCloudKms;
 
 // COMPOSITION-ONLY HOST: this file is a flat list of turnkey Add*/Use*/Map* calls. Reusable or
 // developer-only startup logic does NOT belong here — put it in the owning package as an extension

@@ -166,4 +166,7 @@
       Text="$(MSBuildProjectName) is outside src/, so it must not pack: its top-level folder's Directory.Build.props sets IsPackable to false (ADR-1501)."
     />
   </Target>
+
+  <!-- The NCode.Jose product's boundary and namespaces (ADR-1538, ADR-1544). -->
+  <Import Project="$(MSBuildThisFileDirectory)build/NCode.Jose.Boundary.targets" />
 </Project>

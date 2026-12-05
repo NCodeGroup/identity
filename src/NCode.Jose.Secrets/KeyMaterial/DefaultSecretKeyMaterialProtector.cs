@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using NCode.Buffers;
 
-namespace NCode.Identity.Secrets.KeyMaterial;
+namespace NCode.Jose.Secrets.KeyMaterial;
 
 /// <summary>
 /// Provides the default implementation of <see cref="ISecretKeyMaterialProtector"/>: AES-256-GCM under a random key

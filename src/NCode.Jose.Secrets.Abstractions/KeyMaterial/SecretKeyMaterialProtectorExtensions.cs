@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using JetBrains.Annotations;
 using NCode.Buffers;
 
-namespace NCode.Identity.Secrets.KeyMaterial;
+namespace NCode.Jose.Secrets.KeyMaterial;
 
 /// <summary>
 /// Provides extension methods for <see cref="ISecretKeyMaterialProtector"/>.

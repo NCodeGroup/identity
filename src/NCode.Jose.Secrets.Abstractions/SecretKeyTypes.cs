@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
-namespace NCode.Identity.Secrets;
+namespace NCode.Jose.Secrets;
 
 /// <summary>
 /// Contains constants for the <see cref="SecretKey.KeyType"/> property.

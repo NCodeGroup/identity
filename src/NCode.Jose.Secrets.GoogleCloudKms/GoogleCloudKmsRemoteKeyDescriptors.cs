@@ -3,11 +3,11 @@
 
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Secrets.GoogleCloudKms.Options;
-using NCode.Identity.Secrets.KeyTypes;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.GoogleCloudKms.Options;
+using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.Secrets.RemoteKeys;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms;
+namespace NCode.Jose.Secrets.GoogleCloudKms;
 
 /// <summary>
 /// Describes the Google Cloud Key Management Service remote key provider and its rows of the mapping from a JOSE

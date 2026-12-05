@@ -10,8 +10,8 @@ using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.Persistence;
-using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence;
+using NCode.Jose.Secrets;
 
 namespace NCode.Identity.OpenId.Persistence.EntityFramework.GlobalDirectory;
 

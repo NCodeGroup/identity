@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Claims;
-using NCode.Identity.Jose;
+using NCode.Jose;
 
 namespace NCode.Identity.Bff.Sessions;
 

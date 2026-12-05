@@ -11,9 +11,9 @@ using NCode.Buffers;
 using NCode.Identity.Bff;
 using NCode.Identity.ManagementConsole.Host;
 using NCode.Identity.OpenId.Client;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 

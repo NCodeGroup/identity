@@ -3,9 +3,9 @@
 
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jose.Secrets.KeyTypes;
 
-namespace NCode.Identity.Secrets.KeyMaterial;
+namespace NCode.Jose.Secrets.KeyMaterial;
 
 /// <summary>
 /// Describes caller-supplied <b>public</b> key material to import into a new secret. The

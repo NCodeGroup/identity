@@ -4,8 +4,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Secrets.AwsKms.Facades;
 using NCode.Identity.Secrets.AwsKms.Options;
@@ -13,6 +11,12 @@ using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Options;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Options;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.AwsKms;
+using NCode.Jose.Secrets.AwsKms.Facades;
+using NCode.Jose.Secrets.AwsKms.Options;
 using Xunit;
 
 namespace NCode.Identity.Secrets.AwsKms.Tests;

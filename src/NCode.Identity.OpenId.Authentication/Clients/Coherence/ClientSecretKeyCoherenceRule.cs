@@ -1,9 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Authentication.Clients.Coherence;
 

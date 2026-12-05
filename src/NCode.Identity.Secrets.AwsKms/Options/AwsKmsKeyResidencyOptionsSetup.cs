@@ -3,6 +3,7 @@
 
 using Microsoft.Extensions.Options;
 using NCode.Identity.Secrets.Options;
+using NCode.Jose.Secrets.AwsKms.Options;
 
 namespace NCode.Identity.Secrets.AwsKms.Options;
 

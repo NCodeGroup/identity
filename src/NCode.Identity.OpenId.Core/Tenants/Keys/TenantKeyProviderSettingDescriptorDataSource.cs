@@ -3,8 +3,8 @@
 
 using Microsoft.Extensions.Primitives;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.Settings;
+using NCode.Jose.Secrets.RemoteKeys;
 using NCode.LiveCollections;
 
 namespace NCode.Identity.OpenId.Tenants.Keys;

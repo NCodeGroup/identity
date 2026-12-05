@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using JetBrains.Annotations;
-using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Settings;
+using NCode.Jose.Credentials;
 
 namespace NCode.Identity.OpenId.Authentication.Tokens.Models;
 

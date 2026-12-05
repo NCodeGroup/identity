@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Options;
+namespace NCode.Jose.Secrets.AzureKeyVault.Options;
 
 /// <summary>
 /// Contains the options for the Azure Key Vault remote key provider, bound from the <see cref="DefaultSectionName"/>

@@ -7,9 +7,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using NCode.Disposables;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Logging;
 using NCode.Identity.Settings;
+using NCode.Jose.Algorithms;
 using NCode.LiveCollections;
 
 namespace NCode.Identity.OpenId.Settings;

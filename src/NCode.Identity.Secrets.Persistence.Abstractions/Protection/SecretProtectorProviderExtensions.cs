@@ -3,6 +3,7 @@
 
 using JetBrains.Annotations;
 using NCode.Identity.Secrets.Persistence.DataContracts;
+using NCode.Jose.Secrets;
 
 namespace NCode.Identity.Secrets.Persistence.Protection;
 

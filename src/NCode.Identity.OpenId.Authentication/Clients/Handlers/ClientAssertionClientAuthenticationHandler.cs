@@ -6,16 +6,16 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using NCode.Buffers;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Json;
-using NCode.Identity.Jwt.Validation;
 using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.Endpoints;
 using NCode.Identity.OpenId.Authentication.Logging;
 using NCode.Identity.OpenId.Authentication.Settings;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Settings;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Json;
+using NCode.Jwt.Validation;
 
 namespace NCode.Identity.OpenId.Authentication.Clients.Handlers;
 

@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 /// <summary>
 /// Contains common metadata for a secret key such as <c>KeyId</c>, <c>Use</c>, <c>Algorithm</c>, and the instants of

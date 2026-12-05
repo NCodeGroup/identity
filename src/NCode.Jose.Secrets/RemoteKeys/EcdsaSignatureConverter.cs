@@ -4,7 +4,7 @@
 using System.Formats.Asn1;
 using System.Security.Cryptography;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Converts an ECDSA signature that a key management service returns as a DER <c>SEQUENCE</c> of two <c>INTEGER</c>

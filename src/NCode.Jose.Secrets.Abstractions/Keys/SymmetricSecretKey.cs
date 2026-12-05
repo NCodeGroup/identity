@@ -4,7 +4,7 @@
 using System.Buffers;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 /// <summary>
 /// Represents an <see cref="SecretKey"/> implementation using <c>symmetric</c> cryptographic keys.

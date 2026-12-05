@@ -4,7 +4,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using NCode.Buffers;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId;
 using NCode.Identity.OpenId.Accounts.DataContracts;
 using NCode.Identity.OpenId.Accounts.Stores;
@@ -17,6 +16,7 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Server.Logging;
+using NCode.Jose;
 using NCode.Mediator;
 
 namespace NCode.Identity.Server.DevelopmentEnvironment;

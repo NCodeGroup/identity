@@ -5,12 +5,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets.AzureKeyVault.Facades;
-using NCode.Identity.Secrets.AzureKeyVault.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.AzureKeyVault.Facades;
+using NCode.Jose.Secrets.AzureKeyVault.Options;
+using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Tests;
+namespace NCode.Jose.Secrets.AzureKeyVault.Tests;
 
 public class SecretsLibraryRegistrationTests : BaseTests
 {

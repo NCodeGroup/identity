@@ -44,13 +44,15 @@ The forces on the design:
 composition root chooses: in-process for one replica, Valkey for several.**
 
 1. **The packages.** The ports are in `NCode.Identity.SharedState.Abstractions` (namespace
-   `NCode.Identity.SharedState`), the in-process defaults in `NCode.Identity.SharedState`, and the Valkey adapters in the
-   opt-in package `NCode.Identity.SharedState.Valkey`, as `NCode.Identity.Jose.EdDsa` is opt-in. The family follows the
-   job-dispatch port ([ADR-1242](1242-deferred-work-runs-through-a-replaceable-job-dispatch-port-with-a-concurrent-in-process-default.md)): a `SharedStateLibrary` marker
-   minted by `AddSharedStateServices()`, and adapters as opt-ins on its builder. The ports are `IExpiringKeySet`,
-   `IExpiringValueSet`, `IExpiringIndexSet`, `IExpiringCounterSet`
+   `NCode.Identity.SharedState`), the in-process defaults in `NCode.Identity.SharedState`, and the Valkey adapters in
+   the opt-in package `NCode.Identity.SharedState.Valkey`, as `NCode.Jose.EdDsa` is opt-in. The family follows the
+   job-dispatch port
+   ([ADR-1242](1242-deferred-work-runs-through-a-replaceable-job-dispatch-port-with-a-concurrent-in-process-default.md)):
+   a `SharedStateLibrary` marker minted by `AddSharedStateServices()`, and adapters as opt-ins on its builder. The ports
+   are `IExpiringKeySet`, `IExpiringValueSet`, `IExpiringIndexSet`, `IExpiringCounterSet`
    ([ADR-1246](1246-rate-limits-are-registered-descriptors-counted-in-a-shared-expiring-counter-set.md)) and
-   `IReplicaBroadcaster` ([ADR-1205](1205-replicas-announce-changes-to-each-other-through-a-best-effort-broadcast-port.md)).
+   `IReplicaBroadcaster`
+   ([ADR-1205](1205-replicas-announce-changes-to-each-other-through-a-best-effort-broadcast-port.md)).
 2. **The key set.** `IExpiringKeySet.TryAddAsync(key, expiresWhen)` atomically adds a key unless it is present and
    unexpired: of any number of concurrent adds for one key, across every replica that shares the set, at most one
    succeeds. `ContainsAsync(key)` reports a present, unexpired key. A key whose expiry is not in the future records

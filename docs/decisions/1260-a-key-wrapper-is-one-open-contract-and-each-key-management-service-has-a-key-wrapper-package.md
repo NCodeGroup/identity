@@ -11,7 +11,7 @@ every master key under an external root key, and the recovery key wraps it a sec
 job: an ephemeral one for development, a local one, an offline recovery one, and one adapter for each key management
 service (AWS KMS, Azure Key Vault, Google Cloud KMS). Wrapping a key under a key encryption key held elsewhere has
 nothing to do with persisted-secret data, so the contract belongs with the key material vocabulary that
-`NCode.Identity.Jose.Abstractions` already depends on, where a remote JOSE key can build on it without a new dependency.
+`NCode.Jose.Abstractions` already depends on, where a remote JOSE key can build on it without a new dependency.
 
 A deployment on Azure or Google Cloud keeps its root key in its own cloud's key management service, audited by that
 cloud's logs and reached through the same keyless workload identity as its other resources, rather than in an AWS
