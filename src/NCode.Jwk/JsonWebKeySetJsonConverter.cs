@@ -4,15 +4,15 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace NCode.Identity.Jwk;
+namespace NCode.Jwk;
 
 /// <summary>
-/// Serializes a <see cref="JsonWebKey"/> to and from its RFC 7517 JSON object form.
+/// Serializes a <see cref="JsonWebKeySet"/> to and from its RFC 7517 §5 JSON document form (<c>{ "keys": [ … ] }</c>).
 /// </summary>
-internal sealed class JsonWebKeyJsonConverter : JsonConverter<JsonWebKey>
+internal sealed class JsonWebKeySetJsonConverter : JsonConverter<JsonWebKeySet>
 {
     /// <inheritdoc />
-    public override JsonWebKey Read(
+    public override JsonWebKeySet Read(
         ref Utf8JsonReader reader,
         Type typeToConvert,
         JsonSerializerOptions options
@@ -25,7 +25,7 @@ internal sealed class JsonWebKeyJsonConverter : JsonConverter<JsonWebKey>
     /// <inheritdoc />
     public override void Write(
         Utf8JsonWriter writer,
-        JsonWebKey value,
+        JsonWebKeySet value,
         JsonSerializerOptions options
     ) => value.WriteTo(writer);
 }

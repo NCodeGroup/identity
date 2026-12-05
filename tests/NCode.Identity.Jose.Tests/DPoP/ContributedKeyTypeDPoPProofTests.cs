@@ -12,11 +12,11 @@ using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Jose.DPoP;
 using NCode.Identity.Jose.Tests.ContributedKeyTypes;
-using NCode.Identity.Jwk;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jwk;
 using NCode.LiveCollections;
 
 namespace NCode.Identity.Jose.Tests.DPoP;

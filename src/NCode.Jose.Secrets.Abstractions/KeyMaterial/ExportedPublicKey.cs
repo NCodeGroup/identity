@@ -3,8 +3,8 @@
 
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jwk;
 
 namespace NCode.Identity.Secrets.KeyMaterial;
 

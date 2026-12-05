@@ -8,12 +8,12 @@ using Microsoft.Extensions.Options;
 using Moq;
 using NCode.Buffers;
 using NCode.Identity.Jose.DPoP;
-using NCode.Identity.Jwk;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory.ControlPlane;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.SharedState;
+using NCode.Jwk;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Tests;

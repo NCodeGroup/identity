@@ -11,10 +11,10 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using NCode.Buffers;
-using NCode.Identity.Jwk;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Secrets.Persistence;
+using NCode.Jwk;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Endpoints;

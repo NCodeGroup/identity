@@ -425,7 +425,7 @@ NCode.Identity.Jose.DPoP.DPoPProof.JwkThumbprint.get -> string!
 NCode.Identity.Jose.DPoP.DPoPProof.JwkThumbprint.init -> void
 NCode.Identity.Jose.DPoP.DPoPProof.Nonce.get -> string?
 NCode.Identity.Jose.DPoP.DPoPProof.Nonce.init -> void
-NCode.Identity.Jose.DPoP.DPoPProof.PublicKey.get -> NCode.Identity.Jwk.JsonWebKey!
+NCode.Identity.Jose.DPoP.DPoPProof.PublicKey.get -> NCode.Jwk.JsonWebKey!
 NCode.Identity.Jose.DPoP.DPoPProof.PublicKey.init -> void
 NCode.Identity.Jose.DPoP.DPoPProofCreationOptions
 NCode.Identity.Jose.DPoP.DPoPProofCreationOptions.AccessToken.get -> string?

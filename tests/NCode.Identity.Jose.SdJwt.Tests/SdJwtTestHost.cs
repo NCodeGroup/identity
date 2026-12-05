@@ -11,13 +11,13 @@ using NCode.Identity.Jose.SdJwt.Issuance;
 using NCode.Identity.Jose.SdJwt.Options;
 using NCode.Identity.Jose.SdJwt.Presentation;
 using NCode.Identity.Jose.SdJwt.Verification;
-using NCode.Identity.Jwk;
 using NCode.Identity.Jwt;
 using NCode.Identity.Jwt.Validation;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jwk;
 
 namespace NCode.Identity.Jose.SdJwt.Tests;
 

@@ -9,7 +9,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Jose;
-using NCode.Identity.Jwk;
 using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Client.KeyRings;
@@ -19,6 +18,7 @@ using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Server.Logging;
+using NCode.Jwk;
 
 namespace NCode.Identity.Server.Recovery;
 

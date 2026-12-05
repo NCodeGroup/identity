@@ -12,7 +12,7 @@ NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.ExportPublicKey(NC
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.GenerateKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.IsAsymmetric.get -> bool
-NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Identity.Jwk.JsonWebKeyTypeDescriptor!
+NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.KeyClrType.get -> System.Type!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.KeyType.get -> string!
 NCode.Identity.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.OkpSecretKeyTypeDescriptor(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector! secretKeyMaterialProtector) -> void

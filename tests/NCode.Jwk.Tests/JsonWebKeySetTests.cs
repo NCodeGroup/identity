@@ -4,7 +4,7 @@
 using System.Text.Json;
 using Xunit;
 
-namespace NCode.Identity.Jwk.Tests;
+namespace NCode.Jwk.Tests;
 
 public class JsonWebKeySetTests
 {

@@ -8,10 +8,10 @@ using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.EdDsa.Algorithms;
 using NCode.Identity.Jose.EdDsa.Keys;
 using NCode.Identity.Jose.EdDsa.KeyTypes;
-using NCode.Identity.Jwk;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jwk;
 using Xunit;
 
 namespace NCode.Identity.Jose.EdDsa.Tests;

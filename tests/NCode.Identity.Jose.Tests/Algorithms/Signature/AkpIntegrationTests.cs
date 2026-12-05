@@ -5,11 +5,11 @@ using System.Buffers;
 using System.Security.Cryptography;
 using NCode.Buffers;
 using NCode.Identity.Jose.Algorithms.Signature;
-using NCode.Identity.Jwk;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jwk;
 
 namespace NCode.Identity.Jose.Tests.Algorithms.Signature;
 

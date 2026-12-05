@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using NCode.Identity.Cose.Keys;
-using NCode.Identity.Jwk;
+using NCode.Jwk;
 
 namespace NCode.Identity.Cose.Tests.Keys;
 

@@ -10,7 +10,7 @@ using JetBrains.Annotations;
 using NCode.Buffers;
 using NCode.Identity.Json;
 
-namespace NCode.Identity.Jwk;
+namespace NCode.Jwk;
 
 /// <summary>
 /// A first-class, immutable <c>JSON Web Key</c> (RFC 7517): the JSON representation of a cryptographic key. The type
@@ -264,8 +264,8 @@ public sealed class JsonWebKey
 
     /// <summary>
     /// Returns a copy of this key with every member of this key and its <c>kid</c> member set to the supplied value,
-    /// added when this key has none and replaced otherwise. The copy keeps the <see cref="KeyTypeDescriptor"/> of
-    /// this key, and this key is left unchanged.
+    /// added when this key has none and replaced otherwise. The copy keeps the <see cref="KeyTypeDescriptor"/> of this
+    /// key, and this key is left unchanged.
     /// </summary>
     /// <param name="keyId">The <c>kid</c> of the copy.</param>
     /// <returns>A <see cref="JsonWebKey"/> that carries the supplied <c>kid</c>.</returns>
@@ -357,8 +357,8 @@ public sealed class JsonWebKey
     public string ComputeThumbprintUri() => ComputeThumbprintUri(HashAlgorithmName.SHA256);
 
     /// <summary>
-    /// Computes the <c>JWK Thumbprint URI</c> (RFC 9278) of this key using the given hash, naming the hash by its
-    /// Hash Name String in the IANA Named Information Hash Algorithm Registry. The hashes named are
+    /// Computes the <c>JWK Thumbprint URI</c> (RFC 9278) of this key using the given hash, naming the hash by its Hash
+    /// Name String in the IANA Named Information Hash Algorithm Registry. The hashes named are
     /// <see cref="HashAlgorithmName.SHA256"/> (<c>sha-256</c>), <see cref="HashAlgorithmName.SHA384"/>
     /// (<c>sha-384</c>), <see cref="HashAlgorithmName.SHA512"/> (<c>sha-512</c>),
     /// <see cref="HashAlgorithmName.SHA3_256"/> (<c>sha3-256</c>), <see cref="HashAlgorithmName.SHA3_384"/>

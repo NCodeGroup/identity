@@ -64,7 +64,7 @@ NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.DigestAlgorithm.get -> s
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.DigestAlgorithm.init -> void
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.DisclosablePaths.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.DisclosablePaths.init -> void
-NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.HolderKey.get -> NCode.Identity.Jwk.JsonWebKey?
+NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.HolderKey.get -> NCode.Jwk.JsonWebKey?
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.HolderKey.init -> void
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.Profile.get -> NCode.Identity.Jose.SdJwt.Profiles.SdJwtProfile?
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.Profile.init -> void

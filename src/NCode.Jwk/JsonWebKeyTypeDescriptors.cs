@@ -5,7 +5,7 @@ using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Jwk;
+namespace NCode.Jwk;
 
 /// <summary>
 /// Provides the <see cref="JsonWebKeyTypeDescriptor"/> of each key type registered in the IANA JSON Web Key Types

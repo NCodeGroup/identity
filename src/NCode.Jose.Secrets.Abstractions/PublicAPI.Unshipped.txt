@@ -3,7 +3,7 @@ abstract NCode.Identity.Secrets.Keys.AkpSecretKey.ExportMLDsa() -> System.Securi
 abstract NCode.Identity.Secrets.Keys.AkpSecretKey.HasPrivateKey.get -> bool
 const NCode.Identity.Secrets.Keys.AkpSecretKey.TypeName = "akp" -> string!
 const NCode.Identity.Secrets.SecretKeyTypes.Akp = "akp" -> string!
-NCode.Identity.Secrets.KeyMaterial.ExportedPublicKey.Jwk.get -> NCode.Identity.Jwk.JsonWebKey!
+NCode.Identity.Secrets.KeyMaterial.ExportedPublicKey.Jwk.get -> NCode.Jwk.JsonWebKey!
 NCode.Identity.Secrets.Keys.AkpSecretKey
 NCode.Identity.Secrets.Keys.AkpSecretKey.AkpSecretKey(NCode.Identity.Secrets.Keys.KeyMetadata metadata, System.Security.Cryptography.MLDsaAlgorithm! algorithm, System.ReadOnlyMemory<byte> publicKey, System.ReadOnlyMemory<byte>? certificateRawData) -> void
 NCode.Identity.Secrets.Keys.AkpSecretKey.Algorithm.get -> System.Security.Cryptography.MLDsaAlgorithm!
@@ -117,7 +117,7 @@ NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeCatalog.TryGetByJwkKeyType(string!
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.GenerateKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.IsAsymmetric.get -> bool
-NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Identity.Jwk.JsonWebKeyTypeDescriptor?
+NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Jwk.JsonWebKeyTypeDescriptor?
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.KeyClrType.get -> System.Type!
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.KeyType.get -> string!
 NCode.Identity.Secrets.KeyTypes.ISecretKeyTypeDescriptor.SupportsPublicKeyExport.get -> bool

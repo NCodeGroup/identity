@@ -9,7 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using NCode.Identity.Jose;
-using NCode.Identity.Jwk;
 using NCode.Identity.OpenId.Authentication.Endpoints.Jwks;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Environments;
@@ -19,6 +18,7 @@ using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jwk;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Endpoints.Jwks;

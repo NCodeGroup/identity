@@ -5,9 +5,9 @@ using System.Buffers;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
 using NCode.Buffers;
-using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jwk;
 
 namespace NCode.Identity.Secrets.KeyTypes;
 

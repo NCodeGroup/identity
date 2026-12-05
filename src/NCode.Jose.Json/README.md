@@ -16,7 +16,7 @@ The package registers nothing: its types are static readers, converters and exte
 - A foundation of the NCode.Jose product that any of its packages and any NCode.Identity package may reference; it
   references `NCode.Buffers` and nothing else
   ([ADR-1543](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
-- `NCode.Identity.Jwk`, `NCode.Identity.Jose` and `NCode.Identity.Jwt` build their key, token and claim models on it.
+- `NCode.Jwk`, `NCode.Identity.Jose` and `NCode.Identity.Jwt` build their key, token and claim models on it.
 - `NCode.Identity.Json` holds NCode.Identity's serializer of the payloads stored at rest as JSON.
 
 ## Documentation

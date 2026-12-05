@@ -4,7 +4,7 @@
         <LangVersion>latest</LangVersion>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
-        <RootNamespace>NCode.Identity.Jwk</RootNamespace>
+        <RootNamespace>NCode.Jwk</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
@@ -22,6 +22,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\src\NCode.Identity.Jwk\NCode.Identity.Jwk.csproj" />
+        <ProjectReference Include="..\..\src\NCode.Jwk\NCode.Jwk.csproj" />
     </ItemGroup>
 </Project>

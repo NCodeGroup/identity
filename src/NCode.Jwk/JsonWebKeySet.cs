@@ -8,7 +8,7 @@ using JetBrains.Annotations;
 using NCode.Buffers;
 using NCode.Identity.Json;
 
-namespace NCode.Identity.Jwk;
+namespace NCode.Jwk;
 
 /// <summary>
 /// A first-class, immutable <c>JSON Web Key Set</c> (RFC 7517 §5): the <c>keys</c> document published at a
@@ -19,7 +19,8 @@ namespace NCode.Identity.Jwk;
 /// only. The constructor and the <see cref="Parse(string, IEnumerable{JsonWebKeyTypeDescriptor})"/> overload that take
 /// descriptors type the keys of contributed key types.
 /// </remarks>
-/// <seealso href="https://datatracker.ietf.org/doc/html/rfc7517#section-5">RFC 7517 Section 5 - JWK Set Format</seealso>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc7517#section-5">RFC 7517 Section 5 - JWK Set
+/// Format</seealso>
 [PublicAPI]
 [JsonConverter(typeof(JsonWebKeySetJsonConverter))]
 public sealed class JsonWebKeySet

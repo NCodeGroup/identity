@@ -5,7 +5,6 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Routing;
 using Moq;
 using NCode.Identity.Cryptography;
-using NCode.Identity.Jwk;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Registration;
 using NCode.Identity.OpenId.Authentication.Endpoints.Registration.Messages;
@@ -24,6 +23,7 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
+using NCode.Jwk;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Endpoints.Registration;

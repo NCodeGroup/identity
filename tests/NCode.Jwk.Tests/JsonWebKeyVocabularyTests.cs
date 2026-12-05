@@ -3,7 +3,7 @@
 
 using Xunit;
 
-namespace NCode.Identity.Jwk.Tests;
+namespace NCode.Jwk.Tests;
 
 public class JsonWebKeyVocabularyTests
 {

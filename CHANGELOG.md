@@ -1028,27 +1028,28 @@ Until the first stable release, the [Unreleased] section describes the product a
   supports, SHA-3 included, and refuse `MD5` by name ([#377](https://github.com/NCodeGroup/identity/issues/377)).
 
 - **First-class `JSON Web Key` / `JSON Web Key Set` types with `JWK Thumbprint` (RFC 7517 / 7638 / 9278), in the
-  `NCode.Identity.Jwk` package.** `JsonWebKey` and `JsonWebKeySet` are rich, immutable types backed by a detached
+  `NCode.Jwk` package.** `JsonWebKey` and `JsonWebKeySet` are rich, immutable types backed by a detached
   `System.Text.Json.JsonElement` (no backing `JsonDocument`, no cloning). `JsonWebKey` round-trips any key type
   (`RSA`/`EC`/`OKP`/`oct`/`AKP`/…) with full member fidelity, surfaces the standard members as typed accessors, exposes
   key-type-specific members by name (`GetMember`), detects and strips private material (`ContainsPrivateKeyMaterial` /
   `ToPublicKey`), and computes the RFC 7638 thumbprint and RFC 9278 thumbprint URI (`ComputeThumbprint` /
-  `ComputeThumbprintUri`), the `jkt` fingerprint DPoP and mutual-TLS bind tokens to.
-  `NCode.Jose.Secrets.Abstractions` references the package, so JWK is first-class in the key model and the JOSE stack
-  without any `*.Abstractions` package carrying logic. Public `JsonWebKey(JsonElement)` / `JsonWebKey(JsonObject)`
-  constructors take in-memory nodes and `JsonWebKey.Parse(string)` takes JSON text. The key type descriptor seam
-  ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)) owns per-key-type member production;
-  `ExportedPublicKey.Jwk` is a `JsonWebKey`, the JWKS endpoint returns a `JsonWebKeySet`, and the DPoP proof validator
-  parses the embedded key into a `JsonWebKey` and thumbprints it with `ComputeThumbprint()`
+  `ComputeThumbprintUri`), the `jkt` fingerprint DPoP and mutual-TLS bind tokens to. `NCode.Jose.Secrets.Abstractions`
+  references the package, so JWK is first-class in the key model and the JOSE stack without any `*.Abstractions` package
+  carrying logic. Public `JsonWebKey(JsonElement)` / `JsonWebKey(JsonObject)` constructors take in-memory nodes and
+  `JsonWebKey.Parse(string)` takes JSON text. The key type descriptor seam
+  ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md))
+  owns per-key-type member production; `ExportedPublicKey.Jwk` is a `JsonWebKey`, the JWKS endpoint returns a
+  `JsonWebKeySet`, and the DPoP proof validator parses the embedded key into a `JsonWebKey` and thumbprints it with
+  `ComputeThumbprint()`
   ([ADR-1119](docs/decisions/1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md)).
 
-- **The JWK package names the JSON Web Key vocabulary.** `NCode.Identity.Jwk` has `JsonWebKeyUses`,
-  `JsonWebKeyOperations`, `JsonWebKeyTypes`, `JsonWebKeySetParameterNames` and `JsonWebKeyParameterNames`.
-  `JsonWebKeyParameterNames` names every RSA private member, `FirstPrimeFactor` (`p`), `SecondPrimeFactor` (`q`),
-  `FirstFactorCrtExponent` (`dp`), `SecondFactorCrtExponent` (`dq`), `FirstCrtCoefficient` (`qi`) and `OtherPrimesInfo`
-  (`oth`), which the RSA key type descriptor uses, and `D` names the `d` member, which is the RSA private exponent, the
-  EC private key and the OKP private key. The protocol client, the OP's client key import and registration, and ECDH key
-  management use the vocabulary, and `SecretKeyUses` takes its values from `JsonWebKeyUses`
+- **The JWK package names the JSON Web Key vocabulary.** `NCode.Jwk` has `JsonWebKeyUses`, `JsonWebKeyOperations`,
+  `JsonWebKeyTypes`, `JsonWebKeySetParameterNames` and `JsonWebKeyParameterNames`. `JsonWebKeyParameterNames` names
+  every RSA private member, `FirstPrimeFactor` (`p`), `SecondPrimeFactor` (`q`), `FirstFactorCrtExponent` (`dp`),
+  `SecondFactorCrtExponent` (`dq`), `FirstCrtCoefficient` (`qi`) and `OtherPrimesInfo` (`oth`), which the RSA key type
+  descriptor uses, and `D` names the `d` member, which is the RSA private exponent, the EC private key and the OKP
+  private key. The protocol client, the OP's client key import and registration, and ECDH key management use the
+  vocabulary, and `SecretKeyUses` takes its values from `JsonWebKeyUses`
   ([#357](https://github.com/NCodeGroup/identity/issues/357),
   [#364](https://github.com/NCodeGroup/identity/issues/364)).
 

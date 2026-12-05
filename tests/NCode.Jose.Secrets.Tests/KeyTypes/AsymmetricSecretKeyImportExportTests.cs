@@ -4,9 +4,9 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using NCode.Buffers;
-using NCode.Identity.Jwk;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jwk;
 
 namespace NCode.Identity.Secrets.KeyTypes;
 

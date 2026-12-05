@@ -6,10 +6,10 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using NCode.Buffers;
-using NCode.Identity.Jwk;
 using NCode.Identity.OpenId.Client.Keys;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jwk;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.Keys;

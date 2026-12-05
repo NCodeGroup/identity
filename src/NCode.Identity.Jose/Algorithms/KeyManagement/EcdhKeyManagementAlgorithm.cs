@@ -11,11 +11,11 @@ using System.Text.Json;
 using NCode.Buffers;
 using NCode.Identity.Jose.Exceptions;
 using NCode.Identity.Json;
-using NCode.Identity.Jwk;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jwk;
 
 namespace NCode.Identity.Jose.Algorithms.KeyManagement;
 

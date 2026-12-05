@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Jwk;
+namespace NCode.Jwk;
 
 /// <summary>
 /// Defines the member names of a <c>JSON Web Key Set</c> (RFC 7517 §5). This is an extensible vocabulary of string

@@ -5,14 +5,15 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Jwk;
+namespace NCode.Jwk;
 
 /// <summary>
 /// Describes how one JWK key type (<c>kty</c>) is thumbprinted (RFC 7638 §3.2) and which of its members hold private
-/// key material. A contributed key type, one that a package outside this library adds, registers a descriptor so
-/// that its keys can be thumbprinted and screened for private material like the built-in key types.
+/// key material. A contributed key type, one that a package outside this library adds, registers a descriptor so that
+/// its keys can be thumbprinted and screened for private material like the built-in key types.
 /// </summary>
-/// <seealso href="https://datatracker.ietf.org/doc/html/rfc7638#section-3.2">RFC 7638 Section 3.2 - JWK Members Used in the Thumbprint Computation</seealso>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc7638#section-3.2">RFC 7638 Section 3.2 - JWK Members Used in
+/// the Thumbprint Computation</seealso>
 [PublicAPI]
 public sealed class JsonWebKeyTypeDescriptor
 {
@@ -22,8 +23,8 @@ public sealed class JsonWebKeyTypeDescriptor
     public string Name { get; }
 
     /// <summary>
-    /// Gets the required members of the key type, including <c>kty</c>, that make up the thumbprint input
-    /// (RFC 7638 §3.2), distinct and in ordinal lexicographic order.
+    /// Gets the required members of the key type, including <c>kty</c>, that make up the thumbprint input (RFC 7638
+    /// §3.2), distinct and in ordinal lexicographic order.
     /// </summary>
     public ImmutableArray<string> ThumbprintMembers { get; }
 
@@ -37,13 +38,13 @@ public sealed class JsonWebKeyTypeDescriptor
     /// </summary>
     /// <param name="name">The value of the <c>kty</c> member that this descriptor applies to.</param>
     /// <param name="thumbprintMembers">
-    /// The required public members of the key type that make up the thumbprint input. <c>kty</c> is always included
-    /// and need not be listed.
+    /// The required public members of the key type that make up the thumbprint input. <c>kty</c> is always included and
+    /// need not be listed.
     /// </param>
     /// <param name="privateMembers">The members of the key type that hold private key material.</param>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is empty, a member name is null or empty, or <paramref name="privateMembers"/>
-    /// contains <c>kty</c>.
+    /// <paramref name="name"/> is empty, a member name is null or empty, or <paramref name="privateMembers"/> contains
+    /// <c>kty</c>.
     /// </exception>
     public JsonWebKeyTypeDescriptor(
         string name,

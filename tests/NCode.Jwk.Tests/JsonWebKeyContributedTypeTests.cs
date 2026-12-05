@@ -6,7 +6,7 @@ using System.Text.Json;
 using NCode.Buffers;
 using Xunit;
 
-namespace NCode.Identity.Jwk.Tests;
+namespace NCode.Jwk.Tests;
 
 public class JsonWebKeyContributedTypeTests
 {

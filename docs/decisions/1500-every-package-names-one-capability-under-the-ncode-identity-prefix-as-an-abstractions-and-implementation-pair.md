@@ -67,7 +67,7 @@ any package may reference.**
    abstractions resolved from DI: `NCode.Identity.OpenId.Authentication` uses the OpenID core's services through
    `NCode.Identity.OpenId.Abstractions`, and the Entity Framework accounts slice uses the `IPasswordHasher` that a host
    registers with `AddDefaultPasswordHasher()` from `NCode.Identity.OpenId.Accounts`.
-5. **Foundation packages.** `NCode.Identity.Json`, `NCode.Identity.Jwk`, `NCode.Identity.Time` and
+5. **Foundation packages.** `NCode.Identity.Json`, `NCode.Jwk`, `NCode.Identity.Time` and
    `NCode.Identity.AspNetCore(.Abstractions)` may be referenced by any package, and so may the NCode.Jose product's
    foundations `NCode.Jose.Json` and `NCode.Jose.Time`. A foundation package references only
    `NCode.Identity.Registration`, other foundation packages and the NCode.Jose foundations, and a new one needs a second
