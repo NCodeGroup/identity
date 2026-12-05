@@ -120,10 +120,10 @@ guard and its internal helpers `NvsNode`, `WorkspaceInstall` and `FrontendPins` 
 4. **No opt-out.** Fail-fast costs one command to repair, so there is no switch. The guard does not check pnpm on
    `PATH`.
 
-The guard's ambient seams (the NVS root, the NVS binary subdirectory, `PATH` and the `node --version` call) are
-`internal virtual` passthroughs excluded from coverage, and `tests/NCode.Identity.OpenId.LocalDev.Tests` overrides them.
-That project references the AppHost and sees its internals through `InternalsVisibleTo`, so `build/affected-tests.ps1`
-selects it when the AppHost changes.
+The guard's ambient seams (the NVS layout, `PATH` and the `node --version` call) are `internal virtual` passthroughs
+excluded from coverage, and `tests/NCode.Identity.OpenId.LocalDev.Tests` overrides them. That project references the
+AppHost and sees its internals through `InternalsVisibleTo`, so `build/affected-tests.ps1` selects it when the AppHost
+changes.
 
 ## Options considered
 

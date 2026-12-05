@@ -56,50 +56,28 @@ internal class FrontendToolchainGuard(string repositoryRoot)
     }
 
     /// <summary>
-    /// Gets the NVS <c>node</c> root directory, which is <c>node</c> under the NVS home: <c>NVS_HOME</c> when it is
-    /// set, else <c>nvs</c> under the local application data directory on Windows, else <c>.nvs</c> under the user
-    /// profile directory.
+    /// Gets the NVS layout of this machine, from its environment: <c>NVS_HOME</c> when it is set, else <c>nvs</c> under
+    /// the local application data directory on Windows, else <c>.nvs</c> under the user profile directory.
     /// </summary>
-    /// <returns>The directory, or <see langword="null"/> when it does not exist.</returns>
+    /// <returns>The layout.</returns>
     [ExcludeFromCodeCoverage(Justification = "Ambient environment passthrough.")]
-    internal virtual string? GetNvsNodeRoot()
+    internal virtual NvsLayout GetNvsLayout()
     {
         var nvsHome = Environment.GetEnvironmentVariable("NVS_HOME");
+        var architecture = RuntimeInformation.OSArchitecture;
 
-        string home;
         if (OperatingSystem.IsWindows())
         {
             var localApplicationData = Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData
             );
-            home = NvsNode.GetWindowsHome(nvsHome, localApplicationData);
-        }
-        else
-        {
-            var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            home = NvsNode.GetPosixHome(nvsHome, userProfile);
+
+            return NvsLayout.ForWindows(nvsHome, localApplicationData, architecture);
         }
 
-        var root = Path.Combine(home, "node");
+        var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-        return Directory.Exists(root) ? root : null;
-    }
-
-    /// <summary>
-    /// Gets the path, under an NVS version directory, of the directory that holds <c>node</c> for this machine.
-    /// </summary>
-    /// <returns>
-    /// The architecture's directory name on Windows, or that name and <c>bin</c> elsewhere, or <see langword="null"/>
-    /// when NVS lays out no directory for the architecture of this machine.
-    /// </returns>
-    [ExcludeFromCodeCoverage(Justification = "Ambient environment passthrough.")]
-    internal virtual string? GetNvsBinarySubdirectory()
-    {
-        var architecture = RuntimeInformation.OSArchitecture;
-
-        return OperatingSystem.IsWindows()
-            ? NvsNode.GetWindowsBinarySubdirectory(architecture)
-            : NvsNode.GetPosixBinarySubdirectory(architecture);
+        return NvsLayout.ForPosix(nvsHome, userProfile, architecture);
     }
 
     /// <summary>
@@ -203,21 +181,13 @@ internal class FrontendToolchainGuard(string repositoryRoot)
     {
         var pins = FrontendPins.Read(repositoryRoot);
 
-        var nvsNodeRoot = GetNvsNodeRoot();
-        var binarySubdirectory = GetNvsBinarySubdirectory();
-        if (nvsNodeRoot is not null && binarySubdirectory is not null)
+        var layout = GetNvsLayout();
+        var nodeDirectory = NvsNode.FindDirectory(layout, pins.NodeMajor);
+        if (nodeDirectory is not null)
         {
-            var nodeDirectory = NvsNode.FindDirectory(
-                nvsNodeRoot,
-                pins.NodeMajor,
-                binarySubdirectory
-            );
-            if (nodeDirectory is not null)
-            {
-                var currentPath = GetPath();
-                var updatedPath = PrependToPath(currentPath, nodeDirectory);
-                SetPath(updatedPath);
-            }
+            var currentPath = GetPath();
+            var updatedPath = PrependToPath(currentPath, nodeDirectory);
+            SetPath(updatedPath);
         }
 
         var problems = FindProblems(pins);
