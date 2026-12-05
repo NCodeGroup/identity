@@ -1,16 +1,16 @@
 #!/usr/bin/env pwsh
 # One-time frontend bootstrap: ensures the repo-pinned Node and pnpm are reachable and installs the pnpm workspace.
 #
-# Orchestration is owned by .NET Aspire now (see docs/decisions/1071): the `Aspire: Full stack (F5)` launch starts the
-# AppHost, which runs each app's own `dev` script with deterministic, health-gated ordering. This script no longer
-# runs `pnpm dev` — it only prepares the workspace so Aspire can spawn pnpm/node:
+# .NET Aspire owns orchestration (docs/decisions/1071): the `Aspire: Full stack (F5)` launch starts the AppHost, which
+# runs each app's own `dev` script with deterministic, health-gated ordering. This script prepares the workspace so
+# Aspire can spawn pnpm and node:
 #   - The Node major is pinned once, in .node-version at the repository root (CI, the AppHost and the gate's prelude
 #     read it too). This script puts the newest NVS install of that major on PATH, the folder the AppHost prepends, or
 #     else the release .template/Use-Node.ps1 selects through nvs, so no `nvs link` is needed. Any other version manager
 #     works as long as `node` on PATH is the pinned major.
-#   - pnpm is the exact version the workspace's "packageManager" field pins. Node no longer bundles Corepack, so this
-#     script installs that version with the pinned Node's npm, into its global prefix — for NVS, the Node directory
-#     itself, so Aspire finds pnpm next to node.
+#   - pnpm is the exact version the workspace's "packageManager" field pins. Node bundles no Corepack, so this script
+#     installs that version with the pinned Node's npm into npm's global prefix, whose executables folder under NVS is
+#     the folder that holds node, so Aspire finds pnpm next to node.
 #   - Installing the pnpm workspace once from the root avoids the per-app installs Aspire would otherwise run
 #     concurrently against the shared, symlinked node_modules.
 #   - The ASP.NET Core development certificate is exported as PEM to ~/.ncode/identity/dev-cert (or the directory in
