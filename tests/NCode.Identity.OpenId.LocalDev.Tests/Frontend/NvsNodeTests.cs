@@ -140,4 +140,112 @@ public class NvsNodeTests : IDisposable
     }
 
     #endregion
+
+    #region GetWindowsHome Tests
+
+    [Fact]
+    public void GetWindowsHome_WhenNvsHomeIsSet_ReturnsNvsHome()
+    {
+        var nvsHome = Path.Combine(Root, "custom");
+        var localApplicationData = Path.Combine(Root, "local");
+
+        var result = NvsNode.GetWindowsHome(nvsHome, localApplicationData);
+
+        Assert.Equal(nvsHome, result);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void GetWindowsHome_WhenNvsHomeIsNotSet_ReturnsNvsUnderLocalApplicationData(
+        string? nvsHome
+    )
+    {
+        var localApplicationData = Path.Combine(Root, "local");
+        var expected = Path.Combine(localApplicationData, "nvs");
+
+        var result = NvsNode.GetWindowsHome(nvsHome, localApplicationData);
+
+        Assert.Equal(expected, result);
+    }
+
+    #endregion
+
+    #region GetPosixHome Tests
+
+    [Fact]
+    public void GetPosixHome_WhenNvsHomeIsSet_ReturnsNvsHome()
+    {
+        var nvsHome = Path.Combine(Root, "custom");
+        var userProfile = Path.Combine(Root, "home");
+
+        var result = NvsNode.GetPosixHome(nvsHome, userProfile);
+
+        Assert.Equal(nvsHome, result);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void GetPosixHome_WhenNvsHomeIsNotSet_ReturnsDotNvsUnderUserProfile(string? nvsHome)
+    {
+        var userProfile = Path.Combine(Root, "home");
+        var expected = Path.Combine(userProfile, ".nvs");
+
+        var result = NvsNode.GetPosixHome(nvsHome, userProfile);
+
+        Assert.Equal(expected, result);
+    }
+
+    #endregion
+
+    #region GetWindowsBinarySubdirectory Tests
+
+    [Theory]
+    [InlineData(Architecture.X64, "x64")]
+    [InlineData(Architecture.Arm64, "arm64")]
+    [InlineData(Architecture.Arm, null)]
+    public void GetWindowsBinarySubdirectory_WhenGivenAnArchitecture_ReturnsArchitectureFolder(
+        Architecture architecture,
+        string? expected
+    )
+    {
+        var result = NvsNode.GetWindowsBinarySubdirectory(architecture);
+
+        Assert.Equal(expected, result);
+    }
+
+    #endregion
+
+    #region GetPosixBinarySubdirectory Tests
+
+    [Fact]
+    public void GetPosixBinarySubdirectory_WhenArm64_ReturnsArm64Bin()
+    {
+        var expected = Path.Combine("arm64", "bin");
+
+        var result = NvsNode.GetPosixBinarySubdirectory(Architecture.Arm64);
+
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void GetPosixBinarySubdirectory_WhenX64_ReturnsX64Bin()
+    {
+        var expected = Path.Combine("x64", "bin");
+
+        var result = NvsNode.GetPosixBinarySubdirectory(Architecture.X64);
+
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void GetPosixBinarySubdirectory_WhenArchitectureHasNoFolder_ReturnsNull()
+    {
+        var result = NvsNode.GetPosixBinarySubdirectory(Architecture.Arm);
+
+        Assert.Null(result);
+    }
+
+    #endregion
 }

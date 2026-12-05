@@ -65,23 +65,22 @@ internal class FrontendToolchainGuard(string repositoryRoot)
     internal virtual string? GetNvsNodeRoot()
     {
         var nvsHome = Environment.GetEnvironmentVariable("NVS_HOME");
-        if (string.IsNullOrEmpty(nvsHome))
+
+        string home;
+        if (OperatingSystem.IsWindows())
         {
-            if (OperatingSystem.IsWindows())
-            {
-                var localApplicationData = Environment.GetFolderPath(
-                    Environment.SpecialFolder.LocalApplicationData
-                );
-                nvsHome = Path.Combine(localApplicationData, "nvs");
-            }
-            else
-            {
-                var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                nvsHome = Path.Combine(userProfile, ".nvs");
-            }
+            var localApplicationData = Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData
+            );
+            home = NvsNode.GetWindowsHome(nvsHome, localApplicationData);
+        }
+        else
+        {
+            var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            home = NvsNode.GetPosixHome(nvsHome, userProfile);
         }
 
-        var root = Path.Combine(nvsHome, "node");
+        var root = Path.Combine(home, "node");
 
         return Directory.Exists(root) ? root : null;
     }
@@ -97,11 +96,10 @@ internal class FrontendToolchainGuard(string repositoryRoot)
     internal virtual string? GetNvsBinarySubdirectory()
     {
         var architecture = RuntimeInformation.OSArchitecture;
-        var name = NvsNode.GetArchitectureName(architecture);
-        if (name is null)
-            return null;
 
-        return OperatingSystem.IsWindows() ? name : Path.Combine(name, "bin");
+        return OperatingSystem.IsWindows()
+            ? NvsNode.GetWindowsBinarySubdirectory(architecture)
+            : NvsNode.GetPosixBinarySubdirectory(architecture);
     }
 
     /// <summary>
@@ -209,7 +207,11 @@ internal class FrontendToolchainGuard(string repositoryRoot)
         var binarySubdirectory = GetNvsBinarySubdirectory();
         if (nvsNodeRoot is not null && binarySubdirectory is not null)
         {
-            var nodeDirectory = NvsNode.FindDirectory(nvsNodeRoot, pins.NodeMajor, binarySubdirectory);
+            var nodeDirectory = NvsNode.FindDirectory(
+                nvsNodeRoot,
+                pins.NodeMajor,
+                binarySubdirectory
+            );
             if (nodeDirectory is not null)
             {
                 var currentPath = GetPath();

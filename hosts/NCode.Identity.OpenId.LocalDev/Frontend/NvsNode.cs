@@ -27,6 +27,65 @@ internal static class NvsNode
         };
 
     /// <summary>
+    /// Gets the NVS home on Windows.
+    /// </summary>
+    /// <param name="nvsHome">The value of <c>NVS_HOME</c>, which is null or empty when it is not set.</param>
+    /// <param name="localApplicationData">The local application data directory.</param>
+    /// <returns>
+    /// <paramref name="nvsHome"/> when it is set, else <c>nvs</c> under <paramref name="localApplicationData"/>.
+    /// </returns>
+    internal static string GetWindowsHome(string? nvsHome, string localApplicationData)
+    {
+        if (!string.IsNullOrEmpty(nvsHome))
+            return nvsHome;
+
+        return Path.Combine(localApplicationData, "nvs");
+    }
+
+    /// <summary>
+    /// Gets the NVS home on Linux and macOS.
+    /// </summary>
+    /// <param name="nvsHome">The value of <c>NVS_HOME</c>, which is null or empty when it is not set.</param>
+    /// <param name="userProfile">The user profile directory.</param>
+    /// <returns>
+    /// <paramref name="nvsHome"/> when it is set, else <c>.nvs</c> under <paramref name="userProfile"/>.
+    /// </returns>
+    internal static string GetPosixHome(string? nvsHome, string userProfile)
+    {
+        if (!string.IsNullOrEmpty(nvsHome))
+            return nvsHome;
+
+        return Path.Combine(userProfile, ".nvs");
+    }
+
+    /// <summary>
+    /// Gets the path, under an NVS version directory, of the directory that holds <c>node</c> on Windows.
+    /// </summary>
+    /// <param name="architecture">The processor architecture.</param>
+    /// <returns>
+    /// The architecture's folder name, or <see langword="null"/> for an architecture that NVS lays out no folder for.
+    /// </returns>
+    internal static string? GetWindowsBinarySubdirectory(Architecture architecture) =>
+        GetArchitectureName(architecture);
+
+    /// <summary>
+    /// Gets the path, under an NVS version directory, of the directory that holds <c>node</c> on Linux and macOS.
+    /// </summary>
+    /// <param name="architecture">The processor architecture.</param>
+    /// <returns>
+    /// The architecture's folder name and <c>bin</c>, or <see langword="null"/> for an architecture that NVS lays out
+    /// no folder for.
+    /// </returns>
+    internal static string? GetPosixBinarySubdirectory(Architecture architecture)
+    {
+        var name = GetArchitectureName(architecture);
+        if (name is null)
+            return null;
+
+        return Path.Combine(name, "bin");
+    }
+
+    /// <summary>
     /// Finds the directory that holds <c>node</c> in the newest NVS install of a Node major version.
     /// </summary>
     /// <param name="nvsNodeRoot">The NVS <c>node</c> root directory, which holds one directory per version.</param>
