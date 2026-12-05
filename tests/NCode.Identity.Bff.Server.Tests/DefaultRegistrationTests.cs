@@ -60,6 +60,24 @@ public class DefaultRegistrationTests : BaseTests
     }
 
     [Fact]
+    public void AddIdentityBff_WhenCalledTwice_Throws()
+    {
+        var serviceCollection = CreateServices();
+        var configuration = CreateConfiguration();
+        serviceCollection.AddIdentityBff(configuration);
+        var markerName = typeof(IdentityBff).FullName;
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            serviceCollection.AddIdentityBff(configuration)
+        );
+
+        Assert.Equal(
+            $"Services for '{markerName}' have already been registered.",
+            exception.Message
+        );
+    }
+
+    [Fact]
     public async Task AddIdentityBff_WithConfiguration_ComposesTheBffAndItsLibraries()
     {
         var serviceCollection = CreateServices();
