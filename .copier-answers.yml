@@ -28,7 +28,7 @@ project_owned_files:
 - .github/workflows/helm-chart.yml
 stack: dotnet
 test_command: ./build/dod.ps1 -Fast
-uses_node: false
+uses_node: true
 workflow_tools:
 - claude
 - copilot

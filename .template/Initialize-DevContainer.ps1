@@ -14,6 +14,8 @@
     docs/decisions/project-template/). The template's tests fail when the two drift apart.
     The workflow's .NET setup has a stand-in here: the SDK and runtimes come from build/Install-Dotnet.ps1, into
     ~/.dotnet, which devcontainer.json puts on PATH.
+    The workflow's Node.js setup has a stand-in here: .template/Initialize-Nvs.ps1 installs the .node-version release
+    with nvs and sets up the bash and PowerShell profiles to use it.
     A step the project adds to copilot-setup-steps.yml doesn't reach this script: add it to devcontainer.json's
     postCreateCommand, which is the project's.
 
@@ -51,4 +53,11 @@ if (Test-HashFiles '.config/dotnet-tools.json') {
 }
 if (Test-HashFiles '*.sln', '*.slnx') {
     dotnet restore
+}
+
+# The Node.js .node-version names, with nvs, for the frontend or tooling the build runs. nvs runs commands that fail on
+# purpose, such as a check for a release it hasn't installed yet, so their exit codes are left to it.
+& {
+    $PSNativeCommandUseErrorActionPreference = $false
+    ./.template/Initialize-Nvs.ps1
 }
