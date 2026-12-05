@@ -32,14 +32,14 @@ demand, and its algorithm and critical headers decide what the receiver does wit
 COSE is opt-in packages that implement the six message structures over `System.Formats.Cbor`, with the algorithms of the
 JOSE stack and the keys of the family.
 
-1. **Two packages.** `NCode.Identity.Cose.Abstractions` holds the contracts, the registered vocabularies, the value
-   types `CoseLabel` and `CoseValue` and the public `CoseKeyIdentifiers`; `NCode.Identity.Cose` implements them.
-   `AddCoseLibrary()` extends `IServiceBuilder<JoseLibrary>` and returns the `IServiceBuilder<CoseLibrary>` that
-   `AddCoseAlgorithm` and the CWT package extend. `AddIdentityServer()` composes none of it. `System.Formats.Cbor` is the
-   codec; `System.Security.Cryptography.Cose` is not used. `CoseLabel` and `CoseValue` read and write only their own
-   encoded item, as `JsonElement` does for the JOSE contracts, so a consumer of the abstractions, `NCode.Identity.Cwt`
-   included, reads a header or a claim without the implementation. `CoseKeyIdentifiers` is the one rule that names a
-   `kid` as a `KeyId`, applied alike by the implementation, a key resolver and a reader of a confirmation `kid`.
+1. **Two packages.** `NCode.Cose.Abstractions` holds the contracts, the registered vocabularies, the value types
+   `CoseLabel` and `CoseValue` and the public `CoseKeyIdentifiers`; `NCode.Cose` implements them. `AddCoseLibrary()`
+   extends `IServiceBuilder<JoseLibrary>` and returns the `IServiceBuilder<CoseLibrary>` that `AddCoseAlgorithm` and the
+   CWT package extend. `AddIdentityServer()` composes none of it. `System.Formats.Cbor` is the codec;
+   `System.Security.Cryptography.Cose` is not used. `CoseLabel` and `CoseValue` read and write only their own encoded
+   item, as `JsonElement` does for the JOSE contracts, so a consumer of the abstractions, `NCode.Cwt` included, reads a
+   header or a claim without the implementation. `CoseKeyIdentifiers` is the one rule that names a `kid` as a `KeyId`,
+   applied alike by the implementation, a key resolver and a reader of a confirmation `kid`.
 
 2. **Reading is strict and bounded.** Every reader uses `CborConformanceMode.Strict` and refuses input larger than
    `CoseOptions.MaxMessageSizeBytes` before parsing it, bytes after the root item, any indefinite length, a map label
@@ -114,7 +114,7 @@ JOSE stack and the keys of the family.
 - **Enforcing received map order.** Rejected: RFC 9052 does not require it and protected bytes are signed as received.
 - **An unprotected `alg`.** Rejected: RFC 9052 §3.1 requires `alg` to be authenticated where it can be.
 - **Weak algorithms by default.** Rejected: HMAC 256/64, SHA-1 OAEP and PKCS1-v1_5 are each registered by name.
-- **CBOR accessors and the `kid` rule in the implementation.** Rejected: `NCode.Identity.Cwt` references abstractions only.
+- **CBOR accessors and the `kid` rule in the implementation.** Rejected: `NCode.Cwt` references abstractions only.
 - **A single package.** Rejected: CWT and other consumers reference the abstractions alone.
 - **Refusing binary `kid`s, or naming every `kid` in base64url.** Rejected: RFC 8747's example `kid` is binary, and a
   text `kid` such as `key-1` must stay UTF-8.
@@ -147,7 +147,6 @@ The chosen design is the registered, bounded implementation over `System.Formats
   [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md),
   [ADR-1410](1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md)
 - Issue [#76](https://github.com/NCodeGroup/identity/issues/76)
-- `NCode.Identity.Cose.Abstractions`: `ICoseSerializer`, `CoseAlgorithms`, `CoseKeyTypeDescriptors`,
-  `CoseKeyIdentifiers`;
-  `NCode.Identity.Cose`: `DefaultCoseSerializer`, `DefaultCoseAlgorithmCatalog`, `DefaultCoseKeyConverter`,
-  `CborGuard`, `CborMapWriter`
+- `NCode.Cose.Abstractions`: `ICoseSerializer`, `CoseAlgorithms`, `CoseKeyTypeDescriptors`, `CoseKeyIdentifiers`;
+  `NCode.Cose`: `DefaultCoseSerializer`, `DefaultCoseAlgorithmCatalog`, `DefaultCoseKeyConverter`, `CborGuard`,
+  `CborMapWriter`

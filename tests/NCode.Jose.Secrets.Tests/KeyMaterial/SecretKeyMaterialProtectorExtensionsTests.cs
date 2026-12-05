@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using NCode.Buffers;
 
-namespace NCode.Identity.Secrets.KeyMaterial;
+namespace NCode.Jose.Secrets.KeyMaterial;
 
 // See ADR-1540.
 public class SecretKeyMaterialProtectorExtensionsTests : BaseTests

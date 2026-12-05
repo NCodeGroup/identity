@@ -52,9 +52,10 @@ Connect claims and the token hashes, and returns an invalid token as data.**
    the claim must verify, otherwise the failure code is `token_hash_mismatch`. An absent claim is accepted, because
    these claims are optional in the code flow (OIDC Core §3.1.3.6, §3.1.3.8). The hybrid and implicit flows, which
    require them, are not supported.
-7. **One shared hash helper.** The public static class `TokenHash` in `NCode.Identity.Jose.Abstractions`
-   (`NCode.Identity.Jose.Algorithms`) has `Compute` and `Verify`. Each takes a `HashFunctionDelegate` and its size from
-   `GetTokenHashFunction` ([ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
+7. **One shared hash helper.** The public static class `TokenHash` in `NCode.Jose.Abstractions`
+   (`NCode.Jose.Algorithms`) has `Compute` and `Verify`. Each takes a `HashFunctionDelegate` and its size from
+   `GetTokenHashFunction`
+   ([ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
    The server's ID-token payload handler computes `at_hash`, `c_hash` and `s_hash` through `Compute`, and the client
    verifies them through `Verify`, so the left-most-half encoding has one implementation.
 8. **Constant-time comparison.** `Verify` compares ASCII bytes with `CryptographicOperations.FixedTimeEquals`, because

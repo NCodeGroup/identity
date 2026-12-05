@@ -19,8 +19,8 @@ adapter: the in-process one for one replica, Valkey for several.
 ## Related Packages
 
 - `NCode.Identity.OpenId.Client.Abstractions` holds the contracts this package implements.
-- `NCode.Identity.Jwt` is the JWT library it builds on, and `NCode.Identity.Bff` and
-  `NCode.Identity.OpenId.GlobalDirectory` build on it.
+- `NCode.Jwt` is the JWT library it builds on, and `NCode.Identity.Bff` and `NCode.Identity.OpenId.GlobalDirectory`
+  build on it.
 
 ## Documentation
 

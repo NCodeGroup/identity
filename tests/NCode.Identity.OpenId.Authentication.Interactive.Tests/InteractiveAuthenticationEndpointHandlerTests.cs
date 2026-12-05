@@ -13,7 +13,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using NCode.Buffers;
 using NCode.Identity.AspNetCore;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Authentication.Connections;
 using NCode.Identity.OpenId.Authentication.Consent;
 using NCode.Identity.OpenId.Authentication.Endpoints.Continue;
@@ -27,6 +26,7 @@ using NCode.Identity.OpenId.PrincipalResolution;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Settings;
+using NCode.Jose;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Authentication.Interactive.Tests;

@@ -8,17 +8,17 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Jose;
-using NCode.Identity.Jwk;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Client.KeyRings;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.Registration;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Server.Logging;
+using NCode.Jose;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jwk;
+using NCode.Jwt;
 
 namespace NCode.Identity.Server.Recovery;
 

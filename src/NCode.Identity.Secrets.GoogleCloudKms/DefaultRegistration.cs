@@ -11,6 +11,8 @@ using NCode.Identity.Secrets.GoogleCloudKms.Facades;
 using NCode.Identity.Secrets.GoogleCloudKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence;
+using NCode.Jose.Secrets.GoogleCloudKms.Facades;
+using NCode.Jose.Secrets.GoogleCloudKms.Options;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms;
 

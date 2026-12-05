@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Contains the prefix of the group name of every key the server creates in a key management service; a provider lists

@@ -10,9 +10,9 @@ using Moq;
 using NCode.Identity.OpenId.Client.Http;
 using NCode.Identity.OpenId.Client.Keys;
 using NCode.Identity.OpenId.Client.Options;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.Keys;

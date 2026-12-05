@@ -7,8 +7,8 @@ NCode.Identity.Bff.Server.IdentityBff.IdentityBff() -> void
 NCode.Identity.Bff.Server.IIdentityBffBuilder
 NCode.Identity.Bff.Server.IIdentityBffBuilder.BffLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Bff.BffLibrary>!
 NCode.Identity.Bff.Server.IIdentityBffBuilder.EventsLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Events.EventsLibrary>!
-NCode.Identity.Bff.Server.IIdentityBffBuilder.JoseLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jose.JoseLibrary>!
-NCode.Identity.Bff.Server.IIdentityBffBuilder.JwtLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!
+NCode.Identity.Bff.Server.IIdentityBffBuilder.JoseLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!
+NCode.Identity.Bff.Server.IIdentityBffBuilder.JwtLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
 NCode.Identity.Bff.Server.IIdentityBffBuilder.OpenIdClientLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!
-NCode.Identity.Bff.Server.IIdentityBffBuilder.SecretsLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!
+NCode.Identity.Bff.Server.IIdentityBffBuilder.SecretsLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
 NCode.Identity.Bff.Server.IIdentityBffBuilder.SharedStateLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.SharedState.SharedStateLibrary>!

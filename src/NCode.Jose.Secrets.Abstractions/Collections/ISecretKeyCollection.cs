@@ -3,9 +3,9 @@
 
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
-namespace NCode.Identity.Secrets.Collections;
+namespace NCode.Jose.Secrets.Collections;
 
 /// <summary>
 /// Provides a read-only collection of <see cref="SecretKey"/> instances that can be accessed by <c>Key ID (KID)</c>.

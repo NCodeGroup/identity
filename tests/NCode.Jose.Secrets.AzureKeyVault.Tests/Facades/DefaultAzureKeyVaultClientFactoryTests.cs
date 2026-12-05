@@ -3,10 +3,10 @@
 
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
-using NCode.Identity.Secrets.AzureKeyVault.Facades;
+using NCode.Jose.Secrets.AzureKeyVault.Facades;
 using Xunit;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Tests.Facades;
+namespace NCode.Jose.Secrets.AzureKeyVault.Tests.Facades;
 
 public class DefaultAzureKeyVaultClientFactoryTests
 {

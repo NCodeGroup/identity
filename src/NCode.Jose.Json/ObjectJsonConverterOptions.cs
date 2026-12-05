@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Json;
+namespace NCode.Jose.Json;
 
 /// <summary>
 /// Controls how <see cref="ObjectJsonConverter"/> maps JSON scalar values to CLR types when deserializing into a

@@ -5,7 +5,7 @@ using System.Buffers;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Reaches one key management service to create keys whose private half never leaves it, to read their public half, to

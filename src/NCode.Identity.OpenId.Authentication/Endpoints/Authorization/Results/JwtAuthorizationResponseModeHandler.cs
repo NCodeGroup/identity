@@ -3,10 +3,10 @@
 
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.Messages;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Time;
+using NCode.Jose.Time;
+using NCode.Jwt.Encoding;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Results;
 

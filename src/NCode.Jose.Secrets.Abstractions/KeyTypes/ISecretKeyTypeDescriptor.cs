@@ -3,11 +3,11 @@
 
 using System.Buffers;
 using JetBrains.Annotations;
-using NCode.Identity.Jwk;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jwk;
 
-namespace NCode.Identity.Secrets.KeyTypes;
+namespace NCode.Jose.Secrets.KeyTypes;
 
 /// <summary>
 /// Describes a single secret key type (for example <c>symmetric</c>, <c>rsa</c>, or <c>ecc</c>) and its intrinsic

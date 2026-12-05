@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 
-namespace NCode.Identity.Json.Tests;
+namespace NCode.Jose.Json.Tests;
 
 public class WholeInt32JsonConverterTests
 {

@@ -17,7 +17,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NCode.Buffers;
 using NCode.Identity.AspNetCore;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Accounts.DataContracts;
 using NCode.Identity.OpenId.Accounts.Stores;
 using NCode.Identity.OpenId.Authentication.ClientCertificates;
@@ -37,6 +36,7 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Server.DevelopmentEnvironment;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 
@@ -796,7 +796,7 @@ public class HostApplicationFactory : WebApplicationFactory<HostApiMarker>
             RetiresWhen = DateTimeOffset.UnixEpoch.AddYears(100),
             // A certificate is persisted as its crypto family plus the x509 encoding (ADR-1104).
             SecretType = SecretTypes.Rsa,
-            SecretEncoding = NCode.Identity.Secrets.SecretEncodings.X509,
+            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.X509,
             KeySizeBits = keySizeBits,
             EncodedValue = BinaryTextEncoding.EncodeToString(
                 certificateBytes,
@@ -927,7 +927,7 @@ public class HostApplicationFactory : WebApplicationFactory<HostApiMarker>
             ExpiresWhen = DateTimeOffset.UnixEpoch.AddYears(100),
             RetiresWhen = DateTimeOffset.UnixEpoch.AddYears(100),
             SecretType = SecretTypes.Rsa,
-            SecretEncoding = NCode.Identity.Secrets.SecretEncodings.X509,
+            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.X509,
             KeySizeBits = keySizeBits,
             EncodedValue = BinaryTextEncoding.EncodeToString(
                 certificateBytes,

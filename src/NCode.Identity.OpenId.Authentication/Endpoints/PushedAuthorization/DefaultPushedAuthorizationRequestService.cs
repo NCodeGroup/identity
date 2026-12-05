@@ -13,7 +13,7 @@ using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Errors;
 using NCode.Identity.OpenId.Exceptions;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Time;
+using NCode.Jose.Time;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.PushedAuthorization;
 

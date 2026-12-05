@@ -1,9 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.KeyMaterial;
 
-namespace NCode.Identity.Secrets;
+namespace NCode.Jose.Secrets;
 
 public abstract class BaseTests : IDisposable
 {

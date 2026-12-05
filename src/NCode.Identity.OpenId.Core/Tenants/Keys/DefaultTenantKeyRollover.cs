@@ -4,12 +4,12 @@
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.Persistence.Stores;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Tenants.Keys;
 

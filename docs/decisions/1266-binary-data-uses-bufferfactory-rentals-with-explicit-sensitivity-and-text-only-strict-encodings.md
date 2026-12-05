@@ -47,9 +47,9 @@ become text, only through a strict encoding.
 4. **Contiguous spans.** A consumer that needs one contiguous span of a `Sequence<T>` (a cryptographic primitive, a
    base64url codec) takes `GetSpanLease(isSensitive:)`, which returns the single segment without copying and
    otherwise a pooled copy. Any other consumer reads segment by segment.
-5. **Hot paths.** The hot-path primitives are the field, scalar and group arithmetic, the encoders and the
-   constant-time helpers of `NCode.Identity.Jose.EdDsa`. An optimization of one is justified by a benchmark in the
-   benchmark projects ([ADR-1386](1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)).
+5. **Hot paths.** The hot-path primitives are the field, scalar and group arithmetic, the encoders and the constant-time
+   helpers of `NCode.Jose.EdDsa`. An optimization of one is justified by a benchmark in the benchmark projects
+   ([ADR-1386](1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)).
 
 ### Text
 

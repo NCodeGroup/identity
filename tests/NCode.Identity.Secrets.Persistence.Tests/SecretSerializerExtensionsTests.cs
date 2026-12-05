@@ -3,8 +3,9 @@
 
 using System.Security.Cryptography;
 using Moq;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence.DataContracts;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.Secrets.Persistence;
 

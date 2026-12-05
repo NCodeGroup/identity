@@ -6,7 +6,7 @@ using Microsoft.Extensions.Primitives;
 using Moq;
 using NCode.Identity.OpenId.Authentication.ClientCertificates;
 using NCode.Identity.OpenId.Authentication.Clients.Handlers;
-using NCode.Identity.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.KeyMaterial;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients.Handlers;

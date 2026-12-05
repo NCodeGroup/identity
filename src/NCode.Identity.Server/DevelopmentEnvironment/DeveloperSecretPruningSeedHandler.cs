@@ -5,10 +5,10 @@ using System.Security.Cryptography;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Tenants;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Protection;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Keys;
 using NCode.Mediator;
 
 namespace NCode.Identity.Server.DevelopmentEnvironment;

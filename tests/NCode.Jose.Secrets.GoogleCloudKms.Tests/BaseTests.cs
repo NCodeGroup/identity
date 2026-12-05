@@ -3,7 +3,7 @@
 
 using Moq;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms.Tests;
+namespace NCode.Jose.Secrets.GoogleCloudKms.Tests;
 
 public abstract class BaseTests : IDisposable
 {

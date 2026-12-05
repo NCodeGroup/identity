@@ -118,8 +118,8 @@ secret keeps the instants its creator gave it.
   [`SecretLifecycleStates`](../../src/NCode.Identity.Secrets.Persistence.Abstractions/SecretLifecycleStates.cs)
 - [`KeyMetadata`](../../src/NCode.Jose.Secrets.Abstractions/Keys/KeyMetadata.cs),
   [`KeyMetadataExtensions`](../../src/NCode.Jose.Secrets.Abstractions/Keys/KeyMetadataExtensions.cs)
-- [`DefaultCredentialSelector`](../../src/NCode.Identity.Jose/Credentials/DefaultCredentialSelector.cs),
-  [`DefaultJwtValidator`](../../src/NCode.Identity.Jwt/Validation/DefaultJwtValidator.cs),
+- [`DefaultCredentialSelector`](../../src/NCode.Jose/Credentials/DefaultCredentialSelector.cs),
+  [`DefaultJwtValidator`](../../src/NCode.Jwt/Validation/DefaultJwtValidator.cs),
   [`DefaultJwksEndpointHandler`](../../src/NCode.Identity.OpenId.Authentication/Endpoints/Jwks/DefaultJwksEndpointHandler.cs)
 - [`DefaultSecretValidator`](../../src/NCode.Identity.OpenId.Management/Endpoints/Secrets/DefaultSecretValidator.cs)
 - [OpenID Connect Core 1.0 §10.1.1](https://openid.net/specs/openid-connect-core-1_0.html#RotateSigKeys),

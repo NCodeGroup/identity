@@ -3,7 +3,7 @@
 
 using Moq;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Tests;
+namespace NCode.Jose.Secrets.AzureKeyVault.Tests;
 
 public abstract class BaseTests : IDisposable
 {

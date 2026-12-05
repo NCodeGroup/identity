@@ -4,7 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.Persistence;
 

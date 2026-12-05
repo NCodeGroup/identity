@@ -31,11 +31,11 @@ without dependency injection cannot reach a registry, so each open vocabulary ne
 are registered data that a key carries, and where the package meets an open vocabulary it ships the registered members
 as built-in data and takes any other member from its caller as an argument.**
 
-1. **A dedicated package.** `NCode.Identity.Jwk` holds `JsonWebKey`, `JsonWebKeySet`, `JsonWebKeyParameterNames`,
+1. **A dedicated package.** `NCode.Jwk` holds `JsonWebKey`, `JsonWebKeySet`, `JsonWebKeyParameterNames`,
    `JsonWebKeyTypeDescriptor` and `JsonWebKeyTypeDescriptors`. JWK, JWKS and thumbprint are a self-contained RFC domain
    (7517 / 7638 / 9278), distinct from JOSE signing and encryption (7515 / 7516) and from key storage (Secrets).
-   `NCode.Jose.Secrets.Abstractions` and `NCode.Identity.Jose.Abstractions` both reference it. Referencing a model
-   library is fine: no abstractions package contains its logic.
+   `NCode.Jose.Secrets.Abstractions` and `NCode.Jose.Abstractions` both reference it. Referencing a model library is
+   fine: no abstractions package contains its logic.
 2. **An immutable `JsonElement` backs the key.** `JsonWebKey` is backed by a detached, immutable `JsonElement` that
    owns no `JsonDocument`, so there is nothing to dispose or defensively clone.
 3. **Constructors adopt, `Parse` reads text.** A constructor adopts an in-memory value: `JsonWebKey(JsonElement)`,
@@ -150,4 +150,4 @@ as built-in data and takes any other member from its caller as an argument.**
 - RFC 6920 §3 — Naming Things with Hashes, URI format
 - RFC 9964 §6 — AKP key type thumbprint
 - <https://www.iana.org/assignments/named-information> — Named Information Hash Algorithm Registry
-- `src/NCode.Identity.Jwk/`
+- `src/NCode.Jwk/`

@@ -1,10 +1,10 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Secrets.AzureKeyVault.Options;
+using NCode.Jose.Secrets.AzureKeyVault.Options;
 using Xunit;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Tests.Options;
+namespace NCode.Jose.Secrets.AzureKeyVault.Tests.Options;
 
 public class AzureKeyVaultRemoteKeyProviderOptionsValidatorTests
 {

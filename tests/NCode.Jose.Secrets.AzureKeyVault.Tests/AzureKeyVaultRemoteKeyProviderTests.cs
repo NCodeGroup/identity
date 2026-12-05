@@ -7,13 +7,13 @@ using Azure;
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using Moq;
-using NCode.Identity.Secrets.AzureKeyVault.Facades;
-using NCode.Identity.Secrets.AzureKeyVault.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.AzureKeyVault.Facades;
+using NCode.Jose.Secrets.AzureKeyVault.Options;
+using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 using KvSignatureAlgorithm = Azure.Security.KeyVault.Keys.Cryptography.SignatureAlgorithm;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Tests;
+namespace NCode.Jose.Secrets.AzureKeyVault.Tests;
 
 public class AzureKeyVaultRemoteKeyProviderTests : BaseTests
 {

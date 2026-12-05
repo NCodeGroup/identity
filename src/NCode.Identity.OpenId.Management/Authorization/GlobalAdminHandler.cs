@@ -4,8 +4,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Management.ControlPlane;
+using NCode.Jose;
 
 namespace NCode.Identity.OpenId.Management.Authorization;
 

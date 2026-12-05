@@ -4,8 +4,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence.DataContracts;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.Secrets.Persistence;
 

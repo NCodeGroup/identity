@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Logging.Abstractions;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Environments;
@@ -26,11 +25,12 @@ using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
+using NCode.Jose.Json;
+using NCode.Jose.Secrets.KeyMaterial;
 using SystemTextJsonPatch;
 using SystemTextJsonPatch.Operations;
 
@@ -1470,7 +1470,7 @@ public sealed class ResourceServerApiEndpointHandlerTests : IDisposable
             ActivatesWhen = DateTimeOffset.UtcNow,
             RetiresWhen = DateTimeOffset.UtcNow.AddYears(1),
             SecretType = "rsa",
-            SecretEncoding = NCode.Identity.Secrets.SecretEncodings.Pkcs8,
+            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.Pkcs8,
             KeySizeBits = 2048,
             EncodedValue = "encoded",
         }.Build();

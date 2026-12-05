@@ -1,9 +1,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Credentials;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose;
+using NCode.Jose.Credentials;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Client.Tests.Tokens;
 

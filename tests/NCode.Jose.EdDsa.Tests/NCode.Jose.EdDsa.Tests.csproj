@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>NCode.Jose.EdDsa.Tests</RootNamespace>
+    </PropertyGroup>
+
+    <!-- BouncyCastle is a TEST-ONLY differential oracle used to cross-check the clean-room RFC 8032
+         implementation against an independent implementation; it is never referenced by shipping code. -->
+    <ItemGroup>
+        <PackageReference Include="BouncyCastle.Cryptography" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+        <PackageReference Include="Microsoft.Extensions.Logging" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="Moq" />
+        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.runner.visualstudio">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+        <PackageReference Include="coverlet.collector">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\NCode.Jose\NCode.Jose.csproj" />
+        <ProjectReference Include="..\..\src\NCode.Jose.EdDsa\NCode.Jose.EdDsa.csproj" />
+        <ProjectReference Include="..\..\src\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
+    </ItemGroup>
+</Project>

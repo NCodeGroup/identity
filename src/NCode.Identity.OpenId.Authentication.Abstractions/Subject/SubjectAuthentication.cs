@@ -4,8 +4,8 @@
 using System.Security.Claims;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Authentication;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Contexts;
+using NCode.Jose;
 
 namespace NCode.Identity.OpenId.Authentication.Subject;
 

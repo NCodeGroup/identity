@@ -14,8 +14,8 @@ using Microsoft.Extensions.Logging.EventSource;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Dispatch.Options;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.SharedState.Valkey.Options;
+using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests;

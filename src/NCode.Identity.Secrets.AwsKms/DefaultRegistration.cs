@@ -11,6 +11,8 @@ using NCode.Identity.Secrets.AwsKms.Facades;
 using NCode.Identity.Secrets.AwsKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence;
+using NCode.Jose.Secrets.AwsKms.Facades;
+using NCode.Jose.Secrets.AwsKms.Options;
 
 namespace NCode.Identity.Secrets.AwsKms;
 

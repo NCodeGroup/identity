@@ -10,11 +10,11 @@ using NCode.Buffers;
 using NCode.Identity.Bff.Endpoints;
 using NCode.Identity.Bff.Tests.Frontends;
 using NCode.Identity.OpenId.Client;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
-using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jose.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Identity.Bff.Tests.Endpoints;

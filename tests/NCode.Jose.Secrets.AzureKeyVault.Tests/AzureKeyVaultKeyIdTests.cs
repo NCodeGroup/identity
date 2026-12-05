@@ -3,7 +3,7 @@
 
 using Xunit;
 
-namespace NCode.Identity.Secrets.AzureKeyVault.Tests;
+namespace NCode.Jose.Secrets.AzureKeyVault.Tests;
 
 public class AzureKeyVaultKeyIdTests
 {

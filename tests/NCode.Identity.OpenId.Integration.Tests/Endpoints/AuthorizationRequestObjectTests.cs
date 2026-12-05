@@ -10,12 +10,12 @@ using System.Web;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jose.Credentials;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Credentials;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jwt.Encoding;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Endpoints;

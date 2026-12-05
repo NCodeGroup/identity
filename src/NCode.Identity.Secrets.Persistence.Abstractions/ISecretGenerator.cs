@@ -4,8 +4,9 @@
 using JetBrains.Annotations;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.Secrets.Verifiers;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.Persistence;
 

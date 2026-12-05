@@ -4,8 +4,8 @@
 using JetBrains.Annotations;
 using NCode.Identity.AspNetCore;
 using NCode.Identity.OpenId.Teams;
-using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Settings;
+using NCode.Jose.Secrets.Collections;
 using NCode.PropertyBag;
 
 namespace NCode.Identity.OpenId.Tenants;

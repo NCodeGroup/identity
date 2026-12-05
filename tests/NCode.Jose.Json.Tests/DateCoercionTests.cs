@@ -1,7 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-namespace NCode.Identity.Json.Tests;
+namespace NCode.Jose.Json.Tests;
 
 public class DateCoercionTests
 {

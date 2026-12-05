@@ -4,7 +4,7 @@
         <LangVersion>latest</LangVersion>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
-        <RootNamespace>NCode.Identity.Json.Tests</RootNamespace>
+        <RootNamespace>NCode.Jose.Json.Tests</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>

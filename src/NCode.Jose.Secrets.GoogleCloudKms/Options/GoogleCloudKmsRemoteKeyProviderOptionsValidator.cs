@@ -3,7 +3,7 @@
 
 using Microsoft.Extensions.Options;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms.Options;
+namespace NCode.Jose.Secrets.GoogleCloudKms.Options;
 
 /// <summary>
 /// Validates the Google Cloud Key Management Service remote key provider options when the host starts, so a malformed

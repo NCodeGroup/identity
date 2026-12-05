@@ -9,18 +9,18 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jose.Credentials;
-using NCode.Identity.Jwt;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.Client;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.Collections;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.SharedState;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Credentials;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.Collections;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.Keys;
+using NCode.Jwt;
+using NCode.Jwt.Encoding;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Server.Tokens;
@@ -81,7 +81,7 @@ public sealed class DirectoryTokenIssuerTests : DefaultDirectoryStoreTestBase
             CellClientKeys,
             JwksReader,
             ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>(),
-            ServiceProvider.GetRequiredService<NCode.Identity.Jwt.Validation.IJwtValidator>(),
+            ServiceProvider.GetRequiredService<NCode.Jwt.Validation.IJwtValidator>(),
             ServiceProvider.GetRequiredService<IExpiringKeySet>(),
             options,
             NullLogger<DirectoryClientAssertionValidator>.Instance

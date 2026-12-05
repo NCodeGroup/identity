@@ -4,7 +4,7 @@
 using System.Security.Claims;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Http;
-using NCode.Identity.Jose;
+using NCode.Jose;
 
 namespace NCode.Identity.Bff;
 

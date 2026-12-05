@@ -3,7 +3,6 @@
 
 using System.Text.Json;
 using NCode.Identity.Events.Audit;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Management.Auditing;
 using NCode.Identity.OpenId.Management.Contracts.Clients;
@@ -13,6 +12,7 @@ using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.OpenId.Management.Promotions;
 

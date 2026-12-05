@@ -3,8 +3,8 @@ NCode.Identity.OpenId.Client.ClientAuthenticatorRegistration
 NCode.Identity.OpenId.Client.ClientAuthenticatorRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!)
 NCode.Identity.OpenId.Client.ClientAuthenticatorRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!).AddClientAuthenticator<TAuthenticator>() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!
 NCode.Identity.OpenId.Client.DefaultRegistration
-NCode.Identity.OpenId.Client.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!)
-NCode.Identity.OpenId.Client.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!).AddOpenIdClientLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!
+NCode.Identity.OpenId.Client.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!)
+NCode.Identity.OpenId.Client.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!).AddOpenIdClientLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!
 NCode.Identity.OpenId.Client.KeyRings.DefaultRegistration
 NCode.Identity.OpenId.Client.KeyRings.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!)
 NCode.Identity.OpenId.Client.KeyRings.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!).AddOpenIdClientKeyRings(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!

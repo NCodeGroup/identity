@@ -7,7 +7,8 @@ using Microsoft.Extensions.Time.Testing;
 using Moq;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Logging;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.Persistence;
 

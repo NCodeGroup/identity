@@ -4,10 +4,10 @@
 using System.Text.Json;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Settings;
-using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
+using NCode.Jose.Secrets;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 

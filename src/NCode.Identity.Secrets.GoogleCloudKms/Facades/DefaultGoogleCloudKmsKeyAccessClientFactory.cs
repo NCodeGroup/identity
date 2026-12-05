@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using Google.Apis.Auth.OAuth2;
 using Google.Cloud.Kms.V1;
 using NCode.Identity.Secrets.KeyWrapping;
+using NCode.Jose.Secrets.GoogleCloudKms.Facades;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms.Facades;
 

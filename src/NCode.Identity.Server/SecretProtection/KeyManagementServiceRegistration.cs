@@ -5,6 +5,9 @@ using Microsoft.Extensions.Configuration;
 using NCode.Identity.Secrets.AwsKms;
 using NCode.Identity.Secrets.AzureKeyVault;
 using NCode.Identity.Secrets.GoogleCloudKms;
+using NCode.Jose.Secrets.AwsKms;
+using NCode.Jose.Secrets.AzureKeyVault;
+using NCode.Jose.Secrets.GoogleCloudKms;
 
 namespace NCode.Identity.Server.SecretProtection;
 

@@ -3,7 +3,7 @@
 
 using System.Security.Cryptography;
 
-namespace NCode.Identity.Secrets.RemoteKeys;
+namespace NCode.Jose.Secrets.RemoteKeys;
 
 /// <summary>
 /// Decrypts and agrees keys through the <see cref="IRemoteKeyProvider"/> of a <see cref="RemoteKeyBinding"/>.

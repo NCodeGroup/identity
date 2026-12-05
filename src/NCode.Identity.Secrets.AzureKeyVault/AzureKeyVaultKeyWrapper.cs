@@ -12,6 +12,7 @@ using NCode.Buffers;
 using NCode.Identity.Secrets.AzureKeyVault.Facades;
 using NCode.Identity.Secrets.AzureKeyVault.Options;
 using NCode.Identity.Secrets.KeyWrapping;
+using NCode.Jose.Secrets.AzureKeyVault;
 
 namespace NCode.Identity.Secrets.AzureKeyVault;
 

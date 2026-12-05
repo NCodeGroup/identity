@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Json;
+namespace NCode.Jose.Json;
 
 /// <summary>
 /// Provides a <see cref="JsonConverter"/> implementation that reads an <see cref="int"/> from a JSON number with a

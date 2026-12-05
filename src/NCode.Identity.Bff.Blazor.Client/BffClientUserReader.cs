@@ -4,7 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 using System.Text.Json;
-using NCode.Identity.Json;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.Bff.Blazor.Client;
 

@@ -9,8 +9,8 @@ using NCode.Identity.OpenId.Logging;
 using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.OpenId.Platform;
 using NCode.Identity.Secrets.Persistence.Options;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.SharedState;
+using NCode.Jose.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.SecretProtection;
 

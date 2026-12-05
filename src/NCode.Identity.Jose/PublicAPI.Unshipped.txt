@@ -1,9 +1,0 @@
-#nullable enable
-NCode.Identity.Jose.DefaultRegistration
-NCode.Identity.Jose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!)
-NCode.Identity.Jose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!).AddJoseLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jose.JoseLibrary>!
-NCode.Identity.Jose.JoseSerializerOptions
-NCode.Identity.Jose.JoseSerializerOptions.DisabledAlgorithms.get -> System.Collections.Generic.List<string!>!
-NCode.Identity.Jose.JoseSerializerOptions.DisabledAlgorithms.set -> void
-NCode.Identity.Jose.JoseSerializerOptions.JoseSerializerOptions() -> void
-NCode.Identity.Jose.JoseSerializerOptions.JsonSerializerOptions.get -> System.Text.Json.JsonSerializerOptions!

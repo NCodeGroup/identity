@@ -80,7 +80,7 @@ client-authentication key ring and nothing else.** Both are configured per front
    browser
    ([ADR-1512](1512-an-instance-is-set-up-once-through-a-one-time-setup-token-that-creates-a-root-global-administrator.md)).
    The response allows no credentials and no other header.
-9. **The key set is built with the `NCode.Identity.Jwk` model library**
+9. **The key set is built with the `NCode.Jwk` model library**
    ([ADR-1119](1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md)),
    which `NCode.Jose.Secrets.Abstractions` exposes through `ExportedPublicKey.Jwk`. It is a model, not an
    implementation, so the BFF references no implementation package.

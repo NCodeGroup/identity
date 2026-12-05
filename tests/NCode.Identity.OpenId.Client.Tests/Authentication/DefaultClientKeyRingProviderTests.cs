@@ -3,7 +3,7 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.OpenId.Client.Authentication;
-using NCode.Identity.Secrets.Collections;
+using NCode.Jose.Secrets.Collections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.Authentication;

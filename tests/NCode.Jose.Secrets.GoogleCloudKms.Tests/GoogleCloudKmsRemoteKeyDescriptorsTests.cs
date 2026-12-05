@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using NCode.Identity.Secrets.GoogleCloudKms.Options;
-using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose.Secrets.GoogleCloudKms.Options;
+using NCode.Jose.Secrets.RemoteKeys;
 using Xunit;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms.Tests;
+namespace NCode.Jose.Secrets.GoogleCloudKms.Tests;
 
 public class GoogleCloudKmsRemoteKeyDescriptorsTests
 {

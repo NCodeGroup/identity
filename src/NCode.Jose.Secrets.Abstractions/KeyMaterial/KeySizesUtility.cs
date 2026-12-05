@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.KeyMaterial;
+namespace NCode.Jose.Secrets.KeyMaterial;
 
 /// <summary>
 /// Provides the ability to validate key sizes using <see cref="KeySizes"/>.

@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms.Options;
+namespace NCode.Jose.Secrets.GoogleCloudKms.Options;
 
 /// <summary>
 /// Contains the options for the Google Cloud Key Management Service remote key provider, bound from the

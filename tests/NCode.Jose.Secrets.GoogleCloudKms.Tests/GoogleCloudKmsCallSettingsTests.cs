@@ -4,7 +4,7 @@
 using Grpc.Core;
 using Xunit;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms.Tests;
+namespace NCode.Jose.Secrets.GoogleCloudKms.Tests;
 
 public class GoogleCloudKmsCallSettingsTests
 {

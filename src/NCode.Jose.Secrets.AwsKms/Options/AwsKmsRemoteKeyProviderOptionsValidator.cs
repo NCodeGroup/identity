@@ -4,7 +4,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 
-namespace NCode.Identity.Secrets.AwsKms.Options;
+namespace NCode.Jose.Secrets.AwsKms.Options;
 
 /// <summary>
 /// Validates the AWS Key Management Service remote key provider options when the host starts, so a malformed region, or

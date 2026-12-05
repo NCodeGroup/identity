@@ -323,7 +323,7 @@ than inlining the rationale.
   [DI Registration and Extension Methods](csharp.instructions.md#di-registration-and-extension-methods).
 - 👁 **When two receiver interfaces are unrelated but a concrete type implements both, target their common base** —
   template [DI Registration and Extension Methods](csharp.instructions.md#di-registration-and-extension-methods)
-  (`NCode.Identity.Json.ObjectGraphExtensions.TryGetValue<T>`).
+  (`NCode.Jose.Json.ObjectGraphExtensions.TryGetValue<T>`).
 - 👁 **Null-guard the receiver** — template
   [DI Registration and Extension Methods](csharp.instructions.md#di-registration-and-extension-methods).
 - 👁 **Name the receiver in a receiver-argument exception even though `CA2208` objects** — template
@@ -1054,9 +1054,9 @@ invariants, and the Law of Demeter. The family adds:
   `JsonElement`** — template [Serialized and Stored Data](csharp.instructions.md#serialized-and-stored-data);
   `NCode.Jose.Json` also parses a `ReadOnlySequence<byte>`, so a token segment decoded into a rented buffer parses
   straight from the span, and a parsed `JsonElement` is named for what it holds, or `jsonElement`, never `document`.
-- **Read `JsonElement` members with the `NCode.Identity.Json.JsonElements` extension methods, not hand-rolled
-  accessors.** Use `TryGetPropertyValue<T>` / `TryGetValue<T>` — which convert by `ValueKind` and never throw — in place
-  of a `TryGetProperty(name, out var e) + e.ValueKind == JsonValueKind.X + e.GetString()/GetInt64()/…` chain (the bare
+- **Read `JsonElement` members with the `NCode.Jose.Json.JsonElements` extension methods, not hand-rolled accessors.**
+  Use `TryGetPropertyValue<T>` / `TryGetValue<T>` — which convert by `ValueKind` and never throw — in place of a
+  `TryGetProperty(name, out var e) + e.ValueKind == JsonValueKind.X + e.GetString()/GetInt64()/…` chain (the bare
   `GetInt64()`/`GetString()` form also throws on a mismatched kind); `IsNullOrUndefined()` in place of a bare
   `ValueKind == JsonValueKind.Null` absence check; and `EmptyObject` / `OrEmptyObject()` in place of re-parsing `"{}"`.
   The property readers (`TryGetPropertyValue<T>`, `TryGetPropertyNumericDate`) call `JsonElement.TryGetProperty`, which
@@ -1065,13 +1065,14 @@ invariants, and the Law of Demeter. The family adds:
   Reference the **`NCode.Jose.Json`** foundation package — the shared home for these helpers
   ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
   [ADR-1543](../../docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
-- **Parse a date/time string with `NCode.Identity.Json.DateCoercion`, never a hand-rolled `DateTime(Offset).TryParse`.**
-  `TryParseDateTimeOffset` / `TryParseDateTime` are the family's single lenient, invariant-culture date policy (zone-less
-  → UTC, explicit offset honored, an out-of-range instant fails instead of clamping), so every package accepts the same
-  formats and produces the same values. Apply it only where the value is **declared** to be a date (an explicit claim
-  value type, a date-typed target) — **never** to sniff whether an arbitrary string "looks like" a date: lenient parsing
-  turns `"1.2"` or `"10:30"` into dates and would rewrite them. A decoded JSON string claim stays a verbatim
-  `ClaimValueTypes.String`. See [ADR-1122](../../docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md).
+- **Parse a date/time string with `NCode.Jose.Json.DateCoercion`, never a hand-rolled `DateTime(Offset).TryParse`.**
+  `TryParseDateTimeOffset` / `TryParseDateTime` are the family's single lenient, invariant-culture date policy
+  (zone-less → UTC, explicit offset honored, an out-of-range instant fails instead of clamping), so every package
+  accepts the same formats and produces the same values. Apply it only where the value is **declared** to be a date (an
+  explicit claim value type, a date-typed target) — **never** to sniff whether an arbitrary string "looks like" a date:
+  lenient parsing turns `"1.2"` or `"10:30"` into dates and would rewrite them. A decoded JSON string claim stays a
+  verbatim `ClaimValueTypes.String`. See
+  [ADR-1122](../../docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md).
 - ✅ **Read an RFC 7519 `NumericDate` (`exp`, `nbf`, `iat`, `auth_time`, a Unix-seconds parameter) strictly and
   range-guarded** — `JsonElement.TryGetNumericDate` / `TryGetPropertyNumericDate` for JSON (a number only, integer or
   fractional; never a string), `DateCoercion.TryParseNumericDate` for a claim value or parameter text, and
@@ -1354,19 +1355,22 @@ IBufferWriter<byte>, allows ref struct` (as in `SymmetricSecretKey.ExportPrivate
   template [Memory and Performance](csharp.instructions.md#memory-and-performance); test `Count == 0` before a
   `foreach` over an interface, so its boxed enumerator is not created for nothing
   ([ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
-- 👁 **Cryptographic and numeric hot-path primitives are optimized aggressively; readability is secondary there.**
-  Inner loops of the math/crypto primitives (field, scalar, and group arithmetic; encoders; constant-time helpers)
-  should use every applicable trick — `[MethodImpl(MethodImplOptions.AggressiveInlining |
-MethodImplOptions.AggressiveOptimization)]`, manual unrolling of tiny fixed-count (e.g. 4/5-limb) loops,
-  `stackalloc`, `MemoryMarshal`/`Unsafe` `ref`-based **zero-copy** reinterpretation (`MemoryMarshal.Cast<byte, T>`,
-  `MemoryMarshal.AsBytes`, with a JIT-constant `BitConverter.IsLittleEndian` guard for portability), and bounds-check
-  elision — even when the result is dense and harder to read, to minimize allocations and branches. **Two constraints override speed and are never traded away:** (1) constant-time
-  code must not gain a data-dependent branch or memory access from any optimization; (2) correctness is pinned by
-  test vectors / differential tests that must stay green. This is a deliberate, scoped exception to the clean-code
-  rules above, limited to performance-critical primitives. A new optimization of a primitive is justified by a benchmark
-  in `benchmarks/NCode.Identity.Jose.EdDsa.Benchmarks`, whose before and after numbers the pull request quotes
+- 👁 **Cryptographic and numeric hot-path primitives are optimized aggressively; readability is secondary there.** Inner
+  loops of the math/crypto primitives (field, scalar, and group arithmetic; encoders; constant-time helpers) should use
+  every applicable trick —
+  `[MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]`, manual unrolling of
+  tiny fixed-count (e.g. 4/5-limb) loops, `stackalloc`, `MemoryMarshal`/`Unsafe` `ref`-based **zero-copy**
+  reinterpretation (`MemoryMarshal.Cast<byte, T>`, `MemoryMarshal.AsBytes`, with a JIT-constant
+  `BitConverter.IsLittleEndian` guard for portability), and bounds-check elision — even when the result is dense and
+  harder to read, to minimize allocations and branches. **Two constraints override speed and are never traded away:**
+  (1) constant-time code must not gain a data-dependent branch or memory access from any optimization; (2) correctness
+  is pinned by test vectors / differential tests that must stay green. This is a deliberate, scoped exception to the
+  clean-code rules above, limited to performance-critical primitives. A new optimization of a primitive is justified by
+  a benchmark in `benchmarks/NCode.Jose.EdDsa.Benchmarks`, whose before and after numbers the pull request quotes
   ([project-template ADR-0112](../../docs/decisions/project-template/0112-binary-data-uses-spans-pooled-buffers-and-cleared-secrets.md)).
-  See [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md) and
+  See
+  [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)
+  and
   [ADR-1386](../../docs/decisions/1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md).
 
 ## 11. Logging & metrics
@@ -1409,8 +1413,8 @@ MethodImplOptions.AggressiveOptimization)]`, manual unrolling of tiny fixed-coun
     | `5000`–`5999`   | `NCode.Identity.OpenId.Persistence.EntityFramework` |
     | `6000`–`6999`   | `NCode.Jose.Secrets`                                |
     | `7000`–`7999`   | `NCode.Identity.Secrets.Persistence`                |
-    | `8000`–`8999`   | `NCode.Identity.Jose`                               |
-    | `9000`–`9999`   | `NCode.Identity.Jwt`                                |
+    | `8000`–`8999`   | `NCode.Jose`                                        |
+    | `9000`–`9999`   | `NCode.Jwt`                                         |
     | `10000`–`10999` | `NCode.Identity.Settings`                           |
     | `11000`–`11999` | `NCode.Identity.Registration`                       |
     | `12000`–`12999` | `NCode.Identity.Server`                             |
@@ -1422,9 +1426,9 @@ MethodImplOptions.AggressiveOptimization)]`, manual unrolling of tiny fixed-coun
     | `18000`–`18999` | `NCode.Identity.OpenId.Client`                      |
     | `19000`–`19999` | `NCode.Identity.Bff`                                |
     | `20000`–`20999` | `NCode.Identity.OpenId.Host.MigrationService`       |
-    | `21000`–`21999` | `NCode.Identity.Jose.SdJwt`                         |
-    | `22000`–`22999` | `NCode.Identity.Cose`                               |
-    | `23000`–`23999` | `NCode.Identity.Cwt`                                |
+    | `21000`–`21999` | `NCode.Jwt.SdJwt`                                   |
+    | `22000`–`22999` | `NCode.Cose`                                        |
+    | `23000`–`23999` | `NCode.Cwt`                                         |
     | `24000`–`24999` | `NCode.Identity.Bff.Blazor.Client`                  |
     | `25000`–`25999` | `NCode.Identity.Bff.Blazor`                         |
     | `26000`–`26999` | `NCode.Identity.Claims`                             |

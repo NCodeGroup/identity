@@ -3,7 +3,7 @@
 
 using Moq;
 
-namespace NCode.Identity.Secrets.AwsKms.Tests;
+namespace NCode.Jose.Secrets.AwsKms.Tests;
 
 public abstract class BaseTests : IDisposable
 {

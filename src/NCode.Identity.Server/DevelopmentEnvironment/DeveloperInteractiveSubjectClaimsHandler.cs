@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using NCode.Identity.Claims;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Authentication.Tokens.Commands;
+using NCode.Jose;
 using NCode.Mediator;
 
 namespace NCode.Identity.Server.DevelopmentEnvironment;

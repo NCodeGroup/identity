@@ -7,15 +7,15 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using NCode.Identity.Cryptography;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Json;
-using NCode.Identity.Jwk;
 using NCode.Identity.OpenId.Authentication.Logging;
-using NCode.Identity.Secrets;
-using NCode.Identity.Secrets.KeyMaterial;
-using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Json;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jwk;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 

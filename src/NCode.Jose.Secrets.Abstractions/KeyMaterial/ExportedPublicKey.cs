@@ -3,10 +3,10 @@
 
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using NCode.Identity.Jwk;
-using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jwk;
 
-namespace NCode.Identity.Secrets.KeyMaterial;
+namespace NCode.Jose.Secrets.KeyMaterial;
 
 /// <summary>
 /// Represents the exported <b>public</b> material of an asymmetric secret key, produced by a

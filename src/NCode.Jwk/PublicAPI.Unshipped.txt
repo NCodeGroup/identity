@@ -1,0 +1,99 @@
+#nullable enable
+const NCode.Jwk.JsonWebKey.ThumbprintUriPrefix = "urn:ietf:params:oauth:jwk-thumbprint:" -> string!
+const NCode.Jwk.JsonWebKeyOperations.Decrypt = "decrypt" -> string!
+const NCode.Jwk.JsonWebKeyOperations.DeriveBits = "deriveBits" -> string!
+const NCode.Jwk.JsonWebKeyOperations.DeriveKey = "deriveKey" -> string!
+const NCode.Jwk.JsonWebKeyOperations.Encrypt = "encrypt" -> string!
+const NCode.Jwk.JsonWebKeyOperations.Sign = "sign" -> string!
+const NCode.Jwk.JsonWebKeyOperations.UnwrapKey = "unwrapKey" -> string!
+const NCode.Jwk.JsonWebKeyOperations.Verify = "verify" -> string!
+const NCode.Jwk.JsonWebKeyOperations.WrapKey = "wrapKey" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.Algorithm = "alg" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.Curve = "crv" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.D = "d" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.Exponent = "e" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.FirstCrtCoefficient = "qi" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.FirstFactorCrtExponent = "dp" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.FirstPrimeFactor = "p" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.KeyId = "kid" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.KeyOperations = "key_ops" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.KeyType = "kty" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.Modulus = "n" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.OtherPrimesInfo = "oth" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.PrivateKey = "priv" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.PublicKey = "pub" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.PublicKeyUse = "use" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.SecondFactorCrtExponent = "dq" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.SecondPrimeFactor = "q" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.SymmetricKey = "k" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.X = "x" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.X509CertificateChain = "x5c" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.X509CertificateSha1Thumbprint = "x5t" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.X509CertificateSha256Thumbprint = "x5t#S256" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.X509Url = "x5u" -> string!
+const NCode.Jwk.JsonWebKeyParameterNames.Y = "y" -> string!
+const NCode.Jwk.JsonWebKeySetParameterNames.Keys = "keys" -> string!
+const NCode.Jwk.JsonWebKeyTypes.Akp = "AKP" -> string!
+const NCode.Jwk.JsonWebKeyTypes.Ec = "EC" -> string!
+const NCode.Jwk.JsonWebKeyTypes.Oct = "oct" -> string!
+const NCode.Jwk.JsonWebKeyTypes.Okp = "OKP" -> string!
+const NCode.Jwk.JsonWebKeyTypes.Rsa = "RSA" -> string!
+const NCode.Jwk.JsonWebKeyUses.Encryption = "enc" -> string!
+const NCode.Jwk.JsonWebKeyUses.Signature = "sig" -> string!
+NCode.Jwk.JsonWebKey
+NCode.Jwk.JsonWebKey.Algorithm.get -> string?
+NCode.Jwk.JsonWebKey.AsElement() -> System.Text.Json.JsonElement
+NCode.Jwk.JsonWebKey.ComputeThumbprint() -> string!
+NCode.Jwk.JsonWebKey.ComputeThumbprint(System.Security.Cryptography.HashAlgorithmName hashAlgorithmName) -> string!
+NCode.Jwk.JsonWebKey.ComputeThumbprintUri() -> string!
+NCode.Jwk.JsonWebKey.ComputeThumbprintUri(System.Security.Cryptography.HashAlgorithmName hashAlgorithmName) -> string!
+NCode.Jwk.JsonWebKey.ComputeThumbprintUri(System.Security.Cryptography.HashAlgorithmName hashAlgorithmName, string! hashName) -> string!
+NCode.Jwk.JsonWebKey.ContainsPrivateKeyMaterial.get -> bool
+NCode.Jwk.JsonWebKey.GetMember(string! name) -> string?
+NCode.Jwk.JsonWebKey.JsonWebKey(System.Text.Json.JsonElement element) -> void
+NCode.Jwk.JsonWebKey.JsonWebKey(System.Text.Json.JsonElement element, NCode.Jwk.JsonWebKeyTypeDescriptor! keyTypeDescriptor) -> void
+NCode.Jwk.JsonWebKey.JsonWebKey(System.Text.Json.Nodes.JsonObject! members) -> void
+NCode.Jwk.JsonWebKey.JsonWebKey(System.Text.Json.Nodes.JsonObject! members, NCode.Jwk.JsonWebKeyTypeDescriptor! keyTypeDescriptor) -> void
+NCode.Jwk.JsonWebKey.KeyId.get -> string?
+NCode.Jwk.JsonWebKey.KeyOperations.get -> System.Collections.Generic.IReadOnlyList<string!>?
+NCode.Jwk.JsonWebKey.KeyTypeDescriptor.get -> NCode.Jwk.JsonWebKeyTypeDescriptor?
+NCode.Jwk.JsonWebKey.KeyType.get -> string!
+NCode.Jwk.JsonWebKey.PublicKeyUse.get -> string?
+NCode.Jwk.JsonWebKey.ToJsonString() -> string!
+NCode.Jwk.JsonWebKey.ToPublicKey() -> NCode.Jwk.JsonWebKey!
+NCode.Jwk.JsonWebKey.TryGetMember(string! name, out string? value) -> bool
+NCode.Jwk.JsonWebKey.WithKeyId(string! keyId) -> NCode.Jwk.JsonWebKey!
+NCode.Jwk.JsonWebKey.X509CertificateChain.get -> System.Collections.Generic.IReadOnlyList<string!>?
+NCode.Jwk.JsonWebKey.X509CertificateSha1Thumbprint.get -> string?
+NCode.Jwk.JsonWebKey.X509CertificateSha256Thumbprint.get -> string?
+NCode.Jwk.JsonWebKey.X509Url.get -> string?
+NCode.Jwk.JsonWebKeyOperations
+NCode.Jwk.JsonWebKeyParameterNames
+NCode.Jwk.JsonWebKeySet
+NCode.Jwk.JsonWebKeySet.JsonWebKeySet(System.Collections.Generic.IEnumerable<NCode.Jwk.JsonWebKey!>! keys) -> void
+NCode.Jwk.JsonWebKeySet.JsonWebKeySet(System.Text.Json.JsonElement element) -> void
+NCode.Jwk.JsonWebKeySet.JsonWebKeySet(System.Text.Json.JsonElement element, System.Collections.Generic.IEnumerable<NCode.Jwk.JsonWebKeyTypeDescriptor!>! keyTypeDescriptors) -> void
+NCode.Jwk.JsonWebKeySet.Keys.get -> System.Collections.Immutable.ImmutableArray<NCode.Jwk.JsonWebKey!>
+NCode.Jwk.JsonWebKeySet.ToJsonString() -> string!
+NCode.Jwk.JsonWebKeySet.TryGetKey(string! keyId, out NCode.Jwk.JsonWebKey? key) -> bool
+NCode.Jwk.JsonWebKeySetParameterNames
+NCode.Jwk.JsonWebKeyTypeDescriptor
+NCode.Jwk.JsonWebKeyTypeDescriptor.JsonWebKeyTypeDescriptor(string! name, System.Collections.Generic.IEnumerable<string!>! thumbprintMembers, System.Collections.Generic.IEnumerable<string!>! privateMembers) -> void
+NCode.Jwk.JsonWebKeyTypeDescriptor.Name.get -> string!
+NCode.Jwk.JsonWebKeyTypeDescriptor.PrivateMembers.get -> System.Collections.Frozen.FrozenSet<string!>!
+NCode.Jwk.JsonWebKeyTypeDescriptor.ThumbprintMembers.get -> System.Collections.Immutable.ImmutableArray<string!>
+NCode.Jwk.JsonWebKeyTypeDescriptors
+NCode.Jwk.JsonWebKeyTypes
+NCode.Jwk.JsonWebKeyUses
+override NCode.Jwk.JsonWebKey.ToString() -> string!
+override NCode.Jwk.JsonWebKeySet.ToString() -> string!
+static NCode.Jwk.JsonWebKey.Parse(string! json) -> NCode.Jwk.JsonWebKey!
+static NCode.Jwk.JsonWebKeySet.Empty.get -> NCode.Jwk.JsonWebKeySet!
+static NCode.Jwk.JsonWebKeySet.Parse(string! json) -> NCode.Jwk.JsonWebKeySet!
+static NCode.Jwk.JsonWebKeySet.Parse(string! json, System.Collections.Generic.IEnumerable<NCode.Jwk.JsonWebKeyTypeDescriptor!>! keyTypeDescriptors) -> NCode.Jwk.JsonWebKeySet!
+static NCode.Jwk.JsonWebKeyTypeDescriptors.Akp.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
+static NCode.Jwk.JsonWebKeyTypeDescriptors.Ec.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
+static NCode.Jwk.JsonWebKeyTypeDescriptors.Oct.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
+static NCode.Jwk.JsonWebKeyTypeDescriptors.Okp.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
+static NCode.Jwk.JsonWebKeyTypeDescriptors.Rsa.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
+static NCode.Jwk.JsonWebKeyTypeDescriptors.TryGetStandard(string! keyType, out NCode.Jwk.JsonWebKeyTypeDescriptor? descriptor) -> bool

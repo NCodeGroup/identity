@@ -4,7 +4,7 @@
 using JetBrains.Annotations;
 using NCode.Identity.Registration;
 
-namespace NCode.Identity.Secrets;
+namespace NCode.Jose.Secrets;
 
 /// <summary>
 /// Provides a type discriminator for <see cref="IServiceBuilder{T}"/>.

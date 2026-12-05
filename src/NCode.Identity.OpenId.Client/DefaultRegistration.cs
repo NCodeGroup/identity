@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client.Authentication;
 using NCode.Identity.OpenId.Client.Authorization;
 using NCode.Identity.OpenId.Client.Discovery;
@@ -19,6 +18,7 @@ using NCode.Identity.OpenId.Client.ProofOfPossession;
 using NCode.Identity.OpenId.Client.Tokens;
 using NCode.Identity.OpenId.Client.UserInfo;
 using NCode.Identity.Registration;
+using NCode.Jwt;
 
 namespace NCode.Identity.OpenId.Client;
 

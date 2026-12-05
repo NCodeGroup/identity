@@ -3,7 +3,6 @@
 
 using System.Security.Claims;
 using Moq;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Accounts.Authentication;
 using NCode.Identity.OpenId.Accounts.DataContracts;
 using NCode.Identity.OpenId.Authentication.Subject;
@@ -14,6 +13,7 @@ using NCode.Identity.OpenId.Principals;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Settings;
+using NCode.Jose;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Endpoints.Token.Password;

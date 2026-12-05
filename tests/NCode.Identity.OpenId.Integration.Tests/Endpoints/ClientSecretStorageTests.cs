@@ -7,8 +7,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using NCode.Buffers;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
-using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence;
+using NCode.Jose.Secrets;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Endpoints;

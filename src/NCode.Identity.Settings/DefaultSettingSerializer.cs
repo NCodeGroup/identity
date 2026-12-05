@@ -4,7 +4,7 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using NCode.Identity.Json;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.Settings;
 

@@ -13,7 +13,7 @@ using NCode.Identity.OpenId.Errors;
 using NCode.Identity.OpenId.Messages;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
-using NCode.Identity.Time;
+using NCode.Jose.Time;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Token.Ciba;
 

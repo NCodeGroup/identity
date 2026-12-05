@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Text;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.Keys;
+namespace NCode.Jose.Secrets.Keys;
 
 /// <summary>
 /// Common abstraction for all cryptographic key material.

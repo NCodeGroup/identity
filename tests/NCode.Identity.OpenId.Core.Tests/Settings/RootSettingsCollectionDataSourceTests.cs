@@ -8,9 +8,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
+using NCode.Jose.Algorithms;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Settings;

@@ -15,11 +15,11 @@ using NCode.Identity.OpenId.Persistence;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Persistence.Stores;
-using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.Settings;
+using NCode.Jose.Secrets;
+using NCode.Jose.Secrets.RemoteKeys;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Management.Endpoints;

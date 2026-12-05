@@ -3,7 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using NCode.Identity.Json;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.OpenId.Persistence.DataContracts;
 

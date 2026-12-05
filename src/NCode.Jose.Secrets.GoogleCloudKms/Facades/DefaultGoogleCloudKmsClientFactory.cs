@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using Google.Cloud.Kms.V1;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms.Facades;
+namespace NCode.Jose.Secrets.GoogleCloudKms.Facades;
 
 /// <summary>
 /// Provides the default implementation of <see cref="IGoogleCloudKmsClientFactory"/>: one

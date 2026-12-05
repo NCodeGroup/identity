@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Json;
+namespace NCode.Jose.Json;
 
 /// <summary>
 /// Specifies whether <see cref="ObjectJsonConverter"/> attempts to interpret a JSON <em>string</em> as a date/time when

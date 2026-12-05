@@ -4,7 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets;
+namespace NCode.Jose.Secrets;
 
 /// <summary>
 /// Contains constants for the possible ways a secret's stored key material is encoded — an axis orthogonal to the

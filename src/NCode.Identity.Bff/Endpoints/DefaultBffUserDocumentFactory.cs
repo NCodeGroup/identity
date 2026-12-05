@@ -7,7 +7,7 @@ using NCode.Buffers;
 using NCode.Identity.Bff.Frontends;
 using NCode.Identity.Bff.Navigation;
 using NCode.Identity.Bff.Sessions;
-using NCode.Identity.Jose;
+using NCode.Jose;
 
 namespace NCode.Identity.Bff.Endpoints;
 

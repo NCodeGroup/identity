@@ -230,7 +230,7 @@ public sealed class ClientStoreSecretsTests : IDisposable
             Use = "sig",
             Algorithm = "RS256",
             SecretType = SecretTypes.Rsa,
-            SecretEncoding = NCode.Identity.Secrets.SecretEncodings.Spki,
+            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.Spki,
             KeySizeBits = 2048,
             EncodedValue = "encoded-value",
         }.Build();

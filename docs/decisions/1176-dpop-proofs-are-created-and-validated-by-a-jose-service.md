@@ -18,9 +18,9 @@ vocabulary (`dpop+jwt`, `htm`, `htu`, `ath`) would also be declared twice.
 
 ## Decision
 
-JOSE owns the proof. `IDPoPProofService` in `NCode.Identity.Jose.Abstractions` owns RFC 9449 proofs, and
-`AddJoseLibrary()` registers it with `TryAddSingleton`, default `DefaultDPoPProofService`, so every caller creates and
-validates proofs through one service.
+JOSE owns the proof. `IDPoPProofService` in `NCode.Jose.Abstractions` owns RFC 9449 proofs, and `AddJoseLibrary()`
+registers it with `TryAddSingleton`, default `DefaultDPoPProofService`, so every caller creates and validates proofs
+through one service.
 
 - `CreateProofAsync(DPoPProofCreationOptions)` signs a proof with an asymmetric `JoseSigningCredentials`, through the
   asynchronous signing of [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md).
@@ -75,8 +75,8 @@ and `.NonceHeaderName` in `NCode.Identity.OpenId.Protocol.Abstractions`.
 
 - RFC 9449 (OAuth 2.0 Demonstrating Proof of Possession) and RFC 7638 (JWK Thumbprint).
 - `IDPoPProofService`, `DefaultDPoPProofService`, `DPoPProofCreationOptions`, `DPoPProofValidationParameters` and
-  `DPoPProof` in `NCode.Identity.Jose.Abstractions` and `NCode.Identity.Jose`; `DefaultDPoPProofValidator` and
-  `IDPoPProofReplayCache` in the OpenID authentication stack.
+  `DPoPProof` in `NCode.Jose.Abstractions` and `NCode.Jose`; `DefaultDPoPProofValidator` and `IDPoPProofReplayCache` in
+  the OpenID authentication stack.
 - [ADR-1097](1097-access-tokens-are-sender-constrained-by-dpop-or-mutual-tls-through-one-proof-of-possession-seam.md):
   binding, `cnf`, nonce and replay.
 - [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md): asynchronous signing.

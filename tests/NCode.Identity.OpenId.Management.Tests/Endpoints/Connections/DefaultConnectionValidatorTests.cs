@@ -3,11 +3,11 @@
 
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Connections;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.Persistence.Stores;
+using NCode.Jose.Json;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Connections;
 

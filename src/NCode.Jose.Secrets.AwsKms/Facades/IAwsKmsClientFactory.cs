@@ -4,7 +4,7 @@
 using Amazon.KeyManagementService;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.AwsKms.Facades;
+namespace NCode.Jose.Secrets.AwsKms.Facades;
 
 /// <summary>
 /// Runs calls with the AWS Key Management Service client for a region, so the code that wraps and unwraps keys can be

@@ -3,7 +3,6 @@
 
 using System.Text.Json;
 using Moq;
-using NCode.Identity.Json;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Connections;
 using NCode.Identity.OpenId.Authentication.Consent;
@@ -14,6 +13,7 @@ using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Settings;
+using NCode.Jose.Json;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Connections;

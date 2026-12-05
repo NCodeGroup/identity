@@ -5,7 +5,7 @@ using System.Buffers.Binary;
 using System.Numerics;
 using JetBrains.Annotations;
 
-namespace NCode.Identity.Secrets.GoogleCloudKms;
+namespace NCode.Jose.Secrets.GoogleCloudKms;
 
 /// <summary>
 /// Computes the CRC32C (Castagnoli) checksum that Google Cloud KMS verifies on requests and reports on responses, so a

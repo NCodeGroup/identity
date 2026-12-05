@@ -3,7 +3,6 @@
 
 using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Authentication.Admission;
 using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.ClientCertificates;
@@ -24,6 +23,7 @@ using NCode.Identity.OpenId.Authentication.Subject;
 using NCode.Identity.OpenId.Authentication.Tokens;
 using NCode.Identity.OpenId.Authentication.Usage;
 using NCode.Identity.Registration;
+using NCode.Jose;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Authentication;

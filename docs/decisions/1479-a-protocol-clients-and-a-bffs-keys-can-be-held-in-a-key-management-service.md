@@ -32,9 +32,8 @@ deployment's tag
 serializer and every key ring, one prover proves it for the management API and the protocol client, and the protocol
 client reads and proves every configured key ring when the host starts.**
 
-1. **One resolver.** `IRemoteKeyResolver` (`NCode.Jose.Secrets.Abstractions`, namespace
-   `NCode.Identity.Secrets.RemoteKeys`; `DefaultRemoteKeyResolver` in `NCode.Jose.Secrets`, registered by
-   `AddSecretsLibrary`) has three members:
+1. **One resolver.** `IRemoteKeyResolver` (`NCode.Jose.Secrets.Abstractions`, namespace `NCode.Jose.Secrets.RemoteKeys`;
+   `DefaultRemoteKeyResolver` in `NCode.Jose.Secrets`, registered by `AddSecretsLibrary`) has three members:
    - `RemoteKeyResolution Resolve(RemoteKeyAlgorithmSelector selector)` finds, without a KMS call, a secret type whose
      descriptor is an `IRemoteSecretKeyTypeDescriptor`, the registered provider and its row of any kind. The public
      `RemoteKeyResolution { Provider, Algorithm }` has `RemoteKeyBinding Bind(string keyId)`.
@@ -47,15 +46,14 @@ client reads and proves every configured key ring when the host starts.**
    The secret generator's create and bind, the serializer's stored remote secrets, every configured key ring and a host that
    composes a client key ring in code use the resolver, so one path resolves and reads a remote key.
 2. **One refusal signal.** `RemoteKeyRefusedException` (sealed, `Exception`, `NCode.Jose.Secrets.Abstractions`,
-   namespace `NCode.Identity.Secrets.RemoteKeys`) is what the resolver, the generator and the prover throw for a
-   refused request, for example `The remote key provider '{provider}' is not registered.` A provider's documented
+   namespace `NCode.Jose.Secrets.RemoteKeys`) is what the resolver, the generator and the prover throw for a refused
+   request, for example `The remote key provider '{provider}' is not registered.` A provider's documented
    `ArgumentException`, `CryptographicException` and `IOException` from `GetPublicKeyAsync` propagate unwrapped. The
    management API's `400` mapping catches `RemoteKeyRefusedException`. The serializer wraps a refusal in its
    `InvalidOperationException` as `The secret '{secretId}' cannot be read as a remote key: {refusal message}`.
-3. **One proof.** `IRemoteKeyProver` (`NCode.Identity.Jose.Abstractions`, namespace `NCode.Identity.Jose`;
-   `DefaultRemoteKeyProver` in `NCode.Identity.Jose`, registered by `AddJoseLibrary`) has
-   `ValueTask ProveAsync(SecretKey secretKey, CancellationToken)`. The key must be an `IRemoteSecretKey`
-   (`ArgumentException` otherwise), and its row's `alg` selects the proof:
+3. **One proof.** `IRemoteKeyProver` (`NCode.Jose.Abstractions`, namespace `NCode.Jose`; `DefaultRemoteKeyProver` in
+   `NCode.Jose`, registered by `AddJoseLibrary`) has `ValueTask ProveAsync(SecretKey secretKey, CancellationToken)`. The
+   key must be an `IRemoteSecretKey` (`ArgumentException` otherwise), and its row's `alg` selects the proof:
    - A `SignatureAlgorithm` signs 32 random bytes through the KMS, and `SignAsync` verifies the signature with the
      key's public half.
    - A `KeyManagementAlgorithm` decrypts 32 random bytes that are encrypted to the half as a compact JWE (`A256GCM`).

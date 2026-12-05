@@ -3,7 +3,7 @@
 
 using System.Buffers;
 using NCode.Buffers;
-using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Client.Authentication;
 
