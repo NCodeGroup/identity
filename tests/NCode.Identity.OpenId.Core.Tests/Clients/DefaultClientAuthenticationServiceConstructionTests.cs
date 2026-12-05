@@ -4,10 +4,10 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.RateLimiting;
+using NCode.LiveCollections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients;

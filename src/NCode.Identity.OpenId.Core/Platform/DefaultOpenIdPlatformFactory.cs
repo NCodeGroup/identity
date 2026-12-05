@@ -3,7 +3,6 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using NCode.Collections.Providers;
 using NCode.Disposables;
 using NCode.Identity.Json;
 using NCode.Identity.OpenId.Environments;
@@ -12,6 +11,7 @@ using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 using NCode.PropertyBag;
 
 namespace NCode.Identity.OpenId.Platform;

@@ -39,8 +39,8 @@ test and benchmark projects, that references anything outside that set.**
      `Microsoft.Extensions.Primitives`, `Microsoft.Extensions.Logging` and `Microsoft.Extensions.Configuration.Binder`;
    - `System.Formats.Cbor`;
    - `Nerdbank.Streams`;
-   - `NCode.Buffers`, `NCode.Disposables`, `NCode.PropertyBag`, `NCode.Collections.Providers`,
-     `NCode.Collections.Providers.Abstractions` and `NCode.Registration`
+   - `NCode.Buffers`, `NCode.Disposables`, `NCode.PropertyBag`, `NCode.LiveCollections`,
+     `NCode.LiveCollections.Abstractions` and `NCode.Registration`
      ([ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md));
    - a service's SDK in its provider package alone: `AWSSDK.KeyManagementService` and `AWSSDK.SecurityToken` in
      `NCode.Jose.Secrets.AwsKms`, `Azure.Identity` and `Azure.Security.KeyVault.Keys` in

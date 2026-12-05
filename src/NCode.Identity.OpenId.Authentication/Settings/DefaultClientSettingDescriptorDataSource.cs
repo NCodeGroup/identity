@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Microsoft.Extensions.Primitives;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.OpenId.Authentication.Settings;
 

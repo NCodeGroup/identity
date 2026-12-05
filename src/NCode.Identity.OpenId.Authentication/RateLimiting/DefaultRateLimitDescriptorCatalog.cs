@@ -3,9 +3,9 @@
 
 using System.Collections.Frozen;
 using System.Collections.Immutable;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Persistence;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.OpenId.Authentication.RateLimiting;
 

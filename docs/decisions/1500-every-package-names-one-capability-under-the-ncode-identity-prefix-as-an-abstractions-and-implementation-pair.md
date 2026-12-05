@@ -109,10 +109,10 @@ any package may reference.**
     namespace `NCode.Identity.OpenId.Messages`, beside `IOpenIdMessage`. The serializer of the payloads stored at rest as
     JSON is the JSON foundation's (decision 6).
 11. **Settings, claims and cryptography.** `NCode.Identity.Settings`, `NCode.Identity.Claims` and
-    `NCode.Identity.Cryptography`, each with its `.Abstractions` package, are flat, single-purpose pairs with the markers
-    `SettingsLibrary`, `ClaimsLibrary` and `CryptographyLibrary`. Each `Add…Library()` extends a bare
+    `NCode.Identity.Cryptography`, each with its `.Abstractions` package, are flat, single-purpose pairs with the
+    markers `SettingsLibrary`, `ClaimsLibrary` and `CryptographyLibrary`. Each `Add…Library()` extends a bare
     `IServiceCollection`, mints its marker and registers with `TryAdd*`; `AddSettingsLibrary()` also calls
-    `AddCollectionProviders()`. `CryptoServiceExtensions` lives in `NCode.Identity.Cryptography.Abstractions`.
+    `AddLiveCollections()`. `CryptoServiceExtensions` lives in `NCode.Identity.Cryptography.Abstractions`.
 12. **The OpenID composition.** `AddOpenIdCoreLibrary(claimsBuilder, cryptographyBuilder)` extends
     `IServiceBuilder<SettingsLibrary>`; `AddOpenIdAuthenticationLibrary(joseBuilder)` and
     `AddOpenIdManagementLibrary()` extend `IServiceBuilder<OpenIdCoreLibrary>`. `IIdentityServerBuilder` exposes

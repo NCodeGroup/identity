@@ -3,9 +3,9 @@
 
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Logging;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.OpenId.Settings;
 

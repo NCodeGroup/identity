@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Moq;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Teams;
 using NCode.Identity.Settings;
+using NCode.LiveCollections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Teams;

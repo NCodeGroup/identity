@@ -4,13 +4,13 @@
 using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NCode.Collections.Providers;
 using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Jose.Algorithms.KeyManagement;
 using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Jose.DPoP;
 using NCode.Identity.Registration;
 using NCode.Identity.Secrets;
+using NCode.LiveCollections;
 
 namespace NCode.Identity.Jose;
 

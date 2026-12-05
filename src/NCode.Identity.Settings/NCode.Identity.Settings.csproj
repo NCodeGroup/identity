@@ -17,6 +17,6 @@
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-        <PackageReference Include="NCode.Collections.Providers" />
+        <PackageReference Include="NCode.LiveCollections" />
     </ItemGroup>
 </Project>

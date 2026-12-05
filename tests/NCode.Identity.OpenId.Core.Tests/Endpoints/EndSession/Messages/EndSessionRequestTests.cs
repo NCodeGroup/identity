@@ -3,11 +3,11 @@
 
 using Microsoft.Extensions.Primitives;
 using Moq;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Authentication.Endpoints.EndSession.Messages;
 using NCode.Identity.OpenId.Environments;
 using NCode.Identity.OpenId.Messages.Parameters;
 using NCode.Identity.OpenId.Messages.Parsers;
+using NCode.LiveCollections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Endpoints.EndSession.Messages;

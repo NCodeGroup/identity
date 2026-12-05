@@ -5,8 +5,8 @@ using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using NCode.Collections.Providers;
 using NCode.Identity.OpenId.Authentication.ClientCertificates;
+using NCode.LiveCollections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.ClientCertificates;

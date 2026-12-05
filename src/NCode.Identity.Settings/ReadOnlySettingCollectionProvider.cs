@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-using NCode.Collections.Providers;
-using NCode.Collections.Providers.DataSources;
+using NCode.LiveCollections;
+using NCode.LiveCollections.DataSources;
 
 namespace NCode.Identity.Settings;
 
