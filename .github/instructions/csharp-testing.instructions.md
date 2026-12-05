@@ -481,8 +481,8 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
   ([ADR-1430](../../docs/decisions/1430-end-to-end-suites-run-the-bff-and-the-hosts-built-pages-in-real-browsers-in-their-own-gate.md)).
 - 👁 **A suite that serves built frontend bundles names their packages in its project file's
   `EndToEndFrontendPackages`.** `./build/e2e.ps1` builds them with the workspace's pnpm before it builds the suite,
-  `build/affected-tests.ps1` selects the suite for every change under `frontend/`, and the suite reads each bundle at
-  `frontend/apps/<app>/dist` and fails, never skips, when one is not built (`FrontendBundles`)
+  `build/affected-tests.ps1` selects the suite for every change under `frontend/` and to `.node-version`, and the suite
+  reads each bundle at `frontend/apps/<app>/dist` and fails, never skips, when one is not built (`FrontendBundles`)
   ([ADR-1430](../../docs/decisions/1430-end-to-end-suites-run-the-bff-and-the-hosts-built-pages-in-real-browsers-in-their-own-gate.md)).
 - 👁 **A suite that starts containers sets `EndToEndContainers` to `true` in its project file.** `./build/e2e.ps1`
   checks for a running Docker engine before it runs such a suite, and a run of suites that set none needs no Docker

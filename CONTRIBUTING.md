@@ -15,9 +15,9 @@ that have none of their own.
 ## Prerequisites
 
 A GitHub Codespace or a dev container has the .NET SDK and runtimes, PowerShell 7, the local tools, the restored NuGet
-packages, the Node.js major `frontend/.node-version` pins, the pinned pnpm and the installed frontend packages:
-[.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created. Elsewhere, install
-all of this list.
+packages, the Node.js release [`.node-version`](.node-version) names, the pinned pnpm and the installed frontend
+packages: [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created.
+Elsewhere, install all of this list.
 
 - The .NET SDK that [`global.json`](global.json) selects, 10.0.403 or a later .NET 10 SDK (an older one stops the build
   at once and names the version it needs), and the runtime of each older .NET a test project targets, which
@@ -32,11 +32,13 @@ all of this list.
 - Windows: run `git config --global core.longpaths true` once. A plan's worktree under
   `.claude/worktrees/` adds enough depth that some paths pass Windows' 260-character limit, and without it
   `git worktree remove` fails with "Filename too long" and leaves the folder behind.
-- Node.js, the major `frontend/.node-version` pins, on `PATH`: the `brand kit` stage of `./build/dod.ps1` runs
-  `brand/vendor-brand.mjs` with it. NVS installs it, as the next item says.
-- Frontend / full-stack (Aspire F5): [NVS](https://github.com/jasongin/nvs); `build/frontend-install.ps1` adds the
-  Node major pinned in `frontend/.node-version` and the pinned pnpm — see
-  [`frontend/README.md`](frontend/README.md).
+- Node.js, the release `.node-version` names, on `PATH`: the `brand kit` stage of `./build/dod.ps1` runs
+  `brand/vendor-brand.mjs` with it. `./.template/Initialize-Nvs.ps1` installs [nvs](https://github.com/jasongin/nvs) on
+  Linux and macOS (on Windows it names the winget command), sets it up in the bash and PowerShell profiles and installs
+  that release; `. ./.template/Use-Node.ps1` puts it on `PATH` in the current PowerShell session, as the Landing
+  section's prelude in `AGENTS.md` does before an agent runs the gate.
+- Frontend / full-stack (Aspire F5): `build/frontend-install.ps1` puts the pinned Node on `PATH` through nvs and
+  installs the pinned pnpm and the pnpm workspace — see [`frontend/README.md`](frontend/README.md).
 - End-to-end suites only: a running Docker engine for the BFF suite, which starts Keycloak in a container, and pnpm on
   `PATH` for the pages suite. `./build/e2e.ps1` installs the Playwright browsers.
 - Conformance harness only: Docker, Python 3, and hosts-file entries — see
@@ -135,9 +137,10 @@ and the console's page in the same browsers. Each page must load NCode Brand's t
 `font/woff2`, with no Content-Security-Policy violation, and its host must serve both typefaces' licenses from the same
 assets as `text/plain`. It starts no container, so it runs without Docker. The suite's project file names those frontend
 packages in `EndToEndFrontendPackages`, so `./build/e2e.ps1` installs the pnpm workspace and builds them first, which
-needs pnpm on `PATH` (`./build/frontend-install.ps1` installs it), and a change under `frontend/` runs the suite. The
-suites share `BrowserNames`, `BrowserPool`, `LoopbackPort`, `Teardown` and `TestCertificate` from the support project
-`NCode.Identity.EndToEnd.TestSupport`; `Teardown` stops what a suite started, every stop even when one throws.
+needs pnpm on `PATH` (`./build/frontend-install.ps1` installs it), and a change under `frontend/` or to `.node-version`
+runs the suite. The suites share `BrowserNames`, `BrowserPool`, `LoopbackPort`, `Teardown` and `TestCertificate` from
+the support project `NCode.Identity.EndToEnd.TestSupport`; `Teardown` stops what a suite started, every stop even when
+one throws.
 
 ```pwsh
 # Run every end-to-end suite (installs the Playwright browsers and pulls the Keycloak image on the first run):
