@@ -27,7 +27,11 @@ function Get-ComparableText([string]$Text) {
 # Writes a stub node, a node.ps1 that prints the given version, into a folder and returns the folder.
 function New-StubNode([string]$Folder, [string]$Version) {
     $null = [System.IO.Directory]::CreateDirectory($Folder)
-    Set-Content -LiteralPath (Join-Path $Folder 'node.ps1') -Value "'$Version'"
+    $stub = Join-Path $Folder 'node.ps1'
+    Set-Content -LiteralPath $stub -Value "'$Version'"
+    if (-not $IsWindows) {
+        & chmod +x $stub
+    }
     return $Folder
 }
 
