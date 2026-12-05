@@ -9,7 +9,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.Jose.Abstractions\NCode.Identity.Jose.Abstractions.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Json\NCode.Identity.Json.csproj" />
+        <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />
     </ItemGroup>
 
     <ItemGroup>
