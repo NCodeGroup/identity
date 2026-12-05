@@ -9,10 +9,10 @@ namespace NCode.Identity.Json;
 
 /// <summary>
 /// Provides a <see cref="JsonConverter"/> implementation that reads an <see cref="int"/> from a JSON number with a
-/// whole value in any form, such as <c>60</c>, <c>60.0</c> or <c>6e1</c>, and writes it as a JSON integer.
-/// A number with a non-zero fraction, a number outside the range of <see cref="int"/>, or any other JSON value kind
-/// fails with a <see cref="JsonException"/>. Apply it with <c>[JsonConverter(typeof(WholeInt32JsonConverter))]</c>
-/// to an <see cref="int"/> or nullable <see cref="int"/> member.
+/// whole value in any form, such as <c>60</c>, <c>60.0</c> or <c>6e1</c>, and writes it as a JSON integer. A number
+/// with a non-zero fraction, a number outside the range of <see cref="int"/>, or any other JSON value kind fails with a
+/// <see cref="JsonException"/>. Apply it with <c>[JsonConverter(typeof(WholeInt32JsonConverter))]</c> to an
+/// <see cref="int"/> or nullable <see cref="int"/> member.
 /// </summary>
 [PublicAPI]
 public sealed class WholeInt32JsonConverter : JsonConverter<int>
