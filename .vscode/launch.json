@@ -5,13 +5,13 @@
   "version": "0.2.0",
   "configurations": [
     {
-      // ONE-STOP FULL-STACK LAUNCH (ADR-1071). Starts the .NET Aspire AppHost, which orchestrates the whole local
-      // stack as one resource graph: the OpenID host ("api"), the interactive-login build-watcher ("auth"),
-      // and the Management console Vite dev server ("mgmt"). Aspire gates each UI resource on the API being HEALTHY
-      // (WaitFor + /health/ready), deterministically eliminating the old UI-before-API race, and the Aspire dashboard is the
+      // ONE-STOP FULL-STACK LAUNCH (ADR-1071). Starts the .NET Aspire AppHost, which orchestrates the whole local stack
+      // as one resource graph: the OpenID host ("api"), the interactive-login build-watcher ("auth"), and the
+      // Management console Vite dev server ("mgmt"). Aspire gates each UI resource on the API being HEALTHY (WaitFor +
+      // /health/ready), deterministically eliminating the old UI-before-API race, and the Aspire dashboard is the
       // single place for ordered startup, logs, and traces. Prerequisite: run build/frontend-install.ps1 once per clone
-      // (it puts the Node pinned in .node-version on PATH through NVS, the pinned pnpm, and the pnpm workspace).
-      // The dashboard URL is printed on startup.
+      // (it puts the Node pinned in .node-version on PATH through NVS, the pinned pnpm, and the pnpm workspace). The
+      // dashboard URL is printed on startup.
       //
       // DEBUGGER GOTCHA: keep "User-Unhandled Exceptions" OFF in the Run and Debug > BREAKPOINTS panel. Benign
       // request-abort cancellations (e.g. a SPA cancelling an in-flight discovery fetch under React StrictMode) throw

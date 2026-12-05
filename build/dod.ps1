@@ -26,8 +26,8 @@
     against fixture projects.
 
     The brand kit stage runs the fixture tests of ./build/brand-kit.ps1, which end with the repository's own kits. It
-    checks brand/ and frontend/packages/brand against their locks and that both name one release, so it needs Node.js
-    on PATH, the release .node-version names (ADR-1492, ADR-1516); the Landing section's prelude in AGENTS.md,
+    checks brand/ and frontend/packages/brand against their locks and that both name one release, so it needs Node.js on
+    PATH, the release .node-version names (ADR-1492, ADR-1516); the Landing section's prelude in AGENTS.md,
     ./.template/Use-Node.ps1, puts it there.
 
     The brand watch stage runs the fixture tests of ./build/brand-watch.ps1, the weekly watch's script, with GitHub's
@@ -35,9 +35,8 @@
 
     The script helpers stage runs the fixture tests of ./build/script-helpers.ps1, the functions the build scripts share.
 
-    The node image pins stage runs the fixture tests of ./build/node-image-pins.ps1, which end with the repository's
-    own Dockerfiles: each FROM that names a Node image pins, by digest, the major .node-version names (ADR-1152,
-    ADR-1248).
+    The node image pins stage runs the fixture tests of ./build/node-image-pins.ps1, which end with the repository's own
+    Dockerfiles: each FROM that names a Node image pins, by digest, the major .node-version names (ADR-1152, ADR-1248).
 
     The image checks stage runs the fixture tests of ./build/image-contract.ps1 and of each host Dockerfile's
     Dockerfile.test.ps1 against stand-in inspections, and checks that each Dockerfile sets the settings, port and
