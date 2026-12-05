@@ -18,10 +18,11 @@ namespace NCode.Identity.ManagementConsole;
 /// Provides the default implementation of <see cref="IManagementConsoleBuilder"/>: the composition root that composes
 /// the BFF and adds the services that serve the management console.
 /// </summary>
-internal sealed class ManagementConsoleBuilder
-    : ServiceBuilder<ManagementConsole>,
-        IManagementConsoleBuilder
+internal sealed class ManagementConsoleBuilder : IManagementConsoleBuilder
 {
+    /// <inheritdoc />
+    public IServiceCollection ServiceCollection { get; }
+
     /// <inheritdoc />
     public IIdentityBffBuilder IdentityBffBuilder { get; }
 
@@ -37,8 +38,10 @@ internal sealed class ManagementConsoleBuilder
         IServiceCollection serviceCollection,
         IConfiguration configuration
     )
-        : base(serviceCollection)
     {
+        ServiceCollection = serviceCollection;
+        serviceCollection.AddRegistrationMarker<ManagementConsole>();
+
         IdentityBffBuilder = serviceCollection.AddIdentityBff(configuration);
 
         var section = configuration.GetSection(ManagementConsoleDefaults.ConfigurationSectionName);
@@ -65,6 +68,11 @@ internal sealed class ManagementConsoleBuilder
         serviceCollection.TryAddSingleton<ManagementConsoleBootstrapHandler>();
         serviceCollection.TryAddSingleton<ManagementConsolePageHandler>();
     }
+
+    /// <inheritdoc />
+    public IServiceBuilder<TNewMarker> NewBuilder<TNewMarker>()
+        where TNewMarker : IRegistrationMarker<TNewMarker>, new() =>
+        ServiceCollection.NewBuilder<TNewMarker>();
 
     /// <summary>
     /// Creates the console's single-page bundle from the configured bundle root, resolved against the host's content
