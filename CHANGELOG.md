@@ -266,8 +266,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.167.1.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.167.1. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.173.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.173.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps the catalog, `## [Unreleased]` and the entry files in `changelog.d/`,
   under `### Added` and `### Security`, writing the entries it adds to a file of its own so plans that run at the same
@@ -352,8 +352,15 @@ Until the first stable release, the [Unreleased] section describes the product a
   reuse of layers from the GitHub Actions cache that pushes to `main` write, and image and chart publication from a
   protected release line (project-template ADR-0074); and project-template's `Helm chart` check,
   `.github/workflows/helm-chart.yml`, which lints both charts and applies each, with its CI values, to a kind cluster
-  that runs cert-manager as a server-side dry run (project-template ADR-0076). The template's `file_header_template` is
-  the two-line SPDX header [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md)
+  that runs cert-manager as a server-side dry run (project-template ADR-0076). They also include Claude Code settings
+  that turn auto memory off, so a lesson no change in hand can hold goes into an issue in the repository whose files it
+  would change, never into a tool's local memory (project-template ADR-0090); planning commands that read an epic's
+  `Autopilot: epic status` comment before they plan one of its sub-issues, and stop on a story a `/run-epic` run holds;
+  a pull request in the merge queue counted as landing under `merge: auto`; `.template/Test-MergeGate.ps1 -Landing`,
+  which, given `-PullRequest <number>`, counts NCode Review's approver as set up from its approval of the pull request's
+  head where the approver's secret can't be read (project-template ADR-0091); and `build/Install-Dotnet.ps1` and
+  `build/Test-DotnetSupport.ps1`, which need PowerShell 7.6 or later. The template's `file_header_template` is the
+  two-line SPDX header [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md)
   enforces, and `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's
   own: the `project_owned_files` answer names them, so template updates leave them alone
   ([#516](https://github.com/NCodeGroup/identity/issues/516), [#536](https://github.com/NCodeGroup/identity/issues/536),
