@@ -7,13 +7,13 @@ namespace NCode.Identity.Bff.Blazor.Client.Tests;
 
 public class BffBlazorClientPackageDependencyTests : BaseTests
 {
-    // The registration builder and the foundation packages are referenced by any package (ADR-1500).
+    // The registration builder, the foundation packages and the NCode.Jose JSON foundation are referenced by any package (ADR-1500, ADR-1543).
     private static string[] AllowedReferences { get; } =
     [
         "NCode.Identity.Bff.Protocol.Abstractions",
-        "NCode.Identity.Json",
         "NCode.Identity.Registration",
         "NCode.Identity.Time",
+        "NCode.Jose.Json",
     ];
 
     #region Assembly Tests
@@ -24,7 +24,10 @@ public class BffBlazorClientPackageDependencyTests : BaseTests
         foreach (var reference in typeof(BffBlazorClientLibrary).Assembly.GetReferencedAssemblies())
         {
             var name = reference.Name ?? string.Empty;
-            if (!name.StartsWith("NCode.Identity.", StringComparison.Ordinal))
+            if (
+                !name.StartsWith("NCode.Identity.", StringComparison.Ordinal)
+                && !name.StartsWith("NCode.Jose.", StringComparison.Ordinal)
+            )
                 continue;
 
             Assert.Contains(name, AllowedReferences);
