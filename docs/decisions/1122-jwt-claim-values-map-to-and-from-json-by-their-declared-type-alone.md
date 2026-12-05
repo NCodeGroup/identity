@@ -47,9 +47,9 @@ value's declared type alone.**
   `ClaimValueMapper.ToJsonValue` (`Claim` to JSON) sit side by side so their symmetry is visible and tested as a pair.
   A round-trip test over every JSON scalar kind guards them. The encoder and the claims-identity factory only call
   them.
-- **One factory maps every claim set.** `IClaimsIdentityFactory` (`NCode.Identity.Jwt.Abstractions`) maps any JSON
-  claim set to a `ClaimsIdentity`, with an issuer for a set that carries no `iss`. `DefaultJwtValidator` and the
-  protocol client's UserInfo both map through it, so one JSON value gives one `Claim`.
+- **One factory maps every claim set.** `IClaimsIdentityFactory` (`NCode.Jwt.Abstractions`) maps any JSON claim set to a
+  `ClaimsIdentity`, with an issuer for a set that carries no `iss`. `DefaultJwtValidator` and the protocol client's
+  UserInfo both map through it, so one JSON value gives one `Claim`.
 - **Decode keeps the exact JSON text and never sniffs.** A string is always `#string`: it is never re-typed by its
   shape, never probed for a date or any other type, so `"1.2"`, `"10:30"` and a `birthdate` stay verbatim. A number
   takes the first match among `#integer32`, `#integer64`, `#uinteger64` and `#integer` (the unbounded type, for any
@@ -114,8 +114,8 @@ value's declared type alone.**
 
 ## References
 
-- `src/NCode.Identity.Jwt/Claims/ClaimValueMapper.cs` (`ToClaim` and `ToJsonValue`)
-- `src/NCode.Identity.Jwt/Claims/DefaultClaimsIdentityFactory.cs`, `src/NCode.Identity.Jwt/Encoding/DefaultJwtEncoder.cs`
+- `src/NCode.Jwt/Claims/ClaimValueMapper.cs` (`ToClaim` and `ToJsonValue`)
+- `src/NCode.Jwt/Claims/DefaultClaimsIdentityFactory.cs`, `src/NCode.Jwt/Encoding/DefaultJwtEncoder.cs`
 - `src/NCode.Jose.Json/DateCoercion.cs`
 - [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md): the strict `NumericDate` rules
 - [XML Schema Part 2: Datatypes](https://www.w3.org/TR/xmlschema-2/): the `ClaimValueTypes` lexical spaces

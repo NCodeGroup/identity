@@ -26,9 +26,9 @@ const NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationFailureCodes.Reser
 const NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationFailureCodes.UnreferencedDisclosure = "unreferenced_disclosure" -> string!
 const NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationFailureCodes.UnsupportedDigestAlgorithm = "unsupported_digest_algorithm" -> string!
 NCode.Identity.Jose.SdJwt.DefaultRegistration
-NCode.Identity.Jose.SdJwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!)
-NCode.Identity.Jose.SdJwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!).AddSdJwt() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!
-NCode.Identity.Jose.SdJwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!).AddSdJwt(System.Action<NCode.Identity.Jose.SdJwt.Options.SdJwtOptions!>! configureOptions) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!
+NCode.Identity.Jose.SdJwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!)
+NCode.Identity.Jose.SdJwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!).AddSdJwt() -> NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
+NCode.Identity.Jose.SdJwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!).AddSdJwt(System.Action<NCode.Identity.Jose.SdJwt.Options.SdJwtOptions!>! configureOptions) -> NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
 NCode.Identity.Jose.SdJwt.Digests.ISdJwtDigestAlgorithmCatalog
 NCode.Identity.Jose.SdJwt.Digests.ISdJwtDigestAlgorithmCatalog.Algorithms.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Jose.SdJwt.Digests.SdJwtDigestAlgorithm!>!
 NCode.Identity.Jose.SdJwt.Digests.ISdJwtDigestAlgorithmCatalog.TryGet(string! name, out NCode.Identity.Jose.SdJwt.Digests.SdJwtDigestAlgorithm? algorithm) -> bool
@@ -126,7 +126,7 @@ NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding.HolderKey.get -> NCode.Id
 NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding.HolderKey.init -> void
 NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding.IssuedAt.get -> System.DateTimeOffset
 NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding.IssuedAt.init -> void
-NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding.Jwt.get -> NCode.Identity.Jwt.DecodedJwt!
+NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding.Jwt.get -> NCode.Jwt.DecodedJwt!
 NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding.Jwt.init -> void
 NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding.Nonce.get -> string!
 NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding.Nonce.init -> void
@@ -145,7 +145,7 @@ NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBindingRequirement.ValidSignature
 NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBindingRequirement.ValidSignatureAlgorithms.init -> void
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationFailureCodes
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationParameters
-NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationParameters.IssuerJwtParameters.get -> NCode.Identity.Jwt.Validation.JwtValidationParameters!
+NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationParameters.IssuerJwtParameters.get -> NCode.Jwt.Validation.JwtValidationParameters!
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationParameters.IssuerJwtParameters.init -> void
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationParameters.KeyBinding.get -> NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBindingRequirement?
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationParameters.KeyBinding.init -> void
@@ -157,7 +157,7 @@ NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.Claims.get -> Sys
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.Disclosures.get -> System.Collections.Immutable.ImmutableArray<NCode.Identity.Jose.SdJwt.DisclosedClaim!>
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.FailureCode.get -> string?
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.FailureReason.get -> string?
-NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.IssuerJwt.get -> NCode.Identity.Jwt.DecodedJwt?
+NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.IssuerJwt.get -> NCode.Jwt.DecodedJwt?
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.IsValid.get -> bool
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.KeyBinding.get -> NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding?
 NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.SdJwt.get -> NCode.Identity.Jose.SdJwt.SelectiveDisclosureJwt?
@@ -172,4 +172,4 @@ static NCode.Identity.Jose.SdJwt.Disclosure.Parse(string! encoded) -> NCode.Iden
 static NCode.Identity.Jose.SdJwt.Disclosure.TryParse(string! encoded, out NCode.Identity.Jose.SdJwt.Disclosure? disclosure, out string? error) -> bool
 static NCode.Identity.Jose.SdJwt.Profiles.SdJwtProfiles.SdJwtVc.get -> NCode.Identity.Jose.SdJwt.Profiles.SdJwtProfile!
 static NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.Fail(string! failureCode, string! failureReason) -> NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult!
-static NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.Success(NCode.Identity.Jose.SdJwt.SelectiveDisclosureJwt! sdJwt, NCode.Identity.Jwt.DecodedJwt! issuerJwt, System.Text.Json.JsonElement claims, System.Collections.Generic.IEnumerable<NCode.Identity.Jose.SdJwt.DisclosedClaim!>! disclosures, NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding? keyBinding) -> NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult!
+static NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult.Success(NCode.Identity.Jose.SdJwt.SelectiveDisclosureJwt! sdJwt, NCode.Jwt.DecodedJwt! issuerJwt, System.Text.Json.JsonElement claims, System.Collections.Generic.IEnumerable<NCode.Identity.Jose.SdJwt.DisclosedClaim!>! disclosures, NCode.Identity.Jose.SdJwt.Verification.SdJwtKeyBinding? keyBinding) -> NCode.Identity.Jose.SdJwt.Verification.SdJwtVerificationResult!

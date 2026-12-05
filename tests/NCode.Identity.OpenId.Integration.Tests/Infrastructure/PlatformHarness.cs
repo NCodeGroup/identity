@@ -20,7 +20,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Accounts.DataContracts;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory;
@@ -40,6 +39,7 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Server.InstanceSetup;
 using NCode.Identity.Server.Recovery;
 using NCode.Jose;
+using NCode.Jwt;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 

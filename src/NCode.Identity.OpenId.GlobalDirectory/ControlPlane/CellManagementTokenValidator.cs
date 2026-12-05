@@ -4,8 +4,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Management.ControlPlane;
+using NCode.Jwt;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.ControlPlane;
 

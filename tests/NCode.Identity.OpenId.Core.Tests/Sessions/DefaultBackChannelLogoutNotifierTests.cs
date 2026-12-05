@@ -7,7 +7,6 @@ using Microsoft.Extensions.Time.Testing;
 using Moq;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Dispatch;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Logging;
 using NCode.Identity.OpenId.Authentication.Sessions;
@@ -22,6 +21,7 @@ using NCode.Identity.Settings;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
+using NCode.Jwt.Encoding;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Sessions;

@@ -30,7 +30,7 @@
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.GlobalDirectory\NCode.Identity.OpenId.GlobalDirectory.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.GlobalDirectory.Server\NCode.Identity.OpenId.GlobalDirectory.Server.csproj" />
         <ProjectReference Include="..\..\src\NCode.Jose\NCode.Jose.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Identity.Jwt\NCode.Identity.Jwt.csproj" />
+        <ProjectReference Include="..\..\src\NCode.Jwt\NCode.Jwt.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.Client\NCode.Identity.OpenId.Client.csproj" />
         <ProjectReference Include="..\..\src\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.SharedState\NCode.Identity.SharedState.csproj" />

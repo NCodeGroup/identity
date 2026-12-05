@@ -11,7 +11,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moq;
 using NCode.Identity.Dispatch.Options;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId;
 using NCode.Identity.OpenId.Authentication.Admission;
 using NCode.Identity.OpenId.Authentication.ClientCertificates;
@@ -37,6 +36,7 @@ using NCode.Identity.Server.DevelopmentEnvironment;
 using NCode.Identity.Server.Frontend;
 using NCode.Identity.SharedState.Options;
 using NCode.Jose;
+using NCode.Jwt;
 using Xunit;
 
 namespace NCode.Identity.Server.Tests;

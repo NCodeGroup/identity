@@ -8,7 +8,6 @@ using System.Security.Cryptography.X509Certificates;
 using System.Web;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Identity.OpenId.Settings;
@@ -17,6 +16,7 @@ using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Jose;
+using NCode.Jwt;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Client;

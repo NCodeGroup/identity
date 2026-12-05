@@ -15,13 +15,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 using NCode.Buffers;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Entities;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
+using NCode.Jwt.Encoding;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Server;

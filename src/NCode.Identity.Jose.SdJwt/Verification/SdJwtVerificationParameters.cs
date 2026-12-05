@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 using NCode.Identity.Jose.SdJwt.Profiles;
-using NCode.Identity.Jwt.Validation;
+using NCode.Jwt.Validation;
 
 namespace NCode.Identity.Jose.SdJwt.Verification;
 

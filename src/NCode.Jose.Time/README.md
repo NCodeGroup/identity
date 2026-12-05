@@ -13,7 +13,7 @@ dependency injection, which ASP.NET Core and the generic host register.
 
 - A foundation of the NCode.Jose product that any of its packages and any NCode.Identity package may reference
   ([ADR-1543](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
-- `NCode.Identity.Jwt` and `NCode.Identity.Cwt` validate token lifetimes with these values.
+- `NCode.Jwt` and `NCode.Identity.Cwt` validate token lifetimes with these values.
 - `NCode.Identity.Time` holds the periods NCode.Identity's settings and tokens define.
 
 ## Documentation

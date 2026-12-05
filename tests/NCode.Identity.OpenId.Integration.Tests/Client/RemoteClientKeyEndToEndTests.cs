@@ -4,7 +4,6 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Identity.Secrets;
@@ -14,6 +13,7 @@ using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Jose;
 using NCode.Jwk;
+using NCode.Jwt;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Client;

@@ -1413,7 +1413,7 @@ IBufferWriter<byte>, allows ref struct` (as in `SymmetricSecretKey.ExportPrivate
     | `6000`–`6999`   | `NCode.Jose.Secrets`                                |
     | `7000`–`7999`   | `NCode.Identity.Secrets.Persistence`                |
     | `8000`–`8999`   | `NCode.Jose`                                        |
-    | `9000`–`9999`   | `NCode.Identity.Jwt`                                |
+    | `9000`–`9999`   | `NCode.Jwt`                                         |
     | `10000`–`10999` | `NCode.Identity.Settings`                           |
     | `11000`–`11999` | `NCode.Identity.Registration`                       |
     | `12000`–`12999` | `NCode.Identity.Server`                             |

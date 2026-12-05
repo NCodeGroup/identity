@@ -4,9 +4,6 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
-using NCode.Identity.Jwt;
-using NCode.Identity.Jwt.Encoding;
-using NCode.Identity.Jwt.Validation;
 using NCode.Identity.OpenId.Client.Tokens;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Collections;
@@ -15,6 +12,9 @@ using NCode.Identity.Secrets.Keys;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
+using NCode.Jwt;
+using NCode.Jwt.Encoding;
+using NCode.Jwt.Validation;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.Tokens;

@@ -3,7 +3,6 @@
 
 using System.Text.Json;
 using NCode.Identity.Json;
-using NCode.Identity.Jwt.Validation;
 using NCode.Identity.OpenId.Authentication.Persistence;
 using NCode.Identity.OpenId.Authentication.Sessions;
 using NCode.Identity.OpenId.Authentication.Settings;
@@ -12,6 +11,7 @@ using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Secrets.Keys;
 using NCode.Jose;
+using NCode.Jwt.Validation;
 
 namespace NCode.Identity.OpenId.Authentication.Tokens;
 

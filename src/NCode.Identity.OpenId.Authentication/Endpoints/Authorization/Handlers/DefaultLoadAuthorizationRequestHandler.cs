@@ -8,7 +8,6 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using NCode.Buffers;
 using NCode.Identity.Json;
-using NCode.Identity.Jwt.Validation;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Commands;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Messages;
@@ -22,6 +21,7 @@ using NCode.Identity.OpenId.Messages;
 using NCode.Identity.OpenId.Settings;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
+using NCode.Jwt.Validation;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Handlers;

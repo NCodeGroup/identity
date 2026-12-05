@@ -3,7 +3,6 @@
 
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using NCode.Identity.Jwt.Validation;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.BackchannelAuthentication.Commands;
 using NCode.Identity.OpenId.Authentication.Endpoints.BackchannelAuthentication.Handlers;
@@ -17,6 +16,7 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Settings;
+using NCode.Jwt.Validation;
 using NCode.PropertyBag;
 using Xunit;
 

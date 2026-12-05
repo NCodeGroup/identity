@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Moq;
 using NCode.Buffers;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.UserInfo;
@@ -27,6 +26,7 @@ using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Settings;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
+using NCode.Jwt.Encoding;
 using NCode.Mediator;
 using Xunit;
 

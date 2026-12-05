@@ -26,7 +26,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\NCode.Jose\NCode.Jose.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.Jose.SdJwt\NCode.Identity.Jose.SdJwt.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Identity.Jwt\NCode.Identity.Jwt.csproj" />
+        <ProjectReference Include="..\..\src\NCode.Jwt\NCode.Jwt.csproj" />
         <ProjectReference Include="..\..\src\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
     </ItemGroup>
 </Project>

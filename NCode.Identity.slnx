@@ -50,8 +50,8 @@
         <Project Path="src/NCode.Identity.Jose.SdJwt/NCode.Identity.Jose.SdJwt.csproj" />
         <Project Path="src/NCode.Jose/NCode.Jose.csproj" />
         <Project Path="src/NCode.Jwk/NCode.Jwk.csproj" />
-        <Project Path="src/NCode.Identity.Jwt.Abstractions/NCode.Identity.Jwt.Abstractions.csproj" />
-        <Project Path="src/NCode.Identity.Jwt/NCode.Identity.Jwt.csproj" />
+        <Project Path="src/NCode.Jwt.Abstractions/NCode.Jwt.Abstractions.csproj" />
+        <Project Path="src/NCode.Jwt/NCode.Jwt.csproj" />
         <Project Path="src/NCode.Identity.Mail.Abstractions/NCode.Identity.Mail.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Mail.AmazonSes/NCode.Identity.Mail.AmazonSes.csproj" />
         <Project Path="src/NCode.Identity.Mail.Mime/NCode.Identity.Mail.Mime.csproj" />
@@ -137,7 +137,7 @@
         <Project Path="tests/NCode.Identity.Jose.SdJwt.Tests/NCode.Identity.Jose.SdJwt.Tests.csproj" />
         <Project Path="tests/NCode.Jose.Tests/NCode.Jose.Tests.csproj" />
         <Project Path="tests/NCode.Jwk.Tests/NCode.Jwk.Tests.csproj" />
-        <Project Path="tests/NCode.Identity.Jwt.Tests/NCode.Identity.Jwt.Tests.csproj" />
+        <Project Path="tests/NCode.Jwt.Tests/NCode.Jwt.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Mail.Abstractions.Tests/NCode.Identity.Mail.Abstractions.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Mail.AmazonSes.Tests/NCode.Identity.Mail.AmazonSes.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Mail.Mime.Tests/NCode.Identity.Mail.Mime.Tests.csproj" />

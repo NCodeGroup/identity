@@ -109,7 +109,7 @@ The chosen option is one shared set of readers in `NCode.Jose.Json` that every p
 
 - `src/NCode.Jose.Json/DateCoercion.cs`, `src/NCode.Jose.Json/JsonElements.cs`,
   `src/NCode.Jose.Json/ObjectGraphExtensions.cs`, `src/NCode.Jose.Json/WholeInt32JsonConverter.cs`
-- `src/NCode.Identity.Jwt/Validation/Handlers/TokenLifetimeRequirementHandler.cs`
+- `src/NCode.Jwt/Validation/Handlers/TokenLifetimeRequirementHandler.cs`
 - `src/NCode.Identity.OpenId.Client/Authorization/DefaultAuthorizationRequestClient.cs`
 - `src/NCode.Identity.OpenId.Client.Abstractions/TokenResponse.cs`
 - [RFC 7519 §2 — `NumericDate`](https://datatracker.ietf.org/doc/html/rfc7519#section-2)

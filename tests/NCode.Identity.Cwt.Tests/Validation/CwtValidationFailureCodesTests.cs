@@ -3,7 +3,7 @@
 
 using NCode.Identity.Cose;
 using NCode.Identity.Cwt.Validation;
-using NCode.Identity.Jwt.Validation;
+using NCode.Jwt.Validation;
 
 namespace NCode.Identity.Cwt.Tests.Validation;
 

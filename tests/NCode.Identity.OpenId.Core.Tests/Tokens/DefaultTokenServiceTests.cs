@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using NCode.Identity.Cryptography;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Token.Grants;
@@ -27,6 +26,7 @@ using NCode.Identity.Settings;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
+using NCode.Jwt.Encoding;
 using NCode.Mediator;
 using Xunit;
 

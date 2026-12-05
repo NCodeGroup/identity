@@ -9,8 +9,6 @@ using NCode.Identity.Jose.SdJwt.Issuance;
 using NCode.Identity.Jose.SdJwt.Options;
 using NCode.Identity.Jose.SdJwt.Presentation;
 using NCode.Identity.Jose.SdJwt.Verification;
-using NCode.Identity.Jwt;
-using NCode.Identity.Jwt.Validation;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
@@ -19,6 +17,8 @@ using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
 using NCode.Jwk;
+using NCode.Jwt;
+using NCode.Jwt.Validation;
 
 namespace NCode.Identity.Jose.SdJwt.Tests;
 

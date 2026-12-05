@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Moq;
-using NCode.Identity.Jwt.Validation;
 using NCode.Identity.OpenId.Authentication.Persistence;
 using NCode.Identity.OpenId.Authentication.Sessions;
 using NCode.Identity.OpenId.Authentication.Tokens;
@@ -14,6 +13,7 @@ using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Settings;
 using NCode.Jose;
+using NCode.Jwt.Validation;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Tokens;

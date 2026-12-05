@@ -138,7 +138,7 @@ NCode.Identity.Server.IIdentityServerBuilder.SettingsLibraryBuilder.get -> NCode
 NCode.Identity.Server.IIdentityServerBuilder.ClaimsLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Claims.ClaimsLibrary>!
 NCode.Identity.Server.IIdentityServerBuilder.CryptographyLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Cryptography.CryptographyLibrary>!
 NCode.Identity.Server.IIdentityServerBuilder.JoseLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!
-NCode.Identity.Server.IIdentityServerBuilder.JwtLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!
+NCode.Identity.Server.IIdentityServerBuilder.JwtLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
 NCode.Identity.Server.IIdentityServerBuilder.MailLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Mail.MailLibrary>!
 NCode.Identity.Server.IIdentityServerBuilder.OpenIdAuthenticationLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Authentication.OpenIdAuthenticationLibrary>!
 NCode.Identity.Server.IIdentityServerBuilder.OpenIdClientLibraryBuilder.get -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!

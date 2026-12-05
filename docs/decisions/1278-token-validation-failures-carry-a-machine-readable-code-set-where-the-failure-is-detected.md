@@ -36,8 +36,7 @@ vocabularies and where each code is set.
 1. **Both vocabularies are open string vocabularies
    ([ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md)).** Each is a `public static class` of
    `public const string` names, never an enum. A custom handler may pass a code of its own.
-2. **JWT codes.** `JwtValidationFailureCodes` is in `NCode.Identity.Jwt.Validation`
-   (`NCode.Identity.Jwt.Abstractions`):
+2. **JWT codes.** `JwtValidationFailureCodes` is in `NCode.Jwt.Validation` (`NCode.Jwt.Abstractions`):
 
    | Constant | Value | Reported when |
    | --- | --- | --- |
@@ -67,8 +66,8 @@ vocabularies and where each code is set.
    `init` and defaults to `invalid_claim`; `ValidateIssuer` sets `invalid_issuer` and `ValidateAudience` sets
    `invalid_audience`. An assertion that wants its own code calls `Fail(code, reason)` before it returns `false`.
 6. **Client codes.** `TokenValidationFailureCodes` is in `NCode.Identity.OpenId.Client.Abstractions`, which references
-   `NCode.Identity.Jwt.Abstractions`, so a shared code is an alias (`= JwtValidationFailureCodes.X`) and each string is
-   defined once. The aliases are `InvalidToken`, `AlgorithmNotPermitted`, `InvalidSignature`, `DecryptionFailed`,
+   `NCode.Jwt.Abstractions`, so a shared code is an alias (`= JwtValidationFailureCodes.X`) and each string is defined
+   once. The aliases are `InvalidToken`, `AlgorithmNotPermitted`, `InvalidSignature`, `DecryptionFailed`,
    `InvalidIssuer`, `InvalidAudience`, `Expired`, `NotYetValid`, `InvalidLifetime`, `InvalidTokenType` and
    `InvalidClaim`. The client adds `subject_mismatch`, `nonce_mismatch`, `max_age_exceeded`, `token_hash_mismatch` and
    `token_replayed`.
@@ -99,15 +98,15 @@ vocabularies and where each code is set.
   returns `false`.
 - Code that acts on why a token failed reads `JwtValidationResult.FailureCode` or a result's `FailureCode`, never the
   message text.
-- `NCode.Identity.OpenId.Client.Abstractions` references `NCode.Identity.Jwt.Abstractions`.
+- `NCode.Identity.OpenId.Client.Abstractions` references `NCode.Jwt.Abstractions`.
 - The OP's validation reports codes too; a revoked session in `DefaultIssuedTokenValidator` reports `invalid_token`,
   the exception default.
 
 ## References
 
-- `src/NCode.Identity.Jwt.Abstractions/Validation/JwtValidationFailureCodes.cs`,
-  `src/NCode.Identity.Jwt.Abstractions/Validation/JwtValidationContext.cs`,
-  `src/NCode.Identity.Jwt.Abstractions/Validation/JwtValidationResult.cs`
+- `src/NCode.Jwt.Abstractions/Validation/JwtValidationFailureCodes.cs`,
+  `src/NCode.Jwt.Abstractions/Validation/JwtValidationContext.cs`,
+  `src/NCode.Jwt.Abstractions/Validation/JwtValidationResult.cs`
 - `src/NCode.Identity.OpenId.Client.Abstractions/TokenValidationFailureCodes.cs`,
   `src/NCode.Identity.OpenId.Client.Abstractions/IdTokenValidationResult.cs`,
   `src/NCode.Identity.OpenId.Client.Abstractions/LogoutTokenValidationResult.cs`

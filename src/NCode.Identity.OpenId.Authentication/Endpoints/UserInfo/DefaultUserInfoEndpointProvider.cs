@@ -5,7 +5,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.UserInfo.Commands;
@@ -19,6 +18,7 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Registration.AspNetCore;
 using NCode.Identity.Time;
 using NCode.Jose;
+using NCode.Jwt.Encoding;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.UserInfo;
 

@@ -170,17 +170,16 @@ Until the first stable release, the [Unreleased] section describes the product a
   `AddJwtLibrary()` extends `IServiceBuilder<JoseLibrary>`, each returning its own library builder, so the
   `AddIdentityServer()` composition root chains `AddSecretsLibrary().AddJoseLibrary().AddJwtLibrary()` and exposes each
   library's builder (`SecretsLibraryBuilder`, `JoseLibraryBuilder`, `JwtLibraryBuilder`,
-  `OpenIdAuthenticationLibraryBuilder`, `OpenIdManagementLibraryBuilder` and the rest).
-  `AddOpenIdCoreLibrary()` extends `IServiceBuilder<SettingsLibrary>` and takes `IServiceBuilder<ClaimsLibrary>` and
+  `OpenIdAuthenticationLibraryBuilder`, `OpenIdManagementLibraryBuilder` and the rest). `AddOpenIdCoreLibrary()` extends
+  `IServiceBuilder<SettingsLibrary>` and takes `IServiceBuilder<ClaimsLibrary>` and
   `IServiceBuilder<CryptographyLibrary>`, `AddOpenIdAuthenticationLibrary()` and `AddOpenIdManagementLibrary()` extend
   `IServiceBuilder<OpenIdCoreLibrary>`, the first taking `IServiceBuilder<JoseLibrary>`, and
-  `AddInteractiveAuthentication(...)` extends
-  `IServiceBuilder<OpenIdAuthenticationLibrary>`. Every library marker lives in its abstractions package, such as
-  `JwtLibrary` in `NCode.Identity.Jwt.Abstractions`, `SettingsLibrary`, `ClaimsLibrary` and `CryptographyLibrary` in
-  their abstractions packages, `OpenIdCoreLibrary` in `NCode.Identity.OpenId.Abstractions`,
+  `AddInteractiveAuthentication(...)` extends `IServiceBuilder<OpenIdAuthenticationLibrary>`. Every library marker lives
+  in its abstractions package, such as `JwtLibrary` in `NCode.Jwt.Abstractions`, `SettingsLibrary`, `ClaimsLibrary` and
+  `CryptographyLibrary` in their abstractions packages, `OpenIdCoreLibrary` in `NCode.Identity.OpenId.Abstractions`,
   `OpenIdManagementLibrary` in `NCode.Identity.OpenId.Management.Abstractions`, `LocalAccountLibrary` in
-  `NCode.Identity.OpenId.Accounts.Abstractions` and `StoreManagerLibrary` in `NCode.Identity.Persistence.Abstractions`. The
-  `NCode.Identity.OpenId.Persistence.EntityFramework.Core` registration class is `DefaultRegistration`
+  `NCode.Identity.OpenId.Accounts.Abstractions` and `StoreManagerLibrary` in `NCode.Identity.Persistence.Abstractions`.
+  The `NCode.Identity.OpenId.Persistence.EntityFramework.Core` registration class is `DefaultRegistration`
   ([ADR-1069](docs/decisions/1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md)).
 
 - **A local-account capability cannot be written without a store.** Every local-account store registration
@@ -1078,7 +1077,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1119](docs/decisions/1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md),
   [#328](https://github.com/NCodeGroup/identity/issues/328)).
 
-- **`NCode.Identity.Jwt(.Abstractions)` encodes and validates JWTs through segregated services and ASP.NET Core-style
+- **`NCode.Jwt(.Abstractions)` encodes and validates JWTs through segregated services and ASP.NET Core-style
   requirements and handlers.** The package pairs with the sibling `NCode.Jose(.Abstractions)` and the `Jwt*` type naming
   (`JwtValidationParameters`, `JwtValidationResult`, `JwtValidationContext`, `JwtEncodingParameters`, `JwtLibrary` /
   `AddJwtLibrary`, `Jwt*Exception`). `IJwtEncoder` (`EncodeAsync`) and `IJwtValidator` (`ValidateAsync`) are separate
@@ -1092,7 +1091,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   (`result.IsValid`/`result.Exception`). All contracts, requirement records, fluent builders, exceptions and
   `JsonClaimValueTypes` live in the `.Abstractions` package under purpose namespaces (`…Jwt.Encoding`,
   `…Jwt.Validation`, `…Jwt.Claims`), and the evaluator, handlers, key resolver and claims factory in the implementation
-  package; `NCode.Identity.OpenId.Authentication` references `NCode.Identity.Jwt.Abstractions` only
+  package; `NCode.Identity.OpenId.Authentication` references `NCode.Jwt.Abstractions` only
   ([#28](https://github.com/NCodeGroup/identity/issues/28),
   [ADR-1154](docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md),
   [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)).
@@ -3055,9 +3054,9 @@ Until the first stable release, the [Unreleased] section describes the product a
   `LogoutTokenValidationResult` carry a `FailureCode` from the open `TokenValidationFailureCodes`, which extends the JWT
   codes with `subject_mismatch`, `nonce_mismatch`, `max_age_exceeded`, `token_hash_mismatch` and `token_replayed`; their
   failure constructors take `(failureCode, failureReason)`, and `FailureReason` is text without the token.
-  `NCode.Identity.OpenId.Client.Abstractions` references `NCode.Identity.Jwt.Abstractions`
-  ([ADR-1278](docs/decisions/1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md), issue
-  [#343](https://github.com/NCodeGroup/identity/issues/343)).
+  `NCode.Identity.OpenId.Client.Abstractions` references `NCode.Jwt.Abstractions`
+  ([ADR-1278](docs/decisions/1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md),
+  issue [#343](https://github.com/NCodeGroup/identity/issues/343)).
 
 - **The protocol client reads UserInfo, plain or signed and encrypted.** `IUserInfoClient` requests the provider's
   UserInfo endpoint with an access token the way it was issued (bearer, DPoP with a nonce retry, or over mutual TLS to

@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
-using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client.ProofOfPossession;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Collections;
@@ -16,6 +15,7 @@ using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
 using NCode.Jose.DPoP;
+using NCode.Jwt;
 
 namespace NCode.Identity.OpenId.Client.Tests.ProofOfPossession;
 

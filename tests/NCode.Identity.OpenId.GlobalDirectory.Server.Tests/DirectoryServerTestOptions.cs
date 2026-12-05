@@ -8,8 +8,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using NCode.Identity.Jwt;
-using NCode.Identity.Jwt.Encoding;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.Registration;
 using NCode.Identity.Secrets;
@@ -21,6 +19,8 @@ using NCode.Identity.SharedState;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
+using NCode.Jwt;
+using NCode.Jwt.Encoding;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Server;
