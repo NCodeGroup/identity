@@ -2452,6 +2452,7 @@ describe('managementApi cell endpoints', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   it('getCellScope GETs the answering cell', async () => {
@@ -2696,8 +2697,12 @@ describe('managementApi cell endpoints', () => {
 
       const first = initiate(store);
       await first;
+      // RTK Query removes an unused entry on a keepUnusedDataFor timer, which fake timers run at once.
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       first.unsubscribe();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      vi.runOnlyPendingTimers();
+      vi.useRealTimers();
+      expect(store.getState()[managementApi.reducerPath].queries).toEqual({});
       await initiate(store);
 
       expect(captured.map((request) => request.url)).toEqual([
