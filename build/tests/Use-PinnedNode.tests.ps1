@@ -53,6 +53,18 @@ function New-SelectingUseNode([string]$Name, [string]$Version) {
     return @{ Body = $body; Folder = $folder }
 }
 
+# Sets an environment variable of this process, or removes it when the value is $null. Passing $null straight to
+# SetEnvironmentVariable doesn't remove it: PowerShell converts it to the empty string for the [string] parameter, so
+# [NullString]::Value is what it takes.
+function Set-EnvironmentValue([string]$Name, [AllowNull()][object]$Value) {
+    if ($null -eq $Value) {
+        [System.Environment]::SetEnvironmentVariable($Name, [NullString]::Value)
+    }
+    else {
+        [System.Environment]::SetEnvironmentVariable($Name, [string]$Value)
+    }
+}
+
 # Runs the script in a child pwsh whose PATH holds only its own pwsh's folder, so no node of this machine is found, and
 # returns the exit code, the output, the node version the script left and the first folder of PATH afterwards. The
 # script's arguments are the given text. The child inherits this process's environment with the given variables set, a
@@ -74,14 +86,14 @@ function Invoke-PinnedNodeChild([string]$ScriptArguments, [hashtable]$ChildEnvir
     }
     try {
         foreach ($name in $ChildEnvironment.Keys) {
-            [System.Environment]::SetEnvironmentVariable($name, $ChildEnvironment[$name])
+            Set-EnvironmentValue $name $ChildEnvironment[$name]
         }
         $output = (& $pwshPath -NoProfile -Command $command 2>&1 | Out-String)
         $exitCode = $LASTEXITCODE
     }
     finally {
         foreach ($name in $saved.Keys) {
-            [System.Environment]::SetEnvironmentVariable($name, $saved[$name])
+            Set-EnvironmentValue $name $saved[$name]
         }
     }
     $node = if ($output -cmatch '(?m)^NODE=(?<value>.*?)\r?$') { $Matches.value }
@@ -205,6 +217,32 @@ try {
         Assert-Success "by default, with no NVS_HOME, the platform's home holds the install found" $run `
             'v22.22.2' $expected
     }
+
+    # Only the environment is checked, so the run may fail with the not-found message.
+    $restoredNames = @('ZZ_PINNED_NODE_TEST_UNSET', 'NVS_HOME', 'HOME', 'LOCALAPPDATA')
+    $before = @{}
+    foreach ($name in $restoredNames) {
+        $before[$name] = [System.Environment]::GetEnvironmentVariable($name)
+    }
+    $root = New-Repository 'restored' $doNothing
+    $childEnvironment = @{ NVS_HOME = $null; HOME = $null; LOCALAPPDATA = $null; ZZ_PINNED_NODE_TEST_UNSET = 'x' }
+    $null = Invoke-PinnedNodeWithDefaults $root $childEnvironment
+    foreach ($name in $restoredNames) {
+        $after = [System.Environment]::GetEnvironmentVariable($name)
+        $expectedValue = $before[$name]
+        if ($null -eq $expectedValue) {
+            if ($null -ne $after) {
+                throw "Test 'the environment of this process is restored after a child run, an unset variable " +
+                    "staying unset' expected $name to stay unset, got '$after'."
+            }
+        }
+        elseif (-not [string]::Equals($expectedValue, $after, [StringComparison]::Ordinal)) {
+            throw "Test 'the environment of this process is restored after a child run, an unset variable " +
+                "staying unset' expected $name to be '$expectedValue', got '$after'."
+        }
+    }
+    $testCount++
+    Write-Host 'PASS: the environment of this process is restored after a child run, an unset variable staying unset'
 
     Write-Host "$testCount Use-PinnedNode checks passed."
 }
