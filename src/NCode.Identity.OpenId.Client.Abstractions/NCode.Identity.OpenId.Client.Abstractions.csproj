@@ -18,6 +18,5 @@
         <ProjectReference Include="..\NCode.Identity.OpenId.Protocol.Abstractions\NCode.Identity.OpenId.Protocol.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Jose.Secrets.Abstractions\NCode.Jose.Secrets.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
     </ItemGroup>
 </Project>

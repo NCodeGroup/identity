@@ -13,8 +13,4 @@
         <PackageReference Include="NCode.LiveCollections.Abstractions" />
         <PackageReference Include="NCode.Registration" />
     </ItemGroup>
-
-    <ItemGroup>
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
-    </ItemGroup>
 </Project>

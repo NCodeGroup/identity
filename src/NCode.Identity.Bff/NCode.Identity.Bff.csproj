@@ -19,7 +19,6 @@
         <ProjectReference Include="..\NCode.Identity.Events.Abstractions\NCode.Identity.Events.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.Time\NCode.Identity.Time.csproj" />
         <ProjectReference Include="..\NCode.Jose.Time\NCode.Jose.Time.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
     </ItemGroup>
 
     <ItemGroup>

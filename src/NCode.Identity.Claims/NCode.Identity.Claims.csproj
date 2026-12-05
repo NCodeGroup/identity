@@ -10,7 +10,6 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.Claims.Abstractions\NCode.Identity.Claims.Abstractions.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
     </ItemGroup>
 
     <ItemGroup>
