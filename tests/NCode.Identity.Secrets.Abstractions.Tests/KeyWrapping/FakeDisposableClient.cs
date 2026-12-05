@@ -10,11 +10,23 @@ internal sealed class FakeDisposableClient : IDisposable
 {
     private int _disposeCount;
 
+    private TaskCompletionSource DisposedSource { get; } =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     /// <summary>
     /// Gets the number of times that <see cref="Dispose"/> was called.
     /// </summary>
     public int DisposeCount => Volatile.Read(ref _disposeCount);
 
+    /// <summary>
+    /// Gets a task that completes when the client is disposed.
+    /// </summary>
+    public Task Disposed => DisposedSource.Task;
+
     /// <inheritdoc />
-    public void Dispose() => Interlocked.Increment(ref _disposeCount);
+    public void Dispose()
+    {
+        Interlocked.Increment(ref _disposeCount);
+        DisposedSource.TrySetResult();
+    }
 }
