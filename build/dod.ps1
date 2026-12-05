@@ -25,13 +25,10 @@
     The build guards stage checks the guards of Directory.Build.targets (ADR-1197, ADR-1385, ADR-1501, ADR-1519)
     against fixture projects.
 
-    The dev container frontend stage runs the fixture test of ./build/Initialize-DevContainerFrontend.ps1, which serves
-    a fixture Node.js distribution from a local listener, so it is build-free and offline. On a system that isn't Linux
-    it checks that the script refuses.
-
     The brand kit stage runs the fixture tests of ./build/brand-kit.ps1, which end with the repository's own kits. It
     checks brand/ and frontend/packages/brand against their locks and that both name one release, so it needs Node.js
-    on PATH, the major frontend/.node-version pins (ADR-1492, ADR-1516).
+    on PATH, the release .node-version names (ADR-1492, ADR-1516); the Landing section's prelude in AGENTS.md,
+    ./.template/Use-Node.ps1, puts it there.
 
     The brand watch stage runs the fixture tests of ./build/brand-watch.ps1, the weekly watch's script, with GitHub's
     command line stubbed, so it is build-free and offline (ADR-1516).
@@ -39,8 +36,8 @@
     The script helpers stage runs the fixture tests of ./build/script-helpers.ps1, the functions the build scripts share.
 
     The node image pins stage runs the fixture tests of ./build/node-image-pins.ps1, which end with the repository's
-    own Dockerfiles: each FROM that names a Node image pins, by digest, the major frontend/.node-version names
-    (ADR-1152, ADR-1248).
+    own Dockerfiles: each FROM that names a Node image pins, by digest, the major .node-version names (ADR-1152,
+    ADR-1248).
 
     The image checks stage runs the fixture tests of ./build/image-contract.ps1 and of each host Dockerfile's
     Dockerfile.test.ps1 against stand-in inspections, and checks that each Dockerfile sets the settings, port and
@@ -291,9 +288,9 @@ try {
         $global:LASTEXITCODE = 0
     }
 
-    # Node image pins gate: a Dockerfile's FROM can't read frontend/.node-version, so the Node major each host
-    # Dockerfile names is checked against it (ADR-1152, ADR-1248). Build-free, so it runs before the slow stages. Its
-    # fixture tests end with the repository's own Dockerfiles.
+    # Node image pins gate: a Dockerfile's FROM can't read .node-version, so the Node major each host Dockerfile names
+    # is checked against it (ADR-1152, ADR-1248). Build-free, so it runs before the slow stages. Its fixture tests end
+    # with the repository's own Dockerfiles.
     Invoke-Step 'node image pins' {
         & (Join-Path $PSScriptRoot 'tests\node-image-pins.tests.ps1')
         $global:LASTEXITCODE = 0
@@ -346,13 +343,6 @@ try {
     # with no restore, so the stage is build-free and runs before the slow stages.
     Invoke-Step 'build guards' {
         & (Join-Path $PSScriptRoot 'tests\build-guards.tests.ps1')
-        $global:LASTEXITCODE = 0
-    }
-
-    # The dev container's frontend setup script is checked against a fixture Node.js distribution that a local listener
-    # serves, so the stage is build-free and offline. On a system that isn't Linux it checks that the script refuses.
-    Invoke-Step 'dev container frontend' {
-        & (Join-Path $PSScriptRoot 'tests\Initialize-DevContainerFrontend.tests.ps1')
         $global:LASTEXITCODE = 0
     }
 
