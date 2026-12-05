@@ -59,5 +59,22 @@ public sealed class IdentityServerBuilderTests : BaseTests
         Assert.True(serviceCollection.IsRegistered<IdentityServer>());
     }
 
+    [Fact]
+    public void Constructor_WhenTheCollectionAlreadyHasAServer_Throws()
+    {
+        var serviceCollection = new ServiceCollection();
+        _ = new IdentityServerBuilder(serviceCollection);
+        var markerName = typeof(IdentityServer).FullName;
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            new IdentityServerBuilder(serviceCollection)
+        );
+
+        Assert.Equal(
+            $"Services for '{markerName}' have already been registered.",
+            exception.Message
+        );
+    }
+
     #endregion
 }
