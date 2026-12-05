@@ -102,6 +102,7 @@
         <Project Path="src/NCode.Identity.SharedState.Valkey/NCode.Identity.SharedState.Valkey.csproj" />
         <Project Path="src/NCode.Identity.SharedState/NCode.Identity.SharedState.csproj" />
         <Project Path="src/NCode.Identity.Json/NCode.Identity.Json.csproj" />
+        <Project Path="src/NCode.Jose.Json/NCode.Jose.Json.csproj" />
         <Project Path="src/NCode.Identity.Registration.AspNetCore/NCode.Identity.Registration.AspNetCore.csproj" />
         <Project Path="src/NCode.Identity.Registration/NCode.Identity.Registration.csproj" />
         <Project Path="src/NCode.Identity.Time/NCode.Identity.Time.csproj" />
