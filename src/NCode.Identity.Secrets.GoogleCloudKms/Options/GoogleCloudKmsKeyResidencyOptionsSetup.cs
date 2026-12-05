@@ -7,14 +7,15 @@ using NCode.Identity.Secrets.Options;
 namespace NCode.Identity.Secrets.GoogleCloudKms.Options;
 
 /// <summary>
-/// Limits the Google Cloud Key Management Service key wrapper and remote key provider to the Cloud KMS locations that
+/// Limits the Google Cloud Key Management Service key wrapper and the remote key provider of
+/// <c>NCode.Jose.Secrets.GoogleCloudKms</c> to the Cloud KMS locations that
 /// <see cref="KeyResidencyOptions.CloudRegions"/> names, by replacing
 /// <see cref="GoogleCloudKmsKeyWrapperOptions.AllowedLocations"/> and
 /// <see cref="GoogleCloudKmsRemoteKeyProviderOptions.AllowedLocations"/> with them. When it names no location, each
 /// list stays as configured.
 /// </summary>
 /// <param name="keyResidencyOptionsAccessor">The options that name the cloud regions of the deployment's keys.</param>
-// See ADR-1235.
+// See ADR-1235 and ADR-1542.
 internal sealed class GoogleCloudKmsKeyResidencyOptionsSetup(
     IOptions<KeyResidencyOptions> keyResidencyOptionsAccessor
 )

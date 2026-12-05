@@ -68,17 +68,20 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   [ADR-1410](docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md))
 - **Key model** — `NCode.Jose.Secrets(.Abstractions)`, a package pair of the NCode.Jose product: keys, key types, key
   material, key collections and the remote-key contracts, registered by `AddSecretsLibrary()`, and the only secrets
-  packages the JOSE, JWT, COSE and CWT packages reference
-  ([ADR-1539](docs/decisions/1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md))
-- **Secrets** — `NCode.Identity.Secrets.Abstractions` (key wrapping, the client-secret verifiers and key residency, over
-  the key model), `NCode.Identity.Secrets.Persistence(.Abstractions)` and its opt-in KMS adapters
-  `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, which wrap root keys and hold the remote keys
-  of tenants, protocol clients and BFFs
-  ([ADR-1235](docs/decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md),
-  [ADR-1260](docs/decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-one-adapter-package.md),
+  packages the JOSE, JWT, COSE and CWT packages reference, and the opt-in remote-key providers
+  `NCode.Jose.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, which hold signing and encryption keys in a key
+  management service
+  ([ADR-1539](docs/decisions/1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md),
+  [ADR-1542](docs/decisions/1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
   [ADR-1478](docs/decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
   [ADR-1479](docs/decisions/1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md))
+- **Secrets** — `NCode.Identity.Secrets.Abstractions` (key wrapping, the client-secret verifiers and key residency, over
+  the key model), `NCode.Identity.Secrets.Persistence(.Abstractions)` and its opt-in KMS key wrappers
+  `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, which wrap root keys over each service's
+  remote-key provider package
+  ([ADR-1235](docs/decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md),
+  [ADR-1260](docs/decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md))
 - **OpenID** — `NCode.Identity.OpenId.Abstractions` + `.Core` (environments, errors, messages, serialization),
   `.Authentication(.Abstractions)` (endpoints, grant handlers, token/claims services), `.Management(.Abstractions)` (the
   `.Abstractions` package holds the wire contracts under the `NCode.Identity.OpenId.Management.Contracts` namespace),

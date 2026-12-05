@@ -45,7 +45,7 @@ namespace NCode.Identity.Secrets.AzureKeyVault;
 /// </remarks>
 // See ADR-1260, ADR-1414.
 internal class AzureKeyVaultKeyWrapper(
-    IAzureKeyVaultClientFactory clientFactory,
+    IAzureKeyVaultKeyAccessClientFactory clientFactory,
     IOptions<AzureKeyVaultKeyWrapperOptions> options
 ) : IReferencedKeyWrapper
 {
@@ -57,7 +57,7 @@ internal class AzureKeyVaultKeyWrapper(
     private const string SuffixesKey =
         "SecretProtection:RootKeyProviders:AzureKeyVault:ReferencedKeyHostSuffixes";
 
-    private IAzureKeyVaultClientFactory ClientFactory { get; } = clientFactory;
+    private IAzureKeyVaultKeyAccessClientFactory ClientFactory { get; } = clientFactory;
 
     private IOptions<AzureKeyVaultKeyWrapperOptions> RootKeyOptions { get; } = options;
 

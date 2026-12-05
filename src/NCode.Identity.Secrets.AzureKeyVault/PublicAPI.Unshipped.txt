@@ -1,6 +1,5 @@
 #nullable enable
 const NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultKeyWrapperOptions.DefaultSectionName = "SecretProtection:RootKeyProviders:AzureKeyVault" -> string!
-const NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.DefaultSectionName = "SecretProtection:RemoteKeyProviders:AzureKeyVault" -> string!
 NCode.Identity.Secrets.AzureKeyVault.DefaultRegistration
 NCode.Identity.Secrets.AzureKeyVault.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!)
 NCode.Identity.Secrets.AzureKeyVault.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!).AddAzureKeyVaultKeyWrapper(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.Persistence.SecretPersistenceLibrary>!
@@ -10,13 +9,3 @@ NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultKeyWrapperOptions.KeyI
 NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultKeyWrapperOptions.KeyId.set -> void
 NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultKeyWrapperOptions.ReferencedKeyHostSuffixes.get -> string![]!
 NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultKeyWrapperOptions.ReferencedKeyHostSuffixes.set -> void
-NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions
-NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.AzureKeyVaultRemoteKeyProviderOptions() -> void
-NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.HardwareProtected.get -> bool
-NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.HardwareProtected.set -> void
-NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.VaultUri.get -> string?
-NCode.Identity.Secrets.AzureKeyVault.Options.AzureKeyVaultRemoteKeyProviderOptions.VaultUri.set -> void
-NCode.Identity.Secrets.AzureKeyVault.SecretsLibraryRegistration
-NCode.Identity.Secrets.AzureKeyVault.SecretsLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!)
-NCode.Identity.Secrets.AzureKeyVault.SecretsLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!).AddAzureKeyVaultRemoteKeyProvider(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!
-NCode.Identity.Secrets.AzureKeyVault.SecretsLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!).AddAzureKeyVaultRemoteKeyProviderIfConfigured(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Secrets.SecretsLibrary>!
