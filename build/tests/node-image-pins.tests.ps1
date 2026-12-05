@@ -20,7 +20,7 @@ $digest = 'a' * 64
 # folder to its Dockerfile's text.
 function New-Fixture([string]$Name, [string]$NodeVersion, [hashtable]$Dockerfiles) {
     $hosts = Join-Path $fixtureRoot $Name 'hosts'
-    $versionFile = Join-Path $fixtureRoot $Name 'frontend' '.node-version'
+    $versionFile = Join-Path $fixtureRoot $Name '.node-version'
     $null = [System.IO.Directory]::CreateDirectory($hosts)
     $null = [System.IO.Directory]::CreateDirectory((Split-Path -Parent $versionFile))
     Set-Content -LiteralPath $versionFile -Value $NodeVersion
@@ -114,7 +114,7 @@ try {
 
     Assert-Problems 'the repository hosts have no problems' `
         (Join-Path $PSScriptRoot '..' '..' 'hosts') `
-        (Join-Path $PSScriptRoot '..' '..' 'frontend' '.node-version') @()
+        (Join-Path $PSScriptRoot '..' '..' '.node-version') @()
 
     Write-Host "$testCount node-image-pins checks passed."
 }
