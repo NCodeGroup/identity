@@ -51,8 +51,9 @@ newest major its upstream supports.
      dot-source it before the gate and each Done-when command, and it puts the release on `PATH` through nvs without
      nvs's menu; the dev container installs the release with `.template/Initialize-Nvs.ps1`; and nvs finds the file from
      any folder of the repository.
-   - The AppHost reads the file at the repository root and prepends the newest NVS install of that major to its `PATH`,
-     comparing versions numerically. Its fail-fast when no Node of the pinned major is available is
+   - The AppHost reads the file at the repository root and prepends the newest NVS install of that major for the
+     machine's architecture, under the nvs home `.template/Use-Node.ps1` reads, to its `PATH`, comparing versions
+     numerically. Its fail-fast when no Node of the pinned major is available is
      [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md)'s.
    - `build/frontend-install.ps1` prepends the newest NVS install of that major, the folder the AppHost prepends, or
      else dot-sources `.template/Use-Node.ps1`, which adds the release through nvs when it is missing, and fails when

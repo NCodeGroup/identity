@@ -35,21 +35,32 @@ function Get-NodeMajor {
     return [int] ($Version.Trim().TrimStart('v') -split '\.')[0]
 }
 
-# Returns the x64 directory of the newest NVS-managed install of the given Node major, or $null when there is none.
-# Versions compare numerically (22.9.0 < 22.22.2), never as strings — the AppHost selects the same way.
+# Returns the folder that holds node of the newest NVS install of the given Node major for this machine's architecture,
+# or $null when there is none. The nvs home is the one .template/Use-Node.ps1 reads. Versions compare numerically
+# (22.9.0 < 22.22.2), never as strings; the AppHost selects the same way.
 function Find-NvsNode {
     param([Parameter(Mandatory)][int] $Major)
 
-    if (-not $env:LOCALAPPDATA) {
+    $architecture = switch ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) {
+        X64 { 'x64' }
+        Arm64 { 'arm64' }
+        X86 { 'x86' }
+        default { $null }
+    }
+    if (-not $architecture) {
         return $null
     }
 
-    $nvsNodeRoot = Join-Path $env:LOCALAPPDATA 'nvs/node'
+    $binarySubdirectory = if ($IsWindows) { $architecture } else { Join-Path $architecture 'bin' }
+    $nvsHome = if ($env:NVS_HOME) { $env:NVS_HOME }
+    elseif ($IsWindows) { Join-Path $env:LOCALAPPDATA 'nvs' }
+    else { Join-Path $HOME '.nvs' }
+    $nvsNodeRoot = Join-Path $nvsHome 'node'
     $installs = Get-ChildItem -Path $nvsNodeRoot -Directory -Filter "$Major.*" -ErrorAction SilentlyContinue |
         ForEach-Object {
             $version = $null
             if ([version]::TryParse($_.Name, [ref] $version) -and $version.Major -eq $Major) {
-                [pscustomobject] @{ Version = $version; Directory = Join-Path $_.FullName 'x64' }
+                [pscustomobject] @{ Version = $version; Directory = Join-Path $_.FullName $binarySubdirectory }
             }
         } |
         Where-Object { Test-Path -LiteralPath $_.Directory } |
