@@ -83,6 +83,24 @@ public class DefaultRegistrationTests : BaseTests
     }
 
     [Fact]
+    public void AddManagementConsole_WhenCalledTwice_Throws()
+    {
+        var serviceCollection = CreateServices();
+        var configuration = CreateConfiguration();
+        serviceCollection.AddManagementConsole(configuration);
+        var markerName = typeof(ManagementConsole).FullName;
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            serviceCollection.AddManagementConsole(configuration)
+        );
+
+        Assert.Equal(
+            $"Services for '{markerName}' have already been registered.",
+            exception.Message
+        );
+    }
+
+    [Fact]
     public async Task AddManagementConsole_WithConfiguration_BindsTheConsoleAndBffOptions()
     {
         var serviceCollection = CreateServices();
