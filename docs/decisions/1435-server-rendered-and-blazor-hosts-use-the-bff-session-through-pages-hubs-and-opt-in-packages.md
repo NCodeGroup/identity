@@ -90,9 +90,9 @@ package that depends on nothing but the runtime.**
    client keeps no copy of any of them. A name only the server reads stays in `NCode.Identity.Bff.Abstractions`.
 8. **Who references what.** `NCode.Identity.Bff.Abstractions` and `NCode.Identity.Bff.Blazor.Client` reference the
    shared package. `NCode.Identity.Bff.Blazor` references only `NCode.Identity.Bff.Abstractions` and
-   `NCode.Identity.Registration`, so a host that serves both render modes references both Blazor packages. The client
-   references no shared framework and, of the family, only the shared package, `NCode.Identity.Registration` and
-   `NCode.Identity.Time`, and of NCode.Jose only `NCode.Jose.Json`, because it runs in the browser.
+   `NCode.Registration`, so a host that serves both render modes references both Blazor packages. The client references
+   no shared framework and, of the family, only the shared package and `NCode.Identity.Time`, of NCode.Jose only
+   `NCode.Jose.Json`, and the registration builder `NCode.Registration`, because it runs in the browser.
 9. **Tests enforce the boundaries.** `BffPackageDependencyTests` holds the shared package to the runtime and the server
    packages to their abstractions, `BffBlazorPackageDependencyTests` holds the server half of Blazor to the abstraction
    packages, and `BffBlazorClientPackageDependencyTests`, an allow-list, holds the client to the shared package and to
