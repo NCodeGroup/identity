@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NCode.Identity.Bff.Options;
 using NCode.Identity.OpenId.Client;
+using NCode.Identity.Registration;
 using NCode.Identity.SharedState;
 using NCode.Jose.Secrets.Collections;
 using Xunit;
@@ -46,6 +47,17 @@ public class DefaultRegistrationTests : BaseTests
     }
 
     #region AddIdentityBff Tests
+
+    [Fact]
+    public void AddIdentityBff_WithConfiguration_RegistersItsMarkerInTheCollection()
+    {
+        var serviceCollection = CreateServices();
+
+        var builder = serviceCollection.AddIdentityBff(CreateConfiguration());
+
+        Assert.Same(serviceCollection, builder.ServiceCollection);
+        Assert.True(serviceCollection.IsRegistered<IdentityBff>());
+    }
 
     [Fact]
     public async Task AddIdentityBff_WithConfiguration_ComposesTheBffAndItsLibraries()

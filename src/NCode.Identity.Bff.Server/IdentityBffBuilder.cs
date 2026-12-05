@@ -22,8 +22,11 @@ namespace NCode.Identity.Bff.Server;
 /// implementation packages a BFF needs and wires them together.
 /// </summary>
 // See ADR-1500.
-internal sealed class IdentityBffBuilder : ServiceBuilder<IdentityBff>, IIdentityBffBuilder
+internal sealed class IdentityBffBuilder : IIdentityBffBuilder
 {
+    /// <inheritdoc />
+    public IServiceCollection ServiceCollection { get; }
+
     /// <inheritdoc />
     public IServiceBuilder<SharedStateLibrary> SharedStateLibraryBuilder { get; }
 
@@ -54,8 +57,10 @@ internal sealed class IdentityBffBuilder : ServiceBuilder<IdentityBff>, IIdentit
     /// rings and whose <c>LocalDevelopment</c> section turns on the relaxations a local inner-loop host needs.
     /// </param>
     public IdentityBffBuilder(IServiceCollection serviceCollection, IConfiguration configuration)
-        : base(serviceCollection)
     {
+        ServiceCollection = serviceCollection;
+        serviceCollection.AddRegistrationMarker<IdentityBff>();
+
         // The in-process adapters are the defaults, correct for a single replica; a deployment that runs several swaps
         // in shared adapters (AddValkey) on SharedStateLibraryBuilder, or registers its own first.
         SharedStateLibraryBuilder = serviceCollection
@@ -90,4 +95,9 @@ internal sealed class IdentityBffBuilder : ServiceBuilder<IdentityBff>, IIdentit
         >();
         serviceCollection.TryAddEnumerable(startupCheckDescriptor);
     }
+
+    /// <inheritdoc />
+    public IServiceBuilder<TNewMarker> NewBuilder<TNewMarker>()
+        where TNewMarker : IRegistrationMarker<TNewMarker>, new() =>
+        ServiceCollection.NewBuilder<TNewMarker>();
 }
