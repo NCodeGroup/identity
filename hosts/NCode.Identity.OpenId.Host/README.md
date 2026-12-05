@@ -425,8 +425,9 @@ when `LocalDevelopment:Enabled` is set
 
 The `Dockerfile` builds the production image from the repository root. Its base images are pinned by tag and digest, and
 Dependabot moves the digests
-([ADR-1248](../../docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md)); the
-Node image's major matches the single pin in `frontend/.node-version`, which the Definition of Done checks:
+([ADR-1248](../../docs/decisions/1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md));
+the Node image's major matches the single pin in `.node-version` at the repository root, which the Definition of Done
+checks:
 
 ```bash
 docker build --file hosts/NCode.Identity.OpenId.Host/Dockerfile --tag ncode-identity-host .

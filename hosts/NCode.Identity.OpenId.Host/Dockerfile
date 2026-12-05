@@ -7,8 +7,8 @@
 #     --file hosts/NCode.Identity.OpenId.Host/Dockerfile .
 #
 # Every base image is pinned by tag and by the digest of its multi-architecture index, and Dependabot moves the digests
-# (ADR-1248). The Node major equals the single pin in frontend/.node-version, which the Definition of Done checks
-# (ADR-1152). Dockerfile.test.ps1 beside this file checks each built image's contract, which project-template's
+# (ADR-1248). The Node major equals the single pin in .node-version at the repository root, which the Definition of Done
+# checks (ADR-1152). Dockerfile.test.ps1 beside this file checks each built image's contract, which project-template's
 # Container image check runs (ADR-1248).
 #
 # Every build stage runs on the build machine's own architecture and cross-publishes for the target, so a multi-arch
