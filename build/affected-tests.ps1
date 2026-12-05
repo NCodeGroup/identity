@@ -7,12 +7,13 @@
 
 .DESCRIPTION
     Collects the changed paths (committed, staged and unstaged changes since the merge base of HEAD and -Base, plus
-    untracked files), maps each path to the project under src/, hosts/, analyzers/ or tests/ whose directory is its longest prefix, and
-    selects the test projects (under tests/) in the reverse ProjectReference closure of those projects. A change to a
-    global build input (build/, .config/, global.json, nuget.config, version.json, the solution, .editorconfig,
-    any BannedSymbols*.txt, any Directory.* file, any .runsettings file) selects all tests. A path under frontend/
-    selects the end-to-end suites that set EndToEndFrontendPackages, because they serve the bundles the workspace
-    builds; a path under no other project, such as docs/, charts/ or .github/, selects nothing (ADR-1263, ADR-1430).
+    untracked files), maps each path to the project under src/, hosts/, analyzers/ or tests/ whose directory is its
+    longest prefix, and selects the test projects (under tests/) in the reverse ProjectReference closure of those
+    projects. A change to a global build input (build/, .config/, global.json, nuget.config, version.json, the solution,
+    .editorconfig, any BannedSymbols*.txt, any Directory.* file, any .runsettings file) selects all tests. A path under
+    frontend/, and .node-version, which pins the Node.js the workspace builds with, selects the end-to-end suites that
+    set EndToEndFrontendPackages, because they serve the bundles the workspace builds; a path under no other project,
+    such as docs/, charts/ or .github/, selects nothing (ADR-1263, ADR-1430).
 
     Outputs one object with All (true when a global trigger matched), Projects (repository-relative test .csproj paths
     with / separators, sorted ordinal, empty when All is true), EndToEndProjects (the *.EndToEnd.Tests projects, which
@@ -135,7 +136,7 @@ foreach ($path in $changedPaths) {
         $reasons.Add("$path -> all tests (global trigger)")
         continue
     }
-    if ($path.StartsWith('frontend/', [StringComparison]::Ordinal) -and $tiers.FrontendPackages.Count -gt 0) {
+    if (($path.StartsWith('frontend/', [StringComparison]::Ordinal) -or $path -ceq '.node-version') -and $tiers.FrontendPackages.Count -gt 0) {
         foreach ($suite in $tiers.FrontendPackages.Keys) {
             $mappedProjects.Add($suite)
         }
