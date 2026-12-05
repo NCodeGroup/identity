@@ -4,8 +4,8 @@
 using System.Security.Claims;
 using JetBrains.Annotations;
 using Microsoft.Extensions.Primitives;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Credentials;
+using NCode.Jose;
+using NCode.Jose.Credentials;
 
 namespace NCode.Identity.Jwt.Encoding;
 

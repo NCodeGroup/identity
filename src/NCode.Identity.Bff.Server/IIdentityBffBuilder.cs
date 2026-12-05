@@ -3,12 +3,12 @@
 
 using JetBrains.Annotations;
 using NCode.Identity.Events;
-using NCode.Identity.Jose;
 using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.Registration;
 using NCode.Identity.Secrets;
 using NCode.Identity.SharedState;
+using NCode.Jose;
 
 namespace NCode.Identity.Bff.Server;
 

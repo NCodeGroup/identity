@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Options;
 using Moq;
-using NCode.Identity.Jose;
 using NCode.Identity.Jwt;
 using NCode.Identity.OpenId.Client.Authentication;
 using NCode.Identity.OpenId.Client.Authorization;
@@ -20,6 +19,7 @@ using NCode.Identity.OpenId.Client.UserInfo;
 using NCode.Identity.Registration;
 using NCode.Identity.Secrets;
 using NCode.Identity.SharedState;
+using NCode.Jose;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests;

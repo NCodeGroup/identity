@@ -7,12 +7,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using Moq;
 using NCode.Buffers;
-using NCode.Identity.Jose.DPoP;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory.ControlPlane;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.SharedState;
+using NCode.Jose.DPoP;
 using NCode.Jwk;
 using Xunit;
 

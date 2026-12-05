@@ -13,7 +13,7 @@
         <ProjectReference Include="..\NCode.Identity.SharedState.Abstractions\NCode.Identity.SharedState.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />
         <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Jose.Abstractions\NCode.Identity.Jose.Abstractions.csproj" />
+        <ProjectReference Include="..\NCode.Jose.Abstractions\NCode.Jose.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Jose.Secrets.Abstractions\NCode.Jose.Secrets.Abstractions.csproj" />
     </ItemGroup>
 

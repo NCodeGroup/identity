@@ -14,7 +14,7 @@ options validated when the host starts. It is safe to call more than once.
 ## Related Packages
 
 - `NCode.Identity.Jwt` is the JWT library whose validator the verifier runs over.
-- `NCode.Identity.Jose` signs and verifies the issuer-signed JWT and the Key Binding JWT.
+- `NCode.Jose` signs and verifies the issuer-signed JWT and the Key Binding JWT.
 
 ## Documentation
 

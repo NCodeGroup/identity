@@ -6,7 +6,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Moq;
-using NCode.Identity.Jose;
 using NCode.Identity.Json;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Messages;
@@ -23,6 +22,7 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Registration.AspNetCore;
 using NCode.Identity.Settings;
+using NCode.Jose;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Subject;

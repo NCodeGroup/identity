@@ -1,5 +1,5 @@
 #nullable enable
-NCode.Identity.Jwt.DecodedJwt.DecodedJwt(NCode.Identity.Jose.JoseToken! token, System.Text.Json.JsonElement payload, NCode.Identity.Secrets.Keys.SecretKey! signingKey) -> void
+NCode.Identity.Jwt.DecodedJwt.DecodedJwt(NCode.Jose.JoseToken! token, System.Text.Json.JsonElement payload, NCode.Identity.Secrets.Keys.SecretKey! signingKey) -> void
 NCode.Identity.Jwt.DecodedJwt.DecryptionKey.get -> NCode.Identity.Secrets.Keys.SecretKey?
 NCode.Identity.Jwt.DecodedJwt.DecryptionKey.init -> void
 NCode.Identity.Jwt.DecodedJwt.EncryptionHeader.get -> System.Text.Json.JsonElement?
@@ -48,7 +48,7 @@ NCode.Identity.Jwt.Encoding.JwtEncodingParameters.AddKeyIdHeader.get -> bool
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.AddKeyIdHeader.init -> void
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.Audience.get -> Microsoft.Extensions.Primitives.StringValues
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.Audience.init -> void
-NCode.Identity.Jwt.Encoding.JwtEncodingParameters.EncryptionCredentials.get -> NCode.Identity.Jose.Credentials.JoseEncryptionCredentials?
+NCode.Identity.Jwt.Encoding.JwtEncodingParameters.EncryptionCredentials.get -> NCode.Jose.Credentials.JoseEncryptionCredentials?
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.EncryptionCredentials.init -> void
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.Expires.get -> System.DateTimeOffset?
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.Expires.init -> void
@@ -65,7 +65,7 @@ NCode.Identity.Jwt.Encoding.JwtEncodingParameters.Issuer.init -> void
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.JwtEncodingParameters() -> void
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.NotBefore.get -> System.DateTimeOffset?
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.NotBefore.init -> void
-NCode.Identity.Jwt.Encoding.JwtEncodingParameters.SigningCredentials.get -> NCode.Identity.Jose.Credentials.JoseSigningCredentials?
+NCode.Identity.Jwt.Encoding.JwtEncodingParameters.SigningCredentials.get -> NCode.Jose.Credentials.JoseSigningCredentials?
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.SigningCredentials.init -> void
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.SubjectClaims.get -> System.Collections.Generic.IEnumerable<System.Security.Claims.Claim!>?
 NCode.Identity.Jwt.Encoding.JwtEncodingParameters.SubjectClaims.init -> void

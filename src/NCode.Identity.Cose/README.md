@@ -14,7 +14,7 @@ returns `IServiceBuilder<CoseLibrary>`. `AddCoseAlgorithm(…)` on that builder 
 ## Related Packages
 
 - `NCode.Identity.Cose.Abstractions` holds the contracts this package implements.
-- `NCode.Identity.Cwt` builds CBOR Web Tokens on it, and `NCode.Identity.Jose` supplies the algorithms and keys.
+- `NCode.Identity.Cwt` builds CBOR Web Tokens on it, and `NCode.Jose` supplies the algorithms and keys.
 
 ## Documentation
 

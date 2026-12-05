@@ -5,7 +5,6 @@ using JetBrains.Annotations;
 using Microsoft.AspNetCore.DataProtection;
 using NCode.Identity.Claims;
 using NCode.Identity.Cryptography;
-using NCode.Identity.Jose;
 using NCode.Identity.Jwt;
 using NCode.Identity.Mail;
 using NCode.Identity.OpenId;
@@ -17,6 +16,7 @@ using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Settings;
 using NCode.Identity.SharedState;
+using NCode.Jose;
 
 namespace NCode.Identity.Server;
 

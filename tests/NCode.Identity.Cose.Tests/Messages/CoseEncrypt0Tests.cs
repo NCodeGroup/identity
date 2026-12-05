@@ -3,9 +3,9 @@
 
 using NCode.Buffers;
 using NCode.Identity.Cose.Algorithms;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Algorithms;
 
 namespace NCode.Identity.Cose.Tests.Messages;
 

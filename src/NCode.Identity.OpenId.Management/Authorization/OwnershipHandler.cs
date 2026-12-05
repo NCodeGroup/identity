@@ -5,7 +5,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Http;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Management.ControlPlane;
 using NCode.Identity.OpenId.Persistence;
@@ -14,6 +13,7 @@ using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Persistence.Tenants;
 using NCode.Identity.OpenId.PrincipalResolution;
 using NCode.Identity.Persistence.Stores;
+using NCode.Jose;
 
 namespace NCode.Identity.OpenId.Management.Authorization;
 

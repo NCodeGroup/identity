@@ -29,9 +29,9 @@ COSE draft expired. ML-KEM for JWE has a stable BCL type, but its JOSE binding s
 
 ML-DSA ships in the core libraries, over the BCL `MLDsa` type.
 
-1. **Placement.** `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` live in `NCode.Identity.Jose(.Abstractions)`, and the `AKP`
-   key type lives in `NCode.Jose.Secrets(.Abstractions)`. Both are registered by default, so a host gets ML-DSA with no
-   extra call. The stable BCL primitive removes the reason an algorithm with no BCL primitive needs an opt-in package.
+1. **Placement.** `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` live in `NCode.Jose(.Abstractions)`, and the `AKP` key type
+   lives in `NCode.Jose.Secrets(.Abstractions)`. Both are registered by default, so a host gets ML-DSA with no extra
+   call. The stable BCL primitive removes the reason an algorithm with no BCL primitive needs an opt-in package.
 2. **The `AKP` key type is a first-class `AsymmetricSecretKey`.** `AkpSecretKey` is a public abstract class beside
    `RsaSecretKey`, `EccSecretKey` and `OkpSecretKey`. It carries the `MLDsaAlgorithm` and the raw public key. Two
    internal implementations, one with a private key and one public-only, are reached through
@@ -88,4 +88,4 @@ ML-DSA ships in the core libraries, over the BCL `MLDsa` type.
 - [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md), the
   key-type seam.
 - Code: `NCode.Jose.Secrets.Abstractions` (`AkpSecretKey`), `NCode.Jose.Secrets` (`AkpSecretKeyTypeDescriptor`,
-  `MlDsaParameterSets`) and `NCode.Identity.Jose` (`DefaultAlgorithmDataSource`, `MlDsaSignatureAlgorithm`).
+  `MlDsaParameterSets`) and `NCode.Jose` (`DefaultAlgorithmDataSource`, `MlDsaSignatureAlgorithm`).

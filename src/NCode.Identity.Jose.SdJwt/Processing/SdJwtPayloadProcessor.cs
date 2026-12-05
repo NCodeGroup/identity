@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using NCode.Identity.Jose.SdJwt.Digests;
 using NCode.Identity.Jose.SdJwt.Profiles;
 using NCode.Identity.Jose.SdJwt.Verification;
+using NCode.Jose;
 
 namespace NCode.Identity.Jose.SdJwt.Processing;
 

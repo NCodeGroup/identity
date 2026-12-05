@@ -4,7 +4,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using NCode.Buffers;
-using NCode.Identity.Jose.Exceptions;
 using NCode.Identity.Jose.SdJwt.Digests;
 using NCode.Identity.Jose.SdJwt.Options;
 using NCode.Identity.Jose.SdJwt.Processing;
@@ -12,6 +11,8 @@ using NCode.Identity.Jose.SdJwt.Verification;
 using NCode.Identity.Json;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Time;
+using NCode.Jose;
+using NCode.Jose.Exceptions;
 
 namespace NCode.Identity.Jose.SdJwt.Presentation;
 

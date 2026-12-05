@@ -165,6 +165,6 @@ adds it:
   [ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)
 - Issue [#73](https://github.com/NCodeGroup/identity/issues/73)
 - `NCode.Identity.Jose.SdJwt`: `DefaultSdJwtIssuer`, `DefaultSdJwtHolder`, `DefaultSdJwtVerifier`,
-  `SdJwtPayloadProcessor`, `JwkConfirmationKeyResolver`, `SdJwtProfile`, `SdJwtProfiles`; `JoseTokenTypes.KeyBindingJwt`,
-  `JoseTokenTypes.SdJwtVc` and the `_sd`, `_sd_alg`, `...`, `sd_hash`, `vct`, `vct#integrity` and `status` names in
-  `JoseClaimNames.Payload` of `NCode.Identity.Jose.Abstractions`
+  `SdJwtPayloadProcessor`, `JwkConfirmationKeyResolver`, `SdJwtProfile`, `SdJwtProfiles`;
+  `JoseTokenTypes.KeyBindingJwt`, `JoseTokenTypes.SdJwtVc` and the `_sd`, `_sd_alg`, `...`, `sd_hash`, `vct`,
+  `vct#integrity` and `status` names in `JoseClaimNames.Payload` of `NCode.Jose.Abstractions`

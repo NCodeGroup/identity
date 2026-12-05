@@ -15,8 +15,8 @@ registrations keep any made before them.
 ## Related Packages
 
 - `NCode.Jose.Secrets.Abstractions` holds the contracts this package implements.
-- `NCode.Identity.Secrets.Persistence` stores secrets under a key hierarchy, and `NCode.Identity.Jose` signs and
-  encrypts with the keys.
+- `NCode.Identity.Secrets.Persistence` stores secrets under a key hierarchy, and `NCode.Jose` signs and encrypts with
+  the keys.
 
 ## Documentation
 

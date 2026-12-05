@@ -4,9 +4,6 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jose.Credentials;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.ResourceServers;
 using NCode.Identity.OpenId.Authentication.Tokens;
@@ -23,6 +20,9 @@ using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Settings;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Credentials;
 using NCode.LiveCollections;
 using Xunit;
 

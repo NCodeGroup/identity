@@ -5,9 +5,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Identity.Cose.Algorithms;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jose.Exceptions;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Exceptions;
 
 namespace NCode.Identity.Cose.Messages;
 

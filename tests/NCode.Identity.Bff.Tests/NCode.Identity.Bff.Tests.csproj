@@ -32,7 +32,7 @@
         <ProjectReference Include="..\..\src\NCode.Identity.SharedState\NCode.Identity.SharedState.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.Events\NCode.Identity.Events.csproj" />
         <ProjectReference Include="..\..\src\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Identity.Jose\NCode.Identity.Jose.csproj" />
+        <ProjectReference Include="..\..\src\NCode.Jose\NCode.Jose.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.Jwt\NCode.Identity.Jwt.csproj" />
     </ItemGroup>
 </Project>

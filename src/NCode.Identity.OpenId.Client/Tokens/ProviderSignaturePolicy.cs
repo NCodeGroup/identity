@@ -4,10 +4,10 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
 
 namespace NCode.Identity.OpenId.Client.Tokens;
 

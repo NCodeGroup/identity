@@ -5,7 +5,6 @@ using System.Security.Claims;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using NCode.Buffers;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Accounts.Authentication;
 using NCode.Identity.OpenId.Accounts.DataContracts;
 using NCode.Identity.OpenId.Accounts.Stores;
@@ -17,6 +16,7 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Settings;
+using NCode.Jose;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Accounts;

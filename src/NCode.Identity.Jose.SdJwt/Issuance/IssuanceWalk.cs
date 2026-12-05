@@ -4,6 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using NCode.Identity.Jose.SdJwt.Digests;
+using NCode.Jose;
 
 namespace NCode.Identity.Jose.SdJwt.Issuance;
 

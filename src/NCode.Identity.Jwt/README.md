@@ -18,8 +18,8 @@ services.AddSecretsLibrary().AddJoseLibrary().AddJwtLibrary();
 ## Related Packages
 
 - `NCode.Identity.Jwt.Abstractions` holds the contracts this package implements.
-- `NCode.Identity.Jose` is the JOSE library it builds on, and `NCode.Identity.Jose.SdJwt` and
-  `NCode.Identity.OpenId.Client` build on it.
+- `NCode.Jose` is the JOSE library it builds on, and `NCode.Identity.Jose.SdJwt` and `NCode.Identity.OpenId.Client`
+  build on it.
 
 ## Documentation
 

@@ -6,8 +6,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using NCode.Identity.AspNetCore;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.GlobalDirectory.Server.Tokens;
+using NCode.Jose;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Server;
 

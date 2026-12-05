@@ -79,10 +79,10 @@ reads either the connection certificate or a trusted forwarded header.
 resource indicators ([RFC 8707]), pairwise subject identifiers, ACR and conditional `auth_time`, and a **FAPI 2.0**
 security-profile ceiling that tightens the lattice in one move.
 
-**JOSE / JWT** — a from-scratch JWS/JWE/JWT implementation (`NCode.Identity.Jose`) with first-class JWK/JWKS and
-thumbprints, requirement-and-handler style validation, strict RFC 7519 `NumericDate` handling, **EdDSA** (Ed25519 /
-Ed448) signatures and **ECDH-ES** over X25519 / X448 as a clean-room opt-in package, **ES256K** (secp256k1) as an opt-in
-package where the platform supports the curve, and **ML-DSA** post-quantum signatures through the BCL.
+**JOSE / JWT** — a from-scratch JWS/JWE/JWT implementation (`NCode.Jose`) with first-class JWK/JWKS and thumbprints,
+requirement-and-handler style validation, strict RFC 7519 `NumericDate` handling, **EdDSA** (Ed25519 / Ed448) signatures
+and **ECDH-ES** over X25519 / X448 as a clean-room opt-in package, **ES256K** (secp256k1) as an opt-in package where the
+platform supports the curve, and **ML-DSA** post-quantum signatures through the BCL.
 
 **COSE / CWT** — CBOR Object Signing and Encryption (`NCode.Identity.Cose`) and CBOR Web Tokens (`NCode.Identity.Cwt`)
 as opt-in packages over the JOSE algorithms and the family's keys: all six COSE message types, public COSE_Key
@@ -108,7 +108,7 @@ A project's top-level folder says whether it ships ([ADR-1501](docs/decisions/15
 | Area                 | Packages                                                                                                                           |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Foundation | `NCode.Jose.Json`, `NCode.Jose.Time`, `NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore(.Abstractions)` |
-| JOSE / JWT           | `NCode.Identity.Jose(.Abstractions)`, `.Jose.EdDsa`, `.Jose.Secp256k1`, `.Jose.SdJwt`, `.Jwt(.Abstractions)`, `.Jwk` |
+| JOSE / JWT           | `NCode.Jose(.Abstractions)`, `.Jose.EdDsa`, `.Jose.Secp256k1`, `.Jose.SdJwt`, `.Jwt(.Abstractions)`, `.Jwk` |
 | COSE / CWT           | `NCode.Identity.Cose(.Abstractions)`, `NCode.Identity.Cwt(.Abstractions)`                                                          |
 | Key model            | `NCode.Jose.Secrets(.Abstractions)`, remote-key providers `.Secrets.AwsKms`, `.AzureKeyVault`, `.GoogleCloudKms`                   |
 | Secrets              | `NCode.Identity.Secrets.Abstractions`, `.Secrets.Persistence(.Abstractions)`, KMS key wrappers `.Secrets.AwsKms`, `.AzureKeyVault`, `.GoogleCloudKms` |

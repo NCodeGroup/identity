@@ -3,6 +3,7 @@
 
 using System.Collections.Frozen;
 using NCode.Identity.Jose.SdJwt.Profiles;
+using NCode.Jose;
 
 namespace NCode.Identity.Jose.SdJwt;
 

@@ -52,10 +52,9 @@ client reads and proves every configured key ring when the host starts.**
    `ArgumentException`, `CryptographicException` and `IOException` from `GetPublicKeyAsync` propagate unwrapped. The
    management API's `400` mapping catches `RemoteKeyRefusedException`. The serializer wraps a refusal in its
    `InvalidOperationException` as `The secret '{secretId}' cannot be read as a remote key: {refusal message}`.
-3. **One proof.** `IRemoteKeyProver` (`NCode.Identity.Jose.Abstractions`, namespace `NCode.Identity.Jose`;
-   `DefaultRemoteKeyProver` in `NCode.Identity.Jose`, registered by `AddJoseLibrary`) has
-   `ValueTask ProveAsync(SecretKey secretKey, CancellationToken)`. The key must be an `IRemoteSecretKey`
-   (`ArgumentException` otherwise), and its row's `alg` selects the proof:
+3. **One proof.** `IRemoteKeyProver` (`NCode.Jose.Abstractions`, namespace `NCode.Jose`; `DefaultRemoteKeyProver` in
+   `NCode.Jose`, registered by `AddJoseLibrary`) has `ValueTask ProveAsync(SecretKey secretKey, CancellationToken)`. The
+   key must be an `IRemoteSecretKey` (`ArgumentException` otherwise), and its row's `alg` selects the proof:
    - A `SignatureAlgorithm` signs 32 random bytes through the KMS, and `SignAsync` verifies the signature with the
      key's public half.
    - A `KeyManagementAlgorithm` decrypts 32 random bytes that are encrypted to the half as a compact JWE (`A256GCM`).

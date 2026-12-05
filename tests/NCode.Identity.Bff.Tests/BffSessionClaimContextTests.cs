@@ -3,7 +3,7 @@
 
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
-using NCode.Identity.Jose;
+using NCode.Jose;
 using Xunit;
 
 namespace NCode.Identity.Bff.Tests;

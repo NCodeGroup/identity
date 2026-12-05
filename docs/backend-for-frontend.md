@@ -244,7 +244,7 @@ The flow follows RFC 10017 Figure 1:
 | Package                                         | Depends on                                                      | Holds                                                                                                                                                                                                                                                                       |
 | ----------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NCode.Identity.OpenId.Protocol.Abstractions`   | nothing                                                         | The OAuth 2.0 / OpenID Connect **wire vocabulary** (`OpenIdProtocol`): parameter, error, grant type, media type and metadata names, shared by the OP and the protocol client ([ADR-1276](decisions/1276-the-oauth-and-openid-connect-wire-vocabulary-lives-in-a-dependency-free-package.md)). |
-| `NCode.Identity.OpenId.Client.Abstractions`     | `NCode.Identity.Jose.Abstractions`, `NCode.Identity.Jwt.Abstractions`, `NCode.Identity.OpenId.Protocol.Abstractions`, `NCode.Jose.Json` | Contracts for an OAuth/OIDC **protocol client**: discovery document, token-endpoint requests and responses, client-authentication strategies, DPoP proof creation, ID-token and logout-token validation results.                                                            |
+| `NCode.Identity.OpenId.Client.Abstractions`     | `NCode.Jose.Abstractions`, `NCode.Identity.Jwt.Abstractions`, `NCode.Identity.OpenId.Protocol.Abstractions`, `NCode.Jose.Json` | Contracts for an OAuth/OIDC **protocol client**: discovery document, token-endpoint requests and responses, client-authentication strategies, DPoP proof creation, ID-token and logout-token validation results.                                                            |
 | `NCode.Identity.OpenId.Client`                  | the above, `.SharedState.Abstractions` (abstractions only, ADR-1500)    | Default implementations: cached discovery and JWKS, PAR, code / refresh / client-credentials / token-exchange requests, revocation, `private_key_jwt` and mTLS client authentication, DPoP with nonce handling, and ID-token and logout-token validation under the family's JWT policy ([ADR-1154](decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)). It is useful on its own to any server-side client. It needs no ASP.NET Core runtime ([ADR-1285](decisions/1285-the-protocol-client-is-a-framework-free-library-over-the-familys-jose-stack-and-named-key-rings.md)). |
 | `NCode.Identity.Bff.Protocol.Abstractions`      | nothing                                                         | The names a BFF and its browser clients share, which carry no server code: `BffDefaults`, `BffClaimTypes`, `BffEndpointPaths` and `BffUserDocumentNames` ([ADR-1435](decisions/1435-server-rendered-and-blazor-hosts-use-the-bff-session-through-pages-hubs-and-opt-in-packages.md)). |
 | `NCode.Identity.Bff.Abstractions`               | the ASP.NET Core shared framework, `NCode.Identity.Bff.Protocol.Abstractions`, `NCode.Identity.OpenId.Client.Abstractions`, `NCode.Identity.Events.Abstractions`, `NCode.Identity.Registration` | BFF contracts: the session record and `IBffSessionStore`, token requirements and `IBffTokenAccessor`, login gates and session validators, `[BffApi]`, the audit event, problem types and name constants ([ADR-1290](decisions/1290-the-bff-keeps-each-session-as-an-encrypted-server-side-record-under-a-cookie-handle.md)). |
@@ -304,8 +304,7 @@ packages, so a BFF in front of a non-NCode OP pulls in no server code: the clien
 
 **Token request.** The BFF sends the code with the `code_verifier`, the client authentication, and a DPoP proof.
 
-**ID token validation.** The ID token is validated with `NCode.Identity.Jose` under an explicit algorithm and key
-policy:
+**ID token validation.** The ID token is validated with `NCode.Jose` under an explicit algorithm and key policy:
 
 - The signature must verify against the OP's JWKS. `none` and symmetric algorithms are never accepted.
 - `iss` must equal the discovered issuer, and `aud` must contain the `client_id`, with `azp` checked when present.
@@ -1497,7 +1496,7 @@ The Playground stays a public client on purpose: it keeps the `@ncodegroup/ident
 ### D5. Protocol plumbing
 
 - **Options:**
-  - (a) An own authentication scheme handler and protocol client on `NCode.Identity.Jose`.
+  - (a) An own authentication scheme handler and protocol client on `NCode.Jose`.
   - (b) Compose the ASP.NET Core Cookie and OpenID Connect handlers.
 - **Decision: (a).**
 - **Why:**

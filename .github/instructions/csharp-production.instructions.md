@@ -1354,19 +1354,22 @@ IBufferWriter<byte>, allows ref struct` (as in `SymmetricSecretKey.ExportPrivate
   template [Memory and Performance](csharp.instructions.md#memory-and-performance); test `Count == 0` before a
   `foreach` over an interface, so its boxed enumerator is not created for nothing
   ([ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
-- 👁 **Cryptographic and numeric hot-path primitives are optimized aggressively; readability is secondary there.**
-  Inner loops of the math/crypto primitives (field, scalar, and group arithmetic; encoders; constant-time helpers)
-  should use every applicable trick — `[MethodImpl(MethodImplOptions.AggressiveInlining |
-MethodImplOptions.AggressiveOptimization)]`, manual unrolling of tiny fixed-count (e.g. 4/5-limb) loops,
-  `stackalloc`, `MemoryMarshal`/`Unsafe` `ref`-based **zero-copy** reinterpretation (`MemoryMarshal.Cast<byte, T>`,
-  `MemoryMarshal.AsBytes`, with a JIT-constant `BitConverter.IsLittleEndian` guard for portability), and bounds-check
-  elision — even when the result is dense and harder to read, to minimize allocations and branches. **Two constraints override speed and are never traded away:** (1) constant-time
-  code must not gain a data-dependent branch or memory access from any optimization; (2) correctness is pinned by
-  test vectors / differential tests that must stay green. This is a deliberate, scoped exception to the clean-code
-  rules above, limited to performance-critical primitives. A new optimization of a primitive is justified by a benchmark
-  in `benchmarks/NCode.Identity.Jose.EdDsa.Benchmarks`, whose before and after numbers the pull request quotes
+- 👁 **Cryptographic and numeric hot-path primitives are optimized aggressively; readability is secondary there.** Inner
+  loops of the math/crypto primitives (field, scalar, and group arithmetic; encoders; constant-time helpers) should use
+  every applicable trick —
+  `[MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]`, manual unrolling of
+  tiny fixed-count (e.g. 4/5-limb) loops, `stackalloc`, `MemoryMarshal`/`Unsafe` `ref`-based **zero-copy**
+  reinterpretation (`MemoryMarshal.Cast<byte, T>`, `MemoryMarshal.AsBytes`, with a JIT-constant
+  `BitConverter.IsLittleEndian` guard for portability), and bounds-check elision — even when the result is dense and
+  harder to read, to minimize allocations and branches. **Two constraints override speed and are never traded away:**
+  (1) constant-time code must not gain a data-dependent branch or memory access from any optimization; (2) correctness
+  is pinned by test vectors / differential tests that must stay green. This is a deliberate, scoped exception to the
+  clean-code rules above, limited to performance-critical primitives. A new optimization of a primitive is justified by
+  a benchmark in `benchmarks/NCode.Jose.EdDsa.Benchmarks`, whose before and after numbers the pull request quotes
   ([project-template ADR-0112](../../docs/decisions/project-template/0112-binary-data-uses-spans-pooled-buffers-and-cleared-secrets.md)).
-  See [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md) and
+  See
+  [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)
+  and
   [ADR-1386](../../docs/decisions/1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md).
 
 ## 11. Logging & metrics
@@ -1409,7 +1412,7 @@ MethodImplOptions.AggressiveOptimization)]`, manual unrolling of tiny fixed-coun
     | `5000`–`5999`   | `NCode.Identity.OpenId.Persistence.EntityFramework` |
     | `6000`–`6999`   | `NCode.Jose.Secrets`                                |
     | `7000`–`7999`   | `NCode.Identity.Secrets.Persistence`                |
-    | `8000`–`8999`   | `NCode.Identity.Jose`                               |
+    | `8000`–`8999`   | `NCode.Jose`                                        |
     | `9000`–`9999`   | `NCode.Identity.Jwt`                                |
     | `10000`–`10999` | `NCode.Identity.Settings`                           |
     | `11000`–`11999` | `NCode.Identity.Registration`                       |

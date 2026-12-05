@@ -3,9 +3,9 @@
 
 using System.Security.Claims;
 using NCode.Identity.Claims;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Authentication.Subject;
 using NCode.Identity.OpenId.Authentication.Tokens.Commands;
+using NCode.Jose;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Authentication.Tokens.Handlers;

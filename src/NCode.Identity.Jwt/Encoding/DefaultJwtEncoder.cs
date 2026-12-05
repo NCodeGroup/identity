@@ -4,11 +4,11 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Json;
 using NCode.Identity.Jwt.Claims;
 using NCode.Identity.Time;
+using NCode.Jose;
+using NCode.Jose.Credentials;
 
 namespace NCode.Identity.Jwt.Encoding;
 

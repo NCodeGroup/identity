@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using JetBrains.Annotations;
 using NCode.Buffers;
-using NCode.Identity.Jose.Algorithms;
+using NCode.Jose.Algorithms;
 
 namespace NCode.Identity.Jose.SdJwt.Digests;
 

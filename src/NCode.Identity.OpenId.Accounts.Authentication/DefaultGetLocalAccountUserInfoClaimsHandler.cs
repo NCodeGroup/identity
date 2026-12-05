@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Accounts.DataContracts;
 using NCode.Identity.OpenId.Accounts.Stores;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Messages;
@@ -14,6 +13,7 @@ using NCode.Identity.OpenId.Authentication.Endpoints.UserInfo.Commands;
 using NCode.Identity.OpenId.Authentication.Persistence;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.Persistence.Stores;
+using NCode.Jose;
 using NCode.Mediator;
 
 namespace NCode.Identity.OpenId.Accounts.Authentication;

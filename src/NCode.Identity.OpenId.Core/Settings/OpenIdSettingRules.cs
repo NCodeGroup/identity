@@ -5,8 +5,8 @@ using System.Net;
 using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using NCode.Identity.Jose;
 using NCode.Identity.Settings;
+using NCode.Jose;
 using MediaTypeHeaderValue = System.Net.Http.Headers.MediaTypeHeaderValue;
 
 namespace NCode.Identity.OpenId.Settings;

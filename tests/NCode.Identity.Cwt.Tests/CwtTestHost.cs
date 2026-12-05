@@ -9,10 +9,10 @@ using NCode.Identity.Cose;
 using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cwt.Issuance;
 using NCode.Identity.Cwt.Validation;
-using NCode.Identity.Jose;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jose;
 
 namespace NCode.Identity.Cwt.Tests;
 

@@ -5,7 +5,7 @@ using System.Text.Json;
 using NCode.Buffers;
 using NCode.Identity.Bff.Serialization;
 using NCode.Identity.Bff.Sessions;
-using NCode.Identity.Jose;
+using NCode.Jose;
 using Xunit;
 
 namespace NCode.Identity.Bff.Tests.Serialization;

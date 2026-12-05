@@ -9,15 +9,15 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using NCode.Buffers;
 using NCode.Identity.Cryptography;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jose.EdDsa;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.KeyTypes;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.EdDsa;
 using NCode.Jwk;
 using Xunit;
 

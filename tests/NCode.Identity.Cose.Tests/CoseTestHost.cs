@@ -7,11 +7,11 @@ using NCode.Identity.Cose.Algorithms;
 using NCode.Identity.Cose.Keys;
 using NCode.Identity.Cose.Options;
 using NCode.Identity.Cose.Randomness;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.EdDsa;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jose;
+using NCode.Jose.EdDsa;
 
 namespace NCode.Identity.Cose.Tests;
 

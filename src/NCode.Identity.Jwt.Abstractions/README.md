@@ -13,7 +13,7 @@ implementations. `UseValidationKeys`, `UseDecryptionKeys` and `AddRequirement` b
 ## Related Packages
 
 - `NCode.Identity.Jwt` is the implementation.
-- `NCode.Identity.Jose.Abstractions` holds the JOSE contracts these build on.
+- `NCode.Jose.Abstractions` holds the JOSE contracts these build on.
 
 ## Documentation
 

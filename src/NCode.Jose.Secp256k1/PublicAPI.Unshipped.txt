@@ -1,0 +1,4 @@
+#nullable enable
+NCode.Jose.Secp256k1.DefaultRegistration
+NCode.Jose.Secp256k1.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!)
+NCode.Jose.Secp256k1.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddSecp256k1() -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!

@@ -3,9 +3,9 @@ NCode.Identity.Cose.CoseLibraryRegistration
 NCode.Identity.Cose.CoseLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Cose.CoseLibrary>!)
 NCode.Identity.Cose.CoseLibraryRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Cose.CoseLibrary>!).AddCoseAlgorithm(NCode.Identity.Cose.Algorithms.CoseAlgorithm! algorithm) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Cose.CoseLibrary>!
 NCode.Identity.Cose.DefaultRegistration
-NCode.Identity.Cose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jose.JoseLibrary>!)
-NCode.Identity.Cose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jose.JoseLibrary>!).AddCoseLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Cose.CoseLibrary>!
-NCode.Identity.Cose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jose.JoseLibrary>!).AddCoseLibrary(System.Action<NCode.Identity.Cose.Options.CoseOptions!>! configureOptions) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Cose.CoseLibrary>!
+NCode.Identity.Cose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!)
+NCode.Identity.Cose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddCoseLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Cose.CoseLibrary>!
+NCode.Identity.Cose.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddCoseLibrary(System.Action<NCode.Identity.Cose.Options.CoseOptions!>! configureOptions) -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Cose.CoseLibrary>!
 NCode.Identity.Cose.Options.CoseOptions
 NCode.Identity.Cose.Options.CoseOptions.CoseOptions() -> void
 NCode.Identity.Cose.Options.CoseOptions.MaxMessageSizeBytes.get -> int

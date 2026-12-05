@@ -821,18 +821,18 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)).
 
-- **`IJoseSerializer` works on a parsed `JoseToken`, defined in a contracts-only abstractions package.**
-  `Parse(string)` returns a `JoseToken` once, exposing the JOSE header through `JoseToken.Header` before validation or
-  decryption, and `DecodeAsync` / `DeserializeAsync<T>` / `VerifyJws` operate on that parsed token; one-shot overloads
-  accept a raw token `string`. `JoseToken` is an abstract base in `NCode.Identity.Jose.Abstractions` with a
-  `JoseSerializationFormat` and two sealed subclasses, `CompactJwt` (compact serialization) and `JsonJwt`
-  (flattened/general JSON serialization), and `DecodedJwt` is constructed from a `JoseToken`. Typed
-  `DeserializeAsync<T>` / `VerifyJws<T>` come as explicit no-options / with-options overload pairs, with no
-  optional-parameter overloads, satisfying the public-API analyzer. `NCode.Identity.Jose.Abstractions` holds contracts
-  only and references only `NCode.Jose.Secrets.Abstractions`, not `NCode.Jose.Json`, `Microsoft.Extensions.Primitives`
-  or `NCode.Buffers`: `CompactJwt` exposes its segments as zero-allocation `ReadOnlyMemory<char>` slices that the
-  implementation computes by span-splitting the token once, keeping the abstractions package free of logic and heavy
-  transitive references ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
+- **`IJoseSerializer` works on a parsed `JoseToken`, defined in a contracts-only abstractions package.** `Parse(string)`
+  returns a `JoseToken` once, exposing the JOSE header through `JoseToken.Header` before validation or decryption, and
+  `DecodeAsync` / `DeserializeAsync<T>` / `VerifyJws` operate on that parsed token; one-shot overloads accept a raw
+  token `string`. `JoseToken` is an abstract base in `NCode.Jose.Abstractions` with a `JoseSerializationFormat` and two
+  sealed subclasses, `CompactJwt` (compact serialization) and `JsonJwt` (flattened/general JSON serialization), and
+  `DecodedJwt` is constructed from a `JoseToken`. Typed `DeserializeAsync<T>` / `VerifyJws<T>` come as explicit
+  no-options / with-options overload pairs, with no optional-parameter overloads, satisfying the public-API analyzer.
+  `NCode.Jose.Abstractions` holds contracts only and references only `NCode.Jose.Secrets.Abstractions`, not
+  `NCode.Jose.Json`, `Microsoft.Extensions.Primitives` or `NCode.Buffers`: `CompactJwt` exposes its segments as
+  zero-allocation `ReadOnlyMemory<char>` slices that the implementation computes by span-splitting the token once,
+  keeping the abstractions package free of logic and heavy transitive references
+  ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
 - **The JOSE library creates and validates DPoP proofs.** `IDPoPProofService`, registered by `AddJoseLibrary()`, signs a
   `dpop+jwt` proof through `CreateProofAsync` (RFC 9449) with any asymmetric `JoseSigningCredentials`. The proof embeds the public `jwk` and
@@ -858,14 +858,14 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1118](docs/decisions/1118-ml-dsa-post-quantum-signatures-ship-in-the-core-libraries-over-the-bcl-mldsa-type.md)).
 
 - **EdDSA signing over Ed25519 and Ed448, and ECDH-ES over X25519 and X448, are available as the opt-in
-  `NCode.Identity.Jose.EdDsa` package.** It registers the fully-specified JWA `alg` values `Ed25519` and `Ed448` (RFC
-  9864) and, for interop, the polymorphic `EdDSA` (RFC 8037), which RFC 9864 deprecates; one `EdDsaSignatureAlgorithm`
-  serves all three codes and, for `EdDSA`, selects the curve from the signing key's `crv`. It also registers X25519 and
-  X448 (RFC 7748) as the `OKP` agreement of `ECDH-ES`, `ECDH-ES+A128KW`, `ECDH-ES+A192KW` and `ECDH-ES+A256KW` (RFC 8037
-  §3.2). The algorithms are implemented clean-room from the specifications (RFC 8032 / 8037 / 7748 / 8410):
-  constant-time field, scalar and group arithmetic composing only the BCL hash primitives (`SHA512`, `Shake256`), with
-  zero third-party cryptographic dependency in shipping code. The package builds on `NCode.Identity.Jose.Abstractions`
-  and `NCode.Jose.Secrets.Abstractions`, not on the JOSE implementation. It adds a first-class `OKP` (Octet Key Pair)
+  `NCode.Jose.EdDsa` package.** It registers the fully-specified JWA `alg` values `Ed25519` and `Ed448` (RFC 9864) and,
+  for interop, the polymorphic `EdDSA` (RFC 8037), which RFC 9864 deprecates; one `EdDsaSignatureAlgorithm` serves all
+  three codes and, for `EdDSA`, selects the curve from the signing key's `crv`. It also registers X25519 and X448 (RFC
+  7748) as the `OKP` agreement of `ECDH-ES`, `ECDH-ES+A128KW`, `ECDH-ES+A192KW` and `ECDH-ES+A256KW` (RFC 8037 §3.2).
+  The algorithms are implemented clean-room from the specifications (RFC 8032 / 8037 / 7748 / 8410): constant-time
+  field, scalar and group arithmetic composing only the BCL hash primitives (`SHA512`, `Shake256`), with zero
+  third-party cryptographic dependency in shipping code. The package builds on `NCode.Jose.Abstractions` and
+  `NCode.Jose.Secrets.Abstractions`, not on the JOSE implementation. It adds a first-class `OKP` (Octet Key Pair)
   `AsymmetricSecretKey` (`OkpSecretKey`; JWK `kty` `OKP`, `crv` `Ed25519` / `Ed448` / `X25519` / `X448`) with its
   `ISecretKeyTypeDescriptor`: generate, JWK/PEM public import, JWK and SPKI-PEM public export, and PKCS#8 / SPKI
   deserialize (RFC 8410) on every one of the four curves, with the private seed held encrypted in memory and exported
@@ -901,11 +901,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#73](https://github.com/NCodeGroup/identity/issues/73),
   [ADR-1405](docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)).
 
-- **ES256K over secp256k1 is available as the opt-in `NCode.Identity.Jose.Secp256k1` package.** `AddSecp256k1()`, an
-  extension of `IServiceBuilder<JoseLibrary>` as `AddEdDsa()` is, registers the secp256k1 curve (`crv` `secp256k1`,
-  RFC 8812) in the elliptic-curve catalog, so `ecc` keys on it are generated, imported and published as JSON Web Keys,
-  and the `ES256K` JWS algorithm (ECDSA over secp256k1 with SHA-256), bound to the curve. It registers nothing where the
-  platform's cryptography lacks the curve, as on macOS ([#337](https://github.com/NCodeGroup/identity/issues/337),
+- **ES256K over secp256k1 is available as the opt-in `NCode.Jose.Secp256k1` package.** `AddSecp256k1()`, an extension of
+  `IServiceBuilder<JoseLibrary>` as `AddEdDsa()` is, registers the secp256k1 curve (`crv` `secp256k1`, RFC 8812) in the
+  elliptic-curve catalog, so `ecc` keys on it are generated, imported and published as JSON Web Keys, and the `ES256K`
+  JWS algorithm (ECDSA over secp256k1 with SHA-256), bound to the curve. It registers nothing where the platform's
+  cryptography lacks the curve, as on macOS ([#337](https://github.com/NCodeGroup/identity/issues/337),
   [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
 
 - **CBOR Object Signing and Encryption (COSE, RFC 9052 / 9053) is available as the opt-in `NCode.Identity.Cose` package.**
@@ -943,12 +943,12 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)).
 
 - **A package contributes an ECDSA algorithm as data.** An `EccSignatureAlgorithmSpecification` service (in
-  `NCode.Identity.Jose.Abstractions`) names an `alg` code, its one curve and its hash, and the JOSE library serves an
-  ECDSA algorithm for each registered one; `AddJoseLibrary()` registers `ES256`, `ES384` and `ES512` the same way, as
+  `NCode.Jose.Abstractions`) names an `alg` code, its one curve and its hash, and the JOSE library serves an ECDSA
+  algorithm for each registered one; `AddJoseLibrary()` registers `ES256`, `ES384` and `ES512` the same way, as
   `EccSignatureAlgorithmSpecification.Es256`, `Es384` and `Es512`. Building the algorithm collection fails on a null
   specification, an empty, whitespace or duplicate code, or a curve the elliptic-curve catalog does not hold by both
-  `crv` and OID. `TryAddEnumerableInstance` in `NCode.Identity.Registration` registers such an instance once without dropping
-  the other instances of its type ([#337](https://github.com/NCodeGroup/identity/issues/337),
+  `crv` and OID. `TryAddEnumerableInstance` in `NCode.Identity.Registration` registers such an instance once without
+  dropping the other instances of its type ([#337](https://github.com/NCodeGroup/identity/issues/337),
   [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
 
 - **A keyed algorithm declares the key types it accepts, and decides which keys fit it.** `KeyedAlgorithm.KeyTypes`
@@ -992,37 +992,36 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#534](https://github.com/NCodeGroup/identity/issues/534),
   [ADR-1398](docs/decisions/1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)).
 
-- **The EdDsa primitives have benchmarks.** `benchmarks/NCode.Identity.Jose.EdDsa.Benchmarks` measures the field, scalar
-  and group arithmetic and the Ed25519 and Ed448 signing and verification of `NCode.Identity.Jose.EdDsa` with
-  BenchmarkDotNet, so an optimization of a primitive is justified by a measurement; the build compiles the project and
-  nothing runs it ([#470](https://github.com/NCodeGroup/identity/issues/470),
+- **The EdDsa primitives have benchmarks.** `benchmarks/NCode.Jose.EdDsa.Benchmarks` measures the field, scalar and
+  group arithmetic and the Ed25519 and Ed448 signing and verification of `NCode.Jose.EdDsa` with BenchmarkDotNet, so an
+  optimization of a primitive is justified by a measurement; the build compiles the project and nothing runs it
+  ([#470](https://github.com/NCodeGroup/identity/issues/470),
   [ADR-1386](docs/decisions/1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)).
 
-- **ECDH-ES agrees keys of any registered key type.** `ECDH-ES`, `ECDH-ES+A128KW`, `ECDH-ES+A192KW` and
-  `ECDH-ES+A256KW` serve every key type that has a registered `IEcdhKeyAgreement` (in
-  `NCode.Identity.Jose.Abstractions`), so a package contributes ECDH-ES over its key type, such as the `OKP` X25519 and
-  X448 keys of RFC 8037 §3.2, by registering an agreement beside its key type; the core registers the `EC` agreement
-  over P-256, P-384 and P-521, and ECDH-ES accepts an `EC` key only on a curve a registered agreement serves. Several
-  agreements may serve one key type, each over its own curves (`IEcdhKeyAgreement.AlgorithmKeyType`), so a package can
-  also add ECDH-ES over another `EC` curve: a key is agreed by the one agreement whose key type accepts it, and a key
-  two agreements accept is refused. The agreements of one key type all name their curves or all name sizes only; a mix
-  fails building the algorithm collection. The algorithms list key types in the order their agreements are registered:
-  the core's, through `AddJoseLibrary()`, then each package's in the order the host adds it. The `epk` header is
-  written and read through the key type's `ISecretKeyTypeDescriptor` and JSON Web Key rules. `ECDH-ES+A*KW` generates a
-  random content encryption key and wraps it under the key agreed with the `epk` (RFC 7518 §4.6)
-  ([#327](https://github.com/NCodeGroup/identity/issues/327),
+- **ECDH-ES agrees keys of any registered key type.** `ECDH-ES`, `ECDH-ES+A128KW`, `ECDH-ES+A192KW` and `ECDH-ES+A256KW`
+  serve every key type that has a registered `IEcdhKeyAgreement` (in `NCode.Jose.Abstractions`), so a package
+  contributes ECDH-ES over its key type, such as the `OKP` X25519 and X448 keys of RFC 8037 §3.2, by registering an
+  agreement beside its key type; the core registers the `EC` agreement over P-256, P-384 and P-521, and ECDH-ES accepts
+  an `EC` key only on a curve a registered agreement serves. Several agreements may serve one key type, each over its
+  own curves (`IEcdhKeyAgreement.AlgorithmKeyType`), so a package can also add ECDH-ES over another `EC` curve: a key is
+  agreed by the one agreement whose key type accepts it, and a key two agreements accept is refused. The agreements of
+  one key type all name their curves or all name sizes only; a mix fails building the algorithm collection. The
+  algorithms list key types in the order their agreements are registered: the core's, through `AddJoseLibrary()`, then
+  each package's in the order the host adds it. The `epk` header is written and read through the key type's
+  `ISecretKeyTypeDescriptor` and JSON Web Key rules. `ECDH-ES+A*KW` generates a random content encryption key and wraps
+  it under the key agreed with the `epk` (RFC 7518 §4.6) ([#327](https://github.com/NCodeGroup/identity/issues/327),
   [ADR-1389](docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)).
 
-- **ECDH-ES key agreement uses SHA-256 as the Concat KDF digest on every curve, as [RFC 7518
-  §4.6.2](https://datatracker.ietf.org/doc/html/rfc7518#section-4.6.2) requires.** The digest belongs to the JWE
-  key-agreement algorithm, not to the key. `NCode.Identity.Jose.Algorithms.KeyManagement.EcdhKeyManagementAlgorithm`
+- **ECDH-ES key agreement uses SHA-256 as the Concat KDF digest on every curve, as
+  [RFC 7518 §4.6.2](https://datatracker.ietf.org/doc/html/rfc7518#section-4.6.2) requires.** The digest belongs to the
+  JWE key-agreement algorithm, not to the key. `NCode.Jose.Algorithms.KeyManagement.EcdhKeyManagementAlgorithm`
   therefore derives, for `ECDH-ES` and `ECDH-ES+A{128,192,256}KW` on P-256, P-384 and P-521, the same content encryption
   key as any conforming JOSE implementation, and tokens interoperate in both directions. The cross-check tests use
   jose-jwt's RFC-conforming managed implementation (`EcdhKeyManagementUnix`, backed by the BCL `ECDiffieHellman`) as
   their oracle. They do not use the Windows CNG implementation (`EcdhKeyManagementWin` + `CngKey`), because its
   `SP800_56A_CONCAT` KDF derives a curve-dependent digest on P-384 and P-521.
-  [ADR-1126](docs/decisions/1126-the-ecdh-es-concat-kdf-digest-is-sha-256-and-a-test-oracle-must-conform-to-the-rfc.md) records the
-  reasoning and the testing rule.
+  [ADR-1126](docs/decisions/1126-the-ecdh-es-concat-kdf-digest-is-sha-256-and-a-test-oracle-must-conform-to-the-rfc.md)
+  records the reasoning and the testing rule.
 
 - **Hash names are open.** `HashAlgorithmName.GetHashSizeBits` and `GetHashFunction` serve every hash the platform
   supports, SHA-3 included, and refuse `MD5` by name ([#377](https://github.com/NCodeGroup/identity/issues/377)).
@@ -1080,10 +1079,10 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#328](https://github.com/NCodeGroup/identity/issues/328)).
 
 - **`NCode.Identity.Jwt(.Abstractions)` encodes and validates JWTs through segregated services and ASP.NET Core-style
-  requirements and handlers.** The package pairs with the sibling `NCode.Identity.Jose(.Abstractions)` and the `Jwt*`
-  type naming (`JwtValidationParameters`, `JwtValidationResult`, `JwtValidationContext`, `JwtEncodingParameters`,
-  `JwtLibrary` / `AddJwtLibrary`, `Jwt*Exception`). `IJwtEncoder` (`EncodeAsync`) and `IJwtValidator` (`ValidateAsync`) are
-  separate services, because validation-only and encode-only consumers are disjoint. Validators are pure-data
+  requirements and handlers.** The package pairs with the sibling `NCode.Jose(.Abstractions)` and the `Jwt*` type naming
+  (`JwtValidationParameters`, `JwtValidationResult`, `JwtValidationContext`, `JwtEncodingParameters`, `JwtLibrary` /
+  `AddJwtLibrary`, `Jwt*Exception`). `IJwtEncoder` (`EncodeAsync`) and `IJwtValidator` (`ValidateAsync`) are separate
+  services, because validation-only and encode-only consumers are disjoint. Validators are pure-data
   `IJwtValidationRequirement` records (`ClaimValueRequirement`, with `ValidateIssuer`/`ValidateAudience` as sugar over
   it, plus `TokenTypeRequirement`, `TokenLifetimeRequirement`, `CertificateLifetimeRequirement` and the inline
   `AssertionRequirement`) carried on `JwtValidationParameters.Requirements` and executed by `IJwtValidationHandler` /
@@ -1439,8 +1438,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   descriptors, the type catalog and the ECC-curve / ML-DSA reference data; `NCode.Identity.Secrets.Collections` holds
   the `ISecretKeyCollection` family and its ordering comparer; `NCode.Identity.Secrets.KeyMaterial` holds
   `ISecretKeyFactory`, the generate / import / export parameter and result DTOs, the material protector and the key-size
-  / data-protector helpers; and `NCode.Identity.Jose.EdDsa.KeyTypes` holds `OkpSecretKeyTypeDescriptor` and its OKP
-  curve support, matching the family's `…Keys` / `…Algorithms` house style.
+  / data-protector helpers; and `NCode.Jose.EdDsa.KeyTypes` holds `OkpSecretKeyTypeDescriptor` and its OKP curve
+  support, matching the family's `…Keys` / `…Algorithms` house style.
 
 - **A single extensible `IEccCurveCatalog` selects elliptic curves by identity (name or OID), not by size.** Same-size
   curves (such as `secp256k1` and `P-256`) are distinguished for both key generation and JWK `crv` naming:
@@ -3024,9 +3023,9 @@ Until the first stable release, the [Unreleased] section describes the product a
   and a `FailureReason`. The signature algorithm policy is asymmetric-only, never `none` or HMAC, and is limited by
   `ClientRegistration.IdTokenSigningAlgorithms` and the provider's `id_token_signing_alg_values_supported`. An unknown
   `kid` triggers one rate-limited JWKS refresh. The `at_hash`/`c_hash`/`s_hash` claims are checked in constant time
-  through `SignatureAlgorithm.GetTokenHashFunction` by the shared `TokenHash` helper in
-  `NCode.Identity.Jose.Algorithms`, which the server's ID-token payload handler also uses. The ID-token, logout-token
-  and UserInfo validations share one validation core
+  through `SignatureAlgorithm.GetTokenHashFunction` by the shared `TokenHash` helper in `NCode.Jose.Algorithms`, which
+  the server's ID-token payload handler also uses. The ID-token, logout-token and UserInfo validations share one
+  validation core
   ([ADR-1273](docs/decisions/1273-the-protocol-client-validates-id-tokens-and-their-token-hashes-under-openid-connect-core.md),
   issue [#335](https://github.com/NCodeGroup/identity/issues/335)).
 
@@ -4128,8 +4127,8 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **The `NCode.Jose.Time` foundation package holds the whole-second time helpers.** `DateTimeExtensions`,
   `DateTimeOffsetExtensions` and `TimeProviderExtensions` (`WithPrecisionInSeconds`, `GetUtcNowWithPrecisionInSeconds`,
-  `GetTimestampWithPrecisionInSeconds`) live in namespace `NCode.Identity.Time`, so `NCode.Identity.Jose.Abstractions`
-  holds no logic
+  `GetTimestampWithPrecisionInSeconds`) live in namespace `NCode.Identity.Time`, so `NCode.Jose.Abstractions` holds no
+  logic
   ([ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
   issue [#31](https://github.com/NCodeGroup/identity/issues/31),
   [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
@@ -7024,15 +7023,15 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **A tenant or client opts into the FAPI 2.0 Security Profile by selecting `fapi2`**
   ([#54](https://github.com/NCodeGroup/identity/issues/54),
-  [ADR-1148](docs/decisions/1148-a-scope-selects-security-profiles-that-accumulate-down-the-cascade-as-ceilings-defaults-and-requirements.md)). Listing `fapi2`
-  (`OpenIdConstants.SecurityProfiles.Fapi2`) in `security_profiles` expands the profile into concrete ceiling settings
-  at the scope that selects it, and the floor/ceiling merge lattice carries them down the platform → team → tenant → client
-  cascade un-loosenably, so discovery and request-time enforcement read one source of truth: signing restricted to
-  `PS256`/`ES256`/`EdDSA`, strong client authentication only (`private_key_jwt`, `tls_client_auth`,
-  `self_signed_tls_client_auth`), `response_type=code` with PKCE `S256` only, required PKCE and PAR, and short
-  authorization-code and PAR `request_uri` lifetimes. A tenant can mandate the profile and a client cannot loosen it.
-  `AlgorithmCodes.DigitalSignature.EdDsa` names the EdDSA algorithm, implemented in the opt-in
-  `NCode.Identity.Jose.EdDsa` package
+  [ADR-1148](docs/decisions/1148-a-scope-selects-security-profiles-that-accumulate-down-the-cascade-as-ceilings-defaults-and-requirements.md)).
+  Listing `fapi2` (`OpenIdConstants.SecurityProfiles.Fapi2`) in `security_profiles` expands the profile into concrete
+  ceiling settings at the scope that selects it, and the floor/ceiling merge lattice carries them down the platform →
+  team → tenant → client cascade un-loosenably, so discovery and request-time enforcement read one source of truth:
+  signing restricted to `PS256`/`ES256`/`EdDSA`, strong client authentication only (`private_key_jwt`,
+  `tls_client_auth`, `self_signed_tls_client_auth`), `response_type=code` with PKCE `S256` only, required PKCE and PAR,
+  and short authorization-code and PAR `request_uri` lifetimes. A tenant can mandate the profile and a client cannot
+  loosen it. `AlgorithmCodes.DigitalSignature.EdDsa` names the EdDSA algorithm, implemented in the opt-in
+  `NCode.Jose.EdDsa` package
   ([ADR-1390](docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md)).
 
 - **FAPI 1.0 Advanced security profile (`fapi1-advanced`).** A tenant or client that selects it through

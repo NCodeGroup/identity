@@ -3,11 +3,11 @@
 
 using System.Net.Http.Headers;
 using System.Text.Json;
-using NCode.Identity.Jose;
 using NCode.Identity.Jwt.Claims;
 using NCode.Identity.OpenId.Client.Http;
 using NCode.Identity.OpenId.Client.ProofOfPossession;
 using NCode.Identity.OpenId.Client.Tokens;
+using NCode.Jose;
 
 namespace NCode.Identity.OpenId.Client.UserInfo;
 

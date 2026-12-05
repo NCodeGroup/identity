@@ -5,12 +5,12 @@ using System.Buffers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence.DataContracts;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Credentials;
 
 namespace NCode.Identity.Secrets.Persistence.Protection;
 

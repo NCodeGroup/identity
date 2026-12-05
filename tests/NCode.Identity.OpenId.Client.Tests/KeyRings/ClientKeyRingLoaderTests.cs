@@ -7,13 +7,13 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moq;
 using NCode.Buffers;
-using NCode.Identity.Jose;
 using NCode.Identity.OpenId.Client.KeyRings;
 using NCode.Identity.OpenId.Client.Options;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.KeyRings;

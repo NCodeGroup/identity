@@ -6,7 +6,6 @@ using System.Net.Http.Headers;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using NCode.Identity.Jose;
 using NCode.Identity.Jwt.Validation;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Authorization.Commands;
@@ -25,6 +24,7 @@ using NCode.Identity.OpenId.Messages.Parameters;
 using NCode.Identity.OpenId.Messages.Parsers;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
+using NCode.Jose;
 using NCode.LiveCollections;
 using Xunit;
 

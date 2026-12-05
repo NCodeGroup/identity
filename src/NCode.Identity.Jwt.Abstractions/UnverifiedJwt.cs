@@ -4,7 +4,7 @@
 using System.Text.Json;
 using JetBrains.Annotations;
 using NCode.Buffers;
-using NCode.Identity.Jose;
+using NCode.Jose;
 
 namespace NCode.Identity.Jwt;
 

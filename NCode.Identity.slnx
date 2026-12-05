@@ -12,7 +12,7 @@
         <Project Path="analyzers/NCode.Identity.Analyzers/NCode.Identity.Analyzers.csproj" />
     </Folder>
     <Folder Name="/benchmarks/">
-        <Project Path="benchmarks/NCode.Identity.Jose.EdDsa.Benchmarks/NCode.Identity.Jose.EdDsa.Benchmarks.csproj" />
+        <Project Path="benchmarks/NCode.Jose.EdDsa.Benchmarks/NCode.Jose.EdDsa.Benchmarks.csproj" />
     </Folder>
     <Folder Name="/hosts/">
         <Project Path="hosts/NCode.Identity.ManagementConsole.Host/NCode.Identity.ManagementConsole.Host.csproj" />
@@ -44,11 +44,11 @@
         <Project Path="src/NCode.Identity.Dispatch/NCode.Identity.Dispatch.csproj" />
         <Project Path="src/NCode.Identity.Events.Abstractions/NCode.Identity.Events.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Events/NCode.Identity.Events.csproj" />
-        <Project Path="src/NCode.Identity.Jose.Abstractions/NCode.Identity.Jose.Abstractions.csproj" />
-        <Project Path="src/NCode.Identity.Jose.EdDsa/NCode.Identity.Jose.EdDsa.csproj" />
-        <Project Path="src/NCode.Identity.Jose.Secp256k1/NCode.Identity.Jose.Secp256k1.csproj" />
+        <Project Path="src/NCode.Jose.Abstractions/NCode.Jose.Abstractions.csproj" />
+        <Project Path="src/NCode.Jose.EdDsa/NCode.Jose.EdDsa.csproj" />
+        <Project Path="src/NCode.Jose.Secp256k1/NCode.Jose.Secp256k1.csproj" />
         <Project Path="src/NCode.Identity.Jose.SdJwt/NCode.Identity.Jose.SdJwt.csproj" />
-        <Project Path="src/NCode.Identity.Jose/NCode.Identity.Jose.csproj" />
+        <Project Path="src/NCode.Jose/NCode.Jose.csproj" />
         <Project Path="src/NCode.Jwk/NCode.Jwk.csproj" />
         <Project Path="src/NCode.Identity.Jwt.Abstractions/NCode.Identity.Jwt.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Jwt/NCode.Identity.Jwt.csproj" />
@@ -132,10 +132,10 @@
         <Project Path="tests/NCode.Identity.Events.Tests/NCode.Identity.Events.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Frontend.EndToEnd.Tests/NCode.Identity.Frontend.EndToEnd.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Frontend.TestSupport/NCode.Identity.Frontend.TestSupport.csproj" />
-        <Project Path="tests/NCode.Identity.Jose.EdDsa.Tests/NCode.Identity.Jose.EdDsa.Tests.csproj" />
-        <Project Path="tests/NCode.Identity.Jose.Secp256k1.Tests/NCode.Identity.Jose.Secp256k1.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.EdDsa.Tests/NCode.Jose.EdDsa.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.Secp256k1.Tests/NCode.Jose.Secp256k1.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Jose.SdJwt.Tests/NCode.Identity.Jose.SdJwt.Tests.csproj" />
-        <Project Path="tests/NCode.Identity.Jose.Tests/NCode.Identity.Jose.Tests.csproj" />
+        <Project Path="tests/NCode.Jose.Tests/NCode.Jose.Tests.csproj" />
         <Project Path="tests/NCode.Jwk.Tests/NCode.Jwk.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Jwt.Tests/NCode.Identity.Jwt.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Mail.Abstractions.Tests/NCode.Identity.Mail.Abstractions.Tests.csproj" />

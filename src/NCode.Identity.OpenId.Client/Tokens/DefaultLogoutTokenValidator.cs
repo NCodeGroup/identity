@@ -5,9 +5,9 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Buffers;
-using NCode.Identity.Jose;
 using NCode.Identity.Json;
 using NCode.Identity.SharedState;
+using NCode.Jose;
 
 namespace NCode.Identity.OpenId.Client.Tokens;
 

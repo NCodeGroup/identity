@@ -3,7 +3,6 @@
 
 using System.Text.Json;
 using Moq;
-using NCode.Identity.Jose.DPoP;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Tokens;
 using NCode.Identity.OpenId.Authentication.Tokens.ProofOfPossession;
@@ -13,6 +12,7 @@ using NCode.Identity.OpenId.Exceptions;
 using NCode.Identity.OpenId.Messages;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
+using NCode.Jose.DPoP;
 using NCode.Jwk;
 using Xunit;
 

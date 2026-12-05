@@ -3,7 +3,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.KeyMaterial;
@@ -13,6 +12,7 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.Settings;
+using NCode.Jose.Algorithms;
 
 namespace NCode.Identity.OpenId.Tenants.Keys;
 

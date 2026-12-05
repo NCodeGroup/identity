@@ -16,9 +16,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NCode.Buffers;
 using NCode.Identity.Cryptography;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jose.Credentials;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Management.Auditing;
@@ -36,6 +33,9 @@ using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Credentials;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Tenants;
 

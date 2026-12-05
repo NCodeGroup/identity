@@ -3,9 +3,9 @@
 
 using System.Text.Json;
 using JetBrains.Annotations;
-using NCode.Identity.Jose.Credentials;
 using NCode.Identity.Jose.SdJwt.Digests;
 using NCode.Identity.Jose.SdJwt.Profiles;
+using NCode.Jose.Credentials;
 using NCode.Jwk;
 
 namespace NCode.Identity.Jose.SdJwt.Issuance;

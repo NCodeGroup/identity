@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using JetBrains.Annotations;
-using NCode.Identity.Jose.Exceptions;
+using NCode.Jose.Exceptions;
 
 namespace NCode.Identity.Cose;
 

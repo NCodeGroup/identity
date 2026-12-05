@@ -1,8 +1,8 @@
 #nullable enable
 abstract NCode.Identity.Jwt.Validation.JwtValidationHandler<TRequirement>.HandleRequirementAsync(NCode.Identity.Jwt.Validation.JwtValidationContext! context, TRequirement requirement, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 NCode.Identity.Jwt.DefaultRegistration
-NCode.Identity.Jwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jose.JoseLibrary>!)
-NCode.Identity.Jwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jose.JoseLibrary>!).AddJwtLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!
+NCode.Identity.Jwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!)
+NCode.Identity.Jwt.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddJwtLibrary() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!
 NCode.Identity.Jwt.JwtValidationHandlerRegistration
 NCode.Identity.Jwt.JwtValidationHandlerRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!)
 NCode.Identity.Jwt.JwtValidationHandlerRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!).AddJwtValidationHandler<THandler>() -> NCode.Identity.Registration.IServiceBuilder<NCode.Identity.Jwt.JwtLibrary>!

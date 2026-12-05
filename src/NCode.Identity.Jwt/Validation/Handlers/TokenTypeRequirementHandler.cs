@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Frozen;
-using NCode.Identity.Jose;
 using NCode.Identity.Json;
+using NCode.Jose;
 
 namespace NCode.Identity.Jwt.Validation;
 

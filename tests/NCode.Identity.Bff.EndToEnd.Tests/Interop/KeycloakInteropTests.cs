@@ -6,8 +6,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Playwright;
 using NCode.Identity.Bff.EndToEnd.Tests.Infrastructure;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId;
+using NCode.Jose.Algorithms;
 using Xunit;
 
 namespace NCode.Identity.Bff.EndToEnd.Tests.Interop;

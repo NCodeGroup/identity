@@ -51,8 +51,8 @@ name it is the cross-platform path, and `EcdhKeyManagementWin` itself delegates 
 confirmed to conform on the inputs under test.
 
 **Test projects target the portable TFM, `net10.0`.** No project targets a platform-specific TFM to reach native
-cryptography, so `NCode.Identity.Jose.Tests` builds and runs on Linux CI and does not carry the platform's
-non-conforming behavior into its assertions.
+cryptography, so `NCode.Jose.Tests` builds and runs on Linux CI and does not carry the platform's non-conforming
+behavior into its assertions.
 
 ## Options considered
 
@@ -81,7 +81,7 @@ non-conforming behavior into its assertions.
   KDF this derivation implements.
 - [project-template ADR-0001](project-template/0001-conventions-and-lessons-live-in-the-repository.md): why the
   oracle-selection rule is recorded here and not left as a review habit.
-- `src/NCode.Identity.Jose/Algorithms/KeyManagement/EcdhKeyManagementAlgorithm.cs`: the derivation.
-- `tests/NCode.Identity.Jose.Tests/Algorithms/KeyManagement/EcdhKeyManagementAlgorithmTests.cs` and
-  `tests/NCode.Identity.Jose.Tests/Algorithms/KeyManagement/EcdhWithAesKeyManagementAlgorithmTests.cs`: the cross-check
-  tests and their oracle.
+- `src/NCode.Jose/Algorithms/KeyManagement/EcdhKeyManagementAlgorithm.cs`: the derivation.
+- `tests/NCode.Jose.Tests/Algorithms/KeyManagement/EcdhKeyManagementAlgorithmTests.cs` and
+  `tests/NCode.Jose.Tests/Algorithms/KeyManagement/EcdhWithAesKeyManagementAlgorithmTests.cs`: the cross-check tests and
+  their oracle.

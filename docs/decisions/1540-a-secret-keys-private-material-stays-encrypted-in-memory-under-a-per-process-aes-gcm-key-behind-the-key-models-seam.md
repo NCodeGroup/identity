@@ -91,8 +91,7 @@ random key made once per process, and no package of the product references ASP.N
   — the seam
 - [`DefaultSecretKeyMaterialProtector`](../../src/NCode.Jose.Secrets/KeyMaterial/DefaultSecretKeyMaterialProtector.cs) —
   the AES-256-GCM default
-- [`DefaultOkpSecretKey`](../../src/NCode.Identity.Jose.EdDsa/Keys/DefaultOkpSecretKey.cs) — an OKP key's protected
-  material
+- [`DefaultOkpSecretKey`](../../src/NCode.Jose.EdDsa/Keys/DefaultOkpSecretKey.cs) — an OKP key's protected material
 - [`BffPayloadProtector`](../../src/NCode.Identity.Bff/Sessions/BffPayloadProtector.cs) — the `AesGcm` use
 - [#1010](https://github.com/NCodeGroup/identity/issues/1010) (NCode.Identity's Data Protection uses)
 - [#1011](https://github.com/NCodeGroup/identity/issues/1011) (the span interface)

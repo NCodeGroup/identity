@@ -69,7 +69,7 @@ NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.HolderKey.init -> void
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.Profile.get -> NCode.Identity.Jose.SdJwt.Profiles.SdJwtProfile?
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.Profile.init -> void
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.SdJwtIssuanceOptions() -> void
-NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.SigningCredentials.get -> NCode.Identity.Jose.Credentials.JoseSigningCredentials!
+NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.SigningCredentials.get -> NCode.Jose.Credentials.JoseSigningCredentials!
 NCode.Identity.Jose.SdJwt.Issuance.SdJwtIssuanceOptions.SigningCredentials.init -> void
 NCode.Identity.Jose.SdJwt.Options.SdJwtOptions
 NCode.Identity.Jose.SdJwt.Options.SdJwtOptions.MaxDisclosureCount.get -> int
@@ -89,7 +89,7 @@ NCode.Identity.Jose.SdJwt.Presentation.SdJwtKeyBindingOptions.Audience.init -> v
 NCode.Identity.Jose.SdJwt.Presentation.SdJwtKeyBindingOptions.Nonce.get -> string!
 NCode.Identity.Jose.SdJwt.Presentation.SdJwtKeyBindingOptions.Nonce.init -> void
 NCode.Identity.Jose.SdJwt.Presentation.SdJwtKeyBindingOptions.SdJwtKeyBindingOptions() -> void
-NCode.Identity.Jose.SdJwt.Presentation.SdJwtKeyBindingOptions.SigningCredentials.get -> NCode.Identity.Jose.Credentials.JoseSigningCredentials!
+NCode.Identity.Jose.SdJwt.Presentation.SdJwtKeyBindingOptions.SigningCredentials.get -> NCode.Jose.Credentials.JoseSigningCredentials!
 NCode.Identity.Jose.SdJwt.Presentation.SdJwtKeyBindingOptions.SigningCredentials.init -> void
 NCode.Identity.Jose.SdJwt.Presentation.SdJwtPresentationOptions
 NCode.Identity.Jose.SdJwt.Presentation.SdJwtPresentationOptions.Disclosures.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Jose.SdJwt.Disclosure!>!

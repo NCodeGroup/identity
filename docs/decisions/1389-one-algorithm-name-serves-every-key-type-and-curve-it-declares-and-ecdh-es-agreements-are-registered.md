@@ -14,10 +14,10 @@ an algorithm accepts: the JWE decryption key check, the tenant key provisioning 
 [RFC 8037 §3.2](https://datatracker.ietf.org/doc/html/rfc8037#section-3.2) reuses the `ECDH-ES`, `ECDH-ES+A128KW`,
 `ECDH-ES+A192KW` and `ECDH-ES+A256KW` names for key agreement over the `OKP` curves X25519 and X448. One name therefore
 serves several `kty` values, `EC` and `OKP`, with different sizes for each. A key's type and size do not identify its
-curve: P-256 and secp256k1 are both 256-bit `EC` curves, and Ed25519 and X25519 are both 256-bit `OKP` curves, of
-which RFC 8037 §3.1 and §3.2 give one to signing and the other to key agreement. The `epk` header's members are defined
-per `kty`, so the algorithm cannot write or read them for a key type it does not know, and a package that contributes a
-key type, such as `NCode.Identity.Jose.EdDsa` with its `OKP` keys, must be able to bring its agreement
+curve: P-256 and secp256k1 are both 256-bit `EC` curves, and Ed25519 and X25519 are both 256-bit `OKP` curves, of which
+RFC 8037 §3.1 and §3.2 give one to signing and the other to key agreement. The `epk` header's members are defined per
+`kty`, so the algorithm cannot write or read them for a key type it does not know, and a package that contributes a key
+type, such as `NCode.Jose.EdDsa` with its `OKP` keys, must be able to bring its agreement
 ([#327](https://github.com/NCodeGroup/identity/issues/327)).
 
 ## Decision
@@ -42,10 +42,9 @@ accepts it.
    overrides `IsKeyCompatible` only for a check its key types cannot express, and keeps its use-time checks, such as an
    `ECDSA` key's curve compared by OID when it signs.
 4. **The ECDH-ES algorithms take their key types from registered agreements.** `IEcdhKeyAgreement`, in
-   `NCode.Identity.Jose.Abstractions`, performs the Diffie-Hellman agreement over the curves of one key type: it
-   generates the ephemeral key pair on the recipient's curve and returns the shared secret `Z` and the ephemeral public
-   key as a `SubjectPublicKeyInfo`. The four ECDH-ES algorithms are a strategy collection over every registered
-   agreement
+   `NCode.Jose.Abstractions`, performs the Diffie-Hellman agreement over the curves of one key type: it generates the
+   ephemeral key pair on the recipient's curve and returns the shared secret `Z` and the ephemeral public key as a
+   `SubjectPublicKeyInfo`. The four ECDH-ES algorithms are a strategy collection over every registered agreement
    ([ADR-1001](1001-behavior-is-a-service-a-strategy-collection-or-a-mediator-seam-chosen-by-one-ladder.md),
    [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md)).
 5. **The agreement is chosen per key.** Exactly one agreement must accept the key, and a key that two agreements accept
@@ -142,5 +141,5 @@ accepts it.
   [ADR-1398](1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)
 - Issue [#327](https://github.com/NCodeGroup/identity/issues/327)
 - `KeyedAlgorithm`, `AlgorithmKeyType`, `AlgorithmCurve`, `KeyAlgorithmDeclaration` and `IEcdhKeyAgreement` in
-  `NCode.Identity.Jose.Abstractions`; `AsymmetricSecretKey.CurveName` in `NCode.Jose.Secrets.Abstractions`;
-  `EcdhKeyManagementAlgorithm` and `EccEcdhKeyAgreement` in `NCode.Identity.Jose`
+  `NCode.Jose.Abstractions`; `AsymmetricSecretKey.CurveName` in `NCode.Jose.Secrets.Abstractions`;
+  `EcdhKeyManagementAlgorithm` and `EccEcdhKeyAgreement` in `NCode.Jose`

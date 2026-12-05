@@ -12,6 +12,7 @@ using NCode.Identity.Jose.SdJwt.Processing;
 using NCode.Identity.Json;
 using NCode.Identity.Jwt.Validation;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jose;
 
 namespace NCode.Identity.Jose.SdJwt.Verification;
 

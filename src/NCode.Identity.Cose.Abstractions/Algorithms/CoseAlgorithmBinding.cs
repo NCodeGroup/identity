@@ -13,7 +13,7 @@ namespace NCode.Identity.Cose.Algorithms;
 [PublicAPI]
 public sealed class CoseAlgorithmBinding(
     CoseAlgorithm algorithm,
-    NCode.Identity.Jose.Algorithms.Algorithm joseAlgorithm
+    NCode.Jose.Algorithms.Algorithm joseAlgorithm
 )
 {
     /// <summary>
@@ -25,6 +25,6 @@ public sealed class CoseAlgorithmBinding(
     /// <summary>
     /// Gets the JOSE algorithm that implements the COSE algorithm.
     /// </summary>
-    public NCode.Identity.Jose.Algorithms.Algorithm JoseAlgorithm { get; } =
+    public NCode.Jose.Algorithms.Algorithm JoseAlgorithm { get; } =
         joseAlgorithm ?? throw new ArgumentNullException(nameof(joseAlgorithm));
 }

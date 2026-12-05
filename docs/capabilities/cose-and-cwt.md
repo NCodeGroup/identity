@@ -8,7 +8,7 @@
 |                    |                                                                                                                                                                                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Status**         | Available: `COSE_Sign1`, `COSE_Sign`, `COSE_Mac0`, `COSE_Mac` and `COSE_Encrypt0` and `COSE_Encrypt` (RFC 9052 / 9053), public `COSE_Key`, and CWT issuance and validation (RFC 8392)            |
-| **Packages**       | `NCode.Identity.Cose(.Abstractions)` and `NCode.Identity.Cwt(.Abstractions)` over `NCode.Identity.Jose`                                                                                          |
+| **Packages**       | `NCode.Identity.Cose(.Abstractions)` and `NCode.Identity.Cwt(.Abstractions)` over `NCode.Jose`                                                                                                   |
 | **Key decisions**  | [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md), [ADR-1410](../decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md) |
 | **Operator guide** | None: the packages are libraries a host composes with `AddCoseLibrary()` and `AddCwtLibrary()`                                                                                                  |
 

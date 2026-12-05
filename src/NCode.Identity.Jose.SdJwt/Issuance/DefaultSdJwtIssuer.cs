@@ -9,6 +9,7 @@ using NCode.Identity.Jose.SdJwt.Options;
 using NCode.Identity.Json;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.KeyTypes;
+using NCode.Jose;
 using NCode.Jwk;
 
 namespace NCode.Identity.Jose.SdJwt.Issuance;

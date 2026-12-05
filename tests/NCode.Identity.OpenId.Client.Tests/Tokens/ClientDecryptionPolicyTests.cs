@@ -4,13 +4,13 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Client.Tokens;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Collections;
 using NCode.Identity.Secrets.KeyMaterial;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.Tokens;

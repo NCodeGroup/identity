@@ -109,8 +109,8 @@ NCode.Identity.Cose.Algorithms.CoseAlgorithm.TagSizeBytes.get -> int?
 NCode.Identity.Cose.Algorithms.CoseAlgorithm.TagSizeBytes.init -> void
 NCode.Identity.Cose.Algorithms.CoseAlgorithmBinding
 NCode.Identity.Cose.Algorithms.CoseAlgorithmBinding.Algorithm.get -> NCode.Identity.Cose.Algorithms.CoseAlgorithm!
-NCode.Identity.Cose.Algorithms.CoseAlgorithmBinding.CoseAlgorithmBinding(NCode.Identity.Cose.Algorithms.CoseAlgorithm! algorithm, NCode.Identity.Jose.Algorithms.Algorithm! joseAlgorithm) -> void
-NCode.Identity.Cose.Algorithms.CoseAlgorithmBinding.JoseAlgorithm.get -> NCode.Identity.Jose.Algorithms.Algorithm!
+NCode.Identity.Cose.Algorithms.CoseAlgorithmBinding.CoseAlgorithmBinding(NCode.Identity.Cose.Algorithms.CoseAlgorithm! algorithm, NCode.Jose.Algorithms.Algorithm! joseAlgorithm) -> void
+NCode.Identity.Cose.Algorithms.CoseAlgorithmBinding.JoseAlgorithm.get -> NCode.Jose.Algorithms.Algorithm!
 NCode.Identity.Cose.Algorithms.CoseAlgorithmIdentifiers
 NCode.Identity.Cose.Algorithms.CoseAlgorithmKind
 NCode.Identity.Cose.Algorithms.CoseAlgorithmKind.ContentEncryption = 2 -> NCode.Identity.Cose.Algorithms.CoseAlgorithmKind

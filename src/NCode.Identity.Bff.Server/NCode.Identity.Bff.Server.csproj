@@ -14,7 +14,7 @@
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.Bff\NCode.Identity.Bff.csproj" />
         <ProjectReference Include="..\NCode.Identity.Events\NCode.Identity.Events.csproj" />
-        <ProjectReference Include="..\NCode.Identity.Jose\NCode.Identity.Jose.csproj" />
+        <ProjectReference Include="..\NCode.Jose\NCode.Jose.csproj" />
         <ProjectReference Include="..\NCode.Identity.Jwt\NCode.Identity.Jwt.csproj" />
         <ProjectReference Include="..\NCode.Identity.OpenId.Client\NCode.Identity.OpenId.Client.csproj" />
         <ProjectReference Include="..\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />

@@ -1,0 +1,26 @@
+#nullable enable
+NCode.Jose.EdDsa.DefaultRegistration
+NCode.Jose.EdDsa.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!)
+NCode.Jose.EdDsa.DefaultRegistration.extension(NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!).AddEdDsa() -> NCode.Identity.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!
+NCode.Jose.EdDsa.Keys.OkpSecretKey
+override NCode.Jose.EdDsa.Keys.OkpSecretKey.CurveName.get -> string!
+NCode.Jose.EdDsa.Keys.OkpSecretKey.ExportPublicKey<TWriter>(ref TWriter destination) -> void
+NCode.Jose.EdDsa.Keys.OkpSecretKey.OkpSecretKey(NCode.Identity.Secrets.Keys.KeyMetadata metadata, string! curve, int keySizeBits, System.ReadOnlyMemory<byte> publicKey, System.ReadOnlyMemory<byte>? certificateRawData) -> void
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.DeserializeKeyMaterial(NCode.Identity.Secrets.Keys.KeyMetadata metadata, string! secretEncoding, System.ReadOnlySpan<byte> keyMaterial) -> NCode.Identity.Secrets.Keys.SecretKey!
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.ExportPublicKey(NCode.Identity.Secrets.Keys.SecretKey! secretKey) -> NCode.Identity.Secrets.KeyMaterial.ExportedPublicKey?
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.GenerateKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.GeneratedSecretKeyMaterial!
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.ImportPublicKeyMaterial<TWriter>(NCode.Identity.Secrets.KeyMaterial.SecretKeyImportParameters! parameters, ref TWriter keyMaterial) -> NCode.Identity.Secrets.KeyMaterial.ImportedSecretKeyMaterial!
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.IsAsymmetric.get -> bool
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.JwkKeyType.get -> NCode.Jwk.JsonWebKeyTypeDescriptor!
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.KeyClrType.get -> System.Type!
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.KeyType.get -> string!
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.OkpSecretKeyTypeDescriptor(NCode.Identity.Secrets.KeyMaterial.ISecretKeyMaterialProtector! secretKeyMaterialProtector) -> void
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.SupportsPublicKeyExport.get -> bool
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.PublicKeyImportFormats.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+NCode.Jose.EdDsa.KeyTypes.OkpSecretKeyTypeDescriptor.ValidateGeneration(NCode.Identity.Secrets.KeyMaterial.SecretKeyGenerationParameters! parameters) -> string?
+abstract NCode.Jose.EdDsa.Keys.OkpSecretKey.ExportPrivateKey<TWriter>(ref TWriter destination) -> void
+abstract NCode.Jose.EdDsa.Keys.OkpSecretKey.HasPrivateKey.get -> bool
+const NCode.Jose.EdDsa.Keys.OkpSecretKey.TypeName = "okp" -> string!
+override NCode.Jose.EdDsa.Keys.OkpSecretKey.ExportSubjectPublicKeyInfo<TWriter>(ref TWriter destination) -> void
+override NCode.Jose.EdDsa.Keys.OkpSecretKey.KeyType.get -> string!

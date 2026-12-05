@@ -14,8 +14,6 @@ using Microsoft.Extensions.Options;
 using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.OutboundHttp;
 using NCode.Identity.OpenId.Contexts;
@@ -43,6 +41,8 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Secrets.RemoteKeys;
 using NCode.Identity.Settings;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
 using SystemTextJsonPatch;
 using SystemTextJsonPatch.Operations;
 

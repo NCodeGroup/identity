@@ -16,9 +16,6 @@ using NCode.Buffers;
 using NCode.Identity.AspNetCore;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jose.Exceptions;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Management.Auditing;
 using NCode.Identity.OpenId.Management.Contracts;
@@ -33,6 +30,9 @@ using NCode.Identity.Registration.AspNetCore;
 using NCode.Identity.Secrets.Keys;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Secrets.RemoteKeys;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.Exceptions;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Tenants;
 

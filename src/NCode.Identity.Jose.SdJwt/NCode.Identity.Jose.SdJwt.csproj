@@ -4,11 +4,11 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>NCode.Identity.Jose.SdJwt</RootNamespace>
-        <Description>Opt-in Selective Disclosure for JWTs (SD-JWT, RFC 9901) for NCode.Identity.Jose — issuance with salted claim digests and decoys, holder presentation with Key Binding JWTs, verification with recursive disclosure resolution, and the SD-JWT VC profile (dc+sd-jwt, vct, status) as data.</Description>
+        <Description>Opt-in Selective Disclosure for JWTs (SD-JWT, RFC 9901) for NCode.Jose — issuance with salted claim digests and decoys, holder presentation with Key Binding JWTs, verification with recursive disclosure resolution, and the SD-JWT VC profile (dc+sd-jwt, vct, status) as data.</Description>
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\NCode.Identity.Jose.Abstractions\NCode.Identity.Jose.Abstractions.csproj" />
+        <ProjectReference Include="..\NCode.Jose.Abstractions\NCode.Jose.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.Jwt.Abstractions\NCode.Identity.Jwt.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Jose.Secrets.Abstractions\NCode.Jose.Secrets.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />

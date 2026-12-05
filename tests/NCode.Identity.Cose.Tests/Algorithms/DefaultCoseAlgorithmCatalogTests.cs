@@ -4,10 +4,10 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.Cose.Algorithms;
-using NCode.Identity.Jose;
-using NCode.Identity.Jose.Algorithms;
-using NCode.Identity.Jose.EdDsa;
 using NCode.Identity.Secrets;
+using NCode.Jose;
+using NCode.Jose.Algorithms;
+using NCode.Jose.EdDsa;
 
 namespace NCode.Identity.Cose.Tests.Algorithms;
 

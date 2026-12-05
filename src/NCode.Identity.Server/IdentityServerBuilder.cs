@@ -9,7 +9,6 @@ using NCode.Identity.Claims;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Dispatch;
 using NCode.Identity.Events;
-using NCode.Identity.Jose;
 using NCode.Identity.Jwt;
 using NCode.Identity.Mail;
 using NCode.Identity.OpenId;
@@ -23,6 +22,7 @@ using NCode.Identity.Server.DevelopmentEnvironment.OpenApi;
 using NCode.Identity.Server.OpenApi;
 using NCode.Identity.Settings;
 using NCode.Identity.SharedState;
+using NCode.Jose;
 
 namespace NCode.Identity.Server;
 

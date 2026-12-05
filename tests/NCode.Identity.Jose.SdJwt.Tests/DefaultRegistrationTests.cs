@@ -14,6 +14,7 @@ using NCode.Identity.Jwt;
 using NCode.Identity.Registration;
 using NCode.Identity.Secrets;
 using NCode.Identity.Secrets.Keys;
+using NCode.Jose;
 
 namespace NCode.Identity.Jose.SdJwt.Tests;
 

@@ -24,8 +24,8 @@ shared secret all zeros, which a party who chose that key knows in advance.
 
 ## Decision
 
-EdDSA and the X25519 and X448 key agreements are implemented clean-room in the opt-in package
-`NCode.Identity.Jose.EdDsa`, over one `OKP` key type, with no third-party cryptographic dependency in shipping code.
+EdDSA and the X25519 and X448 key agreements are implemented clean-room in the opt-in package `NCode.Jose.EdDsa`, over
+one `OKP` key type, with no third-party cryptographic dependency in shipping code.
 
 1. **The arithmetic is written from RFC 8032, RFC 8037, RFC 7748 and RFC 8410.** `Fe25519` works in radix 2⁵¹ (five
    limbs) and `Fe448` in radix 2⁵⁶ (eight limbs), with `UInt128` products, and the hashes are the BCL's `SHA512` and
@@ -34,7 +34,7 @@ EdDSA and the X25519 and X448 key agreements are implemented clean-room in the o
    X25519 and X448 functions are a Montgomery ladder with a masked conditional swap. Scalars are clamped, the X25519
    top bit is masked, a non-canonical `u` is processed as reduced, and secrets are zeroed with
    `CryptographicOperations.ZeroMemory`. Speed yields to constant time and to the test vectors.
-3. **The package is opt-in and depends on no implementation package.** `NCode.Identity.Jose.EdDsa` references only
+3. **The package is opt-in and depends on no implementation package.** `NCode.Jose.EdDsa` references only
    `Jose.Abstractions`, `NCode.Jose.Secrets.Abstractions` and the NCode.Jose foundation `NCode.Jose.Json`
    ([ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
    `AddEdDsa()` extends `IServiceBuilder<JoseLibrary>`, so a host cannot call it without the JOSE library
@@ -114,5 +114,5 @@ EdDSA and the X25519 and X448 key agreements are implemented clean-room in the o
   [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
   [project-template ADR-0105](project-template/0105-the-canonical-implementation-is-named-defaultfoo.md)
 - Issue [#336](https://github.com/NCodeGroup/identity/issues/336), part of [#66](https://github.com/NCodeGroup/identity/issues/66)
-- `Fe25519`, `Fe448`, `X25519`, `X448`, `OkpSecretKey`, `OkpCurves`, `EdDsaSignatureAlgorithm`, `OkpEcdhKeyAgreement` and
-  `DefaultRegistration` in `NCode.Identity.Jose.EdDsa`
+- `Fe25519`, `Fe448`, `X25519`, `X448`, `OkpSecretKey`, `OkpCurves`, `EdDsaSignatureAlgorithm`, `OkpEcdhKeyAgreement`
+  and `DefaultRegistration` in `NCode.Jose.EdDsa`
