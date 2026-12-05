@@ -89,8 +89,8 @@ internal class FrontendToolchainGuard(string repositoryRoot)
     /// Gets the path, under an NVS version directory, of the directory that holds <c>node</c> for this machine.
     /// </summary>
     /// <returns>
-    /// The architecture's directory name on Windows, or that name and <c>bin</c> elsewhere, or
-    /// <see langword="null"/> when NVS lays out no directory for the architecture of this machine.
+    /// The architecture's directory name on Windows, or that name and <c>bin</c> elsewhere, or <see langword="null"/>
+    /// when NVS lays out no directory for the architecture of this machine.
     /// </returns>
     [ExcludeFromCodeCoverage(Justification = "Ambient environment passthrough.")]
     internal virtual string? GetNvsBinarySubdirectory()
