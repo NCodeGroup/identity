@@ -1,6 +1,6 @@
 # NCode.Jwt.Abstractions
 
-The contracts of NCode.Identity's JWT library: `IJwtEncoder` and `JwtEncodingParameters`, `IJwtValidator` with
+The contracts of the NCode.Jose product's JWT library: `IJwtEncoder` and `JwtEncodingParameters`, `IJwtValidator` with
 `JwtValidationParameters`, its requirements (`TokenLifetimeRequirement`, `TokenTypeRequirement`, `ClaimValueRequirement`
 and others) and `IJwtValidationHandler`, the decoded token (`DecodedJwt`, `UnverifiedJwt`), the validation result and
 failure codes, and the `JwtLibrary` marker.

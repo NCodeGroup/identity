@@ -1,6 +1,6 @@
 # NCode.Cose.Abstractions
 
-The contracts of CBOR Object Signing and Encryption (COSE, RFC 9052 / 9053) for NCode.Identity: the labels and values of
+The contracts of CBOR Object Signing and Encryption (COSE, RFC 9052 / 9053) for NCode.Jose: the labels and values of
 COSE maps, the algorithm, key type and curve vocabularies as registered data, the signer, recipient and verification
 parameters, the `COSE_Key` converter, the `ICoseSerializer` and the `CoseLibrary` marker.
 

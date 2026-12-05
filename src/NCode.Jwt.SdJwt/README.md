@@ -1,8 +1,8 @@
 # NCode.Jwt.SdJwt
 
-Opt-in Selective Disclosure for JWTs (SD-JWT, RFC 9901) for NCode.Identity: issuance with salted claim digests and
-decoys, holder presentation with Key Binding JWTs, verification with recursive disclosure resolution, and the SD-JWT VC
-profile (`dc+sd-jwt`, `vct`, status) as data.
+Opt-in Selective Disclosure for JWTs (SD-JWT, RFC 9901) for NCode.Jose: issuance with salted claim digests and decoys,
+holder presentation with Key Binding JWTs, verification with recursive disclosure resolution, and the SD-JWT VC profile
+(`dc+sd-jwt`, `vct`, status) as data.
 
 ## Registration
 

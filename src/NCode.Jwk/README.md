@@ -1,8 +1,8 @@
 # NCode.Jwk
 
 First-class **JSON Web Key** (JWK, RFC 7517), **JSON Web Key Set** (JWKS, RFC 7517 §5), and **JWK Thumbprint** /
-**Thumbprint URI** (RFC 7638 / RFC 9278) types for the NCode.Identity family — a rich, serializable key model
-(`JsonWebKey`, `JsonWebKeySet`) shared by the JOSE and Secrets libraries.
+**Thumbprint URI** (RFC 7638 / RFC 9278) types of the NCode.Jose product — a rich, serializable key model (`JsonWebKey`,
+`JsonWebKeySet`) shared by the JOSE and Secrets libraries.
 
 ## Why there is no `NCode.Jwk.Abstractions` package
 

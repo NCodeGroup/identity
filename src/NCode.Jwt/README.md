@@ -1,9 +1,9 @@
 # NCode.Jwt
 
-JSON Web Tokens (RFC 7519) for NCode.Identity: the JWT encoder and validator over the family's JOSE library, with
-built-in validation handlers for the token's lifetime, its type, claim values such as the issuer and audience,
-assertions and certificate lifetimes. A token is accepted only as a signed token under the caller's stated algorithm,
-key, type and lifetime policy.
+JSON Web Tokens (RFC 7519) for NCode.Jose: the JWT encoder and validator over the family's JOSE library, with built-in
+validation handlers for the token's lifetime, its type, claim values such as the issuer and audience, assertions and
+certificate lifetimes. A token is accepted only as a signed token under the caller's stated algorithm, key, type and
+lifetime policy.
 
 ## Registration
 

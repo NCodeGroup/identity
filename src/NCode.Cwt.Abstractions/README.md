@@ -1,7 +1,7 @@
 # NCode.Cwt.Abstractions
 
-The contracts of CBOR Web Tokens (CWT, RFC 8392) for NCode.Identity: the claims set (`CwtClaimsSet`) and its claim keys,
-the issuer (`ICwtIssuer`) with its issuance parameters, the validator (`ICwtValidator`) with its fail-closed validation
+The contracts of CBOR Web Tokens (CWT, RFC 8392) for NCode.Jose: the claims set (`CwtClaimsSet`) and its claim keys, the
+issuer (`ICwtIssuer`) with its issuance parameters, the validator (`ICwtValidator`) with its fail-closed validation
 parameters, result and failure codes, and the `CwtLibrary` marker.
 
 ## Registration

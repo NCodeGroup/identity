@@ -1,6 +1,6 @@
 # NCode.Jose
 
-JSON Object Signing and Encryption (JOSE) for NCode.Identity: JWS signing and JWE encryption in the compact
+JSON Object Signing and Encryption (JOSE) of the NCode.Jose product: JWS signing and JWE encryption in the compact
 serialization, with detached JWS payloads, over the family's secret keys, with the RFC 7518 algorithms and ML-DSA built
 in: RSA, ECDSA, HMAC and ML-DSA signatures; RSA-OAEP, AES key wrap, AES-GCM key wrap, direct, ECDH-ES and PBES2 key
 management; AES-CBC-HMAC and AES-GCM content encryption; and DEFLATE compression. It also creates and validates DPoP

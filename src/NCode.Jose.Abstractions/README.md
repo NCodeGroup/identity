@@ -1,6 +1,6 @@
 # NCode.Jose.Abstractions
 
-The contracts of NCode.Identity's JOSE library: the algorithm model (`Algorithm`, `SignatureAlgorithm`,
+The contracts of the NCode.Jose product's JOSE library: the algorithm model (`Algorithm`, `SignatureAlgorithm`,
 `KeyManagementAlgorithm`, `AuthenticatedEncryptionAlgorithm`, `CompressionAlgorithm`) and its `IAlgorithmCollection`,
 the signing, encryption and key-management credentials, `CompactJwt`, the JOSE serializer and encoder, DPoP proofs and
 the JOSE exceptions.

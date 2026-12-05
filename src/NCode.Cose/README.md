@@ -1,6 +1,6 @@
 # NCode.Cose
 
-Opt-in CBOR Object Signing and Encryption (COSE, RFC 9052 / 9053) for NCode.Identity over `System.Formats.Cbor`:
+Opt-in CBOR Object Signing and Encryption (COSE, RFC 9052 / 9053) for NCode.Jose over `System.Formats.Cbor`:
 `COSE_Sign1`, `COSE_Sign`, `COSE_Mac0`, `COSE_Mac`, `COSE_Encrypt0` and `COSE_Encrypt` with the family's JOSE algorithms
 and secret keys, and public `COSE_Key` and `COSE_KeySet` conversion.
 
