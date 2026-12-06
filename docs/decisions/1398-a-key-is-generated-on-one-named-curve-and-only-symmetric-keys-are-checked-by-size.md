@@ -1,7 +1,7 @@
 # 1398. A key is generated on one named curve, and only symmetric keys are checked by size
 
 - **Status:** Accepted
-- **Date:** 2026-11-03
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 
 ## Context
@@ -34,51 +34,32 @@ parameters of a key type a package contributes, which an algorithm's `IsKeyCompa
 asymmetric secret holds its public half
 ([ADR-1268](1268-an-asymmetric-secrets-public-key-is-stored-beside-it-and-read-without-its-private-key.md)).
 
+NCode.Jose decides that a key is generated on one named curve and that only a symmetric key is checked by its type and
+size
+([NCodeGroup/Jose ADR-1561](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md)).
+
 ## Decision
 
-1. **A key to generate is a declaration that resolves onto one curve.** A `KeyGenerationDeclaration` holds a CLR type,
-   an optional size and an optional curve. `TryResolveKeyGeneration` resolves it into a `ResolvedKeyGeneration`: a
-   declared curve must be one of the entry's curves, a declared size passes through unchanged, the curve's size is
-   taken only when no size is declared, and an entry without curves refuses a declared curve.
-2. **A size selects a curve only when exactly one curve has it.** A declaration with a size and no curve resolves onto
-   the one curve of that size that the algorithm's key type lists (`AlgorithmKeyType.GetCurves`); a size that several
-   curves share is refused with an error that names them. A declaration with neither size nor curve takes the
-   algorithm's first curve, its stated preference. The curve is named by `KeyGenerationDeclaration.Curve`,
-   `OpenIdTenantKeyOptions.Curve` or `CreateSecretRequest.Curve`; an unset size is the chosen curve's size, or the
-   smallest legal size for a key type without curves.
-3. **A key type refuses a curve requested with another size.** The `ecc`, `okp` and `AKP` descriptors refuse, in
-   `ValidateGeneration` and in `GenerateKeyMaterial`, a curve or parameter set whose size is not
-   `SecretKeyGenerationParameters.KeySizeBits`, so the rule holds on every path, callers without an algorithm included.
-   An `okp` key is generated only on a named curve, because Ed25519 and X25519 share a size and the descriptor has no
-   algorithm to tell their uses apart.
-4. **The `ecc` key type applies the same rule to its catalog.** An `ecc` key requested without a curve is generated on
-   the catalog curve of that size (`IEccCurveCatalog.GetByCurveSizeBits`) only when exactly one catalog curve has it,
-   and is otherwise refused with the curves named, so a host with `AddSecp256k1()` names the curve of every 256-bit
-   `ecc` key it requests without an algorithm. A JWK names an `ecc` curve by its OID alone, so a key on a curve the
-   catalog does not hold is not published.
-5. **Provisioning and creation share the resolver.** Tenant provisioning (`DefaultTenantKeyPolicy`) and management
-   secret creation (`DefaultSecretValidator`) resolve through it and pass the resolved curve on.
+1. **Provisioning and creation share the resolver.** Tenant provisioning (`DefaultTenantKeyPolicy`) and management
+   secret creation (`DefaultSecretValidator`) resolve through the product's key-generation resolver and pass the
+   resolved curve on.
    `ISecretValidator.ValidateCreate` returns a `SecretCreateValidation`, and the `GenerateSecretRequest` carries its
    `GenerationParameters` whole, so an endpoint generates exactly what was validated.
-6. **A tenant key's type is the first that accepts its configuration, and that type decides.** When
+2. **A tenant key's type is the first that accepts its configuration, and that type decides.** When
    `OpenIdTenantKeyOptions.SecretType` is set, it selects the key type, which must be one the algorithm accepts. When it
    is unset, the key is the first key type with a registered asymmetric secret type that accepts the configured curve,
    or, without a curve, the configured size. That key type's resolution is the outcome: a configuration it refuses, such
    as a size two of its curves share, is reported and never provisioned as a later key type. When none accepts, the
    error lists the curves and sizes of every provisionable key type of the algorithm.
-7. **A persisted key satisfies a tenant key specification only when it fits.** Its secret type matches, its stored
+3. **A persisted key satisfies a tenant key specification only when it fits.** Its secret type matches, its stored
    public half is on the specification's curve and `IsKeyCompatible` accepts it. A missing or unreadable public half
    does not satisfy it, so a key is provisioned
    ([ADR-1268](1268-an-asymmetric-secrets-public-key-is-stored-beside-it-and-read-without-its-private-key.md)).
-8. **Only a symmetric key is checked by its type and size.** `ValidateKeySize` checks a `KeySizeDeclaration` (CLR type,
-   size) only for a symmetric key, and refuses an asymmetric type (one deriving from `AsymmetricSecretKey`, as
-   `ISecretKeyTypeDescriptor.IsAsymmetric` reports) and an entry bound to curves. An asymmetric key is checked by the key
-   itself, or its stored public half, through `ValidateKeyAlgorithm` and the algorithm's `IsKeyCompatible`. A
-   contributed key type whose keys have parameters beyond their type and size derives from `AsymmetricSecretKey`; one
-   whose keys do not is a byte string that its type and size describe.
-
-The outcomes: `ES256K` provisions a secp256k1 key, `Ed25519` an Ed25519 key, `ECDH-ES` with `okp` gives X25519 at 256
-bits and X448 at 448, and the polymorphic `EdDSA` gives Ed25519 at 256 and Ed448 at 456.
+4. **A stored asymmetric key is checked by its stored public half.** NCode.Identity checks a stored asymmetric key
+   through its stored public half with `ValidateKeyAlgorithm` and the algorithm's `IsKeyCompatible`, never by its type
+   and size, which `ValidateKeySize` checks only for a symmetric key
+   ([NCodeGroup/Jose ADR-1561](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md)
+   decision 5).
 
 ## Options considered
 
