@@ -90,6 +90,39 @@ internal class DefaultCryptoService : ICryptoService
     }
 
     /// <inheritdoc />
+    public Secret<char> GenerateUrlSafeSecret(int byteLength)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(byteLength);
+
+        using var lease = BufferFactory.Rent(byteLength, isSensitive: true, out Span<byte> bytes);
+        GenerateBytes(bytes);
+
+        var encodedLength = BinaryTextEncoding.GetEncodedLength(
+            byteLength,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        return Secret.Create<char, ReadOnlySpan<byte>>(
+            encodedLength,
+            bytes,
+            static (chars, data) =>
+            {
+                var success = BinaryTextEncoding.TryEncode(
+                    data,
+                    BinaryTextFormat.Base64UrlStrict,
+                    chars,
+                    out _
+                );
+                if (!success)
+                {
+                    throw new InvalidOperationException(
+                        "The generated key does not fit its encoded length."
+                    );
+                }
+            }
+        );
+    }
+
+    /// <inheritdoc />
     public string HashValue(
         ReadOnlySpan<byte> data,
         HashAlgorithmName hashAlgorithm,
