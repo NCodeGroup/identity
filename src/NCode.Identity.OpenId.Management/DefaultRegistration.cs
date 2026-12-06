@@ -180,7 +180,8 @@ public static class DefaultRegistration
             serviceCollection.TryAddSingleton<ISecretValidator, DefaultSecretValidator>();
 
             // Shared by the tenant/client public-key read endpoints (ADR-1268). Delegates to each key's
-            // ISecretKeyTypeDescriptor (the single extensibility seam, ADR-1104) for the JWK/PEM representation.
+            // ISecretKeyTypeDescriptor (the single extensibility seam) for the JWK/PEM representation.
+            // See NCodeGroup/Jose ADR-1560: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md
             serviceCollection.TryAddSingleton<
                 ISecretPublicKeyConverter,
                 DefaultSecretPublicKeyConverter
