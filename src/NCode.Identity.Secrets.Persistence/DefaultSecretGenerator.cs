@@ -340,8 +340,14 @@ internal class DefaultSecretGenerator(
         return GenerateSharedSecretVerifier(protector, request, secretMaterial);
     }
 
-    // Takes ownership of the secret material: the result owns it, and a failure disposes it before the exception
-    // propagates.
+    /// <summary>
+    /// Stores a one-way verifier of the given secret material and returns the material with it, taking ownership of the
+    /// material: the result owns it, and a failure disposes it before the exception propagates.
+    /// </summary>
+    /// <param name="protector">The <see cref="ISecretProtector"/> for the owner of the secret.</param>
+    /// <param name="request">The <see cref="SharedSecretRequest"/> describing the shared secret.</param>
+    /// <param name="secretMaterial">The generated secret material, which the result owns.</param>
+    /// <returns>The <see cref="GeneratedSecret"/> with the protected verifier and the secret material.</returns>
     // See ADR-1050.
     internal GeneratedSecret GenerateSharedSecretVerifier(
         ISecretProtector protector,
@@ -383,8 +389,15 @@ internal class DefaultSecretGenerator(
         return GenerateReversibleSharedSecret(protector, request, secretMaterial);
     }
 
-    // Takes ownership of the secret material: the result owns it, and a failure disposes it before the exception
-    // propagates.
+    /// <summary>
+    /// Stores the UTF-8 bytes of the given secret material as protected symmetric key material and returns the material
+    /// with it, taking ownership of the material: the result owns it, and a failure disposes it before the exception
+    /// propagates.
+    /// </summary>
+    /// <param name="protector">The <see cref="ISecretProtector"/> for the owner of the secret.</param>
+    /// <param name="request">The <see cref="SharedSecretRequest"/> describing the shared secret.</param>
+    /// <param name="secretMaterial">The generated secret material, which the result owns.</param>
+    /// <returns>The <see cref="GeneratedSecret"/> with the protected key material and the secret material.</returns>
     // See ADR-1050.
     internal static GeneratedSecret GenerateReversibleSharedSecret(
         ISecretProtector protector,
