@@ -6,16 +6,17 @@
 
 ## Context
 
-The backend-for-frontend ([design](../backend-for-frontend.md) §5.1, §5.5 and D7, issue #123) binds its tokens with
-DPoP (RFC 9449): one key ring is shared by the whole BFF, the `jkt` is stored per session, and a `use_dpop_nonce`
-challenge is retried. The JOSE stack provides `IDPoPProofService`
-([ADR-1176](1176-dpop-proofs-are-created-and-validated-by-a-jose-service.md)), and the OP keeps a refresh token's
-binding continuous across rotation
+The backend-for-frontend ([design](../backend-for-frontend.md) §5.1, §5.5 and D7, issue #123) binds its tokens with DPoP
+(RFC 9449): one key ring is shared by the whole BFF, the `jkt` is stored per session, and a `use_dpop_nonce` challenge
+is retried. The JOSE stack provides `IDPoPProofService`
+([NCodeGroup/Jose ADR-1580](https://github.com/NCodeGroup/Jose/blob/v0.5.4/docs/decisions/1580-dpop-proofs-are-created-and-validated-by-one-jose-service-and-their-stateful-checks-stay-with-the-caller.md)),
+and the OP keeps a refresh token's binding continuous across rotation
 ([ADR-1097](1097-access-tokens-are-sender-constrained-by-dpop-or-mutual-tls-through-one-proof-of-possession-seam.md)).
-The protocol client ([ADR-1285](1285-the-protocol-client-is-a-framework-free-library-over-the-familys-jose-stack-and-named-key-rings.md))
-and its pushed authorization requests ([ADR-1275](1275-the-protocol-client-pushes-authorization-requests-whenever-the-provider-offers-par.md))
-need one answer for how `NCode.Identity.OpenId.Client` creates the proofs, pins the keys, sends `dpop_jkt` and handles
-nonces.
+The protocol client
+([ADR-1285](1285-the-protocol-client-is-a-framework-free-library-over-the-familys-jose-stack-and-named-key-rings.md))
+and its pushed authorization requests
+([ADR-1275](1275-the-protocol-client-pushes-authorization-requests-whenever-the-provider-offers-par.md)) need one answer
+for how `NCode.Identity.OpenId.Client` creates the proofs, pins the keys, sends `dpop_jkt` and handles nonces.
 
 ## Decision
 
@@ -84,7 +85,8 @@ key says so, and it never accepts a downgrade.**
 
 - [ADR-1097](1097-access-tokens-are-sender-constrained-by-dpop-or-mutual-tls-through-one-proof-of-possession-seam.md) — refresh-token binding
 - [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md) — open vocabularies
-- [ADR-1176](1176-dpop-proofs-are-created-and-validated-by-a-jose-service.md) — the JOSE DPoP service
+- [NCodeGroup/Jose ADR-1580](https://github.com/NCodeGroup/Jose/blob/v0.5.4/docs/decisions/1580-dpop-proofs-are-created-and-validated-by-one-jose-service-and-their-stateful-checks-stay-with-the-caller.md)
+  — the JOSE DPoP service
 - [ADR-1285](1285-the-protocol-client-is-a-framework-free-library-over-the-familys-jose-stack-and-named-key-rings.md) — the protocol client
 - [ADR-1275](1275-the-protocol-client-pushes-authorization-requests-whenever-the-provider-offers-par.md) — PAR
 - RFC 9449 §4, §5, §5.2, §7, §8, §10 and §10.1 (DPoP)
