@@ -490,6 +490,40 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
     }
 
+    private GeneratedSecret GenerateSharedSecret(
+        ISecretProtector protector,
+        SharedSecretRequest request,
+        Secret<char> secretMaterial,
+        bool reversible
+    ) =>
+        reversible
+            ? DefaultSecretGenerator.GenerateReversibleSharedSecret(
+                protector,
+                request,
+                secretMaterial
+            )
+            : Generator.GenerateSharedSecretVerifier(protector, request, secretMaterial);
+
+    [Theory]
+    [MemberData(nameof(BothSharedSecretForms))]
+    public void GenerateSharedSecret_WhenProtectionFails_DisposesTheMaterial(bool reversible)
+    {
+        var mockProtector = CreateStrictMock<ISecretProtector>();
+        mockProtector
+            .Setup(x => x.GetProtectedLength(It.IsAny<int>()))
+            .Throws(new InvalidOperationException("protection failed"))
+            .Verifiable();
+        var request = CreateSharedRequest();
+        var material = Secret.Create<char>("generated-material");
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            GenerateSharedSecret(mockProtector.Object, request, material, reversible)
+        );
+
+        Assert.Equal("protection failed", exception.Message);
+        Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
+    }
+
     #endregion
 
     #region ImportSharedSecretVerifier Tests

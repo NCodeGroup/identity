@@ -337,6 +337,18 @@ internal class DefaultSecretGenerator(
     )
     {
         var secretMaterial = GenerateSecretMaterial(request);
+        return GenerateSharedSecretVerifier(protector, request, secretMaterial);
+    }
+
+    // Takes ownership of the secret material: the result owns it, and a failure disposes it before the exception
+    // propagates.
+    // See ADR-1050.
+    internal GeneratedSecret GenerateSharedSecretVerifier(
+        ISecretProtector protector,
+        SharedSecretRequest request,
+        Secret<char> secretMaterial
+    )
+    {
         try
         {
             var revealed = secretMaterial.Reveal();
@@ -368,6 +380,18 @@ internal class DefaultSecretGenerator(
     )
     {
         var secretMaterial = GenerateSecretMaterial(request);
+        return GenerateReversibleSharedSecret(protector, request, secretMaterial);
+    }
+
+    // Takes ownership of the secret material: the result owns it, and a failure disposes it before the exception
+    // propagates.
+    // See ADR-1050.
+    internal static GeneratedSecret GenerateReversibleSharedSecret(
+        ISecretProtector protector,
+        SharedSecretRequest request,
+        Secret<char> secretMaterial
+    )
+    {
         try
         {
             var revealed = secretMaterial.Reveal();
