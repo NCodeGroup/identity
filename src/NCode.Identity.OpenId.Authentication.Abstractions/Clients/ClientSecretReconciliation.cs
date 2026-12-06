@@ -33,9 +33,9 @@ public sealed class ClientSecretReconciliation
     public required IReadOnlyList<PersistedSecret> AddedSecrets { get; init; }
 
     /// <summary>
-    /// Gets the secret issued because none of the client's shared secrets could serve its method, whose
-    /// <see cref="GeneratedSecret.SecretMaterial"/> is revealed once, in the response to the change; or
-    /// <see langword="null"/> when the client keeps a secret it holds.
+    /// Gets the secret issued because none of the client's shared secrets could serve its method, whose <see
+    /// cref="GeneratedSecret.SecretMaterial"/> is revealed once, in the response to the change, by a caller that
+    /// disposes it once that response is written; or <see langword="null"/> when the client keeps a secret it holds.
     /// </summary>
     public GeneratedSecret? IssuedSecret { get; init; }
 }

@@ -243,7 +243,8 @@ internal sealed class DefaultTenantKeyRollover(
             ExpiresWhen = generation.ExpiresWhen,
             ManagedBy = SecretManagers.TenantKeyRollover,
         };
-        return SecretGenerator.GenerateSecret(protector, request).Secret;
+        using var generated = SecretGenerator.GenerateSecret(protector, request);
+        return generated.Secret;
     }
 
     // Only the instants of the lifecycle change; the key's material and identity stay what they are, and the instants
