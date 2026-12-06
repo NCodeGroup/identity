@@ -609,9 +609,10 @@ internal class DefaultClientKeyImporter(
 
         if (request.Algorithm is { } algorithm)
         {
-            // See NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md): the imported key itself is checked, because its type and size alone do not show its curve,
-            // and a key on a curve the algorithm does not accept, such as an Ed25519 key declared for ECDH-ES or a
-            // P-256 key declared for ES256K, must not be registered.
+            // The imported key itself is checked, because its type and size alone do not show its curve, and a key on a
+            // curve the algorithm does not accept, such as an Ed25519 key declared for ECDH-ES or a P-256 key declared
+            // for ES256K, must not be registered.
+            // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
             if (
                 !SecretSerializer.TryDeserializePublicSecret(
                     imported,

@@ -18,7 +18,8 @@ namespace NCode.Identity.OpenId.Client.UserInfo;
 /// the response in the format the client registered: JSON, or a JWT that it validates the way it validates an ID token
 /// when the client registered UserInfo signing. It maps the claims the way the JWT stack maps a payload.
 /// </summary>
-// See NCodeGroup/Jose ADR-1122 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md), ADR-1301.
+// See ADR-1301.
+// See NCodeGroup/Jose ADR-1122: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md
 internal class DefaultUserInfoClient(
     IProviderMetadataResolver metadataResolver,
     ClientRequestSender sender,

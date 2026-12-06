@@ -104,8 +104,9 @@ public sealed class DefaultTenantKeyPolicyTests : BaseTests, IAsyncLifetime
 
     public async Task DisposeAsync() => await ServiceProvider.DisposeAsync();
 
-    // Gives the ECDH-ES algorithms a second key type, RSA keys of 2048 to 4096 bits, so they accept several key types as
-    // they do with a package that contributes OKP keys (NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)); provisioning never performs an agreement.
+    // Gives the ECDH-ES algorithms a second key type, RSA keys of 2048 to 4096 bits, so they accept several key types
+    // as they do with a package that contributes OKP keys; provisioning never performs an agreement.
+    // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
     private sealed class RsaKeyTypeAgreementStub : IEcdhKeyAgreement
     {
         public AlgorithmKeyType AlgorithmKeyType { get; } =
@@ -574,7 +575,8 @@ public sealed class DefaultTenantKeyPolicyTests : BaseTests, IAsyncLifetime
         );
     }
 
-    // See NCodeGroup/Jose ADR-1390 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md): X25519 and X448 keys have distinct sizes, so the size selects the curve.
+    // X25519 and X448 keys have distinct sizes, so the size selects the curve.
+    // See NCodeGroup/Jose ADR-1390: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md
     [Theory]
     [InlineData(null, 256, "X25519")]
     [InlineData(448, 448, "X448")]

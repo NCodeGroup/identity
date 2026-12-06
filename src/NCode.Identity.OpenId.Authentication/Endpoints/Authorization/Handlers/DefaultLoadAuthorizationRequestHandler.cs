@@ -136,8 +136,9 @@ internal class DefaultLoadAuthorizationRequestHandler(
 
         // OpenID Connect Core 1.0 §6.1: an OP that does not support unsigned request objects must answer exactly
         // 'request_not_supported' (not a generic 'invalid_request_object' decode error) for an 'alg':'none' request
-        // object. The OP never accepts an unsigned request object (NCodeGroup/Jose ADR-1154 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)), so detect the unsigned case up front and
-        // reject it with the precise error the spec requires.
+        // object. The OP never accepts an unsigned request object, so detect the unsigned case up front and reject it
+        // with the precise error the spec requires.
+        // See NCodeGroup/Jose ADR-1154: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md
         if (IsUnsignedRequestObject(requestJwt))
         {
             throw errorFactory
@@ -162,7 +163,8 @@ internal class DefaultLoadAuthorizationRequestHandler(
             // is verified with the client's keys and the encryption removed with the tenant's. The algorithms are those
             // the client's effective settings permit — which carry the tenant's lists and the ceiling of every security
             // profile the client selects — checked before any cryptographic operation; the server never accepts a
-            // compressed request object (NCodeGroup/Jose ADR-1154 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md), ADR-1155).
+            // compressed request object (ADR-1155).
+            // See NCodeGroup/Jose ADR-1154: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md
             var parameters = new JwtValidationParameters
             {
                 // Honor the client's effective clock_skew setting (the FAPI 2.0 profile tightens this to ≤ 60s via the

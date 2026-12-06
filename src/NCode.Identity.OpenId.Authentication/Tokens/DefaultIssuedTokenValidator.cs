@@ -23,7 +23,8 @@ namespace NCode.Identity.OpenId.Authentication.Tokens;
 /// the lists of the client and resource servers it was issued for, which narrow the tenant's lists by intersection, so
 /// the tenant's lists admit every token it issued and no algorithm it does not permit.
 /// </remarks>
-// See ADR-1167 (closing the follow-ups of NCodeGroup/Jose ADR-1154 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md) and ADR-1158, and the introspection clause of ADR-1112).
+// See ADR-1158, ADR-1167 and the introspection clause of ADR-1112.
+// See NCodeGroup/Jose ADR-1154: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md
 internal class DefaultIssuedTokenValidator(
     IJwtValidator jwtValidator,
     ISessionService sessionService,

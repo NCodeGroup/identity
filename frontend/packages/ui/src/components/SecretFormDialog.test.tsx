@@ -354,8 +354,9 @@ describe('SecretFormDialog', () => {
     );
   });
 
-  // One algorithm name may serve several secret types, each with its own sizes (NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)), such as ECDH-ES over EC and
-  // OKP keys; the key size is bounded by the chosen type's entry.
+  // One algorithm name may serve several secret types, each with its own sizes, such as ECDH-ES over EC and OKP keys;
+  // the key size is bounded by the chosen type's entry.
+  // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
   it.each([
     {
       secretType: 'ecc' as const,

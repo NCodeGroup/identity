@@ -73,9 +73,11 @@ internal class DefaultTenantKeyPolicy(
             return false;
         }
 
-        // See NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md), NCodeGroup/Jose ADR-1392 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md) and ADR-1398: two curves can share a key size, so the key is generated on the
-        // configured curve, or on the one curve the algorithm accepts that has the configured size, never on whichever
-        // curve the key type picks for the size; a size two of the algorithm's curves share is refused.
+        // Two curves can share a key size, so the key is generated on the configured curve, or on the one curve the
+        // algorithm accepts that has the configured size, never on whichever curve the key type picks for the size; a
+        // size two of the algorithm's curves share is refused (ADR-1398).
+        // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
+        // See NCodeGroup/Jose ADR-1392: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md
         var generationDeclaration = new KeyGenerationDeclaration
         {
             KeyClrType = descriptor.KeyClrType,
@@ -327,8 +329,9 @@ internal class DefaultTenantKeyPolicy(
             return false;
         }
 
-        // An algorithm may accept several key types (NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)); a key of another type than the one configured does not
-        // satisfy the specification, so the configured type is provisioned.
+        // An algorithm may accept several key types; a key of another type than the one configured does not satisfy the
+        // specification, so the configured type is provisioned.
+        // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
         if (!string.Equals(secret.SecretType, specification.SecretType, StringComparison.Ordinal))
         {
             return false;
@@ -339,10 +342,11 @@ internal class DefaultTenantKeyPolicy(
             return false;
         }
 
-        // See NCodeGroup/Jose ADR-1392 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md): two curves can share a key size, as P-256 and secp256k1 do, so the type and size alone do not
-        // show that the algorithm accepts the key. Every private asymmetric secret stores its public half (ADR-1268),
-        // which shows its curve; a secret whose public half is missing or cannot be read cannot be shown to fit, so a
-        // key is provisioned for the specification.
+        // Two curves can share a key size, as P-256 and secp256k1 do, so the type and size alone do not show that the
+        // algorithm accepts the key. Every private asymmetric secret stores its public half (ADR-1268), which shows its
+        // curve; a secret whose public half is missing or cannot be read cannot be shown to fit, so a key is
+        // provisioned for the specification.
+        // See NCodeGroup/Jose ADR-1392: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md
         if (
             !descriptor.IsAsymmetric
             || secret.PublicKey is null
@@ -489,11 +493,12 @@ internal class DefaultTenantKeyPolicy(
             return TryBuildSpecification(collection, key, descriptor, out specification, out error);
         }
 
-        // See NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md) and ADR-1398: an algorithm may accept several key types. Unless the configured secret type selects
-        // one, the key is generated as the first key type the algorithm lists that has a registered asymmetric secret key
-        // type and that accepts the configured curve and size, so a key type that cannot be provisioned yields to the
-        // next, and that key type's resolution is the outcome: a configuration it refuses, such as a size two of its
-        // curves share, is reported, never provisioned as another key type.
+        // An algorithm may accept several key types (ADR-1398). Unless the configured secret type selects one, the key
+        // is generated as the first key type the algorithm lists that has a registered asymmetric secret key type and
+        // that accepts the configured curve and size, so a key type that cannot be provisioned yields to the next, and
+        // that key type's resolution is the outcome: a configuration it refuses, such as a size two of its curves
+        // share, is reported, never provisioned as another key type.
+        // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
         var keyTypes =
             new List<(AlgorithmKeyType AlgorithmKeyType, ISecretKeyTypeDescriptor Descriptor)>();
         foreach (var algorithmKeyType in algorithm.KeyTypes)

@@ -64,7 +64,8 @@ internal class DefaultLoadBackchannelAuthenticationRequestHandler(
             );
 
             // No decryption keys are given, so an encrypted request is rejected; the signature algorithm is one the
-            // client's effective settings permit, checked before the signature is verified (NCodeGroup/Jose ADR-1154 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
+            // client's effective settings permit, checked before the signature is verified.
+            // See NCodeGroup/Jose ADR-1154: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md
             var settings = openIdClient.Settings;
             var parameters = new JwtValidationParameters
             {

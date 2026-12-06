@@ -10,7 +10,7 @@ namespace NCode.Identity.OpenId.Management.Contracts.Capabilities;
 /// Describes an elliptic curve the server supports for generating <c>ecc</c> secrets, so management clients can
 /// offer a curve picker driven by server discovery.
 /// </summary>
-// See NCodeGroup/Jose ADR-1068 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md).
+// See NCodeGroup/Jose ADR-1068: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md
 [PublicAPI]
 [ExcludeFromCodeCoverage]
 public sealed class EccCurveCapabilityResource

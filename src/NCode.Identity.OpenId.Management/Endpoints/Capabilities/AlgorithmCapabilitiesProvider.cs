@@ -62,9 +62,10 @@ internal sealed class AlgorithmCapabilitiesProvider(
         return ValueTask.CompletedTask;
     }
 
-    // See NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md): an algorithm may accept several key types, each with its own sizes, so each compatible secret type
-    // is listed once, with the sizes and curves of the algorithm's first key type it is of, in the order the algorithm
-    // prefers them.
+    // An algorithm may accept several key types, each with its own sizes, so each compatible secret type is listed
+    // once, with the sizes and curves of the algorithm's first key type it is of, in the order the algorithm prefers
+    // them.
+    // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
     private static List<AlgorithmKeyTypeCapabilityResource> GetKeyTypes(
         KeyedAlgorithm algorithm,
         List<ISecretKeyTypeDescriptor> descriptors
