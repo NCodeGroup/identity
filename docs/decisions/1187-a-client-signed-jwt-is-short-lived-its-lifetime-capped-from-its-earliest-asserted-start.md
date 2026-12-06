@@ -122,8 +122,8 @@ kind of client-signed JWT uses it through a lattice-bounded setting.**
 
 ## References
 
-- `src/NCode.Jwt/Validation/Handlers/TokenLifetimeRequirementHandler.cs`
-- `src/NCode.Jwt.Abstractions/Validation/Requirements/TokenLifetimeRequirement.cs`
+- [`src/NCode.Jwt/Validation/Handlers/TokenLifetimeRequirementHandler.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jwt/Validation/Handlers/TokenLifetimeRequirementHandler.cs)
+- [`src/NCode.Jwt.Abstractions/Validation/Requirements/TokenLifetimeRequirement.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jwt.Abstractions/Validation/Requirements/TokenLifetimeRequirement.cs)
 - `src/NCode.Identity.OpenId.Authentication/Clients/Handlers/ClientAssertionClientAuthenticationHandler.cs`
 - `src/NCode.Identity.OpenId.Authentication/Endpoints/Authorization/Handlers/DefaultLoadAuthorizationRequestHandler.cs`
 - `src/NCode.Identity.OpenId.Authentication/Endpoints/BackchannelAuthentication/Handlers/DefaultLoadBackchannelAuthenticationRequestHandler.cs`

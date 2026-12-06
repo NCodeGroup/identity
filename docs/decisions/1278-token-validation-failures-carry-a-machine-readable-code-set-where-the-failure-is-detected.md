@@ -78,9 +78,9 @@ vocabularies and where each code is set.
 
 ## References
 
-- `src/NCode.Jwt.Abstractions/Validation/JwtValidationFailureCodes.cs`,
-  `src/NCode.Jwt.Abstractions/Validation/JwtValidationContext.cs`,
-  `src/NCode.Jwt.Abstractions/Validation/JwtValidationResult.cs`
+- [`src/NCode.Jwt.Abstractions/Validation/JwtValidationFailureCodes.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jwt.Abstractions/Validation/JwtValidationFailureCodes.cs),
+  [`src/NCode.Jwt.Abstractions/Validation/JwtValidationContext.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jwt.Abstractions/Validation/JwtValidationContext.cs),
+  [`src/NCode.Jwt.Abstractions/Validation/JwtValidationResult.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jwt.Abstractions/Validation/JwtValidationResult.cs)
 - `src/NCode.Identity.OpenId.Client.Abstractions/TokenValidationFailureCodes.cs`,
   `src/NCode.Identity.OpenId.Client.Abstractions/IdTokenValidationResult.cs`,
   `src/NCode.Identity.OpenId.Client.Abstractions/LogoutTokenValidationResult.cs`
