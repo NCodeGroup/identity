@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using JetBrains.Annotations;
+using NCode.Buffers;
 
 namespace NCode.Identity.Cryptography;
 
@@ -32,6 +33,14 @@ public static class CryptoServiceExtensions
         /// <returns>The newly generated random bytes encoded as a string.</returns>
         public string GenerateUrlSafeKey(int byteLength) =>
             cryptoService.GenerateKey(byteLength, BinaryEncodings.Base64Url);
+
+        /// <summary>
+        /// Generates a strong cryptographic random 256-bit value and writes its Base64Url text into a
+        /// <see cref="Secret{T}"/>, which the caller disposes.
+        /// </summary>
+        /// <returns>The newly generated random bytes as Base64Url text in a <see cref="Secret{T}"/>.</returns>
+        public Secret<char> GenerateUrlSafeSecret() =>
+            cryptoService.GenerateUrlSafeSecret(DefaultKeyByteLength);
 
         /// <summary>
         /// Generates a new opaque canonical resource identifier (128 bits of CSPRNG entropy, Base64Url encoded).

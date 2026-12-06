@@ -4,6 +4,7 @@ NCode.Identity.Cryptography.CryptoServiceExtensions.extension(NCode.Identity.Cry
 NCode.Identity.Cryptography.CryptoServiceExtensions.extension(NCode.Identity.Cryptography.ICryptoService!).GenerateResourceId() -> string!
 NCode.Identity.Cryptography.CryptoServiceExtensions.extension(NCode.Identity.Cryptography.ICryptoService!).GenerateUrlSafeKey() -> string!
 NCode.Identity.Cryptography.CryptoServiceExtensions.extension(NCode.Identity.Cryptography.ICryptoService!).GenerateUrlSafeKey(int byteLength) -> string!
+NCode.Identity.Cryptography.CryptoServiceExtensions.extension(NCode.Identity.Cryptography.ICryptoService!).GenerateUrlSafeSecret() -> NCode.Buffers.Secret<char>!
 NCode.Identity.Cryptography.ICryptoService
 NCode.Identity.Cryptography.ICryptoService.EncodeBinary(System.ReadOnlySpan<byte> data, string! binaryEncoding) -> string!
 NCode.Identity.Cryptography.ICryptoService.GenerateBytes(System.Span<byte> destination) -> void
