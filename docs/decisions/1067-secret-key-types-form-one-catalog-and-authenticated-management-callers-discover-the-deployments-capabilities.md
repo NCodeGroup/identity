@@ -1,7 +1,7 @@
 # 1067. Secret key types form one catalog, and authenticated management callers discover the deployment's capabilities
 
 - **Status:** Accepted
-- **Date:** 2026-11-09
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 
 ## Context
@@ -27,6 +27,10 @@ The forces:
   before they hold a token, because they need it to find the token endpoint. No client needs the capabilities document
   before it holds a management access token.
 
+NCode.Jose decides that key types are registered descriptors in one catalog
+([NCodeGroup/Jose ADR-1560](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md));
+the capabilities document reads that catalog.
+
 ## Decision
 
 **The management API publishes one composable capabilities document, and only an authenticated management caller
@@ -43,17 +47,14 @@ reads it.**
      ([NCodeGroup/Jose ADR-1389](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)).
    - `eccCurves`, from `EccCurveCapabilitiesProvider`.
    - `remoteKeyProviders`, from `RemoteKeyProviderCapabilitiesProvider`.
-3. **Key types are registered descriptors.** The `secretTypes` section reads the key-type catalog of
-   [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md), so a new key type is a registered descriptor and
-   appears in the document without any other edit.
-4. **No client hard-codes secret types.** The management console reads the document to gate public-key export and to
+3. **No client hard-codes secret types.** The management console reads the document to gate public-key export and to
    drive its key forms.
-5. **Authentication is the whole requirement.** The handler answers when `IManagementCallerFeature` is present. It
+4. **Authentication is the whole requirement.** The handler answers when `IManagementCallerFeature` is present. It
    asks for no role, because tenant administrators and team administrators drive key forms from the document too.
-6. **An unauthenticated request gets the authentication-required problem.** The handler otherwise returns
+5. **An unauthenticated request gets the authentication-required problem.** The handler otherwise returns
    `ManagementProblems.AuthenticationRequired(HttpContext)`, the same `401` problem document every other management
    route answers when the caller carries no valid access token.
-7. **The route declares `401` and no `403`.** The route has no authority check, so it cannot answer `403`. The host
+6. **The route declares `401` and no `403`.** The route has no authority check, so it cannot answer `403`. The host
    walk in `ManagementRouteProblemDeclarationTests` names `api/capabilities/get` among the authenticated-caller routes.
 
 The catalog is a strategy collection and the document is a mediator fan-out

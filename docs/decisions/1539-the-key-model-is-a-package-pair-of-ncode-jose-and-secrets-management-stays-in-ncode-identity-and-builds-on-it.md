@@ -1,7 +1,7 @@
 # 1539. The key model is a package pair of NCode.Jose, and secrets management stays in NCode.Identity and builds on it
 
 - **Status:** Accepted
-- **Date:** 2026-12-03
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 
 ## Context
@@ -31,31 +31,27 @@ The forces:
 - A client secret is a one-way verifier
   ([ADR-1391](1391-a-client-secret-is-a-one-way-verifier-unless-its-method-keys-from-its-utf-8-octets.md)).
 
+NCode.Jose decides that its key model is the package pair `NCode.Jose.Secrets.Abstractions` and `NCode.Jose.Secrets`
+([NCodeGroup/Jose ADR-1562](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1562-the-key-model-is-the-package-pair-ncode-jose-secrets-abstractions-and-ncode-jose-secrets.md)).
+
 ## Decision
 
-**The key model is the pair `NCode.Jose.Secrets.Abstractions` and `NCode.Jose.Secrets` of the product. Secrets
-management is `NCode.Identity.Secrets.Abstractions`, which stays in NCode.Identity and references the key model, and no
-package of the product references it.**
+**Secrets management is `NCode.Identity.Secrets.Abstractions`, which stays in NCode.Identity and references the
+NCode.Jose key model, and no package of the product references it.**
 
-1. **The key model's contracts.** `NCode.Jose.Secrets.Abstractions` holds `Keys/`, `KeyTypes/`, `KeyMaterial/`,
-   `Collections/`, all of `RemoteKeys/`, and `SecretEncodings`, `SecretKeyTypes`, `SecretKeyUses` and `SecretsLibrary`.
-   All of `RemoteKeys/`, because a remote key signs through `IRemoteKeyProvider`, one contract whose members take every
-   type of the folder, and a KMS-held key's provider is a package of the product.
-2. **The key model's implementation.** `NCode.Jose.Secrets` is the whole of `NCode.Identity.Secrets`, which holds no
-   secrets management; `AddSecretsLibrary()` returns `IServiceBuilder<SecretsLibrary>`. No `NCode.Identity.Secrets`
-   project remains.
-3. **Secrets management.** `NCode.Identity.Secrets.Abstractions` keeps `KeyWrapping/`, `Verifiers/` and
+1. **Secrets management.** `NCode.Identity.Secrets.Abstractions` keeps `KeyWrapping/`, `Verifiers/` and
    `Options/KeyResidencyOptions` in the namespaces `NCode.Identity.Secrets.KeyWrapping`, `.Verifiers` and `.Options`,
    and references `NCode.Jose.Secrets.Abstractions`. Its implementations stay in `NCode.Identity.Secrets.Persistence`
    and the KMS key wrappers: a contracts package whose implementation is named for its technology, as
    `NCode.Identity.OpenId.Persistence.Abstractions` is
    ([ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
    decision 2).
-4. **Direction.** Secrets management, persistence, OpenID and the server reference the key model; the key model
+2. **Direction.** Secrets management, persistence, OpenID and the server reference the key model; the key model
    references no NCode.Identity project, and a Jose, Jwt, Cose or Cwt project references the key model alone.
-5. **What holds.** Key types stay one open catalog of registered descriptors (ADR-1067 decision 3), the descriptor stays
-   a key type's seam (ADR-1104), the root-key hierarchy stays secrets management's (ADR-1235), and client secrets stay
-   one-way verifiers (ADR-1391).
+3. **What holds.** Key types stay one open catalog of registered descriptors
+   ([NCodeGroup/Jose ADR-1560](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md)),
+   the descriptor stays a key type's seam (ADR-1104), the root-key hierarchy stays secrets management's (ADR-1235), and
+   client secrets stay one-way verifiers (ADR-1391).
 
 ## Options considered
 
