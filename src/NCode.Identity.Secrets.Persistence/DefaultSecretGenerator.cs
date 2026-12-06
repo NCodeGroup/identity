@@ -97,7 +97,7 @@ internal class DefaultSecretGenerator(
 
         using var keyMaterialBuffer = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
         IBufferWriter<byte> keyMaterialWriter = keyMaterialBuffer;
-        var material = descriptor.GenerateKeyMaterial(
+        using var material = descriptor.GenerateKeyMaterial(
             request.GenerationParameters,
             ref keyMaterialWriter
         );
@@ -123,7 +123,13 @@ internal class DefaultSecretGenerator(
             ManagedBy = request.ManagedBy,
         };
 
-        return new GeneratedSecret { Secret = secret, SecretMaterial = material.SecretMaterial };
+        return new GeneratedSecret
+        {
+            Secret = secret,
+            SecretMaterial = material.SecretMaterial is { } revealed
+                ? revealed.Reveal().ToString()
+                : null,
+        };
     }
 
     /// <inheritdoc />
