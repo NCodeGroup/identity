@@ -14,7 +14,7 @@ public class RevealedSecretJsonConverterTests : BaseTests
     [Fact]
     public void Write_WritesTheCharactersAsAJsonString()
     {
-        using var secret = Secret.Create("abc-_123".AsSpan());
+        using var secret = Secret.Create<char>("abc-_123");
 
         var json = JsonSerializer.Serialize(secret, Options);
 
@@ -27,7 +27,8 @@ public class RevealedSecretJsonConverterTests : BaseTests
         using var secret = JsonSerializer.Deserialize<Secret<char>>("\"abc-_123\"", Options);
 
         Assert.NotNull(secret);
-        Assert.Equal("abc-_123", new string(secret.Reveal()));
+        var revealed = secret.Reveal().ToString();
+        Assert.Equal("abc-_123", revealed);
     }
 
     [Fact]
@@ -36,7 +37,8 @@ public class RevealedSecretJsonConverterTests : BaseTests
         using var secret = JsonSerializer.Deserialize<Secret<char>>("\"a\\u002Db\"", Options);
 
         Assert.NotNull(secret);
-        Assert.Equal("a-b", new string(secret.Reveal()));
+        var revealed = secret.Reveal().ToString();
+        Assert.Equal("a-b", revealed);
     }
 
     [Fact]

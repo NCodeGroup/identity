@@ -40,7 +40,8 @@ public sealed class RevealedSecretJsonConverter : JsonConverter<Secret<char>>
         );
 
         var length = reader.CopyString(buffer);
-        return Secret.Create<char>(buffer[..length]);
+        ReadOnlySpan<char> text = buffer[..length];
+        return Secret.Create(text);
     }
 
     /// <inheritdoc />
