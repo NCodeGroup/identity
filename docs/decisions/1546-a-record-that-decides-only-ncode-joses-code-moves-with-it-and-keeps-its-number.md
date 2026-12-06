@@ -63,8 +63,8 @@ holds it.**
      rules for its own code; every decision stays for NCode.Identity's code);
    - [ADR-1278](1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md)
      (decisions 2 to 5 and the JWT half of 1 and 9 go; 6 to 8 and the protocol client's half stay);
-   - [ADR-1398](1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md) (decisions 1
-     to 4 go; 5 to 8, provisioning and tenant keys, stay);
+   - [ADR-1398](1398-tenant-provisioning-and-secret-creation-share-one-key-resolver-and-a-stored-asymmetric-key-is-checked-by-its-public-half.md)
+     (decisions 1 to 4 go; 5 to 8, provisioning and tenant keys, stay);
    - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) (decisions 1, 2,
      5, 12, 13 and 14, the remote key types, their kinds, local verification, successors, rows and permissions, go; 3, 4
      and 6 to 11, a tenant's stored shape, loading, creation, custody and rollover, stay);

@@ -323,7 +323,7 @@ The records are grouped by area; within an area they are in number order.
 | [1300](./1300-the-protocol-client-authenticates-with-a-key-rings-tls-client-certificate-and-its-issuers-certificates.md) | The protocol client authenticates with a key ring's TLS client certificate and its issuers' certificates | Accepted |
 | [1301](./1301-the-protocol-client-reads-userinfo-as-json-or-a-registered-jwt-under-the-familys-claim-mapping.md) | The protocol client reads UserInfo as JSON or a registered JWT under the family's claim mapping | Accepted |
 | [1336](./1336-the-protocol-client-bounds-every-call-with-a-polly-core-pipeline-and-retries-only-safe-requests.md) | The protocol client bounds every call with a Polly.Core pipeline and retries only safe requests | Accepted |
-| [1398](./1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md) | A key is generated on one named curve, and only symmetric keys are checked by size | Accepted |
+| [1398](./1398-tenant-provisioning-and-secret-creation-share-one-key-resolver-and-a-stored-asymmetric-key-is-checked-by-its-public-half.md) | Tenant provisioning and secret creation share one key resolver, and a stored asymmetric key is checked by its public half | Accepted |
 | [1543](./1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md) | The JSON value model and the whole-second time helpers go with NCode.Jose, and the payload serializer and periods stay | Accepted |
 
 ### Accounts, interactive login and audit

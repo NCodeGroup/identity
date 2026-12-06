@@ -1,4 +1,4 @@
-# 1398. A key is generated on one named curve, and only symmetric keys are checked by size
+# 1398. Tenant provisioning and secret creation share one key resolver, and a stored asymmetric key is checked by its public half
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
