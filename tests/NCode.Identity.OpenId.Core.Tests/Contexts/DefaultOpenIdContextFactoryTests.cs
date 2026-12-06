@@ -62,7 +62,7 @@ public class DefaultOpenIdContextFactoryTests : BaseTests
                     cancellationToken
                 )
             )
-            .ReturnsAsync(mockTenant.Object.AsSharedReference())
+            .ReturnsAsync(mockTenant.Object.AsAsyncSharedReference())
             .Verifiable();
 
         var factory = CreatePartialMock<DefaultOpenIdContextFactory>(
