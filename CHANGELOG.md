@@ -1005,35 +1005,34 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **A tenant's signing and encryption keys can stay inside a key management service, which signs every token and unwraps
   every content key sent to the tenant.** The tenant setting `tenant_key_provider` names a registered remote key
   provider that creates keys — `aws-kms`, `azure-key-vault` or `google-cloud-kms`, which `AddAwsKmsRemoteKeyProvider`,
-  `AddAzureKeyVaultRemoteKeyProvider` and `AddGoogleCloudKmsRemoteKeyProvider`
-  register on the secrets library's builder from `SecretProtection:RemoteKeyProviders:<Vendor>` — and every key the
-  tenant provisions, signature and encryption alike, is created in that KMS. The server stores each key's public half
-  and a `remote` reference, publishes the stored public half in the JSON Web Key Set with its `use` without calling the
-  KMS, signs through the KMS, sending a digest and turning an ECDSA DER signature into the `r‖s` form JWS uses, and
-  unwraps a JWE's content key through it: `RSA-OAEP` and `RSA-OAEP-256` on all three services and `RSA-OAEP-512` on
-  Google Cloud KMS through the service's decryption, and `ECDH-ES` and `ECDH-ES+A128KW`, `+A192KW` and `+A256KW` on AWS
-  KMS through `DeriveSharedSecret`, with the Concat KDF and the AES key unwrap run locally. An RSA-OAEP encrypted key
-  that is not the size of the key's modulus fails at the tag without a service call, and the JWT validator tries only
-  the decryption keys whose id a JWE header's `kid` names, or every eligible key when no key has that id. Registered
-  `IRemoteKeyDescriptorSource` instances describe each provider (`RemoteKeyProviderDescriptor`) and contribute the rows
-  of the `RemoteKeyAlgorithm` vocabulary — `RemoteSigningAlgorithm` (`RS*`, `PS*` and `ES*`),
-  `RemoteDecryptionAlgorithm` and `RemoteKeyAgreementAlgorithm` — that map each JOSE algorithm onto a provider's key
-  spec and operation and give the key its use, so a provider holds only the keys its service can use, and a host whose
-  provider cannot hold a provisioned key, or holds it for another use, does not start. A provider registered without its
-  region, vault URI or key ring (`RemoteKeyProviderDescriptor.CreatesKeys` is `false`) binds a key a KMS already holds
-  and reads, signs with, decrypts with and destroys keys by their identifiers, but creates and lists none: the setting
-  cannot name it, the management API refuses to create a key in it, the sweep skips it, and the tag of the keys a
-  provider creates is `Cell:Name`, from which the host derives `SecretProtection:RemoteKeys:Deployment`. A change of
-  custody hands each
-  key over after the activation delay (`custody_changed`), a successor is a new version of its KMS key (a new tagged key
-  on AWS KMS), a removed key the server created is destroyed in its KMS after the commit, each SDK retries a repeatable
-  call with jittered exponential back-off, and a key creation is made once; the setting's domain and the provisioning
-  check read the descriptors, never the providers, and a provider signs, decrypts and agrees into the caller's buffer.
-  The management API creates a tenant's signing or encryption key in a registered provider
-  (`POST /api/tenants/{tenantId}/secrets/remote`) and binds a key a KMS already holds by its identifier and algorithm,
-  reading its public half from the KMS and storing it once the key proves it holds the private half — a challenge the
-  key signs verifies with that half, or a challenge encrypted to that half decrypts through the key
-  (`POST /api/tenants/{tenantId}/secrets/remote/import`, which needs update authority on the platform; the server never
+  `AddAzureKeyVaultRemoteKeyProvider` and `AddGoogleCloudKmsRemoteKeyProvider` register on the secrets library's builder
+  from `SecretProtection:RemoteKeyProviders:<Vendor>` — and every key the tenant provisions, signature and encryption
+  alike, is created in that KMS. The server stores each key's public half and a `remote` reference, publishes the stored
+  public half in the JSON Web Key Set with its `use` without calling the KMS, signs through the KMS, sending a digest
+  and turning an ECDSA DER signature into the `r‖s` form JWS uses, and unwraps a JWE's content key through it:
+  `RSA-OAEP` and `RSA-OAEP-256` on all three services and `RSA-OAEP-512` on Google Cloud KMS through the service's
+  decryption, and `ECDH-ES` and `ECDH-ES+A128KW`, `+A192KW` and `+A256KW` on AWS KMS through `DeriveSharedSecret`, with
+  the Concat KDF and the AES key unwrap run locally. An RSA-OAEP encrypted key that is not the size of the key's modulus
+  fails at the tag without a service call, and the JWT validator tries only the decryption keys whose id a JWE header's
+  `kid` names, or every eligible key when no key has that id. Registered `IRemoteKeyDescriptorSource` instances describe
+  each provider (`RemoteKeyProviderDescriptor`) and contribute the rows of the `RemoteKeyAlgorithm` vocabulary —
+  `RemoteSigningAlgorithm` (`RS*`, `PS*` and `ES*`), `RemoteDecryptionAlgorithm` and `RemoteKeyAgreementAlgorithm` —
+  that map each JOSE algorithm onto a provider's key spec and operation and give the key its use, so a provider holds
+  only the keys its service can use, and a host whose provider cannot hold a provisioned key, or holds it for another
+  use, does not start. A provider registered without its region, vault URI or key ring
+  (`RemoteKeyProviderDescriptor.CreatesKeys` is `false`) binds a key a KMS already holds and reads, signs with, decrypts
+  with and destroys keys by their identifiers, but creates and lists none: the setting cannot name it, the management
+  API refuses to create a key in it, the sweep skips it, and the tag of the keys a provider creates is `Cell:Name`, from
+  which the host derives `SecretProtection:RemoteKeys:Deployment`. A change of custody hands each key over after the
+  activation delay (`custody_changed`), a successor is a new version of its KMS key (a new tagged key on AWS KMS), a
+  removed key the server created is destroyed in its KMS after the commit, each SDK retries a repeatable call with
+  jittered exponential back-off, and a key creation is made once; the setting's domain and the provisioning check read
+  the descriptors, never the providers, and a provider signs, decrypts and agrees into the caller's buffer. The
+  management API creates a tenant's signing or encryption key in a registered provider (`POST
+  /api/tenants/{tenantId}/secrets/remote`) and binds a key a KMS already holds by its identifier and algorithm, reading
+  its public half from the KMS and storing it once the key proves it holds the private half — a challenge the key signs
+  verifies with that half, or a challenge encrypted to that half decrypts through the key (`POST
+  /api/tenants/{tenantId}/secrets/remote/import`, which needs update authority on the platform; the server never
   destroys a bound key); an update keeps a remote key's algorithm; `SecretResource`'s `remoteKeyProvider` and the
   console's secrets table name the provider; the capabilities response lists each registered provider, whether it
   creates keys (`createsKeys`), and the signature and key-management algorithms, uses, key types, sizes and curves it
@@ -1043,18 +1042,14 @@ Until the first stable release, the [Unreleased] section describes the product a
   API's validation and its capabilities read the descriptors as well. The Helm chart registers each provider that
   `secretProtection.remoteKeyProviders.<vendor>.enabled` turns on, renders its region, vault URI or key ring only when
   it is set, so a release binds keys a KMS already holds without creating any, refuses a location on a provider that is
-  not enabled, and mounts the vendor's workload identity. `IRemoteKeyProvider`,
-  `IRemoteKeyProviderCatalog`, `IRemoteKeyDescriptorCatalog`, `RemoteKeyAlgorithm`, `IRemoteSecretKey` and
-  `IRemoteSecretKeyTypeDescriptor` are open, so a package adds a provider or a key type. The providers live in
-  `NCode.Jose.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, and each service's key wrapper builds on its
-  provider package
-  ([#165](https://github.com/NCodeGroup/identity/issues/165),
-  [#648](https://github.com/NCodeGroup/identity/issues/648), [#649](https://github.com/NCodeGroup/identity/issues/649),
-  [#650](https://github.com/NCodeGroup/identity/issues/650), [#652](https://github.com/NCodeGroup/identity/issues/652),
-  [#653](https://github.com/NCodeGroup/identity/issues/653), [#655](https://github.com/NCodeGroup/identity/issues/655),
-  [#657](https://github.com/NCodeGroup/identity/issues/657), [#687](https://github.com/NCodeGroup/identity/issues/687),
-  [#690](https://github.com/NCodeGroup/identity/issues/690), [#691](https://github.com/NCodeGroup/identity/issues/691),
-  [#721](https://github.com/NCodeGroup/identity/issues/721),
+  not enabled, and mounts the vendor's workload identity. The providers live in `NCode.Jose.Secrets.AwsKms`,
+  `.AzureKeyVault` and `.GoogleCloudKms`, and each service's key wrapper builds on its provider package
+  ([#165](https://github.com/NCodeGroup/identity/issues/165), [#648](https://github.com/NCodeGroup/identity/issues/648),
+  [#649](https://github.com/NCodeGroup/identity/issues/649), [#650](https://github.com/NCodeGroup/identity/issues/650),
+  [#652](https://github.com/NCodeGroup/identity/issues/652), [#653](https://github.com/NCodeGroup/identity/issues/653),
+  [#655](https://github.com/NCodeGroup/identity/issues/655), [#657](https://github.com/NCodeGroup/identity/issues/657),
+  [#687](https://github.com/NCodeGroup/identity/issues/687), [#690](https://github.com/NCodeGroup/identity/issues/690),
+  [#691](https://github.com/NCodeGroup/identity/issues/691), [#721](https://github.com/NCodeGroup/identity/issues/721),
   [#725](https://github.com/NCodeGroup/identity/issues/725),
   [#1015](https://github.com/NCodeGroup/identity/issues/1015),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
@@ -1122,33 +1117,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#569](https://github.com/NCodeGroup/identity/issues/569),
   [ADR-1370](docs/decisions/1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md),
   [ADR-1247](docs/decisions/1247-the-platform-master-key-protects-the-data-protection-ring-and-an-unreadable-key-stops-the-host.md)).
-
-- **Asymmetric secret keys model their public half as `SubjectPublicKeyInfo` DER through a buffer writer.** The
-  `AsymmetricSecretKey` base exposes `ExportSubjectPublicKeyInfo<TWriter>(ref TWriter destination)`, writing into a
-  caller-supplied `IBufferWriter<byte>`, and derives `ExportSubjectPublicKeyInfoPem()` from it through a pooled
-  non-sensitive writer, so the key model is not coupled to `System.Security.Cryptography.AsymmetricAlgorithm` and covers
-  Edwards-curve (OKP) and post-quantum keys. RSA and ECC implement it from their family exports; OKP and PQC keys
-  implement it from their own DER encoders. Callers that need a live classical algorithm use the family-specific
-  `ExportRSA()` / `ExportECDsa()` accessors
-  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
-  [ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
-
-- **Verify-only (public-only) asymmetric secret keys.** `ISecretKeyFactory.CreateRsaPublicKey` and `CreateEccPublicKey`
-  produce `RsaSecretKey` / `EccSecretKey` instances that hold only the public half (a `SubjectPublicKeyInfo`, stored
-  unprotected): they verify signatures but cannot sign. `Create(KeyMetadata, X509Certificate2)` accepts a public-only
-  certificate and yields a verify-only key, so a relying party's registered public certificate (persisted as an `x509`
-  secret) is a usable verification key with no separate secret type. This is the primitive that lets the OP hold a
-  client's public key for `private_key_jwt`, JAR and `jwks_uri` / BYOK onboarding
-  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
-  [#54](https://github.com/NCodeGroup/identity/issues/54), [#161](https://github.com/NCodeGroup/identity/issues/161)).
-
-- **An asymmetric key carries its issuers' certificates.** `AsymmetricSecretKey.IssuerCertificatesRawData` keeps the
-  certificates of the authorities that issued a key's certificate, and `ExportIssuerCertificates()` materializes them.
-  `ISecretKeyFactory.Create(KeyMetadata, X509Certificate2Collection)`, which every `ISecretKeyFactory` implements,
-  builds a key from a collection such as a loaded PKCS#12 file: the one certificate with a private key is the key's, and
-  the others are its issuers
-  ([ADR-1300](docs/decisions/1300-the-protocol-client-authenticates-with-a-key-rings-tls-client-certificate-and-its-issuers-certificates.md),
-  [#407](https://github.com/NCodeGroup/identity/issues/407)).
 
 - **A generated private key stores its public key.** `PersistedSecret.PublicKey` holds the base64url SPKI of every
   generated asymmetric key, set from the required `GeneratedSecretKeyMaterial.PublicKey`, and
