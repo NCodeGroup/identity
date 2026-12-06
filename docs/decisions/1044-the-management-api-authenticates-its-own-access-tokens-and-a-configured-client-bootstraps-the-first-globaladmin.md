@@ -20,8 +20,8 @@ The management API under `/api` is a resource server for its own issuer. The for
 - **The who-am-I routes describe a caller.** `GET /api/me`, `/api/me/teams`, `/api/me/tenants` and
   `/api/capabilities` report a caller's principal, platform authority, role assignments and deployment capabilities
   ([ADR-1465](1465-role-lists-share-one-audited-grant-and-revoke-flow-and-a-caller-discovers-its-own-assignments.md),
-  [ADR-1067](1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md)). A principal from
-  another scheme is not a management caller.
+  [ADR-1067](1067-the-management-api-publishes-one-composable-capabilities-document-that-only-an-authenticated-management-caller-reads.md)).
+  A principal from another scheme is not a management caller.
 - **A protected resource answers a missing or invalid token `401`.** RFC 6750 section 3 defines the response of a
   resource that receives a request without a valid access token.
 - **No principal carries `GlobalAdmin` on a fresh deployment.** A deployment must stand up with nothing but
@@ -177,7 +177,7 @@ configuration seeds.**
 - [ADR-1424](1424-a-management-route-authorizes-at-the-node-it-names-before-it-reads-through-replaceable-validators.md): the 401/403/404
   rule.
 - [ADR-1465](1465-role-lists-share-one-audited-grant-and-revoke-flow-and-a-caller-discovers-its-own-assignments.md),
-  [ADR-1067](1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md),
+  [ADR-1067](1067-the-management-api-publishes-one-composable-capabilities-document-that-only-an-authenticated-management-caller-reads.md),
   [ADR-1483](1483-every-management-error-is-a-problem-document-that-its-route-declares.md): the
   authenticated-caller routes.
 - [ADR-1512](1512-an-instance-is-set-up-once-through-a-one-time-setup-token-that-creates-a-root-global-administrator.md):

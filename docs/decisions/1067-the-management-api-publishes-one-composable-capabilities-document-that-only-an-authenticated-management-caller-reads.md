@@ -1,4 +1,4 @@
-# 1067. Secret key types form one catalog, and authenticated management callers discover the deployment's capabilities
+# 1067. The management API publishes one composable capabilities document that only an authenticated management caller reads
 
 - **Status:** Accepted
 - **Date:** 2026-12-06

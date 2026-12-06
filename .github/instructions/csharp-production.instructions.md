@@ -689,7 +689,7 @@ than inlining the rationale.
   [ADR-1161](../../docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
   [ADR-1483](../../docs/decisions/1483-every-management-error-is-a-problem-document-that-its-route-declares.md),
   [ADR-1481](../../docs/decisions/1481-the-composition-layer-serves-the-api-reference-only-where-a-host-enables-it-and-each-management-problem-says-when-it-occurs.md) and
-  [ADR-1067](../../docs/decisions/1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md).
+  [ADR-1067](../../docs/decisions/1067-the-management-api-publishes-one-composable-capabilities-document-that-only-an-authenticated-management-caller-reads.md).
 - 👁 **A management route reads its caller only from what `ManagementCallerGate` published.** The gate answers `401`
   before the route binds its parameters to a request without a valid management access token, sets `HttpContext.User` to
   the principal a valid token authenticates whatever an authentication scheme set, and sets `IManagementCallerFeature`

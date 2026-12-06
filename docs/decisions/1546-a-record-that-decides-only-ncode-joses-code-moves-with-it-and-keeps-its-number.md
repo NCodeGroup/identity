@@ -52,7 +52,7 @@ holds it.**
 2. **A moved record keeps its number** and file name, and the number is never taken again here. The product's repository
    numbers its other records above the highest number it holds, and a citation across repositories names its repository.
 3. **Records that split:**
-   - [ADR-1067](1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md)
+   - [ADR-1067](1067-the-management-api-publishes-one-composable-capabilities-document-that-only-an-authenticated-management-caller-reads.md)
      (decision 3, key types as registered descriptors, goes; the capabilities document stays);
    - [ADR-1104](1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md)
      (decisions 1, 3 to 6 and 9 go; 2, 7, 8 and 10, persistence and import, stay);
