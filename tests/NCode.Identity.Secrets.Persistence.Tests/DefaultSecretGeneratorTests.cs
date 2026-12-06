@@ -140,6 +140,9 @@ public class DefaultSecretGeneratorTests : BaseTests
     }
 
     // Opens the envelope of a stored verifier to its text.
+    private static string Reveal(GeneratedSecret generated) =>
+        new(generated.SecretMaterial!.Reveal());
+
     private static string ReadVerifierText(DefaultSecretProtector protector, PersistedSecret secret)
     {
         IBufferWriter<byte> writer = new ArrayBufferWriter<byte>();
@@ -399,8 +402,8 @@ public class DefaultSecretGeneratorTests : BaseTests
 
         // ADR-1050: symmetric secrets reveal their one-time unprotected material, distinct from the protected value.
         Assert.NotNull(generated.SecretMaterial);
-        Assert.NotEmpty(generated.SecretMaterial);
-        Assert.NotEqual(persisted.EncodedValue, generated.SecretMaterial);
+        Assert.NotEqual(0, generated.SecretMaterial.Length);
+        Assert.NotEqual(persisted.EncodedValue, Reveal(generated));
 
         var secretKey = Serializer.DeserializeSecret(protector, persisted);
 
@@ -474,6 +477,19 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Equal(64, generated.SecretMaterial?.Length);
     }
 
+    [Fact]
+    public void GenerateSharedSecretVerifier_WhenTheResultIsDisposed_DisposesItsMaterial()
+    {
+        var protector = CreateProtector();
+
+        var generated = Generator.GenerateSharedSecretVerifier(protector, CreateSharedRequest());
+        var material = generated.SecretMaterial!;
+
+        generated.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
+    }
+
     #endregion
 
     #region ImportSharedSecretVerifier Tests
@@ -483,7 +499,7 @@ public class DefaultSecretGeneratorTests : BaseTests
     {
         var protector = CreateProtector();
         var generated = Generator.GenerateSharedSecretVerifier(protector, CreateSharedRequest());
-        var secretValue = SecureEncoding.UTF8.GetBytes(generated.SecretMaterial!);
+        var secretValue = SecureEncoding.UTF8.GetBytes(Reveal(generated));
 
         var imported = Generator.ImportSharedSecretVerifier(
             protector,
@@ -520,7 +536,7 @@ public class DefaultSecretGeneratorTests : BaseTests
         var imported = Generator.ImportReversibleSharedSecret(
             protector,
             CreateImportRequest("import-3"),
-            SecureEncoding.UTF8.GetBytes(generated.SecretMaterial!)
+            SecureEncoding.UTF8.GetBytes(Reveal(generated))
         );
 
         Assert.Equal(generated.Secret.SecretType, imported.SecretType);
@@ -783,7 +799,7 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Null(persisted.PublicKey);
         Assert.NotNull(generated.SecretMaterial);
 
-        var expected = SecureEncoding.UTF8.GetBytes(generated.SecretMaterial);
+        var expected = SecureEncoding.UTF8.GetBytes(Reveal(generated));
         Assert.Equal(expected.Length * 8, persisted.KeySizeBits);
 
         // The stored text is the digest of the revealed secret's UTF-8 bytes, never the secret itself.
@@ -796,7 +812,7 @@ public class DefaultSecretGeneratorTests : BaseTests
                 ),
             text
         );
-        Assert.DoesNotContain(generated.SecretMaterial, text, StringComparison.Ordinal);
+        Assert.DoesNotContain(Reveal(generated), text, StringComparison.Ordinal);
 
         var verifier = ReadVerifier(protector, persisted);
         Assert.Equal("gen-1", verifier.KeyId);
@@ -807,7 +823,7 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Equal(
             SecretVerificationResult.Failed,
             await verifier.VerifyAsync(
-                SecureEncoding.UTF8.GetBytes(generated.SecretMaterial + "x"),
+                SecureEncoding.UTF8.GetBytes(Reveal(generated) + "x"),
                 CancellationToken.None
             )
         );
@@ -834,7 +850,7 @@ public class DefaultSecretGeneratorTests : BaseTests
         Assert.Equal(SecretTypes.Symmetric, persisted.SecretType);
         Assert.Equal(SecretEncodings.SymmetricRaw, persisted.SecretEncoding);
         Assert.NotNull(generated.SecretMaterial);
-        Assert.NotEmpty(generated.SecretMaterial);
+        Assert.NotEqual(0, generated.SecretMaterial.Length);
 
         var secretKey = Assert.IsAssignableFrom<SymmetricSecretKey>(
             Serializer.DeserializeSecret(protector, persisted)
@@ -845,7 +861,7 @@ public class DefaultSecretGeneratorTests : BaseTests
 
         // The core contract (ADR-1391): client_secret_jwt keys its HMAC from the UTF-8 bytes of the presented secret, so
         // the stored material must be exactly the UTF-8 bytes of the revealed opaque string.
-        var expected = SecureEncoding.UTF8.GetBytes(generated.SecretMaterial);
+        var expected = SecureEncoding.UTF8.GetBytes(Reveal(generated));
         Assert.Equal(expected, writer.WrittenSpan.ToArray());
         Assert.Equal(expected.Length * 8, persisted.KeySizeBits);
     }
@@ -980,7 +996,7 @@ public class DefaultSecretGeneratorTests : BaseTests
     {
         var protector = CreateProtector();
         var generated = Generator.GenerateReversibleSharedSecret(protector, CreateSharedRequest());
-        var secretValue = SecureEncoding.UTF8.GetBytes(generated.SecretMaterial!);
+        var secretValue = SecureEncoding.UTF8.GetBytes(Reveal(generated));
 
         var converted = Generator.ConvertToSharedSecretVerifier(
             protector,

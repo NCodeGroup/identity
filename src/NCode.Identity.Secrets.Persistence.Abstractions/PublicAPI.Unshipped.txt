@@ -112,10 +112,11 @@ NCode.Identity.Secrets.Persistence.GenerateSecretRequest.SecretType.init -> void
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.Use.get -> string?
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.Use.init -> void
 NCode.Identity.Secrets.Persistence.GeneratedSecret
+NCode.Identity.Secrets.Persistence.GeneratedSecret.Dispose() -> void
 NCode.Identity.Secrets.Persistence.GeneratedSecret.GeneratedSecret() -> void
 NCode.Identity.Secrets.Persistence.GeneratedSecret.Secret.get -> NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret!
 NCode.Identity.Secrets.Persistence.GeneratedSecret.Secret.init -> void
-NCode.Identity.Secrets.Persistence.GeneratedSecret.SecretMaterial.get -> string?
+NCode.Identity.Secrets.Persistence.GeneratedSecret.SecretMaterial.get -> NCode.Buffers.Secret<char>?
 NCode.Identity.Secrets.Persistence.GeneratedSecret.SecretMaterial.init -> void
 NCode.Identity.Secrets.Persistence.RevealedSecretJsonConverter
 NCode.Identity.Secrets.Persistence.RevealedSecretJsonConverter.RevealedSecretJsonConverter() -> void
