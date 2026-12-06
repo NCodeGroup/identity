@@ -1,7 +1,7 @@
 # 1266. Binary data uses BufferFactory rentals with explicit sensitivity, and text only strict encodings
 
 - **Status:** Accepted
-- **Date:** 2026-10-26
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 - **Refines:** [project-template ADR-0112](project-template/0112-binary-data-uses-spans-pooled-buffers-and-cleared-secrets.md)
 
@@ -22,6 +22,10 @@ different, valid-looking one, and two distinct inputs can then collide. The same
 - Lone surrogates collapse to U+FFFD, so different strings would produce the same hashed key, derived key or
   authenticated data in `ExpiringKeys`, `SecretProtectionFormat` (the HKDF info and the length-prefixed AAD fields)
   and `SettingsFingerprint`.
+
+NCode.Jose applies the same rules to its own code
+([NCodeGroup/Jose ADR-1567](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1567-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md));
+this record holds them for NCode.Identity's.
 
 ## Decision
 
@@ -97,16 +101,6 @@ become text, only through a strict encoding.
     fixture never builds or accepts base64url text the product refuses: a test that checks that non-canonical text is
     refused, such as text with padding, whitespace or non-zero trailing bits, writes that text as a literal.
     `BannedSymbols.Buffers.txt` bans `RandomNumberGenerator.GetBytes(int)` in every project that is not a test project.
-
-### Implementation notes
-
-- A struct whose fields are one blittable type is viewed as a span with
-  `MemoryMarshal.CreateSpan(ref Unsafe.As<TStruct, TField>(ref value), count)`. This relies on sequential layout,
-  which round-trip tests check.
-- A `ref`-view helper and an `in`-view helper need distinct names (CS0663).
-- `BinaryPrimitives` reads and writes a defined little-endian wire encoding.
-- `MemoryMarshal.Cast<byte, T>` applies only to byte-aligned limb radixes, not radix-2^51.
-- Direct field access beats a span view for tiny fixed-limb structs.
 
 ## Options considered
 
