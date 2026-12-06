@@ -31,8 +31,14 @@ public class RevealedSecretOpenApiSchemaTests
 
     private static string[] GetTypes(JsonElement property)
     {
-        var types = property.GetProperty("type").EnumerateArray();
-        return types.Select(type => type.GetString() ?? string.Empty).Order().ToArray();
+        var type = property.GetProperty("type");
+        if (type.ValueKind == JsonValueKind.String)
+        {
+            return [type.GetString() ?? string.Empty];
+        }
+
+        var types = type.EnumerateArray();
+        return types.Select(item => item.GetString() ?? string.Empty).Order().ToArray();
     }
 
     #endregion
@@ -40,7 +46,9 @@ public class RevealedSecretOpenApiSchemaTests
     [Theory]
     [InlineData("CreatedSecretResource", "secretMaterial", "managedBy")]
     [InlineData("RegisterClientResponse", "client_secret", "client_name")]
-    public async Task RevealedSecret_Always_IsDescribedAsTheSameNullableStringAsItsNeighbour(
+    [InlineData("RegisterClientResponse", "registration_access_token", "client_name")]
+    [InlineData("CreatedInitialAccessTokenResource", "initialAccessToken", "grantId")]
+    public async Task RevealedSecret_Always_IsDescribedAsTheSameStringAsItsNeighbour(
         string schemaName,
         string secretProperty,
         string stringProperty
