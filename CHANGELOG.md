@@ -237,14 +237,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
   [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
-- **The `NCode.Jose.Json` foundation package holds the shared `JsonElement` helpers.** `JsonElements` (`EmptyObject`,
-  `OrEmptyObject`, `IsNullOrUndefined`, `TryGetPropertyValue<T>`, namespace `NCode.Jose.Json`) is the single home for
-  `JsonElement` helpers, so the persistence layer and any package beneath `NCode.Identity.*` reuse it without an ASP.NET
-  Core framework reference. Detached JSON parsing uses `JsonElement.Parse(string)`
-  ([#758](https://github.com/NCodeGroup/identity/issues/758),
-  [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
-  [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
-
 - **General ASP.NET Core helpers live in the `NCode.Identity.AspNetCore` foundation package.** `.WithNoStore()` and
   `HttpResponse.SetNoStore()` are in the `NCode.Identity.AspNetCore` namespace, because an Abstractions package holds contracts
   only ([#492](https://github.com/NCodeGroup/identity/issues/492),
@@ -843,19 +835,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)).
 
-- **`IJoseSerializer` works on a parsed `JoseToken`, defined in a contracts-only abstractions package.** `Parse(string)`
-  returns a `JoseToken` once, exposing the JOSE header through `JoseToken.Header` before validation or decryption, and
-  `DecodeAsync` / `DeserializeAsync<T>` / `VerifyJws` operate on that parsed token; one-shot overloads accept a raw
-  token `string`. `JoseToken` is an abstract base in `NCode.Jose.Abstractions` with a `JoseSerializationFormat` and two
-  sealed subclasses, `CompactJwt` (compact serialization) and `JsonJwt` (flattened/general JSON serialization), and
-  `DecodedJwt` is constructed from a `JoseToken`. Typed `DeserializeAsync<T>` / `VerifyJws<T>` come as explicit
-  no-options / with-options overload pairs, with no optional-parameter overloads, satisfying the public-API analyzer.
-  `NCode.Jose.Abstractions` holds contracts only and references only `NCode.Jose.Secrets.Abstractions`, not
-  `NCode.Jose.Json`, `Microsoft.Extensions.Primitives` or `NCode.Buffers`: `CompactJwt` exposes its segments as
-  zero-allocation `ReadOnlyMemory<char>` slices that the implementation computes by span-splitting the token once,
-  keeping the abstractions package free of logic and heavy transitive references
-  ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
-
 - **The JOSE library creates and validates DPoP proofs.** `IDPoPProofService`, registered by `AddJoseLibrary()`, signs a
   `dpop+jwt` proof through `CreateProofAsync` (RFC 9449) with any asymmetric `JoseSigningCredentials`. The proof embeds the public `jwk` and
   carries the `htm`, `htu`, `jti`, `iat`, and optional `ath` and `nonce` claims. `TryValidateProof` checks the
@@ -868,140 +847,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1176](docs/decisions/1176-dpop-proofs-are-created-and-validated-by-a-jose-service.md),
   [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)).
 
-- **Post-quantum ML-DSA signing (FIPS 204 / RFC 9964) is in the core libraries.** The JWA `alg` values `ML-DSA-44`,
-  `ML-DSA-65` and `ML-DSA-87` are registered by default beside RSA and ECC, with no opt-in package, on the in-box .NET
-  10 `System.Security.Cryptography.MLDsa` primitive with no third-party cryptographic dependency. A first-class `AKP`
-  (Algorithm Key Pair) `AsymmetricSecretKey` (`AkpSecretKey`; JWK `kty` `AKP`, `alg` `ML-DSA-*`, raw `pub`, 32-byte-seed
-  `priv`) and its `ISecretKeyTypeDescriptor` provide generate, JWK/PEM public import, JWK and SPKI-PEM public export,
-  and PKCS#8 / SPKI deserialize, with the private key held encrypted in memory. The `ML-DSA-*` algorithms are advertised
-  only where `MLDsa.IsSupported` (OpenSSL 3.5+ / recent Windows 11), so discovery and JWKS never offer an algorithm the
-  running OS cannot fulfill; discovery lists them in the asymmetric token-signing metadata automatically (the
-  signing-algorithm partition keys on `AsymmetricSecretKey`)
-  ([ADR-1118](docs/decisions/1118-ml-dsa-post-quantum-signatures-ship-in-the-core-libraries-over-the-bcl-mldsa-type.md)).
-
-- **EdDSA signing over Ed25519 and Ed448, and ECDH-ES over X25519 and X448, are available as the opt-in
-  `NCode.Jose.EdDsa` package.** It registers the fully-specified JWA `alg` values `Ed25519` and `Ed448` (RFC 9864) and,
-  for interop, the polymorphic `EdDSA` (RFC 8037), which RFC 9864 deprecates; one `EdDsaSignatureAlgorithm` serves all
-  three codes and, for `EdDSA`, selects the curve from the signing key's `crv`. It also registers X25519 and X448 (RFC
-  7748) as the `OKP` agreement of `ECDH-ES`, `ECDH-ES+A128KW`, `ECDH-ES+A192KW` and `ECDH-ES+A256KW` (RFC 8037 §3.2).
-  The algorithms are implemented clean-room from the specifications (RFC 8032 / 8037 / 7748 / 8410): constant-time
-  field, scalar and group arithmetic composing only the BCL hash primitives (`SHA512`, `Shake256`), with zero
-  third-party cryptographic dependency in shipping code. The package builds on `NCode.Jose.Abstractions` and
-  `NCode.Jose.Secrets.Abstractions`, not on the JOSE implementation. It adds a first-class `OKP` (Octet Key Pair)
-  `AsymmetricSecretKey` (`OkpSecretKey`; JWK `kty` `OKP`, `crv` `Ed25519` / `Ed448` / `X25519` / `X448`) with its
-  `ISecretKeyTypeDescriptor`: generate, JWK/PEM public import, JWK and SPKI-PEM public export, and PKCS#8 / SPKI
-  deserialize (RFC 8410) on every one of the four curves, with the private seed held encrypted in memory and exported
-  only through `ExportPrivateKey`. The ID-token `at_hash`/`c_hash`/`s_hash` hash is SHA-512 for Ed25519 and SHAKE256
-  with 114 bytes of output for Ed448. A host enables the package with `AddSecretsLibrary().AddJoseLibrary().AddEdDsa()`,
-  an extension of `IServiceBuilder<JoseLibrary>`; discovery then advertises its signature algorithms in the asymmetric
-  token-signing metadata automatically, and the FAPI 2.0 signing ceiling is PS256, ES256, EdDSA and Ed25519
-  ([ADR-1390](docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md),
-  [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md),
-  [#336](https://github.com/NCodeGroup/identity/issues/336)).
-
-- **Selective Disclosure for JWTs (SD-JWT, RFC 9901) is available as the opt-in `NCode.Jwt.SdJwt` package.**
-  `AddSdJwt()`, an extension of `IServiceBuilder<JwtLibrary>`, registers `ISdJwtIssuer`, `ISdJwtHolder` and
-  `ISdJwtVerifier`. The issuer takes a claims object and the JSON Pointers (RFC 6901) of the claims the holder may
-  disclose selectively, object members and array elements at any depth, and moves each into a salted disclosure whose
-  digest it writes in its place, in the object's sorted `_sd` array or as a `{"...": digest}` array element, with decoy
-  digests where asked, the `_sd_alg` algorithm, and the holder's public key in `cnf`; a nested pointer puts the inner
-  digest in the outer disclosure's value. The holder parses the combined format
-  `<Issuer-signed JWT>~<Disclosure 1>~...~<Disclosure N>~[<KB-JWT>]`, resolves each disclosure to the claim it discloses
-  and the disclosure that carries its digest, and presents a chosen subset with the disclosures it depends on, binding
-  the presentation with a `kb+jwt` Key Binding JWT over `iat`, `aud`, `nonce` and the `sd_hash` of the presentation when
-  the verifier supplied an audience and a nonce. The verifier validates the issuer-signed JWT under the caller's
-  `JwtValidationParameters`, resolves the disclosures into the payload, drops the decoys, verifies the Key Binding JWT
-  against the `cnf` key, the verifier's audience and nonce, the presentation's digest and its maximum age, and returns
-  one claims object with every disclosed value in place and the `_sd`, `_sd_alg` and `...` members removed, or the
-  `SdJwtVerificationFailureCodes` code of the rule the presentation failed. The `_sd_alg` hash algorithms (`sha-256`,
-  `sha-384`, `sha-512` built in) and the `cnf` confirmation methods (`jwk` built in) are registered data, and each `cnf`
-  method has exactly one resolver, validated when the verifier is composed. The SD-JWT VC profile,
-  `SdJwtProfiles.SdJwtVc`, types the issuer-signed JWT `dc+sd-jwt`, requires `vct`, keeps `iss`, `nbf`, `exp`, `cnf`,
-  `vct`, `vct#integrity` and `status` in the signed payload, and passes `status` through to the verified claims; an
-  application defines another `SdJwtProfile` as data, whose required claims are protected whether or not it lists them
-  ([#73](https://github.com/NCodeGroup/identity/issues/73),
-  [ADR-1405](docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)).
-
-- **ES256K over secp256k1 is available as the opt-in `NCode.Jose.Secp256k1` package.** `AddSecp256k1()`, an extension of
-  `IServiceBuilder<JoseLibrary>` as `AddEdDsa()` is, registers the secp256k1 curve (`crv` `secp256k1`, RFC 8812) in the
-  elliptic-curve catalog, so `ecc` keys on it are generated, imported and published as JSON Web Keys, and the `ES256K`
-  JWS algorithm (ECDSA over secp256k1 with SHA-256), bound to the curve. It registers nothing where the platform's
-  cryptography lacks the curve, as on macOS ([#337](https://github.com/NCodeGroup/identity/issues/337),
-  [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
-
-- **CBOR Object Signing and Encryption (COSE, RFC 9052 / 9053) is available as the opt-in `NCode.Cose` package.**
-  `AddCoseLibrary()`, an extension of `IServiceBuilder<JoseLibrary>`, registers `ICoseSerializer`, which signs
-  asynchronously (`EncodeSign1Async`, `EncodeSignAsync`), encodes, verifies and decrypts `COSE_Sign1`, `COSE_Sign`,
-  `COSE_Mac0`, `COSE_Mac`, `COSE_Encrypt0` and `COSE_Encrypt` messages with protected and unprotected header buckets,
-  external additional data, detached content and an optional tag; the content of a message is readable only from
-  `Verify` or `Decrypt`, and `Inspect` returns its type and headers alone. The algorithms are registered `CoseAlgorithm`
-  data keyed by the IANA identifiers and bound to JOSE algorithms, so the JOSE implementations serve them: ES256, ES384,
-  ES512, ESP256, ESP384, ESP512, ES256K, EdDSA, Ed25519, Ed448, PS256, PS384, PS512, ML-DSA-44, ML-DSA-65 and ML-DSA-87
-  signatures, HMAC 256/256, 384/384 and 512/512, AES-GCM, direct, AES key wrap and RSAES-OAEP with SHA-256 and SHA-512
-  recipients, with HMAC 256/64, RSAES-OAEP with SHA-1 and RSASSA-PKCS1-v1_5 offered as descriptors that
-  `AddCoseAlgorithm` registers. `ICoseKeyConverter` reads and writes public `COSE_Key` and `COSE_KeySet` structures
-  through registered key type and curve descriptors mapped onto JSON Web Keys and the registered secret key types, for
-  `OKP`, `EC2`, `RSA` and `AKP` keys. A `COSE_Key` whose `key_ops` is empty or combines signature and encryption
-  operations is refused, and its operations otherwise set the key's use. A `kid` is an opaque byte string that
-  `CoseKeyIdentifiers` names as a key's `KeyId`: its UTF-8 text, or its CBOR diagnostic notation (`h'a1b2'`) when it is
-  not text, and keys are matched by the bytes. Everything it writes is in the core deterministic encoding of RFC 8949
-  §4.2.1, and `CoseOptions` bounds the size, nesting, signatures and recipients of what it reads
-  ([#76](https://github.com/NCodeGroup/identity/issues/76),
-  [ADR-1409](docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
-  [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)).
-
-- **CBOR Web Tokens (CWT, RFC 8392) are available as the opt-in `NCode.Cwt` package.** `AddCwtLibrary()`, an extension
-  of `IServiceBuilder<CoseLibrary>`, registers `ICwtIssuer` (`IssueAsync`) and `ICwtValidator`. The issuer writes the
-  registered claims, the confirmation key as a public `COSE_Key` and any further claims in the deterministic encoding,
-  and protects them with a `COSE_Sign1` or `COSE_Mac0` message typed by the protected `typ` header when a token type is
-  given, optionally inside a `COSE_Encrypt0` or `COSE_Encrypt` message and optionally under the CWT tag. The validator
-  takes `CwtValidationParameters`: the permitted algorithms and issuers, the verification keys or a resolver of them,
-  the audiences, the decryption keys, the token type, the clock skew, the lifetime requirements and the required claims;
-  it verifies the COSE layer first, then reads the claims into a `CwtClaimsSet`, and returns the claims or a
-  `CwtValidationFailureCodes` or `CoseFailureCodes` code ([#76](https://github.com/NCodeGroup/identity/issues/76),
-  [ADR-1410](docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md),
-  [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)).
-
-- **A package contributes an ECDSA algorithm as data.** An `EccSignatureAlgorithmSpecification` service (in
-  `NCode.Jose.Abstractions`) names an `alg` code, its one curve and its hash, and the JOSE library serves an ECDSA
-  algorithm for each registered one; `AddJoseLibrary()` registers `ES256`, `ES384` and `ES512` the same way, as
-  `EccSignatureAlgorithmSpecification.Es256`, `Es384` and `Es512`. Building the algorithm collection fails on a null
-  specification, an empty, whitespace or duplicate code, or a curve the elliptic-curve catalog does not hold by both
-  `crv` and OID. `TryAddEnumerableInstance` in `NCode.Registration` registers such an instance once without dropping the
-  other instances of its type ([#337](https://github.com/NCodeGroup/identity/issues/337),
-  [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
-
-- **A keyed algorithm declares the key types it accepts, and decides which keys fit it.** `KeyedAlgorithm.KeyTypes`
-  lists `AlgorithmKeyType` values, in the algorithm's order of preference: the `SecretKey` CLR type (`KeyClrType`), the
-  legal sizes and, for a key type on curves, the curves (`AlgorithmCurve`, a `crv` with its key size). `TryGetKeyType`
-  matches a key type and `AcceptsOnly<TKey>()` checks a family. `AlgorithmKeyType.OnCurves` builds a key type on curves
-  and takes its sizes from them, and `AlgorithmKeyType.IsKeyCompatible` checks a key's type, size and curve: an
-  asymmetric key names its curve (`AsymmetricSecretKey.CurveName`, which an `ecc` key takes from the elliptic-curve
-  catalog). `KeyedAlgorithm.IsKeyCompatible(SecretKey)` applies that one rule for the credential selector, DPoP proofs
-  and every ECDH agreement, and `SignatureAlgorithm.GetTokenHashFunction` supplies the hash of the ID-token `at_hash`,
-  `c_hash` and `s_hash` claims. `AuthenticatedEncryptionAlgorithm` derives from `Algorithm`, because its key is a
-  content encryption key ([#327](https://github.com/NCodeGroup/identity/issues/327),
-  [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md),
-  [ADR-1389](docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)).
-
-- **Keys are resolved, checked and generated on their algorithm's curve.** `TryGetKeyedAlgorithm` on
-  `IAlgorithmCollection` returns a registered signature or key-management algorithm with the use it implies.
-  `TryResolveKeyGeneration` resolves a `KeyGenerationDeclaration` (CLR type, optional size, optional curve, use and
-  algorithm) into a `ResolvedKeyGeneration`: for a key type on curves the key is generated on the named curve, which the
-  algorithm must accept, or on the one curve it accepts that has the requested size (`AlgorithmKeyType.GetCurves`), or
-  on its first curve when neither is given; a size that two of the algorithm's curves have, such as P-256 and a
-  contributed Brainpool curve for `ECDH-ES`, is refused with the curves that have it, and a curve named for a key type
-  the algorithm binds to no curve is refused. Tenant key provisioning and management secret creation share it, so
-  `ES256K`, `Ed25519` and `Ed448` keys, and `OKP` keys for the polymorphic `EdDSA` and for `ECDH-ES`, are generated on
-  the right curve. `ValidateKeyAlgorithm` checks a declared key itself: a `KeyAlgorithmDeclaration` carries the key,
-  whose type, size and curve the algorithm checks with `IsKeyCompatible`. `ValidateKeySize` checks a held symmetric
-  key, whose material is not at hand, by a `KeySizeDeclaration` of its type and size, and refuses an asymmetric key
-  type, which is checked by its stored public half ([#327](https://github.com/NCodeGroup/identity/issues/327),
-  [#337](https://github.com/NCodeGroup/identity/issues/337), [#534](https://github.com/NCodeGroup/identity/issues/534),
-  [ADR-1389](docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
-  [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md),
-  [ADR-1398](docs/decisions/1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)).
-
 - **A key type refuses a curve requested with another size, and a size two of its curves share.** The `ecc`, `okp`
   and `AKP` secret key types refuse generation parameters that name a curve, or an ML-DSA parameter set, whose keys
   are not the requested `SecretKeyGenerationParameters.KeySizeBits`, such as P-256 at 384 bits or Ed25519 at 456 bits.
@@ -1012,110 +857,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#534](https://github.com/NCodeGroup/identity/issues/534),
   [ADR-1398](docs/decisions/1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)).
 
-- **The EdDsa primitives have benchmarks.** `benchmarks/NCode.Jose.EdDsa.Benchmarks` measures the field, scalar and
-  group arithmetic and the Ed25519 and Ed448 signing and verification of `NCode.Jose.EdDsa` with BenchmarkDotNet, so an
-  optimization of a primitive is justified by a measurement; the build compiles the project and nothing runs it
-  ([#470](https://github.com/NCodeGroup/identity/issues/470),
-  [ADR-1386](docs/decisions/1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)).
-
-- **ECDH-ES agrees keys of any registered key type.** `ECDH-ES`, `ECDH-ES+A128KW`, `ECDH-ES+A192KW` and `ECDH-ES+A256KW`
-  serve every key type that has a registered `IEcdhKeyAgreement` (in `NCode.Jose.Abstractions`), so a package
-  contributes ECDH-ES over its key type, such as the `OKP` X25519 and X448 keys of RFC 8037 §3.2, by registering an
-  agreement beside its key type; the core registers the `EC` agreement over P-256, P-384 and P-521, and ECDH-ES accepts
-  an `EC` key only on a curve a registered agreement serves. Several agreements may serve one key type, each over its
-  own curves (`IEcdhKeyAgreement.AlgorithmKeyType`), so a package can also add ECDH-ES over another `EC` curve: a key is
-  agreed by the one agreement whose key type accepts it, and a key two agreements accept is refused. The agreements of
-  one key type all name their curves or all name sizes only; a mix fails building the algorithm collection. The
-  algorithms list key types in the order their agreements are registered: the core's, through `AddJoseLibrary()`, then
-  each package's in the order the host adds it. The `epk` header is written and read through the key type's
-  `ISecretKeyTypeDescriptor` and JSON Web Key rules. `ECDH-ES+A*KW` generates a random content encryption key and wraps
-  it under the key agreed with the `epk` (RFC 7518 §4.6) ([#327](https://github.com/NCodeGroup/identity/issues/327),
-  [ADR-1389](docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)).
-
-- **ECDH-ES key agreement uses SHA-256 as the Concat KDF digest on every curve, as
-  [RFC 7518 §4.6.2](https://datatracker.ietf.org/doc/html/rfc7518#section-4.6.2) requires.** The digest belongs to the
-  JWE key-agreement algorithm, not to the key. `NCode.Jose.Algorithms.KeyManagement.EcdhKeyManagementAlgorithm`
-  therefore derives, for `ECDH-ES` and `ECDH-ES+A{128,192,256}KW` on P-256, P-384 and P-521, the same content encryption
-  key as any conforming JOSE implementation, and tokens interoperate in both directions. The cross-check tests use
-  jose-jwt's RFC-conforming managed implementation (`EcdhKeyManagementUnix`, backed by the BCL `ECDiffieHellman`) as
-  their oracle. They do not use the Windows CNG implementation (`EcdhKeyManagementWin` + `CngKey`), because its
-  `SP800_56A_CONCAT` KDF derives a curve-dependent digest on P-384 and P-521.
-  [ADR-1126](docs/decisions/1126-the-ecdh-es-concat-kdf-digest-is-sha-256-and-a-test-oracle-must-conform-to-the-rfc.md)
-  records the reasoning and the testing rule.
-
 - **Hash names are open.** `HashAlgorithmName.GetHashSizeBits` and `GetHashFunction` serve every hash the platform
   supports, SHA-3 included, and refuse `MD5` by name ([#377](https://github.com/NCodeGroup/identity/issues/377)).
-
-- **First-class `JSON Web Key` / `JSON Web Key Set` types with `JWK Thumbprint` (RFC 7517 / 7638 / 9278), in the
-  `NCode.Jwk` package.** `JsonWebKey` and `JsonWebKeySet` are rich, immutable types backed by a detached
-  `System.Text.Json.JsonElement` (no backing `JsonDocument`, no cloning). `JsonWebKey` round-trips any key type
-  (`RSA`/`EC`/`OKP`/`oct`/`AKP`/…) with full member fidelity, surfaces the standard members as typed accessors, exposes
-  key-type-specific members by name (`GetMember`), detects and strips private material (`ContainsPrivateKeyMaterial` /
-  `ToPublicKey`), and computes the RFC 7638 thumbprint and RFC 9278 thumbprint URI (`ComputeThumbprint` /
-  `ComputeThumbprintUri`), the `jkt` fingerprint DPoP and mutual-TLS bind tokens to. `NCode.Jose.Secrets.Abstractions`
-  references the package, so JWK is first-class in the key model and the JOSE stack without any `*.Abstractions` package
-  carrying logic. Public `JsonWebKey(JsonElement)` / `JsonWebKey(JsonObject)` constructors take in-memory nodes and
-  `JsonWebKey.Parse(string)` takes JSON text. The key type descriptor seam
-  ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md))
-  owns per-key-type member production; `ExportedPublicKey.Jwk` is a `JsonWebKey`, the JWKS endpoint returns a
-  `JsonWebKeySet`, and the DPoP proof validator parses the embedded key into a `JsonWebKey` and thumbprints it with
-  `ComputeThumbprint()`
-  ([ADR-1119](docs/decisions/1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md)).
-
-- **The JWK package names the JSON Web Key vocabulary.** `NCode.Jwk` has `JsonWebKeyUses`, `JsonWebKeyOperations`,
-  `JsonWebKeyTypes`, `JsonWebKeySetParameterNames` and `JsonWebKeyParameterNames`. `JsonWebKeyParameterNames` names
-  every RSA private member, `FirstPrimeFactor` (`p`), `SecondPrimeFactor` (`q`), `FirstFactorCrtExponent` (`dp`),
-  `SecondFactorCrtExponent` (`dq`), `FirstCrtCoefficient` (`qi`) and `OtherPrimesInfo` (`oth`), which the RSA key type
-  descriptor uses, and `D` names the `d` member, which is the RSA private exponent, the EC private key and the OKP
-  private key. The protocol client, the OP's client key import and registration, and ECDH key management use the
-  vocabulary, and `SecretKeyUses` takes its values from `JsonWebKeyUses`
-  ([#357](https://github.com/NCodeGroup/identity/issues/357),
-  [#364](https://github.com/NCodeGroup/identity/issues/364)).
-
-- **A key type registers its JSON Web Key rules.** A `JsonWebKeyTypeDescriptor` carries a key type's thumbprint members
-  and private members; `JsonWebKeyTypeDescriptors` holds the built-in IANA types, and `JsonWebKey.KeyTypeDescriptor`
-  exposes the one a key uses, set through the `JsonWebKey(JsonElement, JsonWebKeyTypeDescriptor)` and
-  `JsonWebKey(JsonObject, JsonWebKeyTypeDescriptor)` constructors. `ISecretKeyTypeDescriptor.JwkKeyType` is a
-  `JsonWebKeyTypeDescriptor?`. DPoP proof validation, client key import and provider key import build typed keys, so a
-  contributed key type's thumbprint and private members work
-  ([ADR-1119](docs/decisions/1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md)).
-
-- **A JSON Web Key Set types the keys of contributed key types and skips a key without a usable `kty`.** The constructor
-  `JsonWebKeySet(JsonElement, IEnumerable<JsonWebKeyTypeDescriptor>)` and `JsonWebKeySet.Parse(string,
-  IEnumerable<JsonWebKeyTypeDescriptor>)` build each key whose `kty` names a supplied descriptor with that descriptor,
-  so a contributed key read from a set is thumbprinted and screened for private members by its own rules; pass the
-  `JwkKeyType` of each `ISecretKeyTypeCatalog.Descriptors` entry that has one (it is `null` for a key type with no JSON
-  Web Key form). A set deserialized through `System.Text.Json` uses the standard descriptors only. Every constructor and
-  `Parse` overload that reads JSON skips an array member that is not a JSON object or whose `kty` is the empty string,
-  missing or not a string, and reads the rest of the set, so one malformed key cannot poison the whole set
-  ([ADR-1119](docs/decisions/1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md),
-  [#329](https://github.com/NCodeGroup/identity/issues/329)).
-
-- **A JWK Thumbprint URI names every registered hash the framework computes.** `JsonWebKey.ComputeThumbprintUri` takes
-  the hash's name from the IANA Named Information Hash Algorithm Registry (RFC 9278 §4) and covers SHA-256, SHA-384,
-  SHA-512, SHA3-256, SHA3-384 and SHA3-512 (`sha-256` … `sha3-512`). `ComputeThumbprintUri(HashAlgorithmName, string)`
-  takes the registry name of any other hash; a truncated hash name is never produced
-  ([ADR-1119](docs/decisions/1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md),
-  [#328](https://github.com/NCodeGroup/identity/issues/328)).
-
-- **`NCode.Jwt(.Abstractions)` encodes and validates JWTs through segregated services and ASP.NET Core-style
-  requirements and handlers.** The package pairs with the sibling `NCode.Jose(.Abstractions)` and the `Jwt*` type naming
-  (`JwtValidationParameters`, `JwtValidationResult`, `JwtValidationContext`, `JwtEncodingParameters`, `JwtLibrary` /
-  `AddJwtLibrary`, `Jwt*Exception`). `IJwtEncoder` (`EncodeAsync`) and `IJwtValidator` (`ValidateAsync`) are separate
-  services, because validation-only and encode-only consumers are disjoint. Validators are pure-data
-  `IJwtValidationRequirement` records (`ClaimValueRequirement`, with `ValidateIssuer`/`ValidateAudience` as sugar over
-  it, plus `TokenTypeRequirement`, `TokenLifetimeRequirement`, `CertificateLifetimeRequirement` and the inline
-  `AssertionRequirement`) carried on `JwtValidationParameters.Requirements` and executed by `IJwtValidationHandler` /
-  `JwtValidationHandler<TRequirement>` strategies resolved from DI; external code contributes its own validators through
-  `AddJwtValidationHandler<T>()`. Handlers vote on a shared `JwtValidationContext` (`Succeed`/`Fail`) rather than
-  throwing, and the validator aggregates failures into a single `JwtValidationException` on the result
-  (`result.IsValid`/`result.Exception`). All contracts, requirement records, fluent builders, exceptions and
-  `JsonClaimValueTypes` live in the `.Abstractions` package under purpose namespaces (`…Jwt.Encoding`,
-  `…Jwt.Validation`, `…Jwt.Claims`), and the evaluator, handlers, key resolver and claims factory in the implementation
-  package; `NCode.Identity.OpenId.Authentication` references `NCode.Jwt.Abstractions` only
-  ([#28](https://github.com/NCodeGroup/identity/issues/28),
-  [ADR-1154](docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md),
-  [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)).
 
 - **A JWT validation failure carries a machine-readable code.** `JwtValidationFailureCodes` is the open vocabulary of
   the JWT validator's codes (`invalid_signature`, `invalid_issuer`, `invalid_audience`, `expired`, `not_yet_valid`,
@@ -1137,30 +880,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   validation, `TokenLifetimeRequirement` and `ValidateTokenLifeTimeOptions` carry `RequireNotBefore` and
   `RequireIssuedAt` beside `RequireExpirationTime`
   ([ADR-1187](docs/decisions/1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)).
-
-- **JWT claim values map to and from JSON by declared type, losslessly, in one symmetric mapper.** Both directions of
-  the JWT claim-value mapping live in one internal `ClaimValueMapper`, guarded by a decode → encode round-trip test over
-  every JSON scalar kind. Decoding, a JSON number keeps its exact literal and is typed most specific first:
-  `ClaimValueTypes.Integer32`, `Integer64`, `UInteger64`, the unbounded `Integer` for larger integers, and `Double` only
-  for a fraction or exponent, so integers above 2^53 round-trip exactly. Encoding, each declared type parses in its XML
-  Schema lexical space (invariant culture, `NumberStyles.Integer` / `Float`, so `"1,000"` is not a number); `UInteger32`
-  / `UInteger64` emit numbers; `Integer` is unbounded (beyond 64 bits it emits the exact JSON number); `JSON_NULL` emits
-  JSON `null`; and `JSON` / `JSON_ARRAY` emit the parsed value only when well formed and of the declared kind. A value
-  outside its declared type, including a `Double` of `NaN`/`Infinity` or malformed `JSON`, is emitted as its verbatim
-  string. `IJwtEncoder` emits every entry of `JwtEncodingParameters.ExtraPayloadClaims`, including a lone one such as
-  `azp` ([#34](https://github.com/NCodeGroup/identity/issues/34),
-  [ADR-1122](docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md)).
-
-- **Claim dates parse only by declared type, through the public `NCode.Jose.Json.DateCoercion`.** `DateCoercion` is the
-  date/time policy shared by `ObjectJsonConverter`, `JsonElements` and `ObjectGraphExtensions`, and its
-  `TryParseDateTimeOffset` and `TryParseDateTime` let every package parse date strings under one lenient,
-  invariant-culture policy. The JWT encoder parses a claim typed `ClaimValueTypes.DateTime` through it; a value that
-  does not parse, including an instant outside the representable `DateTimeOffset` range, is emitted as its verbatim
-  string. The JWT claims-identity factory never sniffs JSON strings for dates: a JSON string always decodes verbatim as
-  a `ClaimValueTypes.String` claim (an OpenID Connect `birthdate` of `"1990-03-15"` stays `"1990-03-15"`), and a caller
-  parses it with `DateCoercion` where the claim is known to be a date
-  ([#32](https://github.com/NCodeGroup/identity/issues/32),
-  [ADR-1122](docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md)).
 
 - **Applications protect their own data under the secret key hierarchy.** `ISecretProtector` is buffer-first: it writes
   into caller-supplied `IBufferWriter<T>`s, sizes its output with `GetProtectedLength`, and offers a `ProtectToString`
@@ -1453,24 +1172,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   `AsymmetricSecretKey`, and the `Default*` / `Public*` concretes hold only their key material
   ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md),
   [ADR-1067](docs/decisions/1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md)).
-
-- **The secret-key types live in purpose-based namespaces.** `NCode.Jose.Secrets.KeyTypes` holds the secret-key type
-  descriptors, the type catalog and the ECC-curve / ML-DSA reference data; `NCode.Jose.Secrets.Collections` holds the
-  `ISecretKeyCollection` family and its ordering comparer; `NCode.Jose.Secrets.KeyMaterial` holds `ISecretKeyFactory`,
-  the generate / import / export parameter and result DTOs, the material protector and the key-size / data-protector
-  helpers; and `NCode.Jose.EdDsa.KeyTypes` holds `OkpSecretKeyTypeDescriptor` and its OKP curve support, matching the
-  family's `…Keys` / `…Algorithms` house style.
-
-- **A single extensible `IEccCurveCatalog` selects elliptic curves by identity (name or OID), not by size.** Same-size
-  curves (such as `secp256k1` and `P-256`) are distinguished for both key generation and JWK `crv` naming:
-  `CreateSecretRequest` takes an optional `curve`, generation flows through the growable
-  `SecretKeyGenerationParameters`, the JWKS converter names `crv` from the key's actual curve, the capabilities document
-  exposes an `eccCurves` section, and the console's create-secret form offers a server-driven curve picker. An
-  application adds a curve by registering one `EccCurveSpecification`, and `EccCurveSpecification.P256`, `P384` and
-  `P521` define the NIST curves once, for the curve catalog, the `ES*` algorithms and `ECDH-ES`. `GenerateSecretRequest`
-  carries the whole `SecretKeyGenerationParameters` as `GenerationParameters`
-  ([ADR-1068](docs/decisions/1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md),
-  [#337](https://github.com/NCodeGroup/identity/issues/337)).
 
 - **The secrets library registers logging and no Data Protection key ring.** `AddSecretsLibrary()` registers logging
   itself (`AddLogging()`), which its key-type descriptors write to, so the secrets and JOSE libraries compose without
@@ -4104,25 +3805,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#758](https://github.com/NCodeGroup/identity/issues/758),
   [ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
 
-- **`NCode.Jose.Json.ObjectJsonConverter` deserializes loosely-typed JSON.** The public `System.Text.Json` converter in
-  the `NCode.Jose.Json` foundation package reads JSON into an `object` graph (objects → `Dictionary<string, object?>`,
-  arrays → `List<object?>`) for any package to reuse, beside the `JsonElements` helpers. `ObjectJsonConverterOptions`
-  (passed to the constructor; `ObjectJsonConverter.Default` is the shared default instance) drives scalar mapping.
-  `ObjectJsonConverterOptions.Default` is lenient — most-specific integers, `double` reals, and strings coerced to the
-  most specific matching type (`DateTimeOffset`, then `Guid`, then a numeric type) before `string` — where the built-in
-  `System.Text.Json` behavior is narrower. Each facet is configurable: integer handling
-  (`ObjectJsonIntegerHandling.MostSpecific` / `Int64`), real handling (`ObjectJsonRealHandling.Double` / `Decimal`),
-  oversized integers (`AllowBigInteger` → `System.Numerics.BigInteger` rather than a lossy `double`), date-string
-  parsing (`ObjectJsonDateStringHandling.None` / `DateTime` / `DateTimeOffset`), and `CoerceStringToGuid` /
-  `CoerceStringToNumber` (both on by default; off for strict round-trip fidelity, so `"123"` stays a `string`). The
-  `.NewtonsoftCompatible` preset widens integers to `long` and parses date strings while, like Newtonsoft.Json, leaving
-  number- and `Guid`-like strings as `string`. A bare JSON number is never interpreted as an RFC 7519 `NumericDate` here
-  — that interpretation is exclusive to `JsonElements.TryGetValue<T>`, where the caller supplies a date target type.
-  Both helpers share the same lenient, invariant-culture date/time parsing (`DateCoercion`), so they recognize the same
-  formats (including date-only values and non-hyphenated `Guid`s) and normalize kind identically: a `Z`/UTC value is
-  `Utc`, an explicit offset is `Local`, and a zone-less value is `Utc` (never `Unspecified`), so a parsed `DateTime` is
-  never treated as machine-local downstream ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
-
 - **`NCode.Identity.Json.UriJsonConverter` and
   `NCode.Identity.Json.DelegatingJsonConverter<TInterface, TImplementation>` are reusable converters.** Both live in the
   `NCode.Identity.Json` foundation package beside the persisted-payload serializer. `UriJsonConverter` round-trips
@@ -4132,25 +3814,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   The OpenID-coupled `StringValuesJsonConverter` (which relies on `OpenIdProtocol.ParameterSeparatorChar`) and the
   claims, message, and JWK converters live in their domain packages, so `NCode.Identity.Json` stays dependency-free
   ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
-
-- **`NCode.Jose.Json.ObjectGraphExtensions.TryGetValue<T>` reads typed values from loosely-typed object graphs, tolerant
-  of numeric width.** The accessor lives in the `NCode.Jose.Json` foundation package beside `JsonElements` and
-  `ObjectJsonConverter`, keeping logic out of the abstractions packages. Its receiver is the common
-  `IEnumerable<KeyValuePair<string, object>>` base of `IDictionary<string, object>` and
-  `IReadOnlyDictionary<string, object>`, so a single overload serves both interface-typed callers — and any concrete
-  dictionary that implements both — without an ambiguous call, and dictionary receivers take an O(1) lookup fast path. A
-  boxed integer converts across `sbyte`…`ulong`, `System.Numerics.BigInteger`, and the real types (range-checked, so an
-  out-of-range read fails rather than wraps), and a boxed integer requested as `DateTimeOffset`/`DateTime` is read as an
-  RFC 7519 `NumericDate` (Unix seconds, UTC), matching the `JsonElement` path; both paths share the internal
-  `DateCoercion` helper, so they cannot drift. A JWT's caller-supplied `iat`, `nbf`, and `exp` are honored whatever
-  integer width the claim boxed as ([#1016](https://github.com/NCodeGroup/identity/issues/1016)).
-
-- **The `NCode.Jose.Time` foundation package holds the whole-second time helpers.** `DateTimeExtensions`,
-  `DateTimeOffsetExtensions` and `TimeProviderExtensions` (`WithPrecisionInSeconds`, `GetUtcNowWithPrecisionInSeconds`,
-  `GetTimestampWithPrecisionInSeconds`) live in namespace `NCode.Jose.Time`, so `NCode.Jose.Abstractions` holds no logic
-  ([ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
-  issue [#31](https://github.com/NCodeGroup/identity/issues/31),
-  [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
 - **Every namespace is named for its purpose, and a contract, its DTOs and its default implementation share it** (issue
   [#27](https://github.com/NCodeGroup/identity/issues/27)). Across each `.Abstractions`/implementation pair:
@@ -5269,46 +4932,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   the clock skew, whichever is longer, so no token outlives the key that verifies it
   ([ADR-1403](docs/decisions/1403-a-stored-secret-has-an-active-window-inside-its-validity-window-honored-on-every-use.md),
   [ADR-1404](docs/decisions/1404-a-tenants-provisioned-keys-roll-over-ahead-of-retirement-and-expire-after-a-grace.md)).
-- **An SD-JWT presentation is verified fail-closed under bounded work.** The issuer-signed JWT must be a compact JWS,
-  never a Nested JWT whatever decryption keys the verifier's parameters name, signed with an asymmetric key under
-  signature algorithms the verifier names; every salt comes from the platform's cryptographically secure random
-  number generator and is as long as `SdJwtOptions.SaltSizeBytes` says, at least 128 bits; and a presentation is
-  refused with a machine-readable code when a digest repeats, a disclosure is referenced by nothing or presented
-  twice, a disclosed claim collides with a member already present, a reserved name appears where RFC 9901 forbids
-  it, a disclosure is of the wrong kind for its digest, or a protected claim is disclosed in whole or in part.
-  `iss`, `nbf`, `exp` and `cnf` are protected under every profile and the profile's claims beside them, its required
-  claims included: the issuer never makes one disclosable, and the verifier refuses any digest beneath one, decoy or
-  not, so a withheld `status_list` can never read as an unrevoked credential. A refusal names the rule, never a claim
-  name the holder chose, and never the token: a JWT the validator could not decode is reported by its failure code
-  and fixed text, and a disclosure that repeats a member name is reported as an invalid disclosure. The holder key is
-  read from the signed payload before any disclosure is resolved, so a disclosure never supplies it, and is written at
-  issuance only when its registered key type finds no private member in it; the Key Binding JWT must be typed
-  `kb+jwt`, signed by that key, addressed to the verifier, carry its nonce and the digest of the presentation as
-  received, compared in fixed time, and be no older than the maximum age, and the verifier refuses a
-  `SdJwtKeyBindingRequirement` whose audience or nonce is empty, whose algorithms are unset, whose maximum age is not
-  positive or whose clock skew is negative before it reads the presentation. `SdJwtOptions.MaxDisclosureCount`
-  refuses an over-long presentation before any disclosure is decoded and `MaxNestingDepth` bounds the depth the
-  resolved claims may reach; the issuer refuses claims beyond either limit, and both are validated when the host
-  starts ([#73](https://github.com/NCodeGroup/identity/issues/73),
-  [ADR-1405](docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)).
-
-- **A COSE message (`NCode.Cose`) and a CWT (`NCode.Cwt`) are processed fail-closed under bounded work.** The algorithm
-  of a message must be in the protected header bucket and in the caller's permitted list, which is checked before the
-  algorithm or a key is looked up; a header in both buckets, a `crit` parameter that is unprotected or names a label the
-  verifier does not understand, a Partial IV and a recipient that carries recipients are refused; a direct recipient
-  must be the only recipient. The input is read in strict mode and refused before parsing when it is larger than
-  `CoseOptions.MaxMessageSizeBytes`, and refused when it uses an indefinite length, has bytes after the message, repeats
-  a label, nests deeper than `MaxNestingDepth` or carries more than `MaxSignatures` signatures or `MaxRecipients`
-  recipients; the limits are validated when the host starts. A message authentication code is compared in fixed time,
-  and a content key lives only in sensitive pooled memory. A `COSE_Key` is read and written as a public key: a key with
-  a private parameter or a Base IV is refused. A CWT is validated against explicit algorithm, issuer and key lists, none
-  of which defaults to unrestricted; its claims are read only after the COSE layer verifies; a token that is protected
-  only by encryption is refused, and a token that carries an `aud` is refused unless the verifier names its audiences. A
-  failure carries a machine-readable code and fixed text, never the message or the token
-  ([#76](https://github.com/NCodeGroup/identity/issues/76),
-  [ADR-1409](docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
-  [ADR-1410](docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md)).
-
 - **Every development-only convenience is inert unless configured, behind one call.**
   `AddDevelopmentEnvironment(configuration)` registers the developer CORS policy, the developer and conformance seeders,
   and the developer key pruning, and reads only configuration, not the host environment: each piece does nothing unless
@@ -5502,25 +5125,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   framework ([#895](https://github.com/NCodeGroup/identity/issues/895),
   [ADR-1519](docs/decisions/1519-every-microsoft-extensions-aspnet-core-and-ef-core-package-is-on-the-target-frameworks-release-band.md)).
 
-- **The JWT validator takes an explicit algorithm and key policy.** `JwtValidationParameters` carries `DecryptionKeys`
-  (`UseDecryptionKeys`) and the allow-lists `ValidSignatureAlgorithms`, `ValidKeyManagementAlgorithms`,
-  `ValidContentEncryptionAlgorithms` and `ValidCompressionAlgorithms` (`null` is unrestricted, empty permits none),
-  checked against every header before any cryptographic operation. An encrypted token is decrypted only with the keys
-  the caller names, never with the verification keys, and must enclose a signed JWT (`cty` `JWT`); a key is used only
-  for the `use` and `alg` its metadata declares; the JSON serializations are rejected. `DecodedJwt.SigningKey` reports
-  the verifying key, and a Nested JWT also reports its `EncryptionHeader` and `DecryptionKey`. The encoder marks a
-  Nested JWT with `cty` `JWT`
-  ([ADR-1154](docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
-
-- **The JOSE library does not implement the unsecured `none` algorithm, and the JWT validator rejects an unsigned
-  token.** The default algorithm registry has no `none` signature algorithm, a JWS that names it fails as an unsupported
-  algorithm, and every policy refuses `none` by name. The JWT validator rejects an unsigned (`alg:none`) token at every
-  level, with no option to accept one, so such a token authenticates nowhere: not at UserInfo, introspection, token
-  exchange or the management API
-  ([ADR-1154](docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md),
-  [ADR-1282](docs/decisions/1282-the-jose-library-implements-neither-none-nor-rsa1-5-and-a-failed-jwe-decryption-reveals-no-cause.md),
-  [#379](https://github.com/NCodeGroup/identity/issues/379)).
-
 - **JWT validation enforces an explicit, expected `typ` (RFC 8725 §3.11).**
   `JwtValidationParameters.ValidateTokenType(...)` adds a `TokenTypeRequirement`, which defeats token substitution and
   cross-JWT confusion, beside the `ValidateIssuer`, `ValidateAudience` and `ValidateTokenLifeTime` requirements.
@@ -5530,15 +5134,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   `LogoutJwt` (`logout+jwt`, OIDC Back-Channel Logout), `SecurityEventJwt` (`secevent+jwt`, RFC 8417) and
   `AuthorizationRequestJwt` (`oauth-authz-req+jwt`, RFC 9101).
 
-- **`RSA1_5` is not a registered JOSE algorithm.** RSAES-PKCS1-v1_5 key encryption is open to padding-oracle attacks
-  (RFC 8725 §3.2), so `AddJoseLibrary()` registers RSA key management only as `RSA-OAEP`, `RSA-OAEP-256`, `RSA-OAEP-384`
-  and `RSA-OAEP-512`, and a JWE that names `RSA1_5` fails with `JoseInvalidAlgorithmException` through `IJoseSerializer`
-  and through every `IJwtValidator` call, including one that sets no `ValidKeyManagementAlgorithms`.
-  `AlgorithmCodes.KeyManagement.RsaPkcs1` is the name a policy refuses, and the algorithm settings and the protocol
-  client refuse `RSA1_5` even when a host registers an implementation of its own
-  ([ADR-1282](docs/decisions/1282-the-jose-library-implements-neither-none-nor-rsa1-5-and-a-failed-jwe-decryption-reveals-no-cause.md),
-  [#339](https://github.com/NCodeGroup/identity/issues/339)).
-
 - **Algorithm settings name only what the server can safely honor.** The server neither compresses what it encrypts nor
   accepts a compressed JWT (RFC 8725 §3.6), so no setting offers compression, and CIBA defines no encrypted
   authentication request, so none offers one. The ID token, UserInfo and request-object encryption lists admit only
@@ -5547,44 +5142,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   ID token lists apply to clients as well as tenants, and `RegisterClientRequest` and `RegisterClientResponse` carry
   that registration metadata
   ([ADR-1155](docs/decisions/1155-jwts-exchanged-with-a-client-follow-its-registered-metadata-within-its-effective-ceilings.md)).
-
-- **ES256, ES384, ES512 and ES256K accept only their own curve.** RFC 7518 §3.4 binds `ES256`, `ES384` and `ES512` to
-  P-256, P-384 and P-521, and RFC 8812 binds `ES256K` to secp256k1, so a 256-bit key on another curve does not sign as
-  ES256, a P-256 key never signs as `ES256K`, and a secp256k1 key never signs as `ES256`. `EccSecretKey.GetECCurve()`
-  reads the actual curve from the key material, not from the key size
-  ([ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
-
-- **A key is refused when it is declared for an algorithm that rejects its curve.** `ValidateKeyAlgorithm` checks the
-  declared key's type, size and curve with the check the cryptographic runtime makes before it uses the key, so a
-  client JSON Web Key Set, a management import or a management update cannot register an Ed25519 key for `ECDH-ES`, an
-  X25519 key for `EdDSA`, a P-256 key for `ES256K` or a secp256k1 key for `ES256`, the signing and agreement confusion
-  RFC 8037 §3.1 and §3.2 forbid. A curve's kind keeps the `OKP` curves apart: an X25519 or X448 key is never accepted
-  for `EdDSA`, `Ed25519` or `Ed448`, and an Ed25519 or Ed448 key never for `ECDH-ES`. A key to generate is resolved onto
-  one of its algorithm's curves, so no path checks a curve-bound algorithm by type and size alone, and a held
-  asymmetric key is checked by its stored public half, never by its type and size. A JWE decryption key
-  on a curve the algorithm refuses is reported as the caller's configuration error rather than as a failed
-  authentication tag ([#327](https://github.com/NCodeGroup/identity/issues/327),
-  [#336](https://github.com/NCodeGroup/identity/issues/336), [#337](https://github.com/NCodeGroup/identity/issues/337),
-  [#534](https://github.com/NCodeGroup/identity/issues/534),
-  [ADR-1389](docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
-  [ADR-1398](docs/decisions/1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md),
-  [ADR-1390](docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md)).
-
-- **ECDH-ES publishes only the public half of its ephemeral key and refuses a degenerate agreement.** The `ECDH-ES`
-  and `ECDH-ES+A*KW` key management algorithms write an `epk` header that carries only the required members of the key
-  type (RFC 7518 §4.6.1.1), such as `kty`, `crv`, `x` and `y` for an `EC` key, the `epk`'s `kty` must be the recipient
-  key's, and a received `epk` that carries a private member is refused, because the content it protects is not
-  confidential. An X25519 or X448 agreement whose shared secret is all zeros, from an `epk` or a recipient key of small
-  order, is refused on both sides (RFC 7748 §6) ([#327](https://github.com/NCodeGroup/identity/issues/327),
-  [#336](https://github.com/NCodeGroup/identity/issues/336),
-  [ADR-1389](docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
-  [ADR-1390](docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md)).
-
-- **A failed JWE key unwrap is indistinguishable from a failed authentication tag.** A failed key unwrap substitutes a
-  random content key, so a tampered or wrong-length encrypted key fails exactly like a tampered tag, with one
-  `JoseEncryptionException` ("Failed to decrypt the JWE.") and no inner exception
-  ([ADR-1282](docs/decisions/1282-the-jose-library-implements-neither-none-nor-rsa1-5-and-a-failed-jwe-decryption-reveals-no-cause.md),
-  [#380](https://github.com/NCodeGroup/identity/issues/380)).
 
 - **A JOSE token's encoded members are decoded whole or refused.** Every base64url segment of a JWS or JWE, the
   `PBES2` salt input (`p2s`), the AES-GCM key wrap's `iv` and `tag`, and the `x5t` and `x5t#S256` certificate
@@ -5612,28 +5169,10 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#440](https://github.com/NCodeGroup/identity/issues/440),
   [ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 
-- **An `AKP` JWK thumbprint covers `alg`.** The thumbprint is computed over `alg`, `kty` and `pub`, as RFC 9964 §6
-  requires, so two `AKP` keys that differ only in algorithm have different thumbprints
-  ([ADR-1119](docs/decisions/1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md)).
-
 - **A JWT signed with a certificate key is checked against the certificate's validity in UTC.** Client assertions,
   request objects and CIBA requests signed with an expired certificate fail, and current ones pass, whatever the host's
   time zone. A client key registered or published with an `x5c` certificate is subject to this certificate-lifetime
   check ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md)).
-
-- **RFC 7519 `NumericDate` values are read strictly and never fault the server.** `NCode.Jose.Json.DateCoercion` offers
-  the non-throwing `TryFromNumericDate(long)`, `TryFromNumericDate(double)` (fractional seconds, kept to tick precision
-  as RFC 7519 allows) and `TryParseNumericDate(string?)`; `JsonElements` offers the strict `TryGetNumericDate()` /
-  `TryGetPropertyNumericDate(name)`, which accept only a JSON number, and the loosely typed
-  `TryGetValue<DateTimeOffset>` accessors accept fractional `NumericDate`s. Every wire-facing read routes through them
-  (the DPoP proof `iat`, the client-assertion `exp`, token-exchange and session `auth_time`, the `$created_when`
-  parameter, and the encoder's `iat`), so an out-of-range value such as a DPoP proof with `iat: 99999999999999` gets the
-  endpoint's normal rejection, a fractional `iat`/`exp`/`auth_time` is accepted, and `auth_time` is read
-  culture-invariantly. The JWT lifetime validator requires a present `nbf` or `exp` to be a valid `NumericDate`, never a
-  date string, or validation fails, so an unreadable `nbf` never lets a token be used early and an unreadable `exp`
-  never makes it immortal. `DateTimeOffset.FromUnixTimeSeconds` / `FromUnixTimeMilliseconds` are banned in shipping code
-  (`RS0030`) ([#33](https://github.com/NCodeGroup/identity/issues/33),
-  [ADR-1123](docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)).
 
 - **JSON is parsed into detached elements only.** `JsonDocument.Parse`, `ParseAsync`, `ParseValue` and `TryParseValue`
   are banned (`RS0030`) in production and test code, which parse with `JsonElement.Parse` and read a stream with
@@ -7230,12 +6769,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1414](docs/decisions/1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md),
   [ADR-1428](docs/decisions/1428-a-package-translates-the-exceptions-it-owns-into-protocol-errors-through-registered-translators.md),
   [ADR-1416](docs/decisions/1416-a-replica-that-may-have-missed-announcements-evicts-only-teams-and-tenants-whose-row-changed.md)).
-- **An imported elliptic-curve public key is checked against its curve.** A JWK's `x` and `y` must each be the curve's
-  field length, below its prime and satisfy its curve equation before the platform imports the point, so an off-curve or
-  invalid-curve point is rejected with the same error on every platform
-  ([#575](https://github.com/NCodeGroup/identity/issues/575),
-  [ADR-1068](docs/decisions/1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md)).
-
 - **Custody of a machine client needs the authority to grant every role it can hold.** Updating, deleting, configuring
   or changing the owners or secrets of a machine client needs creation authority at the platform or team that owns it,
   and a role is granted to a client's principal only when it is a machine client and only at its owning node or beneath
