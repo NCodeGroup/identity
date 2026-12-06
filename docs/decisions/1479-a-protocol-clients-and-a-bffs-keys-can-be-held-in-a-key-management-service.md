@@ -96,12 +96,13 @@ client reads and proves every configured key ring when the host starts.**
    only when a request uses it, and the set check of
    [ADR-1439](1439-a-bff-loads-its-configured-key-rings-at-start-and-refuses-frontends-naming-an-unknown-ring.md) asks only whether the ring is
    registered (`IClientKeyRingProvider.HasKeyRing`), so nothing resolves a ring before it loads.
-8. **A ring's KMS key is the operator's.** Neither a BFF nor the protocol client creates, tags or destroys a KMS
-   key, so neither needs `SecretProtection:RemoteKeys:Deployment`, and no stored secret names a key ring's key: it is
-   not a reference that `IRemoteKeyReferenceStore` reads. The sweep lists only keys whose group name begins `ncid-`
-   and that carry its deployment's tag
-   ([ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md)), so a
-   ring's key is never swept unless the operator gives it both. The operator gives it neither.
+8. **A ring's KMS key is the operator's.** Neither a BFF nor the protocol client creates, tags or destroys a KMS key, so
+   neither needs `SecretProtection:RemoteKeys:Deployment`, and no stored secret names a key ring's key: it is not a
+   reference that `IRemoteKeyReferenceStore` reads. The sweep lists only keys whose group name begins `ncid-` and that
+   carry its deployment's tag
+   ([ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
+   [NCodeGroup/Jose ADR-1577](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)),
+   so a ring's key is never swept unless the operator gives it both. The operator gives it neither.
 9. **DPoP keys can be KMS-held by the same entries.** The vocabulary is not closed by use. Every DPoP proof, each
    token request and each forwarded call with a DPoP-bound token, is a KMS signature (a round trip, a fee and the
    service's quota), whereas a client-authentication key signs once per token request. An operator holds the
