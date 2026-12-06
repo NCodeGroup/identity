@@ -140,7 +140,8 @@ public class DefaultRegistrationTests : BaseTests
     {
         var clientFactory = CreateStrictMock<IAwsKmsKeyAccessClientFactory>();
         var configuration = CreateConfiguration(
-            ("SecretProtection:RemoteKeyProviders:AwsKms:Region", "eu-west-1")
+            ("SecretProtection:RemoteKeyProviders:AwsKms:Region", "eu-west-1"),
+            ("SecretProtection:RemoteKeyProviders:AwsKms:TagPrefix", "ncode-identity")
         );
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddSingleton(clientFactory.Object);
@@ -162,7 +163,8 @@ public class DefaultRegistrationTests : BaseTests
     {
         var clientFactory = CreateStrictMock<IAwsKmsKeyAccessClientFactory>();
         var configuration = CreateConfiguration(
-            ("SecretProtection:RemoteKeyProviders:AwsKms:Region", "us-west-2")
+            ("SecretProtection:RemoteKeyProviders:AwsKms:Region", "us-west-2"),
+            ("SecretProtection:RemoteKeyProviders:AwsKms:TagPrefix", "ncode-identity")
         );
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddSingleton(clientFactory.Object);
