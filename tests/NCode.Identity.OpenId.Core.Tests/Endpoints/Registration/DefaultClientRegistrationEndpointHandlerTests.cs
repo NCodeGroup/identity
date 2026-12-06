@@ -1523,6 +1523,11 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
     {
         const string method = OpenIdProtocol.ClientAuthenticationMethods.ClientSecretPost;
         var protector = CreateStrictMock<ISecretProtector>().Object;
+        var generated = new GeneratedSecret
+        {
+            Secret = CreateSecret("secret-1", SecretTypes.Symmetric, SecretEncodings.Verifier),
+            SecretMaterial = Secret.Create<char>("issued-secret"),
+        };
         var mockClientSecretIssuer = CreateStrictMock<IClientSecretIssuer>();
         mockClientSecretIssuer
             .Setup(x => x.RequiresClientSecret(method))
@@ -1530,27 +1535,20 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
             .Verifiable();
         mockClientSecretIssuer
             .Setup(x => x.GenerateClientSecret(protector, method, It.IsAny<SharedSecretRequest>()))
-            .Returns(
-                new GeneratedSecret
-                {
-                    Secret = CreateSecret(
-                        "secret-1",
-                        SecretTypes.Symmetric,
-                        SecretEncodings.Verifier
-                    ),
-                    SecretMaterial = Secret.Create<char>("issued-secret"),
-                }
-            )
+            .Returns(generated)
             .Verifiable();
         var mockCryptoService = CreateStrictMock<ICryptoService>();
         mockCryptoService
             .Setup(x => x.GenerateKey(It.IsAny<int>(), BinaryEncodings.Base64Url))
             .Returns("secret-1")
             .Verifiable();
+        var clientScopeService = CreateStrictMock<IClientScopeService>().Object;
+        var secretSerializer = CreateStrictMock<ISecretSerializer>().Object;
+        var secretKeyTypeCatalog = CreateStrictMock<ISecretKeyTypeCatalog>().Object;
         var handler = CreateHandler(
-            CreateStrictMock<IClientScopeService>().Object,
-            CreateStrictMock<ISecretSerializer>().Object,
-            CreateStrictMock<ISecretKeyTypeCatalog>().Object,
+            clientScopeService,
+            secretSerializer,
+            secretKeyTypeCatalog,
             clientSecretIssuer: mockClientSecretIssuer.Object,
             cryptoService: mockCryptoService.Object
         );
@@ -1558,11 +1556,12 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
         var httpContext = new DefaultHttpContext();
         httpContext.Features.Set<IHttpResponseFeature>(feature);
         var (factory, _) = CreateErrorFactory();
+        var request = new RegisterClientRequest { TokenEndpointAuthMethod = method };
 
         var result = handler.BuildClientSecrets(
             httpContext.Response,
             protector,
-            new RegisterClientRequest { TokenEndpointAuthMethod = method },
+            request,
             method,
             DateTimeOffset.UnixEpoch,
             factory,
@@ -1626,14 +1625,18 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
             .Setup(x => x.AddSecretAsync("client-1", issued, It.IsAny<CancellationToken>()))
             .Returns(ValueTask.CompletedTask)
             .Verifiable();
+        var clientScopeService = CreateStrictMock<IClientScopeService>().Object;
+        var secretSerializer = CreateStrictMock<ISecretSerializer>().Object;
+        var secretKeyTypeCatalog = CreateStrictMock<ISecretKeyTypeCatalog>().Object;
         var handler = CreateHandler(
-            CreateStrictMock<IClientScopeService>().Object,
-            CreateStrictMock<ISecretSerializer>().Object,
-            CreateStrictMock<ISecretKeyTypeCatalog>().Object,
+            clientScopeService,
+            secretSerializer,
+            secretKeyTypeCatalog,
             clientSecretIssuer: mockClientSecretIssuer.Object,
             secretProtectorProvider: mockSecretProtectorProvider.Object
         );
-        var settings = JsonSerializer.SerializeToElement(new Dictionary<string, object>());
+        var settingsValues = new Dictionary<string, object>();
+        var settings = JsonSerializer.SerializeToElement(settingsValues);
         var client = CreateClient(settings);
         var feature = new CompletableResponseFeature();
         var httpContext = new DefaultHttpContext();

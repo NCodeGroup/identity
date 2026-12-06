@@ -525,10 +525,11 @@ public class DefaultSecretGeneratorTests : BaseTests
     [MemberData(nameof(BothSharedSecretForms))]
     public void GenerateSharedSecret_WhenProtectionFails_DisposesTheMaterial(bool reversible)
     {
+        var failure = new InvalidOperationException("protection failed");
         var mockProtector = CreateStrictMock<ISecretProtector>();
         mockProtector
             .Setup(x => x.GetProtectedLength(It.IsAny<int>()))
-            .Throws(new InvalidOperationException("protection failed"))
+            .Throws(failure)
             .Verifiable();
         var request = CreateSharedRequest();
         var material = Secret.Create<char>("generated-material");
@@ -537,7 +538,7 @@ public class DefaultSecretGeneratorTests : BaseTests
             GenerateSharedSecret(mockProtector.Object, request, material, reversible)
         );
 
-        Assert.Equal("protection failed", exception.Message);
+        Assert.Same(failure, exception);
         Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
     }
 
