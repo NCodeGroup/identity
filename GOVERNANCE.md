@@ -119,10 +119,10 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
 - **Trunk.** `main` is the single trunk; there is no long-lived integration branch
   ([project-template ADR-0004](docs/decisions/project-template/0004-trunk-based-development-on-the-default-branch.md)).
   Until the first stable release every release is a `0.x.y` version.
-- **Releases.** Every plan that ships is a release. Its `Release:` line names the version, and its last step sets that
-  version in `version.json` and in both charts' `version` and `appVersion`. As its pull request merges, the template's
-  `Tag and publish release` workflow (`.github/workflows/tag-release.yml`) tags the merge commit, signed with gitsign,
-  and publishes the GitHub release with the catalog, the changelog's `## [Unreleased]` and the entry files in
+- **Releases.** Every plan that ships is a release. Its `Release:` line names the version, and its changelog step sets
+  that version in `version.json` and in both charts' `version` and `appVersion`. As its pull request merges, the
+  template's `Tag and publish release` workflow (`.github/workflows/tag-release.yml`) tags the merge commit, signed with
+  gitsign, and publishes the GitHub release with the catalog, the changelog's `## [Unreleased]` and the entry files in
   `changelog.d/`, as its notes, because the [Landing](AGENTS.md#landing) section of `AGENTS.md` says
   `release: tag+release`; the merge is the decision to release. A plan that changes nothing a release ships, such as one
   that changes only docs, CI or tests, is no release
