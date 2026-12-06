@@ -5125,15 +5125,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   framework ([#895](https://github.com/NCodeGroup/identity/issues/895),
   [ADR-1519](docs/decisions/1519-every-microsoft-extensions-aspnet-core-and-ef-core-package-is-on-the-target-frameworks-release-band.md)).
 
-- **JWT validation enforces an explicit, expected `typ` (RFC 8725 §3.11).**
-  `JwtValidationParameters.ValidateTokenType(...)` adds a `TokenTypeRequirement`, which defeats token substitution and
-  cross-JWT confusion, beside the `ValidateIssuer`, `ValidateAudience` and `ValidateTokenLifeTime` requirements.
-  Matching follows the media-type rules of RFC 7515 §4.1.9 (the `application/` prefix is optional and the comparison is
-  case-insensitive), exposed as the reusable `JoseTokenTypes.Normalize` / `JoseTokenTypes.AreSame` helpers.
-  `JoseTokenTypes` carries the registered `typ` constants `Jwt`, `AccessTokenJwt`, `DPoPJwt` (`dpop+jwt`, RFC 9449),
-  `LogoutJwt` (`logout+jwt`, OIDC Back-Channel Logout), `SecurityEventJwt` (`secevent+jwt`, RFC 8417) and
-  `AuthorizationRequestJwt` (`oauth-authz-req+jwt`, RFC 9101).
-
 - **Algorithm settings name only what the server can safely honor.** The server neither compresses what it encrypts nor
   accepts a compressed JWT (RFC 8725 §3.6), so no setting offers compression, and CIBA defines no encrypted
   authentication request, so none offers one. The ID token, UserInfo and request-object encryption lists admit only
@@ -5143,30 +5134,16 @@ Until the first stable release, the [Unreleased] section describes the product a
   that registration metadata
   ([ADR-1155](docs/decisions/1155-jwts-exchanged-with-a-client-follow-its-registered-metadata-within-its-effective-ceilings.md)).
 
-- **A JOSE token's encoded members are decoded whole or refused.** Every base64url segment of a JWS or JWE, the
-  `PBES2` salt input (`p2s`), the AES-GCM key wrap's `iv` and `tag`, and the `x5t` and `x5t#S256` certificate
-  thumbprints a JWT names are read only when they decode whole to the size they must have. A value that is not
-  base64url or has another size fails with `JoseException`, or `JwtValidationException` for a thumbprint, before any
-  key is derived from it or compared with it, and `PBES2` refuses an iteration count (`p2c`) outside its bounds and an
-  encrypted key that is not a whole AES key wrap before it derives a key encryption key
-  ([#541](https://github.com/NCodeGroup/identity/issues/541)).
-
 - **Binary text is encoded and decoded through one API, and base64url only strictly.** Base64, base64url and hexadecimal
   text is encoded, decoded, validated and sized only through NCode.Buffers' `BinaryTextEncoding`, and base64url only in
   its `BinaryTextFormat.Base64UrlStrict`, which accepts only the canonical unpadded base64url of RFC 4648 §5 and RFC
   7515 §2, refuses padding, whitespace, a one-character remainder and non-zero trailing bits before it decodes, and
-  encodes the same text. Every JOSE, SD-JWT and client-assertion segment, every JWK and COSE key member, the JWE header
-  members, `dpop_jkt`, the secret envelopes, the key wraps, the root key files, the verifiers, the stored password
-  hashes, the page cursors and the configured client secrets are decoded through it, and a call to the .NET `Base64Url`,
-  `Base64` or the Base64 and hexadecimal members of `Convert` in any project, tests included, fails the build, so no
-  test builds or accepts base64url text the product refuses ([#889](https://github.com/NCodeGroup/identity/issues/889),
-  [#892](https://github.com/NCodeGroup/identity/issues/892), [#971](https://github.com/NCodeGroup/identity/issues/971),
-  [#972](https://github.com/NCodeGroup/identity/issues/972),
-  [ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
-
-- **Decrypted JOSE payloads are zeroed when released.** A decrypted JWE payload, a payload serialized or compressed
-  before encryption, and their decoded text are held in pinned buffers from the secure pool and zeroed on release
-  ([#440](https://github.com/NCodeGroup/identity/issues/440),
+  encodes the same text. `dpop_jkt`, the secret envelopes, the key wraps, the root key files, the verifiers, the stored
+  password hashes, the page cursors and the configured client secrets are decoded through it, and a call to the .NET
+  `Base64Url`, `Base64` or the Base64 and hexadecimal members of `Convert` in any project, tests included, fails the
+  build, so no test builds or accepts base64url text the product refuses
+  ([#889](https://github.com/NCodeGroup/identity/issues/889), [#892](https://github.com/NCodeGroup/identity/issues/892),
+  [#971](https://github.com/NCodeGroup/identity/issues/971), [#972](https://github.com/NCodeGroup/identity/issues/972),
   [ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 
 - **A JWT signed with a certificate key is checked against the certificate's validity in UTC.** Client assertions,
@@ -5177,17 +5154,14 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **JSON is parsed into detached elements only.** `JsonDocument.Parse`, `ParseAsync`, `ParseValue` and `TryParseValue`
   are banned (`RS0030`) in production and test code, which parse with `JsonElement.Parse` and read a stream with
   `JsonSerializer.Deserialize<JsonElement>`, so no code owns a `JsonDocument` that leaks its pooled buffers when it is
-  not disposed. `NCode.Jose.Json` provides the static extension `JsonElement.Parse(ReadOnlySequence<byte>)`, which reads
-  one value from a segmented buffer, honors every `JsonDocumentOptions` member and refuses trailing content. A parsed
-  value is named `jsonElement`, never `document`, including the parameter of `IPersistedPayloadSerializer.Deserialize`
-  ([#386](https://github.com/NCodeGroup/identity/issues/386),
+  not disposed. A parsed value is named `jsonElement`, never `document`, including the parameter of
+  `IPersistedPayloadSerializer.Deserialize` ([#386](https://github.com/NCodeGroup/identity/issues/386),
   [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
-- **Text is encoded and decoded only through strict encodings.** The compact `b64=false` JWS signature covers the
-  payload's real UTF-8 bytes, non-ASCII characters included. DPoP proof validation rejects a non-ASCII access token.
-  `request_uri` request objects and other inbound text are decoded strictly. JWT UserInfo and introspection responses
-  are written as strict UTF-8 bytes with `Content-Type: application/jwt`, and `text/plain` responses declare
-  `charset=utf-8`. The build bans lenient encodings with `RS0030` in every project
+- **Text is encoded and decoded only through strict encodings.** `request_uri` request objects and other inbound text
+  are decoded strictly. JWT UserInfo and introspection responses are written as strict UTF-8 bytes with
+  `Content-Type: application/jwt`, and `text/plain` responses declare `charset=utf-8`. The build bans lenient encodings
+  with `RS0030` in every project
   ([ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 
 - **Buffers are rented only through `BufferFactory`.** Every pooled buffer states its sensitivity at the call, with
