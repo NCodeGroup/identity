@@ -12,11 +12,9 @@ in a key management service, and signing or decrypting is a network call that ca
 primitive that fills a caller's span and returns cannot make that call without blocking its thread on a task, and
 `RS0030` bans blocking on a task.
 
-The encode path is span-based. `JoseSerializer` builds a JWS signing input from the encoded header and payload, and a
-span cannot be held across an `await`. Every caller above it (the JWT encoder, DPoP proofs, SD-JWT issuance and
-presentation, COSE signing and CWT issuance) reaches the signature algorithm through that path, so a signature that is
-asynchronous at the bottom is asynchronous at every caller. The decode path is the mirror: a JWE decode reaches the key
-management algorithm, and a remote decryption key makes the unwrap asynchronous at every decoder above it.
+Every NCode.Identity caller that signs a token or a DPoP proof, or unwraps the content key of a JWE sent to it, reaches
+the signature or the unwrap through the product's asynchronous members, so a remote key makes each such caller wait on
+the network, and the caller's cancellation has to reach the service.
 
 NCode.Jose decides that signing and content-key unwrapping are asynchronous from the JOSE algorithm to every caller
 ([NCodeGroup/Jose ADR-1565](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1565-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)).
