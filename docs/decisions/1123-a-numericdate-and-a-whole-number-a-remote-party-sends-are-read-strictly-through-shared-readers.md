@@ -7,19 +7,16 @@
 ## Context
 
 RFC 7519 §2 defines a `NumericDate` as a JSON number of seconds since `1970-01-01T00:00:00Z` (UTC, ignoring leap
-seconds) and allows non-integer values. JWT time claims (`exp`, `nbf`, `iat`), OpenID Connect `auth_time`, the DPoP
-proof `iat` (RFC 9449) and Unix-seconds request parameters are all `NumericDate`s, and most arrive from outside the
-trust boundary. Reading them ad hoc creates three classes of defect:
+seconds) and allows non-integer values. An ID token's `auth_time`, a logout token's `exp`, a client assertion's `exp`
+and Unix-seconds request parameters are `NumericDate`s that NCode.Identity reads, and each arrives from outside the
+trust boundary. Reading them ad hoc creates two classes of defect:
 
 - **Faulting on range.** `DateTimeOffset.FromUnixTimeSeconds` throws `ArgumentOutOfRangeException` outside
-  `[-62135596800, 253402300799]`. A DPoP proof is signed by a key the client chooses, so any caller can send
-  `iat: 99999999999999` and turn an `invalid_dpop_proof` rejection into an unhandled server error; a client assertion's
-  `exp` at the top of the range overflows when a replay-retention margin is added to it.
-- **Rejecting valid values.** Reading a `NumericDate` as a `long` rejects a fractional value that RFC 7519 permits.
-- **Failing open.** A validator that treats a present but unreadable `nbf` or `exp` as absent ignores it: an unparseable
-  `nbf` lets a token be used early, and an unparseable `exp` never expires when expiry is not required. A validator that
-  reads time claims through a lenient date accessor also accepts date strings, which are not `NumericDate`s, and
-  compares an offset-bearing string's local ticks against a UTC clock.
+  `[-62135596800, 253402300799]`, so a value a remote party chooses can turn the protocol's rejection into an unhandled
+  server error, and a client assertion's `exp` at the top of the range overflows when a replay-retention margin is added
+  to it.
+- **Failing open.** A caller that treats a present but unreadable time claim as absent ignores it: an unreadable logout
+  token `exp` never expires the token, and an unreadable `auth_time` never fails a `max_age` check.
 
 JSON has one number type ([RFC 8259 §6](https://datatracker.ietf.org/doc/html/rfc8259#section-6)): the texts `60`,
 `60.0` and `6e1` are one value, and how a sender writes it is the sender's choice. A pushed authorization response
