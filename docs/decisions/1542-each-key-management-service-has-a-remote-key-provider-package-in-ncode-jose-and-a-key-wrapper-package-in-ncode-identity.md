@@ -59,19 +59,17 @@ to both.**
 
 - **One adapter package per service in the product, key wrapper included.** Rejected: the key wrapper implements secrets
   management's `IKeyWrapper`, which stays in NCode.Identity, so the product would reference NCode.Identity.
-- **One adapter package per service in NCode.Identity.** Rejected: a KMS-held signing key is a key-model capability
-  (`IRemoteSecretKey`), and a consumer that signs with one would take the identity server's persistence contracts.
 - **Each role with its own copy of the client.** Rejected: two copies of the service's client, call settings and
   identifier rules drift.
 - **The client in a third package per service.** Rejected: a package per service for one seam, which the provider
   already owns.
-- **Two packages per service, the provider's in the product and the wrapper's in NCode.Identity over it (chosen).**
+- **A key-wrapper package per service in NCode.Identity, over the product's provider package (chosen).**
 
 ## Consequences
 
-- A host that signs with KMS-held keys takes no key-wrapping code and no persistence contract.
-- Smell: a provider package that references an NCode.Identity project or names `KeyAccess`, or a key wrapper with its
-  own copy of the service's client.
+- The identity server applies its cell's key residency to each key wrapper and remote key provider alike, and a host
+  outside NCode.Identity sets a provider's regions itself.
+- Smell: a key wrapper with its own copy of the service's client.
 
 ## References
 

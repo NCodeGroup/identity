@@ -62,8 +62,8 @@ The catalog is a strategy collection and the document is a mediator fan-out
 
 ## Options considered
 
-- **Per-type lists duplicated across the generator, validator, converter and console.** Rejected: each copy can
-  drift from the others, and a client cannot discover server behavior.
+- **Per-type lists in each management client.** Rejected: each copy can drift from the server, and a client cannot
+  discover the deployment's behavior.
 - **A public document.** Rejected: an anonymous caller could survey the deployment's key management services,
   algorithms and secret types, which is reconnaissance, and no anonymous consumer needs the document.
 - **Require the platform `Read` authority.** Rejected: tenant administrators and team administrators drive key forms

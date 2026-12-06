@@ -51,37 +51,22 @@ its hosts decide which providers they register.**
 
 ## Options considered
 
-- **A provider destroys the key it refuses.** Rejected: each of the three providers would carry its own copy of bounded,
-  logged destruction, and a provider cancelled after creation would still lose the identifier.
-- **An exception that carries the created identifier.** Rejected: each provider must remember to wrap every failure
-  after creation, and a failure it misses leaves a key.
-- **Retry only throttling on creation.** Rejected: the AWS and Azure SDKs cannot limit retry to throttling for one
-  operation without replacing their pipeline.
-- **One catalog for descriptors and providers.** Rejected: the consumers of data would construct providers.
-- **A required location.** Rejected: a host that only reads keys has no location to give, and a value that only
-  satisfies a validator can disagree with the keys.
-- **An `Enabled` option.** Rejected: a second switch beside the location that can disagree with it, and a provider with
-  a location and `Enabled` off is a state no consumer needs.
-- **The provider reading the location.** Rejected: a provider that reads an option in its constructor breaks the
-  rule that validation never constructs one, so its source reads the option and the descriptor carries the result.
-- **The chosen design:** descriptors from sources, an optional location that sets `CreatesKeys`, one unretried
-  creation, and signing into the caller's buffer.
+- **The product names the group.** Rejected: the `ncid-` prefix and the deployment and owner the name hashes are
+  NCode.Identity's, and the product knows neither.
+- **The OP host registers every vendor.** Rejected: the host would reach a service the operator never named with the
+  deployment's identity, and a configuration section is that consent.
+- **The console host registers only the vendors it has a section for.** Rejected: its providers do no I/O and read each
+  key where the key's identifier names it, so a section would repeat what the identifier says.
+- **The chosen design:** the group name computed in `NCode.Identity.Secrets.Persistence`, and each host registering the
+  providers its role needs.
 
 ## Consequences
 
-- A throttled creation fails its seed or rollover pass, and the next pass creates the key.
-- Azure creation costs one more read (`GetKey`), because creation and the public-key read are two phases.
-- A key that the server created and could not keep is destroyed in one place, whichever provider created it.
-- A signature written into the caller's buffer allocates no array for a non-DER row.
-- A setting, a policy or a management request is validated, and the capabilities list the providers, without
-  constructing a provider.
-- A least-privilege identity binds a key a KMS already holds without `kms:CreateKey`.
-- A provider that loses its location leaves the keys it created unswept.
-- A `tenant_key_provider` that names a provider without a location is refused as an unregistered one.
-- A BFF host registers the providers without a section.
-- `GetPublicKeyAsync` reads the public half of any key a provider holds, which binding a key reads in place of a
-  supplied public half
-  ([ADR-1476](1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md)).
+- Every key NCode.Identity creates in a key management service is named under `ncid-`, and one owner's successive keys
+  for one algorithm and key specification are versions of one key there.
+- Two deployments, or two owners, never share a group, because the name hashes both.
+- An OP host reaches only the services its configuration names, and a console or BFF host registers the providers
+  without a section.
 
 ## References
 
