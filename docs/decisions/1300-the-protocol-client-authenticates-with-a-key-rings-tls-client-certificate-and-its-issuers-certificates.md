@@ -61,7 +61,7 @@ dedicated HTTP client, and sends its requests to the provider's `mtls_endpoint_a
    certificate. Every other certificate, except a copy of that one, becomes an issuer certificate, in the order given.
    No private key, or more than one, is an `ArgumentException`, because the key's certificate would be ambiguous. The
    single-certificate `Create(KeyMetadata, X509Certificate2)` accepts a public-only certificate
-   ([ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md))
+   ([NCodeGroup/Jose ADR-1560](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md))
    and gives the key no issuers.
 6. **One `IHttpClientFactory` client per certificate.** The client name is
    `OpenIdClientDefaults.MutualTlsHttpClientNamePrefix` (`"NCode.Identity.OpenId.Client.MutualTls:"`, public so a host
@@ -142,7 +142,7 @@ dedicated HTTP client, and sends its requests to the provider's `mtls_endpoint_a
 - [ADR-1173](1173-a-mutual-tls-client-is-authenticated-by-its-registered-certificate-chained-to-configured-trust-anchors.md)
   and
   [ADR-1172](1172-a-forwarded-client-certificate-is-decoded-by-the-decoder-registered-for-its-format.md) — the OP side
-- [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md) —
-  public-only certificates
+- [NCodeGroup/Jose ADR-1560](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md)
+  — public-only certificates
 - [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md) — open vocabularies
 - Issues #392 and [#407](https://github.com/NCodeGroup/identity/issues/407)

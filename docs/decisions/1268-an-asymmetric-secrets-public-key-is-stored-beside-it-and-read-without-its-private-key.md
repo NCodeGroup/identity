@@ -26,8 +26,8 @@ The forces in tension:
   so a read of public data would load the owner's master keys, possibly reach the key management service, and hold
   private key material in memory.
 - The server already has one source of truth for turning a key into a public JWK: the key type's descriptor
-  ([ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)). A
-  second serializer would drift from it in curve names and member encoding.
+  ([NCodeGroup/Jose ADR-1560](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md)).
+  A second serializer would drift from it in curve names and member encoding.
 
 ## Decision
 
@@ -118,8 +118,8 @@ creation keeps its protector only to generate the client secret.
   invariant and the one-time reveal.
 - [ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md): the
   key hierarchy a derive-on-read path would load.
-- [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md): the
-  descriptor seam that exports the public key.
+- [NCodeGroup/Jose ADR-1560](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md):
+  the descriptor seam that exports the public key.
 - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md): the remote
   key whose service supplies its public key.
 - RFC 7517 (JSON Web Key), RFC 7468 (PEM), RFC 7591 and RFC 7592 (dynamic client registration).
