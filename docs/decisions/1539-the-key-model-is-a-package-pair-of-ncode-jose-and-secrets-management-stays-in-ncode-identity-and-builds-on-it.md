@@ -55,23 +55,15 @@ NCode.Jose key model, and no package of the product references it.**
 
 ## Options considered
 
-- **Only the remote-key contracts `IRemoteSecretKey` names (`RemoteKeyBinding`) in the key model.** Rejected: a remote
-  key signs through `IRemoteKeyProvider`, and a provider without its creation, listing and destruction members is a
-  second contract for one service.
-- **`IRemoteKeyProvider` split into operating and lifecycle contracts.** Rejected: ADR-1474 makes it one contract
-  described by data; a provider that creates no keys says so in its descriptor.
 - **All of `NCode.Identity.Secrets.Abstractions` in the product.** Rejected: wrapping under the root key, client-secret
   verifiers and the deployment's key residency are the identity server's.
-- **A key-model pair in the product, and secrets management over it in NCode.Identity (chosen).**
+- **Secrets management in NCode.Identity, over the product's key model (chosen).**
 
 ## Consequences
 
-- [#1013](https://github.com/NCodeGroup/identity/issues/1013) builds the split under these names, and edits the records
-  and readmes that name the packages it splits, ADR-1067,
-  [NCodeGroup/Jose ADR-1068](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md),
-  ADR-1104 and ADR-1500 among them.
-- Smell: a Jose, Jwt, Cose or Cwt project that references `NCode.Identity.Secrets.Abstractions`, or a key-model type
-  that names a key wrapper, verifier or residency.
+- A change to key wrapping, the client-secret verifiers or key residency is a change to NCode.Identity alone, and no
+  release of the product carries it.
+- Smell: a package of the product that references `NCode.Identity.Secrets.Abstractions`.
 
 ## References
 
