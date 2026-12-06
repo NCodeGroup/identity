@@ -12,7 +12,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />
+        <PackageReference Include="NCode.Jose.Json" />
     </ItemGroup>
 
     <ItemGroup>

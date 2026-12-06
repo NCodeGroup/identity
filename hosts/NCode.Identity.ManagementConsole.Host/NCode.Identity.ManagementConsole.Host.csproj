@@ -10,9 +10,9 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\NCode.Identity.ManagementConsole\NCode.Identity.ManagementConsole.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets.AwsKms\NCode.Jose.Secrets.AwsKms.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets.AzureKeyVault\NCode.Jose.Secrets.AzureKeyVault.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets.GoogleCloudKms\NCode.Jose.Secrets.GoogleCloudKms.csproj" />
+        <PackageReference Include="NCode.Jose.Secrets.AwsKms" />
+        <PackageReference Include="NCode.Jose.Secrets.AzureKeyVault" />
+        <PackageReference Include="NCode.Jose.Secrets.GoogleCloudKms" />
         <ProjectReference Include="..\..\src\NCode.Identity.SharedState.Valkey\NCode.Identity.SharedState.Valkey.csproj" />
     </ItemGroup>
 

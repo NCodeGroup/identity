@@ -12,14 +12,14 @@
         <ProjectReference Include="..\NCode.Identity.Cryptography.Abstractions\NCode.Identity.Cryptography.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.Dispatch.Abstractions\NCode.Identity.Dispatch.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.Json\NCode.Identity.Json.csproj" />
-        <ProjectReference Include="..\NCode.Jwt.Abstractions\NCode.Jwt.Abstractions.csproj" />
+        <PackageReference Include="NCode.Jwt.Abstractions" />
         <ProjectReference Include="..\NCode.Identity.OpenId.Authentication.Abstractions\NCode.Identity.OpenId.Authentication.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.OpenId.GlobalDirectory.Abstractions\NCode.Identity.OpenId.GlobalDirectory.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.OpenId.Messages.Abstractions\NCode.Identity.OpenId.Messages.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.OpenId.Persistence.Abstractions\NCode.Identity.OpenId.Persistence.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.SharedState.Abstractions\NCode.Identity.SharedState.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.Time\NCode.Identity.Time.csproj" />
-        <ProjectReference Include="..\NCode.Jose.Time\NCode.Jose.Time.csproj" />
+        <PackageReference Include="NCode.Jose.Time" />
     </ItemGroup>
 
     <ItemGroup>

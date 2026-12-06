@@ -20,7 +20,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.Bff.Protocol.Abstractions\NCode.Identity.Bff.Protocol.Abstractions.csproj" />
-        <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />
+        <PackageReference Include="NCode.Jose.Json" />
         <ProjectReference Include="..\NCode.Identity.Time\NCode.Identity.Time.csproj" />
     </ItemGroup>
 </Project>

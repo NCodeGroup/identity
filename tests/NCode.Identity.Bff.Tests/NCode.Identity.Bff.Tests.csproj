@@ -31,8 +31,8 @@
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.Client\NCode.Identity.OpenId.Client.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.SharedState\NCode.Identity.SharedState.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.Events\NCode.Identity.Events.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose\NCode.Jose.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jwt\NCode.Jwt.csproj" />
+        <PackageReference Include="NCode.Jose.Secrets" />
+        <PackageReference Include="NCode.Jose" />
+        <PackageReference Include="NCode.Jwt" />
     </ItemGroup>
 </Project>

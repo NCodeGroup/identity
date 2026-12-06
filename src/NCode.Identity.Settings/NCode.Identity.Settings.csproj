@@ -10,7 +10,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.Settings.Abstractions\NCode.Identity.Settings.Abstractions.csproj" />
-        <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />
+        <PackageReference Include="NCode.Jose.Json" />
     </ItemGroup>
 
     <ItemGroup>

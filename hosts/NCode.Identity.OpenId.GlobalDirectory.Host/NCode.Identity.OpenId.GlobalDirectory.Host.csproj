@@ -13,14 +13,14 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\NCode.Identity.AspNetCore.OpenTelemetry\NCode.Identity.AspNetCore.OpenTelemetry.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose\NCode.Jose.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jwt\NCode.Jwt.csproj" />
+        <PackageReference Include="NCode.Jose" />
+        <PackageReference Include="NCode.Jwt" />
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.Client\NCode.Identity.OpenId.Client.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.GlobalDirectory.Server\NCode.Identity.OpenId.GlobalDirectory.Server.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets.AwsKms\NCode.Jose.Secrets.AwsKms.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets.AzureKeyVault\NCode.Jose.Secrets.AzureKeyVault.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets.GoogleCloudKms\NCode.Jose.Secrets.GoogleCloudKms.csproj" />
+        <PackageReference Include="NCode.Jose.Secrets" />
+        <PackageReference Include="NCode.Jose.Secrets.AwsKms" />
+        <PackageReference Include="NCode.Jose.Secrets.AzureKeyVault" />
+        <PackageReference Include="NCode.Jose.Secrets.GoogleCloudKms" />
         <ProjectReference Include="..\..\src\NCode.Identity.Secrets.Persistence\NCode.Identity.Secrets.Persistence.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.SharedState\NCode.Identity.SharedState.csproj" />
     </ItemGroup>
