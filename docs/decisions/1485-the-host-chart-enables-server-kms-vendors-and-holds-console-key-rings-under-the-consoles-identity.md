@@ -7,10 +7,11 @@
 ## Context
 
 The server registers a vendor's remote key provider when its `SecretProtection:RemoteKeyProviders:<Vendor>` section
-exists, because the section is the operator's consent to reach that service with the deployment's identity. The
-location, `Region`, `VaultUri` or `KeyRing`, is optional: with it the provider creates, lists and sweeps keys, and
-without it the provider binds keys a key management service (KMS) already holds and creates none
+exists, because the section is the operator's consent to reach that service with the deployment's identity
 ([ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)).
+The location, `Region`, `VaultUri` or `KeyRing`, is optional: with it the provider creates, lists and sweeps keys,
+and without it the provider binds keys a key management service (KMS) already holds and creates none
+([NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)).
 
 The host chart refuses a release the host would refuse
 ([ADR-1458](1458-the-host-chart-deploys-the-server-and-an-opt-in-management-console-and-refuses-unsafe-releases.md))
