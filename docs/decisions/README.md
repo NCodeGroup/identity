@@ -114,7 +114,7 @@ The records are grouped by area; within an area they are in number order.
 | [1515](./1515-doc-comments-fill-their-lines-to-120-columns-and-the-definition-of-done-checks-the-paragraphs-a-change-touches.md) | Doc comments fill their lines to 120 columns, and the Definition of Done checks the paragraphs a change touches | Accepted |
 | [1541](./1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md) | The registration builder is NCode.Registration, a standalone package in a repository of its own | Accepted |
 | [1544](./1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) | NCode.Identity references the NCode.Jose product only as packages from nuget.org | Accepted |
-| [1545](./1545-the-ncode-jose-packages-carry-the-familys-version-until-they-move-to-their-own-repository.md) | The NCode.Jose packages carry the family's version until they move to their own repository | Accepted |
+| [1545](./1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md) | NCode.Identity takes the NCode.Jose product's releases through Directory.Packages.props | Accepted |
 | [1546](./1546-a-record-that-decides-only-ncode-joses-code-moves-with-it-and-keeps-its-number.md) | A record that decides only NCode.Jose's code moves with it and keeps its number | Accepted |
 
 ### Deployment and local development
