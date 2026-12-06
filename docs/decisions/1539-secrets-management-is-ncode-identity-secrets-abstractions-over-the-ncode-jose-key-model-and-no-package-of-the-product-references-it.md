@@ -1,4 +1,4 @@
-# 1539. The key model is a package pair of NCode.Jose, and secrets management stays in NCode.Identity and builds on it
+# 1539. Secrets management is NCode.Identity.Secrets.Abstractions over the NCode.Jose key model, and no package of the product references it
 
 - **Status:** Accepted
 - **Date:** 2026-12-06

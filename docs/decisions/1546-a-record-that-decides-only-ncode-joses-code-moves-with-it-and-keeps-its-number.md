@@ -76,7 +76,7 @@ holds it.**
    - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md)
      (decisions 3 and 9 to 12, how a provider lists, retags, locates and recoverably destroys keys and the permissions
      its calls need, go; 1, 2 and 4 to 8, the sweep, stay);
-   - [ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)
+   - [ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-jose-key-model-and-no-package-of-the-product-references-it.md)
      (decisions 1 and 2 go; 3 to 5 stay);
    - [ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)
      (decisions 1, 2 and 5 go; 3 and 4 stay);
