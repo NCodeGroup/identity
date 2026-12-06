@@ -300,8 +300,9 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
         Assert.Null(CreateError(CreateRequest("ecc", 256, algorithm: BrainpoolAlgorithm)));
     }
 
-    // See ADR-1398: a curve fixes the size of its keys, so a request that names a curve and another size is refused,
-    // with or without an algorithm.
+    // A curve fixes the size of its keys, so a request that names a curve and another size is refused, with or without
+    // an algorithm.
+    // See NCodeGroup/Jose ADR-1561: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md
     [Theory]
     [InlineData(0, null, "P-384", 384)]
     [InlineData(256, null, "P-384", 384)]
@@ -373,7 +374,8 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
             serviceProvider.GetRequiredService<IRemoteKeyDescriptorCatalog>()
         );
 
-    // See ADR-1398: P-256 and brainpoolP256r1 are both 256 bits, so the size selects neither.
+    // P-256 and brainpoolP256r1 are both 256 bits, so the size selects neither.
+    // See NCodeGroup/Jose ADR-1561: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md
     [Fact]
     public async Task ValidateCreate_WhenTwoOfTheAlgorithmsCurvesHaveTheRequestedSize_Returns400()
     {
@@ -574,8 +576,9 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
         Assert.Null(error);
     }
 
-    // See ADR-1398: a request without an algorithm reaches the key type alone, whose catalog holds P-256 and
-    // brainpoolP256r1 at 256 bits, so the size selects neither.
+    // A request without an algorithm reaches the key type alone, whose catalog holds P-256 and brainpoolP256r1 at 256
+    // bits, so the size selects neither.
+    // See NCodeGroup/Jose ADR-1561: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md
     [Fact]
     public void ValidateCreate_WhenTwoCatalogCurvesHaveTheRequestedSizeAndNoAlgorithm_Returns400()
     {
