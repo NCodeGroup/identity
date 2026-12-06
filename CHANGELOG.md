@@ -374,16 +374,15 @@ Until the first stable release, the [Unreleased] section describes the product a
   before its gate, and a plan step that changes no file, such as a check step, written `- Files: none` and committing
   nothing; `/triage-issues` judging an issue whose change already landed `done`; a maintainer's word in a
   `/run-issues-all-in` filter run authorizing protected paths from then on (project-template ADR-0094); merge
-  recommendations that wait until every check run on the pull request's head has completed and none failed; pnpm as
-  the manager of the Node.js packages a project installs, as the frontend's are (project-template ADR-0202); and the
-  web frontend stack, TypeScript, React and MUI built with Vite and tested with Vitest for an application, Astro
-  Starlight for a documentation site and a look vendored from an NCodeGroup/brand release, which `/plan-feature` and
+  recommendations that wait until every check run on the pull request's head has completed and none failed; pnpm as the
+  manager of the Node.js packages a project installs, as the frontend's are (project-template ADR-0202); and the web
+  frontend stack, TypeScript, React and MUI built with Vite and tested with Vitest for an application, Astro Starlight
+  for a documentation site and a look vendored from an NCodeGroup/brand release, which `/plan-feature` and
   `/decompose-issue` name (project-template ADR-0095). The `markdown` stage of `build/dod.ps1` runs
   `.template/check-markdown.mjs`, as CI's `Markdown checks` job does. The template's `file_header_template` is the
-  two-line SPDX header
-  [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
-  `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's own: the
-  `project_owned_files` answer names them, so template updates leave them alone
+  two-line SPDX header [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md)
+  enforces, and `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's
+  own: the `project_owned_files` answer names them, so template updates leave them alone
   ([#516](https://github.com/NCodeGroup/identity/issues/516), [#536](https://github.com/NCodeGroup/identity/issues/536),
   [#542](https://github.com/NCodeGroup/identity/issues/542), [#855](https://github.com/NCodeGroup/identity/issues/855),
   [#899](https://github.com/NCodeGroup/identity/issues/899), [#900](https://github.com/NCodeGroup/identity/issues/900),

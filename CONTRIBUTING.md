@@ -34,9 +34,9 @@ Elsewhere, install all of this list.
   `git worktree remove` fails with "Filename too long" and leaves the folder behind.
 - Node.js, the release `.node-version` names, on `PATH`: the `brand kit` stage of `./build/dod.ps1` runs
   `brand/vendor-brand.mjs` with it, and its `markdown` stage runs `.template/check-markdown.mjs`, as CI's
-  `Markdown checks` job does. `./.template/Initialize-Nvs.ps1` installs [nvs](https://github.com/jasongin/nvs) on
-  Linux and macOS (on Windows it names the winget command), sets it up in the bash and PowerShell profiles and installs
-  that release; `. ./.template/Use-Node.ps1` puts it on `PATH` in the current PowerShell session, as the Landing
+  `Markdown checks` job does. `./.template/Initialize-Nvs.ps1` installs [nvs](https://github.com/jasongin/nvs) on Linux
+  and macOS (on Windows it names the winget command), sets it up in the bash and PowerShell profiles and installs that
+  release; `. ./.template/Use-Node.ps1` puts it on `PATH` in the current PowerShell session, as the Landing
   section's prelude in `AGENTS.md` does before an agent runs the gate.
 - Frontend / full-stack (Aspire F5): `build/frontend-install.ps1` puts the pinned Node on `PATH` through nvs and
   installs the pinned pnpm and the pnpm workspace — see [`frontend/README.md`](frontend/README.md).
