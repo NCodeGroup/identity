@@ -106,6 +106,46 @@ public class ProviderKeySetImporterTests : BaseTests, IAsyncLifetime
     }
 
     [Fact]
+    public void TryImport_WithUnregisteredKeyTypeCarryingARegisteredTypesPrivateMember_RefusesTheSet()
+    {
+        var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
+        ISecretKeyTypeDescriptor descriptor = Mock.Of<ISecretKeyTypeDescriptor>(x =>
+            x.KeyType == "xkp" && x.JwkKeyType == keyType
+        );
+        var catalog = new Mock<ISecretKeyTypeCatalog>();
+        catalog.Setup(x => x.Descriptors).Returns(new[] { descriptor });
+
+        var result = new ProviderKeySetImporter(catalog.Object).TryImport(
+            Parse("""{"keys":[{"kty":"XYZ","sk":"AAAA"}]}"""),
+            out _,
+            out var error
+        );
+
+        Assert.False(result);
+        Assert.Contains("private", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryImport_WithoutKeyTypeCarryingARegisteredTypesPrivateMember_RefusesTheSet()
+    {
+        var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
+        ISecretKeyTypeDescriptor descriptor = Mock.Of<ISecretKeyTypeDescriptor>(x =>
+            x.KeyType == "xkp" && x.JwkKeyType == keyType
+        );
+        var catalog = new Mock<ISecretKeyTypeCatalog>();
+        catalog.Setup(x => x.Descriptors).Returns(new[] { descriptor });
+
+        var result = new ProviderKeySetImporter(catalog.Object).TryImport(
+            Parse("""{"keys":[{"sk":"AAAA"}]}"""),
+            out _,
+            out var error
+        );
+
+        Assert.False(result);
+        Assert.Contains("private", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TryImport_WithSymmetricKey_RefusesTheSet()
     {
         using var rsa = RSA.Create(2048);

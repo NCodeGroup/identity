@@ -137,6 +137,16 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
     ) =>
         Importer.TryImportPublishedKeySet(keySet, DateTimeOffset.UnixEpoch, out secrets, out error);
 
+    private DefaultClientKeyImporter CreateImporter(ISecretKeyTypeCatalog catalog) =>
+        new(
+            ServiceProvider.GetRequiredService<ILogger<DefaultClientKeyImporter>>(),
+            ServiceProvider.GetRequiredService<ICryptoService>(),
+            catalog,
+            ServiceProvider.GetRequiredService<ISecretImporter>(),
+            ServiceProvider.GetRequiredService<ISecretSerializer>(),
+            ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>()
+        );
+
     private static SecretKeyImportRequest CreateImportRequest(
         string format,
         string keyMaterial,
@@ -216,6 +226,17 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
     )
     {
         var keySet = KeySet(With(RsaKey("rsa-1"), privateMember, "AAAA"));
+
+        var imported = TryImportRegistered(keySet, out _, out var error);
+
+        Assert.False(imported);
+        Assert.Contains("private or symmetric", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryImportRegisteredKeySet_WhenAKeyWithoutKtyCarriesPrivateMaterial_ReturnsThePrivateMaterialError()
+    {
+        var keySet = KeySet(new JsonObject { ["kid"] = "x-1", ["d"] = "AAAA" });
 
         var imported = TryImportRegistered(keySet, out _, out var error);
 
@@ -606,6 +627,47 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
     }
 
     [Fact]
+    public void TryImportPublishedKeySet_WhenAKeyWithoutKtyCarriesPrivateMaterial_RefusesTheSet()
+    {
+        var keySet = KeySet(RsaKey("rsa-1"), new JsonObject { ["kid"] = "x-1", ["d"] = "AAAA" });
+
+        var imported = TryImportPublished(keySet, out _, out var error);
+
+        Assert.False(imported);
+        Assert.Contains("private or symmetric", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryImportPublishedKeySet_WhenAnUnregisteredKeyCarriesARegisteredTypesPrivateMember_RefusesTheSet()
+    {
+        var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
+        ISecretKeyTypeDescriptor descriptor = Mock.Of<ISecretKeyTypeDescriptor>(x =>
+            x.KeyType == "xkp" && x.JwkKeyType == keyType
+        );
+        var catalog = new Mock<ISecretKeyTypeCatalog>();
+        catalog.Setup(x => x.Descriptors).Returns(new[] { descriptor });
+        var importer = CreateImporter(catalog.Object);
+        var keySet = KeySet(
+            new JsonObject
+            {
+                ["kty"] = "XYZ",
+                ["kid"] = "x-1",
+                ["sk"] = "AAAA",
+            }
+        );
+
+        var imported = importer.TryImportPublishedKeySet(
+            keySet,
+            DateTimeOffset.UnixEpoch,
+            out _,
+            out var error
+        );
+
+        Assert.False(imported);
+        Assert.Contains("private or symmetric", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TryImportPublishedKeySet_WhenAnUnrecognizedKeyCarriesPrivateMaterial_RefusesTheSet()
     {
         var keySet = KeySet(
@@ -732,6 +794,17 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
 
         Assert.False(imported);
         Assert.Contains("inconsistent", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryImportKey_WhenJwkWithoutKtyCarriesPrivateMaterial_ReturnsThePrivateMaterialError()
+    {
+        var request = CreateImportRequest(SecretKeyImportFormats.Jwk, """{"d":"AAAA"}""");
+
+        var imported = Importer.TryImportKey(request, out _, out var error);
+
+        Assert.False(imported);
+        Assert.Contains("private or symmetric", error, StringComparison.Ordinal);
     }
 
     [Fact]
