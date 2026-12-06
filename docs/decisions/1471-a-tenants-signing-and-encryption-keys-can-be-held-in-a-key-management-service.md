@@ -13,13 +13,10 @@ keys.
 
 - **The public half is enough locally.** Algorithm checks, JWK export and verification need only the public key, so a
   stored key can carry its SPKI and leave the private half in the service.
-- **The services differ.** AWS KMS signs, decrypts RSA-OAEP and derives ECDH shared secrets; Azure Key Vault signs and
-  unwraps RSA-OAEP content keys; Google Cloud KMS signs and decrypts RSA-OAEP and agrees no keys. Each offers its own
-  algorithm and key-size rows.
 - **Custody is one choice for every key.** A split by use adds vocabulary for a choice no threat model needs.
 - **A remote call has no place in synchronous code.** Signing and content-key unwrapping reach the service through the
   asynchronous seam of
-  [ADR-1472](1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md).
+  [NCodeGroup/Jose ADR-1565](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1565-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md).
 - **A stored secret must not be trusted blindly.** A reference to a remote key is data a tenant's document carries, so
   the signature, the decryption and the load all verify what the service returns.
 
@@ -88,9 +85,9 @@ provisioned key.**
 
 ## References
 
-- [ADR-1472](1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md):
+- [NCodeGroup/Jose ADR-1565](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1565-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md):
   the asynchronous seam.
-- [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md):
+- [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md):
   the provider contract and its rows.
 - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md): the
   destroyer.
