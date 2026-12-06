@@ -59,16 +59,23 @@ holds it.**
    - [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)
      (the readers and their strictness go; the rule that NCode.Identity reads every `NumericDate` and whole number a
      remote party sends through them stays);
-   - ADR-1266 (decision 12 goes, the product's repository records decisions 1 to 11's buffer rules for its own code, and
-     the record stays for NCode.Identity's);
+   - ADR-1266 (its implementation notes on the EdDsa primitives go, and the product's repository records the same buffer
+     rules for its own code; every decision stays for NCode.Identity's code);
    - [ADR-1278](1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md)
      (decisions 2 to 5 and the JWT half of 1 and 9 go; 6 to 8 and the protocol client's half stay);
    - [ADR-1398](1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md) (decisions 1
      to 4 go; 5 to 8, provisioning and tenant keys, stay);
+   - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) (decisions 1, 2,
+     5, 12, 13 and 14, the remote key types, their kinds, local verification, successors, rows and permissions, go; 3, 4
+     and 6 to 11, a tenant's stored shape, loading, creation, custody and rollover, stay);
    - [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)
      (decisions 1, 2 and 4 to 8 go, with 3 for the product's callers; 3 stays for NCode.Identity's callers);
    - [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
-     (decisions 1 to 11 and 13 go; 12, the group name secrets persistence computes, stays);
+     (decisions 1 to 11 go, and 13 but for how the OP and console hosts register providers; 12, the group name secrets
+     persistence computes, and those two sentences stay);
+   - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md)
+     (decisions 3 and 9 to 12, how a provider lists, retags, locates and recoverably destroys keys and the permissions
+     its calls need, go; 1, 2 and 4 to 8, the sweep, stay);
    - [ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)
      (decisions 1 and 2 go; 3 to 5 stay);
    - [ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)
