@@ -807,10 +807,10 @@ The chart renders an enabled provider as `SecretProtection__RemoteKeyProviders__
 `__GoogleCloudKms__*`, which registers it as the host registers a provider whose configuration section exists
 ([ADR-1485](../../docs/decisions/1485-the-host-chart-enables-server-kms-vendors-and-holds-console-key-rings-under-the-consoles-identity.md));
 it renders `pendingWindowInDays`, `hardwareProtected` and the prefix `ncode-identity` (`TagPrefix` or `LabelPrefix`)
-whenever the provider is enabled and its location only when
-set, and `hardwareProtected` applies only to the keys the provider creates; a provider that is not enabled renders
-nothing and no tenant can choose it; the sweep renders as `SecretProtection__RemoteKeys__SweepEnabled`,
-`__SweepInterval` and `__SweepGracePeriod`, and the host derives the sweep's tag from `Cell:Name`.
+whenever the provider is enabled and its location only when set, and `hardwareProtected` applies only to the keys the
+provider creates; a provider that is not enabled renders nothing and no tenant can choose it; the sweep renders as
+`SecretProtection__RemoteKeys__SweepEnabled`, `__SweepInterval` and `__SweepGracePeriod`, and the host derives the
+sweep's tag from `Cell:Name`.
 
 An enabled provider with its location creates keys: `tenant_key_provider` can name it, the host does not start unless it
 holds every signing and encryption key the database provisions through it, and the sweep destroys only keys tagged with

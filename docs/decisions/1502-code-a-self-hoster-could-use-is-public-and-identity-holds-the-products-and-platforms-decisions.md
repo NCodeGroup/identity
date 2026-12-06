@@ -63,7 +63,9 @@ platform.** Anything in the private repository that a self-hoster would want bel
    - NuGet packages: `NCode.Identity.*`
      ([ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)),
      under the `NCode` ID prefix the NCode Group holds on nuget.org.
-   - The NCode.Jose product's packages: as [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md) names them.
+   - The NCode.Jose product's packages: as
+     [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+     names them.
    - The chart and the images: the chart `ncode-identity-host`, the images `ghcr.io/ncodegroup/ncode-identity-host`,
      `ghcr.io/ncodegroup/ncode-identity-management-console` and `ghcr.io/ncodegroup/ncode-identity-directory`.
    - npm workspace packages: the `@ncodegroup` scope the NCode Group holds, product first: the workspace root

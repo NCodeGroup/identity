@@ -60,8 +60,8 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   ([ADR-1543](docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md))
 - **NCode.Jose** — the JOSE, JWT, JWK, COSE and CWT packages, the key model `NCode.Jose.Secrets(.Abstractions)` and its
   remote-key providers, and the foundations `NCode.Jose.Json` and `NCode.Jose.Time` are the NCode.Jose product, a
-  dependency that [NCodeGroup/Jose](https://github.com/NCodeGroup/Jose) publishes to nuget.org; `Directory.Packages.props`
-  pins its packages at one release and no project here holds its code
+  dependency that [NCodeGroup/Jose](https://github.com/NCodeGroup/Jose) publishes to nuget.org;
+  `Directory.Packages.props` pins its packages at one release and no project here holds its code
   ([ADR-1544](docs/decisions/1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md),
   [ADR-1545](docs/decisions/1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md));
   tenants', clients' and BFFs' keys can stay in a key management service through its providers

@@ -42,9 +42,9 @@ size
 
 1. **Provisioning and creation share the resolver.** Tenant provisioning (`DefaultTenantKeyPolicy`) and management
    secret creation (`DefaultSecretValidator`) resolve through the product's key-generation resolver and pass the
-   resolved curve on.
-   `ISecretValidator.ValidateCreate` returns a `SecretCreateValidation`, and the `GenerateSecretRequest` carries its
-   `GenerationParameters` whole, so an endpoint generates exactly what was validated.
+   resolved curve on. `ISecretValidator.ValidateCreate` returns a `SecretCreateValidation`, and the
+   `GenerateSecretRequest` carries its `GenerationParameters` whole, so an endpoint generates exactly what was
+   validated.
 2. **A tenant key's type is the first that accepts its configuration, and that type decides.** When
    `OpenIdTenantKeyOptions.SecretType` is set, it selects the key type, which must be one the algorithm accepts. When it
    is unset, the key is the first key type with a registered asymmetric secret type that accepts the configured curve,

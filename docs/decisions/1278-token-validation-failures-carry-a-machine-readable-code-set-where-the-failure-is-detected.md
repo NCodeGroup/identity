@@ -37,8 +37,7 @@ vocabularies and where each code is set.
 
 1. **The client vocabulary is an open string vocabulary
    ([ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md)).** `TokenValidationFailureCodes` is a
-   `public static class` of `public const string` names, never an enum, and a custom handler may pass a code of its
-   own.
+   `public static class` of `public const string` names, never an enum, and a custom handler may pass a code of its own.
 2. **Client codes.** `TokenValidationFailureCodes` is in `NCode.Identity.OpenId.Client.Abstractions`, which references
    `NCode.Jwt.Abstractions`, so a shared code is an alias (`= JwtValidationFailureCodes.X`) and each string is defined
    once. The aliases are `InvalidToken`, `AlgorithmNotPermitted`, `InvalidSignature`, `DecryptionFailed`,

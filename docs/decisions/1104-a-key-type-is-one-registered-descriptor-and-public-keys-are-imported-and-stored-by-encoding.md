@@ -33,8 +33,8 @@ by its encoding
 
 ## Decision
 
-**Caller-supplied public keys are imported through the key type's registered descriptor and stored by an encoding that is
-independent of the key type.**
+**Caller-supplied public keys are imported through the key type's registered descriptor and stored by an encoding that
+is independent of the key type.**
 
 1. **The persistence services only persist.** `DefaultSecretGenerator`, `DefaultSecretImporter` and
    `DefaultSecretSerializer` resolve the descriptor by `SecretType` and delegate to it. They keep the persistence

@@ -101,8 +101,8 @@ When adding a project, place it in the solution folder that mirrors its director
 
 A primitive's benchmark is a BenchmarkDotNet project under `benchmarks/` that CI and the Definition of Done only compile
 ([ADR-1386](docs/decisions/1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)); its
-results go to `BenchmarkDotNet.Artifacts/` (gitignored), and a pull request that optimizes a primitive quotes the
-before and after tables from the same machine. NCode.Jose's EdDsa primitives are benchmarked in
+results go to `BenchmarkDotNet.Artifacts/` (gitignored), and a pull request that optimizes a primitive quotes the before
+and after tables from the same machine. NCode.Jose's EdDsa primitives are benchmarked in
 [NCodeGroup/Jose](https://github.com/NCodeGroup/Jose).
 
 ## End-to-end suites

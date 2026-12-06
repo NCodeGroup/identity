@@ -83,10 +83,10 @@ holds it.**
    - [ADR-1543](1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)
      (decisions 1 and 3 go; 2, 4 and 5 stay).
 4. **Records the move rewrites.**
-   [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md)
-   and [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md)
-   decide how the product lives in this repository; the move rewrites ADR-1544 to say that NCode.Identity references the
-   product only as packages from nuget.org, and ADR-1545 to say that NCode.Identity takes the product's releases through
+   [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) and
+   [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md) decide how
+   the product lives in this repository; the move rewrites ADR-1544 to say that NCode.Identity references the product
+   only as packages from nuget.org, and ADR-1545 to say that NCode.Identity takes the product's releases through
    [`Directory.Packages.props`](../../Directory.Packages.props).
 5. **Records that stay:** every other record,
    [ADR-1280](1280-the-protocol-client-validates-and-decrypts-every-provider-issued-jwt-through-one-core-under-registered-algorithms.md),
@@ -128,8 +128,8 @@ holds it.**
   record is rewritten in place
 - [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md)
-  — the product's boundary
+- [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) — the product's
+  boundary
 - [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md) — the
   product's version
 - [`docs/decisions/README.md`](README.md) — the citation of another repository's record

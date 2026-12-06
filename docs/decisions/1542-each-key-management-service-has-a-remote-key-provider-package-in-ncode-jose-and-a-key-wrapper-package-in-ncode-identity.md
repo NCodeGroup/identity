@@ -40,8 +40,8 @@ NCode.Jose decides that each key management service has a remote-key provider pa
 ## Decision
 
 **Each key management service has a key-wrapper package in NCode.Identity, which keeps the adapter's name, references
-the service's NCode.Jose remote-key provider package for the service's client and applies the deployment's key
-residency to both.**
+the service's NCode.Jose remote-key provider package for the service's client and applies the deployment's key residency
+to both.**
 
 1. **Key-wrapper packages.** `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` keep their names
    and hold the key wrapper, its options and `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`.

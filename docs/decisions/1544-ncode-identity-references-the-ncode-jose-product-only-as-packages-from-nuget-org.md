@@ -27,8 +27,8 @@ of its code.**
 
 ## Options considered
 
-- **Project references to a clone or submodule of NCodeGroup/Jose.** Rejected: a package published here would depend on a
-  version nuget.org never listed.
+- **Project references to a clone or submodule of NCodeGroup/Jose.** Rejected: a package published here would depend on
+  a version nuget.org never listed.
 - **A copy of the product's code here.** Rejected: two copies drift.
 - **Packages from nuget.org (chosen).**
 

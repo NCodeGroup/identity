@@ -42,8 +42,8 @@ decision 12 for the text form).
 its hosts decide which providers they register.**
 
 1. **The group name is computed in `NCode.Identity.Secrets.Persistence`.** `RemoteKeyGroupName.Create` (internal)
-   computes the required `RemoteKeyCreationRequest.GroupName`: `ncid-`, a constant of NCode.Identity's own, plus the
-   hex of 16 bytes of SHA-256 over the deployment, owner, provider, algorithm, spec, size and curve.
+   computes the required `RemoteKeyCreationRequest.GroupName`: `ncid-`, a constant of NCode.Identity's own, plus the hex
+   of 16 bytes of SHA-256 over the deployment, owner, provider, algorithm, spec, size and curve.
 2. **The hosts register the providers.** The OP host registers a vendor only when its section exists, because the
    section is the operator's consent to reach that service with the deployment's identity. The console host registers
    every vendor unconditionally, because the provider does no I/O and reads each key where the key's identifier names

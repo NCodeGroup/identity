@@ -79,14 +79,15 @@ reads either the connection certificate or a trusted forwarded header.
 resource indicators ([RFC 8707]), pairwise subject identifiers, ACR and conditional `auth_time`, and a **FAPI 2.0**
 security-profile ceiling that tightens the lattice in one move.
 
-**JOSE / JWT** — a from-scratch JWS/JWE/JWT implementation (`NCode.Jose`) from the NCode.Jose product with first-class JWK/JWKS and thumbprints,
-requirement-and-handler style validation, strict RFC 7519 `NumericDate` handling, **EdDSA** (Ed25519 / Ed448) signatures
-and **ECDH-ES** over X25519 / X448 as a clean-room opt-in package, **ES256K** (secp256k1) as an opt-in package where the
-platform supports the curve, and **ML-DSA** post-quantum signatures through the BCL.
+**JOSE / JWT** — a from-scratch JWS/JWE/JWT implementation (`NCode.Jose`) from the NCode.Jose product with first-class
+JWK/JWKS and thumbprints, requirement-and-handler style validation, strict RFC 7519 `NumericDate` handling, **EdDSA**
+(Ed25519 / Ed448) signatures and **ECDH-ES** over X25519 / X448 as a clean-room opt-in package, **ES256K** (secp256k1)
+as an opt-in package where the platform supports the curve, and **ML-DSA** post-quantum signatures through the BCL.
 
-**COSE / CWT** — CBOR Object Signing and Encryption (`NCode.Cose`) from the NCode.Jose product and CBOR Web Tokens (`NCode.Cwt`) from the NCode.Jose product as opt-in packages
-over the JOSE algorithms and the family's keys: all six COSE message types, public COSE_Key conversion, and fail-closed
-CWT issuance and validation; see [COSE and CWT](docs/capabilities/cose-and-cwt.md).
+**COSE / CWT** — CBOR Object Signing and Encryption (`NCode.Cose`) from the NCode.Jose product and CBOR Web Tokens
+(`NCode.Cwt`) from the NCode.Jose product as opt-in packages over the JOSE algorithms and the family's keys: all six
+COSE message types, public COSE_Key conversion, and fail-closed CWT issuance and validation; see
+[COSE and CWT](docs/capabilities/cose-and-cwt.md).
 
 **Encryption at rest:** every stored secret is encrypted under a root key held in AWS KMS, Azure Key Vault or Google
 Cloud KMS. That covers private keys, client secrets, grant payloads and the Data Protection key ring. Each tenant has

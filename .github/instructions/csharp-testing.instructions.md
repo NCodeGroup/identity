@@ -16,7 +16,8 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
 
 - 👁 **Test files mirror the folder structure and namespace of the code under test** — template
   [File Location and Namespace](csharp-tests.instructions.md#file-location-and-namespace)
-  (`NCode.Identity.Json/DefaultPersistedPayloadSerializer.cs` → `NCode.Identity.Json.Tests/DefaultPersistedPayloadSerializerTests.cs`).
+  (`NCode.Identity.Json/DefaultPersistedPayloadSerializer.cs` →
+  `NCode.Identity.Json.Tests/DefaultPersistedPayloadSerializerTests.cs`).
 - 👁 **Test method names use the `Method_State_Expected` idiom** — template
   [Test Style](csharp-tests.instructions.md#test-style).
 - ⏳ **Warnings are errors in test projects too** — template
