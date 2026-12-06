@@ -14,11 +14,14 @@ namespace NCode.Identity.Secrets.Persistence;
 // See ADR-1474 and ADR-1478.
 internal static class RemoteKeyGroupName
 {
+    /// <summary>The prefix of every group name NCode.Identity creates.</summary>
+    internal const string Prefix = "ncid-";
+
     private const int HashBytes = 16;
 
     /// <summary>
     /// Creates the group name for a deployment, an owner and a row of the mapping vocabulary. It is
-    /// <see cref="RemoteKeyGroupNames.Prefix"/> followed by the lowercase hexadecimal of the first 16 bytes of the
+    /// <see cref="Prefix"/> followed by the lowercase hexadecimal of the first 16 bytes of the
     /// SHA-256 hash of the deployment, owner, provider, algorithm, key specification, key size and curve, which makes
     /// it 37 characters and a valid key name for every provider.
     /// </summary>
@@ -40,7 +43,7 @@ internal static class RemoteKeyGroupName
         Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(bytes, hash);
 
-        return RemoteKeyGroupNames.Prefix
+        return Prefix
             + BinaryTextEncoding.EncodeToString(hash[..HashBytes], BinaryTextFormat.HexLower);
     }
 }
