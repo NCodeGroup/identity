@@ -18,7 +18,8 @@ keys.
   algorithm and key-size rows.
 - **Custody is one choice for every key.** A split by use adds vocabulary for a choice no threat model needs.
 - **A remote call has no place in synchronous code.** Signing and content-key unwrapping reach the service through the
-  asynchronous seam of [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md).
+  asynchronous seam of
+  [ADR-1472](1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md).
 - **A stored secret must not be trusted blindly.** A reference to a remote key is data a tenant's document carries, so
   the signature, the decryption and the load all verify what the service returns.
 
@@ -92,7 +93,8 @@ provisioned key.**
 
 ## References
 
-- [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md): the asynchronous seam.
+- [ADR-1472](1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md):
+  the asynchronous seam.
 - [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md):
   the provider contract and its rows.
 - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md): the

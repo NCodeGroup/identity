@@ -68,7 +68,7 @@ holds it.**
    - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) (decisions 1, 2,
      5, 12, 13 and 14, the remote key types, their kinds, local verification, successors, rows and permissions, go; 3, 4
      and 6 to 11, a tenant's stored shape, loading, creation, custody and rollover, stay);
-   - [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)
+   - [ADR-1472](1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md)
      (decisions 1, 2 and 4 to 8 go, with 3 for the product's callers; 3 stays for NCode.Identity's callers);
    - [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
      (decisions 1 to 11 go, and 13 but for how the OP and console hosts register providers; 12, the group name secrets

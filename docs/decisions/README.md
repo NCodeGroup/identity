@@ -299,7 +299,7 @@ The records are grouped by area; within an area they are in number order.
 | [1408](./1408-an-offline-host-command-rewraps-every-master-key-under-the-configured-root-and-recovery-keys.md) | An offline host command rewraps every master key under the configured root and recovery keys | Accepted |
 | [1414](./1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md) | A tenant can wrap its master keys under a root key it controls | Accepted |
 | [1471](./1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) | A tenant's signing and encryption keys can be held in a key management service | Accepted |
-| [1472](./1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md) | Signing and content-key unwrapping are asynchronous from the JOSE algorithm to every caller | Accepted |
+| [1472](./1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md) | Every NCode.Identity caller awaits signing and content-key unwrapping, and nothing synchronous signs | Accepted |
 | [1474](./1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md) | A remote key provider is described by data and reads, signs and decrypts by key identifier | Accepted |
 | [1476](./1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md) | The management API creates a tenant's remote key and binds one only after proving it | Accepted |
 | [1478](./1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md) | A background job destroys the key management service keys that no stored secret names | Accepted |

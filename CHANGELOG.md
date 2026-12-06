@@ -832,7 +832,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   `SignatureAlgorithm.SignAsync`, which signs with a local key synchronously behind its `ValueTask` and verifies a
   remote key's signature before a token carries it
   ([#75](https://github.com/NCodeGroup/identity/issues/75),
-  [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md),
+  [ADR-1472](docs/decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)).
 
 - **The JOSE library creates and validates DPoP proofs.** `IDPoPProofService`, registered by `AddJoseLibrary()`, signs a
@@ -845,7 +845,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   consumes the service and keeps the server-nonce challenge and the replay cache. The DPoP vocabulary is
   `JoseTokenTypes.DPoPJwt` and `JoseClaimNames.Payload.Htm`, `.Htu`, and `.Ath`
   ([ADR-1176](docs/decisions/1176-dpop-proofs-are-created-and-validated-by-a-jose-service.md),
-  [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)).
+  [ADR-1472](docs/decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md)).
 
 - **A key type refuses a curve requested with another size, and a size two of its curves share.** The `ecc`, `okp`
   and `AKP` secret key types refuse generation parameters that name a curve, or an ML-DSA parameter set, whose keys

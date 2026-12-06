@@ -1,4 +1,4 @@
-# 1472. Signing and content-key unwrapping are asynchronous from the JOSE algorithm to every caller
+# 1472. Every NCode.Identity caller awaits signing and content-key unwrapping, and nothing synchronous signs
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
