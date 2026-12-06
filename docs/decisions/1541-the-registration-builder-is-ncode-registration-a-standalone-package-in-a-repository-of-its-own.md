@@ -68,7 +68,7 @@ NCode.Identity's host composition contracts.**
   strict configuration binding
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
   — the package naming rule
-- [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+- [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
 - [`IRegistrationMarker`](https://github.com/NCodeGroup/Registration/blob/v0.1.0/src/NCode.Registration/IRegistrationMarker.cs)
   — the marker contract

@@ -197,7 +197,7 @@ internal abstract class ClientAssertionClientAuthenticationHandler(
         // The client's effective settings carry the platform's, team's and tenant's lists and the ceiling of every
         // security profile the client is under (ADR-1148). At this trust boundary an unset list permits nothing, and a set list, even an
         // empty one, permits only what it names (ADR-1155). The algorithm is checked here to report it precisely, and
-        // the validator checks it again before verifying the signature (ADR-1154).
+        // the validator checks it again before verifying the signature (NCodeGroup/Jose ADR-1154 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
         var permittedAlgorithms = publicClient.Settings.GetPermittedAlgorithms(
             OpenIdSettingKeys.TokenEndpointAuthSigningAlgValuesSupported
         );

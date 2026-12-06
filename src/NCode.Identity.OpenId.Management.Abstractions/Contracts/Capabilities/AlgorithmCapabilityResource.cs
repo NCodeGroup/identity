@@ -32,6 +32,6 @@ public sealed class AlgorithmCapabilityResource
     /// algorithm accepts keys of that type in, in the algorithm's order of preference, so clients can pair the
     /// algorithm picker with the secret-type picker and bound the key size by the chosen type.
     /// </summary>
-    // See ADR-1389.
+    // See NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md).
     public required IReadOnlyList<AlgorithmKeyTypeCapabilityResource> KeyTypes { get; init; }
 }

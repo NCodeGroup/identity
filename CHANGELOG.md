@@ -946,7 +946,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   the master key or root key to restore, rather than being regenerated
   ([ADR-1169](docs/decisions/1169-every-tenant-is-provisioned-with-a-persisted-key-for-each-configured-algorithm-it-uses.md),
   [#327](https://github.com/NCodeGroup/identity/issues/327), [#534](https://github.com/NCodeGroup/identity/issues/534),
-  [ADR-1389](docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
+  [NCodeGroup/Jose ADR-1389](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
   [ADR-1398](docs/decisions/1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)).
 
 - **Every stored secret has an active window inside its validity window, and every use of a key honors them.** A
@@ -2318,7 +2318,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   and every compatible secret type (from `ISecretKeyTypeCatalog`) with its key sizes and curves (`keyTypes: [{
   secretType, keyBitSizes, curves: [{ curveName, curveSizeBits }] }]`)
   ([#327](https://github.com/NCodeGroup/identity/issues/327),
-  [ADR-1389](docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)).
+  [NCodeGroup/Jose ADR-1389](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)).
 
 - **Authenticated effective-settings preview endpoints.** `GET api/platform/effective-settings`,
   `GET api/teams/{teamId}/effective-settings`, `GET api/tenants/{tenantId}/effective-settings`,
@@ -2444,7 +2444,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   `SecretCreateValidation` that carries the resolved `SecretKeyGenerationParameters`, and the endpoints generate the key
   with what was validated, on the curve its algorithm accepts
   ([#337](https://github.com/NCodeGroup/identity/issues/337),
-  [ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
+  [NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
 
 - **The management API and its console show how a secret is stored.** `SecretResource.IsVerifier` is `true` for a
   secret stored as a one-way verifier, which authenticates a method that compares the secret and never one that keys
@@ -2645,7 +2645,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   capabilities document reports as not asymmetric) carry a rotate action that, after confirmation, adds a replacement
   expiring a year out, reveals it once, and keeps the current secret for up to seven days
   ([ADR-1320](docs/decisions/1320-a-rotated-client-secret-overlaps-its-replacement-until-it-expires-or-is-deleted.md),
-  [ADR-1389](docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
+  [NCodeGroup/Jose ADR-1389](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
   issues [#155](https://github.com/NCodeGroup/identity/issues/155),
   [#327](https://github.com/NCodeGroup/identity/issues/327), [#445](https://github.com/NCodeGroup/identity/issues/445)).
 
@@ -5513,7 +5513,7 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **FAPI 2.0 signs with `Ed25519`, never the polymorphic `EdDSA`, DPoP proofs included.** The `fapi2` security profile's
   signing ceiling is `PS256`, `ES256` and `Ed25519` (RFC 9864), so a FAPI 2.0 party cannot sign with an Ed448 key
   through `EdDSA`, and `dpop_signing_alg_values_supported` is under the same ceiling
-  ([ADR-1392](docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md), issue
+  ([NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md), issue
   [#333](https://github.com/NCodeGroup/identity/issues/333)).
 
 - **A pushed `request_uri` is consumed once and bound to the client that pushed it, and client secrets are never
@@ -6590,7 +6590,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   and short authorization-code and PAR `request_uri` lifetimes. A tenant can mandate the profile and a client cannot
   loosen it. `AlgorithmCodes.DigitalSignature.EdDsa` names the EdDSA algorithm, implemented in the opt-in
   `NCode.Jose.EdDsa` package
-  ([ADR-1390](docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md)).
+  ([NCodeGroup/Jose ADR-1390](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md)).
 
 - **FAPI 1.0 Advanced security profile (`fapi1-advanced`).** A tenant or client that selects it through
   `security_profiles` gets these ceilings: `code` with a JWT-secured (JARM) response mode, or `code id_token` once the

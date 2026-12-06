@@ -333,7 +333,7 @@ public sealed class CapabilitiesProvidersTests : IDisposable
     [Fact]
     public async Task AlgorithmCapabilitiesProvider_WhenAnAlgorithmAcceptsSeveralKeyTypes_ListsEachWithItsSizes()
     {
-        // ECDH-ES serves every key type that has a registered agreement (ADR-1389); a second agreement adds a second key
+        // ECDH-ES serves every key type that has a registered agreement (NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)); a second agreement adds a second key
         // type with sizes of its own, which the section lists after the first, in the algorithm's order of preference.
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddSecretsLibrary().AddJoseLibrary();

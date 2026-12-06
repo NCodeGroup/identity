@@ -9,7 +9,7 @@ and rate limits, auditing and tenant usage.
 The baseline is secure by default: every authorization code is bound to an S256 PKCE challenge
 ([ADR-1144](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1144-authorization-codes-are-bound-to-an-s256-pkce-challenge-unless-an-attested-client-uses-the-nonce.md)),
 and a token is accepted only as a signed token under an explicit policy
-([ADR-1154](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
+([NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
 
 ## Registration
 

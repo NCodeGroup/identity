@@ -177,6 +177,6 @@ change is committed. See [audit records](../audit-records.md).
   [ADR-1320](../decisions/1320-a-rotated-client-secret-overlaps-its-replacement-until-it-expires-or-is-deleted.md)
 - Code: [`Tenants/Keys`](../../src/NCode.Identity.OpenId.Core/Tenants/Keys),
   [`SecretLifecycle`](../../src/NCode.Identity.Secrets.Persistence.Abstractions/SecretLifecycle.cs),
-  [`DefaultCredentialSelector`](../../src/NCode.Jose/Credentials/DefaultCredentialSelector.cs),
-  [`DefaultJwtValidator`](../../src/NCode.Jwt/Validation/DefaultJwtValidator.cs),
+  [`DefaultCredentialSelector`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose/Credentials/DefaultCredentialSelector.cs),
+  [`DefaultJwtValidator`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jwt/Validation/DefaultJwtValidator.cs),
   [`DefaultJwksEndpointHandler`](../../src/NCode.Identity.OpenId.Authentication/Endpoints/Jwks/DefaultJwksEndpointHandler.cs)

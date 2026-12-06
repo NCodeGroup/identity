@@ -102,7 +102,7 @@ provider's package for the service's client and applies the deployment's key res
   and a BFF's keys held in a key management service
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
   — the package naming rule
-- [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+- [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
 - [ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)
   — the key model
@@ -110,7 +110,7 @@ provider's package for the service's client and applies the deployment's key res
   the registration builder
 - [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md) — no cross-assembly
   internals
-- [`SecretsLibraryRegistration`](../../src/NCode.Jose.Secrets.AwsKms/SecretsLibraryRegistration.cs) — the remote-key
+- [`SecretsLibraryRegistration`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.AwsKms/SecretsLibraryRegistration.cs) — the remote-key
   provider's registration
 - [`DefaultRegistration`](../../src/NCode.Identity.Secrets.AwsKms/DefaultRegistration.cs) — the key wrapper's
   registration

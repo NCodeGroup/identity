@@ -94,6 +94,6 @@ public interface IReadOnlySettingCollection : IReadOnlyCollection<Setting>
     /// <returns>The new <see cref="ISettingCollection"/> instance containing the combined settings.</returns>
     /// <exception cref="InvalidOperationException">A setting in <paramref name="otherCollection"/> does not merge with a
     /// lattice operation, so combining it would let the order of the collections decide its value.</exception>
-    // See ADR-1154.
+    // See NCodeGroup/Jose ADR-1154 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md).
     ISettingCollection Combine(IEnumerable<Setting> otherCollection);
 }

@@ -16,13 +16,13 @@ The backend-for-frontend design ([§5.2](../backend-for-frontend.md)) names a fa
 (issue #343).
 
 Issuer, audience and lifetime are checked inside `IJwtValidator`, as requirements
-([ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
+([NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
 A handler's failure is text, and the validator joins every failure into one `JwtValidationException`, so a failed
 requirement needs an identity that a caller can read.
 
 The conventions forbid validating a received JWT outside `IJwtValidator`, and bounding its lifetime by hand
 ([ADR-1187](1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md),
-[ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
+[NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
 The protocol client therefore cannot re-check `iss`, `aud` or `exp` to learn which one failed.
 
 ## Decision
@@ -113,7 +113,7 @@ vocabularies and where each code is set.
 - `src/NCode.Identity.OpenId.Client/Tokens/DefaultIdTokenValidator.cs`,
   `src/NCode.Identity.OpenId.Client/Tokens/DefaultLogoutTokenValidator.cs`
 - [Backend-for-frontend design §5.2](../backend-for-frontend.md): the login failure names
-- [ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md):
+- [NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md):
   requirements and handlers
 - [ADR-1187](1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md): the
   lifetime requirement

@@ -8,7 +8,7 @@
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Status**         | Available: issuance, presentation and verification of SD-JWTs (RFC 9901) and the SD-JWT VC profile                                                                                                                                                      |
 | **Packages**       | `NCode.Jwt.SdJwt` over `NCode.Jwt` and `NCode.Jose`                                                                                                                                                                                                     |
-| **Key decisions**  | [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md) |
+| **Key decisions**  | [NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md) |
 | **Operator guide** | None: the package is a library a host composes with `AddSdJwt()`                                                                                                                                                                                       |
 
 ## The promises
@@ -70,7 +70,7 @@ sequenceDiagram
 <details>
 <summary>Options we rejected</summary>
 
-See the Options considered of [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md#options-considered).
+See the Options considered of [NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md#options-considered).
 
 </details>
 
@@ -83,7 +83,7 @@ and the profile. It returns the SD-JWT with every disclosure, whose `ToString()`
 holder.
 
 > [!TIP]
-> [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
+> [NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
 > decision 2; `DefaultSdJwtIssuer` and `IssuanceWalk` in `NCode.Jwt.SdJwt`.
 
 ## Presenting
@@ -94,7 +94,7 @@ disclosures, their parents, and the Key Binding JWT when `SdJwtKeyBindingOptions
 audience and the nonce.
 
 > [!TIP]
-> [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
+> [NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
 > decision 2; `DefaultSdJwtHolder` in `NCode.Jwt.SdJwt`.
 
 ## Verifying
@@ -106,7 +106,7 @@ carries the resolved claims, where each disclosure landed, the decoded issuer-si
 or the `SdJwtVerificationFailureCodes` code of the rule the presentation failed.
 
 > [!TIP]
-> [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
+> [NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
 > decisions 3 and 4; `DefaultSdJwtVerifier` and `SdJwtPayloadProcessor` in `NCode.Jwt.SdJwt`.
 
 ## Limits and roadmap
@@ -119,7 +119,7 @@ or the `SdJwtVerificationFailureCodes` code of the rule the presentation failed.
 
 ## Further reading
 
-- [ADR-1405](../decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
+- [NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md)
 - [RFC 9901](https://datatracker.ietf.org/doc/html/rfc9901),
   [draft-ietf-oauth-sd-jwt-vc](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc)
 - `src/NCode.Jwt.SdJwt`, `tests/NCode.Jwt.SdJwt.Tests`

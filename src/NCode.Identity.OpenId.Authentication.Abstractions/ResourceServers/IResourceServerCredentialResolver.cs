@@ -13,7 +13,7 @@ namespace NCode.Identity.OpenId.Authentication.ResourceServers;
 /// targeted resource server's settings with the requesting client's, and chooses the token's credentials, itself. The
 /// token is always signed with the tenant's key. Register a custom implementation to replace the default behavior.
 /// </summary>
-// See ADR-1158, ADR-1154, and ADR-1168.
+// See ADR-1158, NCodeGroup/Jose ADR-1154 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md), and ADR-1168.
 [PublicAPI]
 public interface IResourceServerCredentialResolver
 {

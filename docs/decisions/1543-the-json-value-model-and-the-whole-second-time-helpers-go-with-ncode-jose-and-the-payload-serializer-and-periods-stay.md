@@ -71,12 +71,12 @@ helpers. `NCode.Identity.Json` keeps the persisted-payload serializer and the co
   strict encodings
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
   — the package naming rule
-- [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+- [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [`JsonElements`](../../src/NCode.Jose.Json/JsonElements.cs) — the JSON helper home
+- [`JsonElements`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Json/JsonElements.cs) — the JSON helper home
 - [`DefaultPersistedPayloadSerializer`](../../src/NCode.Identity.Json/DefaultPersistedPayloadSerializer.cs) — the
   persisted-payload serializer
-- [`TimeProviderExtensions`](../../src/NCode.Jose.Time/TimeProviderExtensions.cs) — the whole-second helpers
+- [`TimeProviderExtensions`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Time/TimeProviderExtensions.cs) — the whole-second helpers
 - [`TimerPeriod`](../../src/NCode.Identity.Time/TimerPeriod.cs) — a period NCode.Identity keeps
 - [#1016](https://github.com/NCodeGroup/identity/issues/1016) (builds this decision)
 - [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)

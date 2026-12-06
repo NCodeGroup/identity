@@ -119,7 +119,7 @@ The chosen option is one shared set of readers in `NCode.Jose.Json` that every p
 - [RFC 9126 §2.2 — Successful Response](https://datatracker.ietf.org/doc/html/rfc9126#section-2.2)
 - [RFC 6749 §5.1 — Successful Response](https://datatracker.ietf.org/doc/html/rfc6749#section-5.1)
 - [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md)
-- [ADR-1122](1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md)
+- [NCodeGroup/Jose ADR-1122](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md)
 - [ADR-1187](1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)
 - [ADR-1275](1275-the-protocol-client-pushes-authorization-requests-whenever-the-provider-offers-par.md)
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)

@@ -62,12 +62,12 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   share), `NCode.Jose(.Abstractions)`, `NCode.Jwt(.Abstractions)`, and the opt-in algorithm packages `NCode.Jose.EdDsa`
   (EdDSA, X25519 / X448) and `NCode.Jose.Secp256k1` (ES256K), and the opt-in `NCode.Jwt.SdJwt`, Selective Disclosure for
   JWTs (RFC 9901) over the JWT library with the SD-JWT VC profile as data
-  ([ADR-1405](docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md))
+  ([NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md))
 - **COSE / CWT** — the opt-in `NCode.Cose(.Abstractions)`, CBOR Object Signing and Encryption (RFC 9052 / 9053) over
   `System.Formats.Cbor` and the family's JOSE algorithms and secret keys, and the opt-in `NCode.Cwt(.Abstractions)`,
   CBOR Web Tokens (RFC 8392) over it
-  ([ADR-1409](docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
-  [ADR-1410](docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md))
+  ([NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
+  [NCodeGroup/Jose ADR-1410](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md))
 - **Key model** — `NCode.Jose.Secrets(.Abstractions)`, a package pair of the NCode.Jose product: keys, key types, key
   material, key collections and the remote-key contracts, registered by `AddSecretsLibrary()`, and the only secrets
   packages the JOSE, JWT, COSE and CWT packages reference, and the opt-in remote-key providers
@@ -81,9 +81,9 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
 - **NCode.Jose product** — the packages of the JOSE / JWT, COSE / CWT and key model bullets and the foundations
   `NCode.Jose.Json` and `NCode.Jose.Time` are the NCode.Jose product: each carries its package ID in its project,
   folder, assembly and root namespace and declares namespaces only under that ID without `.Abstractions`; the packages
-  reference only each other and the packages [`build/NCode.Jose.Boundary.targets`](build/NCode.Jose.Boundary.targets)
+  reference only each other and the packages [`build/NCode.Jose.Boundary.targets`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/build/NCode.Jose.Boundary.targets)
   allows, and their test and benchmark projects only them, which the build enforces
-  ([ADR-1538](docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md),
+  ([NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md),
   [ADR-1544](docs/decisions/1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md))
 - **Secrets** — `NCode.Identity.Secrets.Abstractions` (key wrapping, the client-secret verifiers and key residency, over
   the key model), `NCode.Identity.Secrets.Persistence(.Abstractions)` and its opt-in KMS key wrappers

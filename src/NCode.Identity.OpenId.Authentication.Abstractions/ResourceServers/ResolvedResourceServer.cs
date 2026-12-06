@@ -12,7 +12,7 @@ namespace NCode.Identity.OpenId.Authentication.ResourceServers;
 /// server a caller acts for at token introspection — carrying the scopes it owns, the effective settings that bound
 /// the access tokens issued for it, and its own secret keys.
 /// </summary>
-// See ADR-1158, ADR-1154, and ADR-1168.
+// See ADR-1158, NCodeGroup/Jose ADR-1154 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md), and ADR-1168.
 [PublicAPI]
 public sealed class ResolvedResourceServer
 {

@@ -72,7 +72,7 @@ package of the product references it.**
 
 - [#1013](https://github.com/NCodeGroup/identity/issues/1013) builds the split under these names, and edits the records
   and readmes that name the packages it splits, ADR-1067,
-  [ADR-1068](1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md),
+  [NCodeGroup/Jose ADR-1068](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md),
   ADR-1104 and ADR-1500 among them.
 - Smell: a Jose, Jwt, Cose or Cwt project that references `NCode.Identity.Secrets.Abstractions`, or a key-model type
   that names a key wrapper, verifier or residency.
@@ -91,12 +91,12 @@ package of the product references it.**
   remote-key provider
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
   — the one-capability pair
-- [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+- [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [`IRemoteSecretKey`](../../src/NCode.Jose.Secrets.Abstractions/Keys/IRemoteSecretKey.cs) — a key held remotely
-- [`IRemoteKeyProvider`](../../src/NCode.Jose.Secrets.Abstractions/RemoteKeys/IRemoteKeyProvider.cs) — the one
+- [`IRemoteSecretKey`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/Keys/IRemoteSecretKey.cs) — a key held remotely
+- [`IRemoteKeyProvider`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/RemoteKeys/IRemoteKeyProvider.cs) — the one
   remote-key contract
 - [`IKeyWrapper`](../../src/NCode.Identity.Secrets.Abstractions/KeyWrapping/IKeyWrapper.cs) — secrets management's key
   wrapper
-- [`DefaultRegistration`](../../src/NCode.Jose.Secrets/DefaultRegistration.cs) — the key model's registration
+- [`DefaultRegistration`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets/DefaultRegistration.cs) — the key model's registration
 - [#1013](https://github.com/NCodeGroup/identity/issues/1013) (the split)

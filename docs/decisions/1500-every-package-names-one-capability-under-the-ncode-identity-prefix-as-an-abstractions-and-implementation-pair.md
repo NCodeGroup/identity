@@ -30,7 +30,7 @@ any package may reference.**
    (and sub-namespaces such as `.Options`), test project, `InternalsVisibleTo`, public API files and solution entry. A
    package takes an `NCode.*` name of its own only when a second product consumes it, and then lives in a repository
    with its own versioning. The packages of the NCode.Jose product, which
-   [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+   [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
    names, carry that product's names in the same places, and
    [ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)
    bounds what they reference.

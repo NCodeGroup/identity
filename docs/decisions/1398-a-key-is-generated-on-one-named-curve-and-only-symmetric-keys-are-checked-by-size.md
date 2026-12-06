@@ -127,8 +127,8 @@ bits and X448 at 448, and the polymorphic `EdDSA` gives Ed25519 at 256 and Ed448
 - Issue [#534](https://github.com/NCodeGroup/identity/issues/534)
 - [ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md),
   [ADR-1268](1268-an-asymmetric-secrets-public-key-is-stored-beside-it-and-read-without-its-private-key.md),
-  [ADR-1389](1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
-  [ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)
+  [NCodeGroup/Jose ADR-1389](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
+  [NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)
 - `AlgorithmKeyType.GetCurves`, `AlgorithmCollectionExtensions.TryResolveKeyGeneration` and `ValidateKeySize` in
   `NCode.Jose.Abstractions`; `IEccCurveCatalog.GetByCurveSizeBits` in `NCode.Jose.Secrets.Abstractions`;
   `EccSecretKeyTypeDescriptor` and `AkpSecretKeyTypeDescriptor` in `NCode.Jose.Secrets`; `OkpSecretKeyTypeDescriptor` in

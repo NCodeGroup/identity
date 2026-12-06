@@ -10,7 +10,7 @@ namespace NCode.Identity.OpenId.Management.Contracts.Capabilities;
 /// Describes one curve that an algorithm accepts keys of a secret type on, by its <c>JWK</c> <c>crv</c> name and the
 /// size of its keys, so a form that offers the curve also knows the size of the key it generates.
 /// </summary>
-// See ADR-1389.
+// See NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md).
 [PublicAPI]
 [ExcludeFromCodeCoverage]
 public sealed class AlgorithmCurveCapabilityResource

@@ -27,7 +27,7 @@ the product's repository starts its own version line above the newest version nu
    publishes with every other package.
 2. **Publishing.** A release whose packages a maintainer publishes publishes the product's packages with the rest, under
    the names
-   [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+   [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
    gives them once they carry those names.
 3. **The product's own line.** The product's repository has a `version.json` of its own, and its first release raises
    the minor version of the newest version nuget.org lists for any of its packages, so each package's versions rise
@@ -58,7 +58,7 @@ the product's repository starts its own version line above the newest version nu
   the lockstep version
 - [ADR-1302](1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)
   — the release tag and the version check
-- [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+- [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
 - [ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)
   — the product's boundary

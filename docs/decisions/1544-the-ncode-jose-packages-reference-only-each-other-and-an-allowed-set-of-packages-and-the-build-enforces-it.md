@@ -48,7 +48,7 @@ test and benchmark projects, that references anything outside that set.**
      `NCode.Jose.Secrets.AzureKeyVault`, `Google.Cloud.Kms.V1` in `NCode.Jose.Secrets.GoogleCloudKms`;
    - any package referenced with `PrivateAssets="all"`, such as `JetBrains.Annotations`, which no consumer receives.
 3. **Refused.** Any NCode.Identity project, `NCode.Identity.Registration` among them (ADR-1541); any
-   `Microsoft.AspNetCore.*` package and any `FrameworkReference`; `NCode.Extensions.DataProtection` (ADR-1540).
+   `Microsoft.AspNetCore.*` package and any `FrameworkReference`; `NCode.Extensions.DataProtection` ([NCodeGroup/Jose ADR-1540](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md)).
 4. **The check.** One file, `build/NCode.Jose.Boundary.targets`, imported by `Directory.Build.targets`, lists the
    packages as `NCodeJoseProject` items and the allowed packages as `NCodeJoseAllowedPackage` items, with `Project`
    metadata on an SDK one package alone may take. Its target `RequireNCodeJoseBoundary` runs after `ResolveReferences`
@@ -59,7 +59,7 @@ test and benchmark projects, that references anything outside that set.**
    `Directory.Packages.props` adds reach no consumer, and the target skips them. Its target `RequireNCodeJoseNamespaces`
    fails the same projects when the root namespace or a namespace a source file declares does not start with the package
    ID without `.Abstractions`
-   ([ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+   ([NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
    decision 5). Each error names the project, the reference or the file, and its record, and
    `build/tests/build-guards.tests.ps1` proves that a reference across the boundary and a namespace outside the package
    ID fail the build.
@@ -94,11 +94,11 @@ test and benchmark projects, that references anything outside that set.**
   — the logging generator guard
 - [ADR-1501](1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md) — the folder and name
   that say whether a project ships
-- [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+- [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
 - [ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)
   — the key model
-- [ADR-1540](1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md)
+- [NCodeGroup/Jose ADR-1540](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md)
   — the in-memory key material
 - [ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md) —
   the registration builder

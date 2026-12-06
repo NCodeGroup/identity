@@ -16,8 +16,8 @@ Ed25519 and Ed448, whose hash is not named by the `alg` suffix.
 The signature policy, the provider keys and their rotation, the failure of a provider and the text of a failure reason
 are those of the shared provider-JWT core in
 [ADR-1280](1280-the-protocol-client-validates-and-decrypts-every-provider-issued-jwt-through-one-core-under-registered-algorithms.md). A JWT is validated only under
-an explicit policy ([ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)),
-and [ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md) makes
+an explicit policy ([NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)),
+and [NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md) makes
 `SignatureAlgorithm.GetTokenHashFunction` the source of the hash each signing algorithm defines.
 
 ## Decision
@@ -55,7 +55,7 @@ Connect claims and the token hashes, and returns an invalid token as data.**
 7. **One shared hash helper.** The public static class `TokenHash` in `NCode.Jose.Abstractions`
    (`NCode.Jose.Algorithms`) has `Compute` and `Verify`. Each takes a `HashFunctionDelegate` and its size from
    `GetTokenHashFunction`
-   ([ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
+   ([NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
    The server's ID-token payload handler computes `at_hash`, `c_hash` and `s_hash` through `Compute`, and the client
    verifies them through `Verify`, so the left-most-half encoding has one implementation.
 8. **Constant-time comparison.** `Verify` compares ASCII bytes with `CryptographicOperations.FixedTimeEquals`, because
@@ -68,7 +68,7 @@ Connect claims and the token hashes, and returns an invalid token as data.**
 ## Options considered
 
 - **Deriving the hash from the `alg` name.** Rejected: the digest named by the `alg` suffix is wrong for Ed25519 and
-  Ed448, which [ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md) defines through
+  Ed448, which [NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md) defines through
   `GetTokenHashFunction`.
 - **Requiring the hash claims.** Rejected: they are optional in the code flow, so requiring them would reject valid
   tokens from conforming providers.
@@ -89,10 +89,10 @@ Connect claims and the token hashes, and returns an invalid token as data.**
 
 ## References
 
-- [ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md) — JWT validation
+- [NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md) — JWT validation
   policy
 - [ADR-1285](1285-the-protocol-client-is-a-framework-free-library-over-the-familys-jose-stack-and-named-key-rings.md) — the protocol client
-- [ADR-1392](1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md) — fully specified signature
+- [NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md) — fully specified signature
   algorithms and their token hash; the token hash
   function of a signature algorithm
 - [ADR-1280](1280-the-protocol-client-validates-and-decrypts-every-provider-issued-jwt-through-one-core-under-registered-algorithms.md) — the shared provider-JWT core

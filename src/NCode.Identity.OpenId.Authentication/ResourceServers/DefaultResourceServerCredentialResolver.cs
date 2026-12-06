@@ -117,7 +117,7 @@ internal class DefaultResourceServerCredentialResolver(
         }
 
         // Every targeted resource server's settings bound the token, and its own keys decide whether it decrypts the
-        // tokens issued for it (ADR-1154), so both are materialized for each match. The key providers are owned by the
+        // tokens issued for it (NCodeGroup/Jose ADR-1154 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)), so both are materialized for each match. The key providers are owned by the
         // resolution; any already built are released if a later one cannot be.
         var resourceServers = new List<ResolvedResourceServer>(matches.Count);
         try

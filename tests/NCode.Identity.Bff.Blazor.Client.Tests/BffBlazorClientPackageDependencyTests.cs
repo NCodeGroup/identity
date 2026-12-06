@@ -50,7 +50,7 @@ public class BffBlazorClientPackageDependencyTests : BaseTests
 
     #endregion
 
-    // The NCode.Jose product's packages (ADR-1538), which the family references as any consumer does (ADR-1544).
+    // The NCode.Jose product's packages (NCodeGroup/Jose ADR-1538 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)), which the family references as any consumer does (ADR-1544).
     private static bool IsNCodeJosePackage(string name) =>
         name.StartsWith("NCode.Jose", StringComparison.Ordinal)
         || name.StartsWith("NCode.Jwk", StringComparison.Ordinal)
