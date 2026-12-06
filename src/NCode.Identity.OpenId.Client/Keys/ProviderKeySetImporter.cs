@@ -51,18 +51,20 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
                 continue;
 
             element.TryGetPropertyValue<string>(JsonWebKeyParameterNames.KeyType, out var kty);
-            ISecretKeyTypeDescriptor? descriptor = null;
-            if (!string.IsNullOrEmpty(kty))
-                SecretKeyTypeCatalog.TryGetByJwkKeyType(kty, out descriptor);
 
+            // See NCodeGroup/Jose ADR-1584: https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md
             if (
-                JsonWebKey.ContainsPrivateKeyMaterial(element, descriptor?.JwkKeyType)
+                SecretKeyTypeCatalog.ContainsPrivateKeyMaterial(element)
                 || string.Equals(kty, JsonWebKeyTypes.Oct, StringComparison.Ordinal)
             )
             {
                 error = "The JSON Web Key Set must not contain private or symmetric key material.";
                 return false;
             }
+
+            ISecretKeyTypeDescriptor? descriptor = null;
+            if (!string.IsNullOrEmpty(kty))
+                SecretKeyTypeCatalog.TryGetByJwkKeyType(kty, out descriptor);
 
             JsonWebKey jwk;
             try
