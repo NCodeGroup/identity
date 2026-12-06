@@ -99,8 +99,6 @@ listed key that no stored secret names and that is older than a grace period.**
 - Two cells that share a scope and a name sweep each other's keys, so a name is unique to its database within a
   scope.
 - Each sweep costs list calls proportional to the keys in the scope.
-- A destroyed key stays recoverable for the service's window.
-- A key whose tags cannot be read is never swept, so a provider that strips tags leaves its keys in place.
 - A BFF's key-ring keys are never swept
   ([ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)).
 

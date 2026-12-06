@@ -1,4 +1,4 @@
-# 1398. A key is generated on one named curve, and only symmetric keys are checked by size
+# 1398. Tenant provisioning and secret creation share one key resolver, and a stored asymmetric key is checked by its public half
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
@@ -63,19 +63,6 @@ size
 
 ## Options considered
 
-- **Check the size against a named curve in the resolver as well as in the key type.** Rejected: the descriptor is
-  where a curve's size is known, for every curve its catalog holds, and it is the one check that a caller of
-  `GenerateKeyMaterial` without an algorithm also meets. A second check in the resolver restates the descriptor's data
-  and cannot cover the paths that have no algorithm.
-- **Let a size take the first of the algorithm's curves, or the catalog's built-in curve, that has it.** Rejected: the
-  size states the key's strength, not its curve, so the first curve of the size is a guess that the configuration did
-  not make. A Brainpool key and a P-256 key are not interchangeable to the parties that receive them, and refusing the
-  size asks for the one fact that tells them apart. A request that names no algorithm reaches the key type alone, so the
-  key type refuses the shared size itself, or the management API would generate exactly the key that provisioning
-  refuses.
-- **Let the `okp` key type select a curve by a size only one of its curves has.** Rejected: an `okp` curve is chosen by
-  its use as much as by its size, which the descriptor cannot know without an algorithm, and a rule that selects X448
-  at 448 bits but refuses 256 bits would make acceptance depend on which curves happen to share a size.
 - **Yield to the algorithm's next key type when the first refuses the configuration, or report through the first
   one.** Rejected: an `EC` configuration that is ambiguous or wrong would provision an `OKP` key the configuration did
   not describe, and the first key type's error names only its own curves, so an operator who misspells an `OKP` curve
@@ -85,20 +72,16 @@ size
   when it is first used, and the stored public half that shows them is always at hand.
 - **Unprotect a symmetric key to check it by the key itself.** Rejected: its type and size already describe it whole,
   and a metadata update has no reason to unprotect secret material.
-- **State, as a separate flag, whether type and size describe a key whole.** Rejected: the key's runtime type already
-  states it by deriving from `AsymmetricSecretKey`, and a second fact could contradict the first.
-- **A key is generated on one named curve, and only a symmetric key is checked by size.** Chosen: the descriptor owns
-  each curve's size, a shared size is refused, and an asymmetric key is checked by the key or its public half.
+- **One resolver for provisioning and creation, the first key type that accepts a tenant key's configuration, and a
+  stored asymmetric key checked by its public half.** Chosen: an endpoint generates exactly what was validated, a
+  configuration is never provisioned as a key type it does not describe, and the public half shows what a type and size
+  do not.
 
 ## Consequences
 
-- A request for P-256 at 384 bits, Ed25519 at 456 bits or ML-DSA-65 at the size of ML-DSA-44 is refused everywhere:
-  by management creation, tenant provisioning and the key types alike.
-- A host with `AddSecp256k1()` names the curve of every 256-bit `ecc` key it requests without an algorithm; a
-  configuration that sets neither size nor curve keeps the algorithm's first curve. The management console always
-  names a curve, so its requests are never ambiguous.
-- A contributed descriptor checks its own curves' sizes in `ValidateGeneration`, or a size requested with one of its
-  curves is not checked.
+- A request for P-256 at 384 bits, Ed25519 at 456 bits or ML-DSA-65 at the size of ML-DSA-44 is refused by management
+  creation and tenant provisioning alike.
+- The management console always names a curve, so its requests are never ambiguous.
 - An asymmetric key is never declared for an algorithm on its type and size alone.
 - An error for a tenant key that no key type of its algorithm accepts names the curves and sizes of every key type a
   tenant can be provisioned with.

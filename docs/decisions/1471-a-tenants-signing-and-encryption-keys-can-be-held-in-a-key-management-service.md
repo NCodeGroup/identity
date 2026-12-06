@@ -18,7 +18,8 @@ keys.
   algorithm and key-size rows.
 - **Custody is one choice for every key.** A split by use adds vocabulary for a choice no threat model needs.
 - **A remote call has no place in synchronous code.** Signing and content-key unwrapping reach the service through the
-  asynchronous seam of [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md).
+  asynchronous seam of
+  [ADR-1472](1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md).
 - **A stored secret must not be trusted blindly.** A reference to a remote key is data a tenant's document carries, so
   the signature, the decryption and the load all verify what the service returns.
 
@@ -66,24 +67,19 @@ provisioned key.**
 
 ## Options considered
 
-- **A `RemoteAsymmetricSecretKey` base.** Rejected: it would duplicate the RSA and ECC key behavior the remote types
-  inherit.
 - **Fetching public keys per request.** Rejected: every token would depend on a second round trip, and the JWKS would
   call the service.
-- **Unverified signatures.** Rejected: a wrong key or a tampered reference would issue tokens nobody can verify.
 - **Protecting the reference.** Rejected: the reference is not a secret, and integrity comes from local verification.
 - **A host-wide, per-algorithm or per-use setting.** Rejected: custody is one choice per tenant for every key.
 - **Switching custody at once.** Rejected: tokens signed by the old keys must stay verifiable, so the rollover
   supersedes keys and lets them expire after a grace.
 - **Exporting a key to agree locally.** Rejected: the private key would leave the service.
-- **Azure `Decrypt`.** Rejected: Azure unwraps the content key through `UnwrapKey`.
-- **Chosen:** remote subtypes of the RSA and ECC keys, one `tenant_key_provider` setting, local verification of every
-  remote result and the rollover for a custody change.
+- **Chosen:** a remote secret stored with its public half, one `tenant_key_provider` setting and the rollover for a
+  custody change.
 
 ## Consequences
 
-- Private keys never leave the service, a replica sees only one message's ECDH secret, buffers are zeroed and logs carry
-  ids.
+- A remote tenant's private keys never leave the service, so no replica holds one.
 - Each token costs a round trip, and an outage of the service stops issuance and decryption only for remote tenants.
 - A provider without a row for a provisioned key stops the host at start, not at the first token.
 - A change of custody is a rollover, so it needs no outage and no manual key handling.
@@ -92,7 +88,8 @@ provisioned key.**
 
 ## References
 
-- [ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md): the asynchronous seam.
+- [ADR-1472](1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md):
+  the asynchronous seam.
 - [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md):
   the provider contract and its rows.
 - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md): the

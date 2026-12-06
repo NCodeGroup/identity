@@ -62,13 +62,11 @@ vocabularies and where each code is set.
   Rejected.
 - **A separate client vocabulary with a mapping table.** A hard-coded relationship between two vocabularies loses any
   code it does not list, including one a custom handler names. Rejected.
-- **Codes set at the failure, aliased and passed through.** Chosen.
+- **Client codes set at the failure, and the JWT validator's codes aliased and passed through.** Chosen.
 
 ## Consequences
 
 - A consumer such as the backend-for-frontend maps `FailureCode` to its own reason names and logs `FailureReason`.
-- A custom handler names a code for every failure, and an assertion names its own code by calling `Fail` before it
-  returns `false`.
 - Code that acts on why a token failed reads `JwtValidationResult.FailureCode` or a result's `FailureCode`, never the
   message text.
 - `NCode.Identity.OpenId.Client.Abstractions` references `NCode.Jwt.Abstractions`.

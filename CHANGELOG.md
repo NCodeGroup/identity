@@ -832,7 +832,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   `SignatureAlgorithm.SignAsync`, which signs with a local key synchronously behind its `ValueTask` and verifies a
   remote key's signature before a token carries it
   ([#75](https://github.com/NCodeGroup/identity/issues/75),
-  [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md),
+  [ADR-1472](docs/decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)).
 
 - **The JOSE library creates and validates DPoP proofs.** `IDPoPProofService`, registered by `AddJoseLibrary()`, signs a
@@ -845,7 +845,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   consumes the service and keeps the server-nonce challenge and the replay cache. The DPoP vocabulary is
   `JoseTokenTypes.DPoPJwt` and `JoseClaimNames.Payload.Htm`, `.Htu`, and `.Ath`
   ([ADR-1176](docs/decisions/1176-dpop-proofs-are-created-and-validated-by-a-jose-service.md),
-  [ADR-1472](docs/decisions/1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)).
+  [ADR-1472](docs/decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md)).
 
 - **A key type refuses a curve requested with another size, and a size two of its curves share.** The `ecc`, `okp`
   and `AKP` secret key types refuse generation parameters that name a curve, or an ML-DSA parameter set, whose keys
@@ -855,7 +855,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   share it, as P-256 and secp256k1 do with `AddSecp256k1()`; an `okp` key is generated only on a named curve.
   Management secret creation, tenant key provisioning and every other caller of the key types meet the same checks
   ([#534](https://github.com/NCodeGroup/identity/issues/534),
-  [ADR-1398](docs/decisions/1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)).
+  [ADR-1398](docs/decisions/1398-tenant-provisioning-and-secret-creation-share-one-key-resolver-and-a-stored-asymmetric-key-is-checked-by-its-public-half.md)).
 
 - **Hash names are open.** `HashAlgorithmName.GetHashSizeBits` and `GetHashFunction` serve every hash the platform
   supports, SHA-3 included, and refuse `MD5` by name ([#377](https://github.com/NCodeGroup/identity/issues/377)).
@@ -947,7 +947,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1169](docs/decisions/1169-every-tenant-is-provisioned-with-a-persisted-key-for-each-configured-algorithm-it-uses.md),
   [#327](https://github.com/NCodeGroup/identity/issues/327), [#534](https://github.com/NCodeGroup/identity/issues/534),
   [NCodeGroup/Jose ADR-1389](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
-  [ADR-1398](docs/decisions/1398-a-key-is-generated-on-one-named-curve-and-only-symmetric-keys-are-checked-by-size.md)).
+  [ADR-1398](docs/decisions/1398-tenant-provisioning-and-secret-creation-share-one-key-resolver-and-a-stored-asymmetric-key-is-checked-by-its-public-half.md)).
 
 - **Every stored secret has an active window inside its validity window, and every use of a key honors them.** A
   `PersistedSecret` carries `CreatedWhen`, `ActivatesWhen`, `RetiresWhen` and `ExpiresWhen`, in that order

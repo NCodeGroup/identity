@@ -46,16 +46,14 @@ whole-second time helpers
   serializer, upcasters and version attribute.
 - **`NCode.Identity.Time` whole in the product.** Rejected: timer periods bound NCode.Identity's settings and
   `TimePeriod` is an OpenID model's span; the product uses neither.
-- **The whole-second helpers in `NCode.Jose.Json`.** Rejected: they are time values, not JSON, and a CWT writes them as
-  CBOR.
 - **`UriJsonConverter` and `DelegatingJsonConverter` in the product.** Rejected: only NCode.Identity uses them, and a
   capability one consumer uses belongs with it (ADR-1500 decision 5).
 - **Each type where its users are (chosen).**
 
 ## Consequences
 
-- [#1016](https://github.com/NCodeGroup/identity/issues/1016) builds the split and rewrites ADR-1500 decisions 5, 6 and
-  7, ADR-1123 and ADR-1266 decision 12 where they name the packages.
+- The at-rest serializer, its converters and the periods change with NCode.Identity alone, and no release of the product
+  carries them.
 - Smell: a product package that references `NCode.Identity.Json` or `NCode.Identity.Time`, or a base64url decoder other
   than `BinaryTextEncoding`.
 

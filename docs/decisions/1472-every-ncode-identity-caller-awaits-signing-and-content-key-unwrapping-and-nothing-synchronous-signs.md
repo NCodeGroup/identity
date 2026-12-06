@@ -1,4 +1,4 @@
-# 1472. Signing and content-key unwrapping are asynchronous from the JOSE algorithm to every caller
+# 1472. Every NCode.Identity caller awaits signing and content-key unwrapping, and nothing synchronous signs
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
@@ -31,30 +31,15 @@ NCode.Jose decides that signing and content-key unwrapping are asynchronous from
 
 ## Options considered
 
-- **Synchronous twins beside the asynchronous members.** A synchronous `Encode` would sign local keys and fail remote
-  ones, and each caller would choose between two paths that behave differently by key. One asynchronous path serves
-  every key.
 - **Blocking on the asynchronous call.** A synchronous method over `SignAsync` blocks a thread per call on the network,
   risks deadlock under a synchronization context, and is banned (`RS0030`).
-- **Signing before encoding.** Computing the signature ahead of the encoder keeps the encoder synchronous, but the
-  signing input is the encoder's own output, so the caller would duplicate the header and payload encoding.
-- **A signing callback on the credentials.** A delegate carried by the signing credentials moves the choice between
-  local and remote signing into every credentials object and bypasses the algorithm's checks and its verification of the
-  signature.
-- **Verifying a remote decryption another way than the JWE tag.** The JWE's authentication tag authenticates every
-  remote result, so a second check would add a service call and no assurance.
-- **Asynchronous signing and unwrapping from the algorithm to every caller.** Chosen: one path serves local and remote
-  keys.
+- **Every NCode.Identity caller awaits with its `CancellationToken`.** Chosen: one path serves local and remote keys,
+  and a remote call honors the caller's cancellation.
 
 ## Consequences
 
 - A remote signature honors the caller's cancellation and bound.
-- A local key pays no allocation for the asynchronous seam, because `SignAsync` returns a completed `ValueTask` from
-  `TrySign`.
-- Each signature holds one pooled copy of its signing input across the `await`, returned to the pool when the signature
-  is written.
-- A caller that only authenticates or encrypts with COSE does not await.
-- A well-addressed encrypted token costs at most one service call per decryption key.
+- A method of NCode.Identity that signs or unwraps a content key is asynchronous and takes a `CancellationToken`.
 
 ## References
 

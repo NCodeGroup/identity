@@ -7,8 +7,10 @@ Project documentation for the **NCode.Identity** library family.
 [`capabilities/`](./capabilities/README.md) describes what the product does and promises, and why it's built that way:
 an overview for evaluators first, then the architecture, with links to the ADRs and code behind each capability. The
 pages are [Encryption at Rest](./capabilities/encryption-at-rest.md), [Key Rollover](./capabilities/key-rollover.md),
-[Selective Disclosure (SD-JWT)](./capabilities/selective-disclosure.md), [COSE and CWT](./capabilities/cose-and-cwt.md)
-and [Email Codes](./capabilities/email-codes.md).
+[Remote Keys](./capabilities/remote-keys.md) and [Email Codes](./capabilities/email-codes.md).
+[Selective Disclosure (SD-JWT)](./capabilities/selective-disclosure.md) and
+[COSE and CWT](./capabilities/cose-and-cwt.md) point at the documentation of [NCode.Jose](https://jose.ncode.io/), which
+NCode.Identity builds on.
 
 ## Architecture Decision Records (ADRs)
 
