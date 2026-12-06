@@ -6,7 +6,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Moq;
 using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Authentication.Clients;
@@ -23,7 +22,7 @@ using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients;
 
-public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
+public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
 {
     // RFC 8037 Appendix A.2's Ed25519 public key and Appendix A.6's X25519 public key: both are 256-bit OKP keys, so
     // only the curve tells them apart.
@@ -592,19 +591,15 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
     public void TryImportPublishedKeySet_WhenAContributedKeyCarriesItsPrivateMember_RefusesTheSet()
     {
         var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
-        ISecretKeyTypeDescriptor? descriptor = Mock.Of<ISecretKeyTypeDescriptor>(x =>
-            x.KeyType == "xkp" && x.JwkKeyType == keyType
-        );
-        var catalog = new Mock<ISecretKeyTypeCatalog>();
-        catalog.Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor)).Returns(true);
-        var importer = new DefaultClientKeyImporter(
-            ServiceProvider.GetRequiredService<ILogger<DefaultClientKeyImporter>>(),
-            ServiceProvider.GetRequiredService<ICryptoService>(),
-            catalog.Object,
-            ServiceProvider.GetRequiredService<ISecretImporter>(),
-            ServiceProvider.GetRequiredService<ISecretSerializer>(),
-            ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>()
-        );
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor))
+            .Returns(true)
+            .Verifiable();
+        var importer = CreateImporter(mockCatalog.Object);
         var keySet = KeySet(
             new JsonObject
             {
@@ -641,12 +636,17 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
     public void TryImportPublishedKeySet_WhenAnUnregisteredKeyCarriesARegisteredTypesPrivateMember_RefusesTheSet()
     {
         var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
-        ISecretKeyTypeDescriptor descriptor = Mock.Of<ISecretKeyTypeDescriptor>(x =>
-            x.KeyType == "xkp" && x.JwkKeyType == keyType
-        );
-        var catalog = new Mock<ISecretKeyTypeCatalog>();
-        catalog.Setup(x => x.Descriptors).Returns(new[] { descriptor });
-        var importer = CreateImporter(catalog.Object);
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
+        ISecretKeyTypeDescriptor? unregistered = null;
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("XYZ", out unregistered))
+            .Returns(false)
+            .Verifiable();
+        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
+        var importer = CreateImporter(mockCatalog.Object);
         var keySet = KeySet(
             new JsonObject
             {
