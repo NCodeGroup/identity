@@ -1,7 +1,7 @@
 # 1123. A NumericDate and a whole number a remote party sends are read strictly through shared readers
 
 - **Status:** Accepted
-- **Date:** 2026-10-28
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 
 ## Context
@@ -32,41 +32,21 @@ successful push, which the protocol client reports as an `OpenIdProviderExceptio
 invent a lifetime the provider never stated: a fraction such as `60.5`, a string and a number outside the `int` range
 are not a count of seconds it can use.
 
+NCode.Jose decides those readers and their strictness
+([NCodeGroup/Jose ADR-1563](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1563-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-the-readers-of-ncode-jose-json.md)).
+
 ## Decision
 
-**Every `NumericDate` and every whole number a remote party sends is read through one strict, range-guarded reader in
-`NCode.Jose.Json`, and a present but invalid value fails closed.**
+**Every `NumericDate` and every whole number a remote party sends to NCode.Identity is read through the strict,
+range-guarded readers of `NCode.Jose.Json`, and a present but invalid value fails closed.**
 
 NumericDate:
 
-- **Public, non-throwing conversions on `DateCoercion`.** `TryFromNumericDate(long)` and `TryFromNumericDate(double)`
-  convert integer or fractional seconds to a UTC `DateTimeOffset` at tick precision. `TryParseNumericDate(string?)`
-  parses the JSON-number text a claim value or request parameter carries: sign, fraction and exponent, no whitespace,
-  separators or dates. Each returns `false`, never throws, for a non-finite or out-of-range value.
-- **Strict JSON accessors.** `JsonElement.TryGetNumericDate()` and `TryGetPropertyNumericDate(name)` accept only a JSON
-  number, never a string. The loosely typed accessors share the conversion for numbers.
-- **Fail closed.** A time claim that is present must be valid: `TokenLifetimeRequirementHandler` fails a token whose
-  `nbf` or `exp` is present but invalid, and a required claim such as the DPoP `iat` or a client assertion's `exp` fails
-  with the endpoint's own error.
-- **Saturating arithmetic.** Adding a margin near the top of the range saturates at `DateTimeOffset.MaxValue`.
 - **Tool-enforced.** The repository's `BannedSymbols.txt` bans `DateTimeOffset.FromUnixTimeSeconds` and
   `FromUnixTimeMilliseconds` (RS0030), so a new site cannot reintroduce the throwing conversion.
 
 Whole numbers:
 
-- **Non-throwing readers.** `JsonElement.TryGetWholeInt32(out int)` and `TryGetPropertyWholeInt32(name, out int)` mirror
-  the NumericDate readers. The reader checks `ValueKind`, accepts the integer form, and otherwise accepts a value that
-  `TryGetDecimal` reads, that `decimal.Truncate` leaves unchanged and that lies in `int` range. It never throws.
-- **`decimal`, not `double`.** `60.0000000000000001` is refused, whereas a `double` would round it to 60.
-- **What is refused.** A non-zero fraction, a value outside `int` range, a JSON string such as `"60"` and any
-  non-number. A value below `decimal` precision (`1e-400`) reads as 0, which the pushed authorization response refuses
-  as not positive. `TokenResponse.ExpiresIn` is not checked for a positive value, so a zero or negative lifetime makes
-  the caller treat the token as expired.
-- **A public converter.** `WholeInt32JsonConverter : JsonConverter<int>` in `NCode.Jose.Json` applies the same rule to
-  a serialized member, writes a JSON integer and fails with `JsonException`. It is public there because an
-  `*.Abstractions` package holds no helper logic ([ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md))
-  and production assemblies never use cross-assembly `InternalsVisibleTo`
-  ([project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md)).
 - **Call sites.** The pushed authorization response's `expires_in` is read with `TryGetPropertyWholeInt32` and must be
   positive ([ADR-1275](1275-the-protocol-client-pushes-authorization-requests-whenever-the-provider-offers-par.md)).
   `TokenResponse.ExpiresIn` is an `int?` read through `WholeInt32JsonConverter`, whose failure `DefaultTokenClient`
