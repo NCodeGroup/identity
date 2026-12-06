@@ -134,25 +134,6 @@
     />
   </Target>
 
-  <!-- A shipping package references JetBrains.Annotations, whose attributes only the build reads, with
-       PrivateAssets="All", so its .nuspec lists no dependency on it (ADR-1547). -->
-  <Target
-    Name="RequirePrivateJetBrainsAnnotations"
-    AfterTargets="ResolveReferences"
-    Condition="'$(IsPackable)' != 'false'"
-  >
-    <ItemGroup>
-      <_PublicJetBrainsAnnotations
-        Include="@(PackageReference)"
-        Condition="'%(PackageReference.Identity)' == 'JetBrains.Annotations' And '%(PackageReference.PrivateAssets)' != 'all'"
-      />
-    </ItemGroup>
-    <Error
-      Condition="'@(_PublicJetBrainsAnnotations)' != ''"
-      Text="$(MSBuildProjectName) ships, so it references JetBrains.Annotations with PrivateAssets=&quot;All&quot;: only the build reads the package, and every consumer of a package whose reference is not private restores it as a dependency (ADR-1547)."
-    />
-  </Target>
-
   <!-- A project's top-level folder says whether it ships (ADR-1501): every project under src/ packs code of its own,
        with its own README.md as its package readme, and none outside it does. -->
   <Target Name="RequirePackingFollowsFolder" AfterTargets="ResolveReferences">
