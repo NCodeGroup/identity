@@ -82,17 +82,23 @@ sequenceDiagram
 <details>
 <summary>Options we rejected</summary>
 
-- A remote key that is not an RSA or ECC key class, fetching public keys per request, trusting the service's
-  signature unverified, a host-only switch or a custody setting per algorithm or per use, switching custody at once,
-  protecting the reference under the master key, exporting a key to agree locally and Azure `Decrypt` in place of
-  `UnwrapKey`:
+- Fetching public keys per request, a host-only switch or a custody setting per algorithm or per use, switching custody
+  at once, protecting the reference under the master key and exporting a key to agree locally:
   [ADR-1471, Options considered](../decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md#options-considered).
-- Synchronous twins beside the asynchronous members,
-  blocking on a task, signing before encoding, a callback on the credentials and verifying a remote decryption another
-  way: [ADR-1472, Options considered](../decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md#options-considered).
-- One package per service that holds both roles, each role with its own copy of the service's client, and the client in
-  a package of its own:
+  A remote key that is not an RSA or ECC key class and trusting the service's signature unverified:
+  [NCodeGroup/Jose ADR-1575](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1575-a-remote-key-is-an-rsa-or-ecc-key-that-holds-its-public-half-acts-only-as-its-rows-kind-and-has-every-result-checked-locally.md).
+  Azure `Decrypt` in place of `UnwrapKey`:
+  [NCodeGroup/Jose ADR-1576](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1576-each-remote-key-provider-creates-its-rows-keys-with-the-matching-usage-and-needs-only-the-permissions-of-its-calls.md).
+- Blocking on a task:
+  [ADR-1472, Options considered](../decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md#options-considered).
+  Synchronous twins beside the asynchronous members, signing before encoding, a callback on the credentials and
+  verifying a remote decryption another way:
+  [NCodeGroup/Jose ADR-1565](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1565-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md).
+- One package per service in the product that holds both roles, each role with its own copy of the service's client, and
+  the client in a package of its own:
   [ADR-1542, Options considered](../decisions/1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md#options-considered).
+  The providers in packages outside the product:
+  [NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md).
   A retry layer of the family's over the SDK's:
   [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
   decision 8.
