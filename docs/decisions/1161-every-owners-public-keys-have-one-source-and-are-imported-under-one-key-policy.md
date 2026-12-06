@@ -58,7 +58,11 @@ key enters.**
 5. **One policy, behind a public seam.** `IClientKeyImporter`, public in `NCode.Identity.OpenId.Authentication.Abstractions`
    with `TryImportRegisteredKeySet`, `TryImportPublishedKeySet` and `TryImportKey`, applies one policy:
    - `kty` names a registered key type that imports public material;
-   - no `d`, `p`, `q`, `dp`, `dq`, `qi`, `oth`, `k` or `priv` member is present;
+   - no private member is present, as the key type catalog's `ContainsPrivateKeyMaterial` judges it: a standard
+     private name (`d`, `p`, `q`, `dp`, `dq`, `qi`, `oth`, `k` or `priv`) or a private member the key's registered
+     type declares, and, for a key whose `kty` is missing or names no registered type, a private member any
+     registered type declares
+     ([NCodeGroup/Jose ADR-1584](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md));
    - `kid`, `use` and `alg` are strings, and `use` is `sig` or `enc`;
    - `key_ops` holds distinct operations of one use, agreeing with `use` (RFC 7517 §4.3);
    - `alg` is a registered algorithm of the key's use that accepts its type and size

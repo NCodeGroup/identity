@@ -354,8 +354,9 @@ internal class DefaultClientKeyImporter(
 
     /// <summary>
     /// Finds a private or secret member in the JSON Web Key before a <see cref="JsonWebKey"/> is built, because a
-    /// <see cref="JsonWebKey"/> refuses one. An element that is not an object with a <c>kty</c> has none to find.
+    /// <see cref="JsonWebKey"/> refuses one. An element that is not an object is not a key and has none to find.
     /// </summary>
+    // See NCodeGroup/Jose ADR-1584: https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md
     private bool TryFindPrivateKeyMaterial(
         JsonElement element,
         [NotNullWhen(true)] out string? error
@@ -364,18 +365,14 @@ internal class DefaultClientKeyImporter(
         error = null;
         if (
             element.ValueKind != JsonValueKind.Object
-            || !element.TryGetPropertyValue<string>(JsonWebKeyParameterNames.KeyType, out var kty)
-            || kty.Length == 0
+            || !SecretKeyTypeCatalog.ContainsPrivateKeyMaterial(element)
         )
         {
             return false;
         }
 
-        SecretKeyTypeCatalog.TryGetByJwkKeyType(kty, out var descriptor);
-        if (!JsonWebKey.ContainsPrivateKeyMaterial(element, descriptor?.JwkKeyType))
-            return false;
-
         element.TryGetPropertyValue<string>(JsonWebKeyParameterNames.KeyId, out var kid);
+        element.TryGetPropertyValue<string>(JsonWebKeyParameterNames.KeyType, out var kty);
         error = PrivateKeyMaterialError(kid, kty);
         return true;
     }
@@ -641,9 +638,11 @@ internal class DefaultClientKeyImporter(
         return true;
     }
 
-    private static string PrivateKeyMaterialError(string? keyId, string keyType) =>
-        $"The key '{keyId ?? keyType}' carries private or symmetric key material; only public keys may be "
-        + "registered.";
+    private static string PrivateKeyMaterialError(string? keyId, string? keyType) =>
+        (keyId ?? keyType) is { } name
+            ? $"The key '{name}' carries private or symmetric key material; only public keys may be "
+                + "registered."
+            : "A key carries private or symmetric key material; only public keys may be registered.";
 
     private static string DuplicateKeyIdError(JsonWebKey key) =>
         $"The 'kid' value '{key.KeyId}' is not unique within the JSON Web Key Set.";
