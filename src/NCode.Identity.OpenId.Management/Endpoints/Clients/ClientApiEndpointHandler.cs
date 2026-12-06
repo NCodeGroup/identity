@@ -1601,6 +1601,12 @@ internal class ClientApiEndpointHandler(
             );
         }
 
+        // See ADR-1050.
+        if (reconciliation.IssuedSecret is { } issuedSecret)
+        {
+            httpContext.Response.RegisterForDispose(issuedSecret);
+        }
+
         // Issuing a secret is creating one, which needs the authority CreateSecretAsync needs.
         if (reconciliation.IssuedSecret is not null)
         {
@@ -1892,6 +1898,9 @@ internal class ClientApiEndpointHandler(
                 statusCode: StatusCodes.Status400BadRequest
             );
         }
+
+        // See ADR-1050.
+        httpContext.Response.RegisterForDispose(generatedSecret);
 
         await store.AddSecretAsync(clientId, generatedSecret.Secret, cancellationToken);
 
@@ -2481,6 +2490,9 @@ internal class ClientApiEndpointHandler(
                 statusCode: StatusCodes.Status400BadRequest
             );
         }
+
+        // See ADR-1050.
+        httpContext.Response.RegisterForDispose(generatedSecret);
 
         // The replacement is added beside the rotated secret in one unit of work; the rotated secret keeps
         // authenticating until its (possibly shortened) expiry passes or it is deleted (ADR-1320). A requested expiry

@@ -1533,6 +1533,9 @@ internal class ResourceServerApiEndpointHandler(
             );
         }
 
+        // See ADR-1050.
+        httpContext.Response.RegisterForDispose(generatedSecret);
+
         await store.AddSecretAsync(resourceServerId, generatedSecret.Secret, cancellationToken);
 
         await storeManager.SaveChangesAsync(cancellationToken);
