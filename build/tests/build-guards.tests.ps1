@@ -4,7 +4,7 @@
 <#
 .SYNOPSIS
     Checks the guards of Directory.Build.targets and build/NCode.Jose.Boundary.targets (ADR-1197, ADR-1385, ADR-1501,
-    ADR-1519, ADR-1538, ADR-1544) against fixture projects.
+    ADR-1519, ADR-1538, ADR-1544, ADR-1547) against fixture projects.
 
 .DESCRIPTION
     Copies the repository's Directory.Build.targets and build/NCode.Jose.Boundary.targets into a temporary folder and
@@ -110,6 +110,13 @@ try {
     Assert-Passes 'a package outside the band may be of another major' $target 'src' @($net10, '<ItemGroup><ReferencePath Include="x.dll" NuGetPackageId="NCode.PropertyBag" NuGetPackageVersion="11.0.0" /></ItemGroup>')
     Assert-Passes 'a reference that is no package passes' $target 'src' @($net10, '<ItemGroup><ReferencePath Include="x.dll" /></ItemGroup>')
     Assert-Passes 'a project that is not .NETCoreApp passes' $target 'src' @('<PropertyGroup><TargetFrameworkIdentifier>.NETStandard</TargetFrameworkIdentifier><TargetFrameworkVersion>v2.0</TargetFrameworkVersion></PropertyGroup>', $diAbstractions11)
+
+    $publicAnnotations = '<ItemGroup><PackageReference Include="JetBrains.Annotations" /></ItemGroup>'
+    $privateAnnotations = '<ItemGroup><PackageReference Include="JetBrains.Annotations" PrivateAssets="All" /></ItemGroup>'
+    $target = 'RequirePrivateJetBrainsAnnotations'
+    Assert-Refuses 'a src project that references JetBrains.Annotations without PrivateAssets is refused' $target 'src' @($publicAnnotations) 'ADR-1547'
+    Assert-Passes 'a src project that references JetBrains.Annotations privately passes' $target 'src' @($privateAnnotations)
+    Assert-Passes 'a tests project may reference JetBrains.Annotations without PrivateAssets' $target 'tests' @('<PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>', $publicAnnotations)
 
     $notPackable = '<PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>'
     $source = '<ItemGroup><Compile Include="Guard.cs" /></ItemGroup>'
