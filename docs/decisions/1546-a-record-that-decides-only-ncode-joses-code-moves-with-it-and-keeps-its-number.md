@@ -78,7 +78,7 @@ holds it.**
      its calls need, go; 1, 2 and 4 to 8, the sweep, stay);
    - [ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-jose-key-model-and-no-package-of-the-product-references-it.md)
      (decisions 1 and 2 go; 3 to 5 stay);
-   - [ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)
+   - [ADR-1542](1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md)
      (decisions 1, 2 and 5 go; 3 and 4 stay);
    - [ADR-1543](1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)
      (decisions 1 and 3 go; 2, 4 and 5 stay).

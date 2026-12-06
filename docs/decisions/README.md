@@ -305,7 +305,7 @@ The records are grouped by area; within an area they are in number order.
 | [1478](./1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md) | A background job destroys the key management service keys that no stored secret names | Accepted |
 | [1479](./1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md) | A protocol client's and a BFF's keys can be held in a key management service | Accepted |
 | [1539](./1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-jose-key-model-and-no-package-of-the-product-references-it.md) | Secrets management is NCode.Identity.Secrets.Abstractions over the NCode.Jose key model, and no package of the product references it | Accepted |
-| [1542](./1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md) | Each key management service has a remote-key provider package in NCode.Jose and a key-wrapper package in NCode.Identity | Accepted |
+| [1542](./1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md) | Each key management service has a key-wrapper package in NCode.Identity that uses its NCode.Jose provider's client and applies key residency to both | Accepted |
 
 ### JOSE, JWT, COSE and the protocol client
 

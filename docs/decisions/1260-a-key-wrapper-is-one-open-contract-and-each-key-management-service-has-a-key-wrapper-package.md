@@ -26,7 +26,7 @@ uploaded JWKS, so its issuer need not be public.
 Each service's key wrapper is a package of its own, `NCode.Identity.Secrets.<Vendor>`, over the service's remote-key
 provider package, `NCode.Jose.Secrets.<Vendor>`
 ([NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md),
-[ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)),
+[ADR-1542](1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md)),
 whose client it uses.
 
 ## Decision
@@ -71,7 +71,7 @@ a key-wrapper package named for the service, `NCode.Identity.Secrets.<Vendor>`.*
    `NCode.Identity.Secrets.AzureKeyVault` and `NCode.Identity.Secrets.GoogleCloudKms` (project, assembly, root namespace
    and test project). Each registers its key wrapper on the `SecretPersistenceLibrary` builder and builds on the
    service's remote-key provider package, `NCode.Jose.Secrets.<Vendor>`, which holds the service's client
-   ([ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)).
+   ([ADR-1542](1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md)).
    A package that adds another service names itself the same way.
 8. **An adapter is inert until selected.** A registered adapter is used only when the root, an owner's root provider or
    a remote key provider selects it: its key configuration is checked only for a selected provider, by the wrapper's

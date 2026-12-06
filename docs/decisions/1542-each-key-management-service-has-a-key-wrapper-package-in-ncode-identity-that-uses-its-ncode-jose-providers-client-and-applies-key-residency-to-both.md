@@ -1,4 +1,4 @@
-# 1542. Each key management service has a remote-key provider package in NCode.Jose and a key-wrapper package in NCode.Identity
+# 1542. Each key management service has a key-wrapper package in NCode.Identity that uses its NCode.Jose provider's client and applies key residency to both
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
