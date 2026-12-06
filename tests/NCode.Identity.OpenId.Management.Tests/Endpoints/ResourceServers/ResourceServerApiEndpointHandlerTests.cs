@@ -6,8 +6,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Logging.Abstractions;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.Authentication.Clients;
@@ -359,6 +361,9 @@ public sealed class ResourceServerApiEndpointHandlerTests : IDisposable
             problem.ProblemDetails.Detail
         );
     }
+
+    private static string? Reveal(Secret<char>? secret) =>
+        secret is null ? null : new string(secret.Reveal());
 
     private static HttpContext CreateHttpContext()
     {
@@ -2004,7 +2009,13 @@ public sealed class ResourceServerApiEndpointHandlerTests : IDisposable
         var generated = CreatePersistedSecret();
         MockSecretGenerator
             .Setup(x => x.GenerateSecret(protector, It.IsAny<GenerateSecretRequest>()))
-            .Returns(new GeneratedSecret { Secret = generated, SecretMaterial = "revealed" })
+            .Returns(
+                new GeneratedSecret
+                {
+                    Secret = generated,
+                    SecretMaterial = Secret.Create("revealed".AsSpan()),
+                }
+            )
             .Verifiable();
         MockStore
             .Setup(x =>
@@ -2017,8 +2028,12 @@ public sealed class ResourceServerApiEndpointHandlerTests : IDisposable
             .Returns(ValueTask.CompletedTask)
             .Verifiable();
 
+        var feature = new CompletableResponseFeature();
+        var httpContext = CreateHttpContext();
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
+
         var result = await Handler.CreateSecretAsync(
-            CreateHttpContext(),
+            httpContext,
             TenantId,
             ResourceServerId,
             new CreateSecretRequest
@@ -2034,7 +2049,11 @@ public sealed class ResourceServerApiEndpointHandlerTests : IDisposable
 
         var created = Assert.IsType<Created<CreatedSecretResource>>(result);
         Assert.Equal("secret-1", created.Value?.SecretId);
-        Assert.Equal("revealed", created.Value?.SecretMaterial);
+        Assert.Equal("revealed", Reveal(created.Value?.SecretMaterial));
+
+        var material = created.Value!.SecretMaterial!;
+        await feature.CompleteAsync(CancellationToken.None);
+        Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
     }
 
     [Fact]
