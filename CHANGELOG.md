@@ -814,72 +814,10 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1151](docs/decisions/1151-every-frontend-workspace-builds-and-tests-from-one-preset-that-fails-on-warnings-and-oversized-chunks.md)).
   The conformance runner's CLI logic lives in a tested `cli.ts`, and its `--help` documents exit code `2`.
 
-- **The JOSE serializer encodes and decodes the Compact, Flattened and General JSON serializations, with multiple
-  signatures and recipients (RFC 7515 §7.2, RFC 7516 §7.2).** The JSON serializations carry multiple signatures (JWS) or
-  multiple recipients (JWE), unprotected header members and JWE additional authenticated data (`aad`), the shape many
-  verifiable-credential and multi-audience scenarios require. One encode-options model covers every serialization:
-  `JoseSigningOptions` / `JoseEncryptionOptions` select a `JoseSerializationFormat` (`Compact` / `Flattened` /
-  `General`), with signatures and recipients always expressed as collections (`JoseSignatureOptions` /
-  `JoseRecipientOptions`); compact is the one-element case. The shared content-encryption (`enc`) and compression
-  (`zip`) algorithms live on the operation, per-recipient key management is carried by `JoseKeyManagementCredentials`,
-  and `KeyManagementAlgorithm.SupportsKeyWrapping` gates multi-recipient encodes (direct `dir` / `ECDH-ES` agreement is
-  single-recipient). `IJoseSerializer.DecodeAsync` / `DeserializeAsync` auto-detect the JSON serialization and verify
-  or decrypt against each signature or recipient until one matches the supplied key; a recipient the key does not
-  decrypt is skipped, and any other failure, such as a key management service that cannot be reached, ends the
-  decode. Decoding is asynchronous: a JWE's content key is unwrapped through `KeyManagementAlgorithm.UnwrapKeyAsync`,
-  which a key held in a KMS unwraps through its service, and a JWS decodes synchronously behind its `ValueTask`.
-  Encoding is asynchronous (`JoseEncoder.EncodeAsync`), and every signature goes through
-  `SignatureAlgorithm.SignAsync`, which signs with a local key synchronously behind its `ValueTask` and verifies a
-  remote key's signature before a token carries it
-  ([#75](https://github.com/NCodeGroup/identity/issues/75),
-  [ADR-1472](docs/decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md),
-  [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)).
-
-- **The JOSE library creates and validates DPoP proofs.** `IDPoPProofService`, registered by `AddJoseLibrary()`, signs a
-  `dpop+jwt` proof through `CreateProofAsync` (RFC 9449) with any asymmetric `JoseSigningCredentials`. The proof embeds the public `jwk` and
-  carries the `htm`, `htu`, `jti`, `iat`, and optional `ath` and `nonce` claims. `TryValidateProof` checks the
-  structure, the `typ`, the absence of a `crit` header, an allow-listed asymmetric `alg` that matches the `jwk` key
-  type, the signature, the HTTP binding, `ath`, and `iat` freshness, and returns the `jkt` thumbprint, `jti`, and
-  `nonce`. The `jwk` is imported through the registered key types and verified by the registered signature algorithms,
-  so EdDSA proofs (Ed25519 and Ed448) work once the opt-in EdDSA package is registered. The OpenId DPoP validator
-  consumes the service and keeps the server-nonce challenge and the replay cache. The DPoP vocabulary is
-  `JoseTokenTypes.DPoPJwt` and `JoseClaimNames.Payload.Htm`, `.Htu`, and `.Ath`
-  ([ADR-1176](docs/decisions/1176-dpop-proofs-are-created-and-validated-by-a-jose-service.md),
-  [ADR-1472](docs/decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md)).
-
-- **A key type refuses a curve requested with another size, and a size two of its curves share.** The `ecc`, `okp`
-  and `AKP` secret key types refuse generation parameters that name a curve, or an ML-DSA parameter set, whose keys
-  are not the requested `SecretKeyGenerationParameters.KeySizeBits`, such as P-256 at 384 bits or Ed25519 at 456 bits.
-  An `ecc` key requested without a curve is generated on the one curve of the elliptic-curve catalog whose keys are
-  that size (`IEccCurveCatalog.GetByCurveSizeBits`) and refused, with the curves named, when several catalog curves
-  share it, as P-256 and secp256k1 do with `AddSecp256k1()`; an `okp` key is generated only on a named curve.
-  Management secret creation, tenant key provisioning and every other caller of the key types meet the same checks
-  ([#534](https://github.com/NCodeGroup/identity/issues/534),
-  [ADR-1398](docs/decisions/1398-tenant-provisioning-and-secret-creation-share-one-key-resolver-and-a-stored-asymmetric-key-is-checked-by-its-public-half.md)).
-
-- **Hash names are open.** `HashAlgorithmName.GetHashSizeBits` and `GetHashFunction` serve every hash the platform
-  supports, SHA-3 included, and refuse `MD5` by name ([#377](https://github.com/NCodeGroup/identity/issues/377)).
-
-- **A JWT validation failure carries a machine-readable code.** `JwtValidationFailureCodes` is the open vocabulary of
-  the JWT validator's codes (`invalid_signature`, `invalid_issuer`, `invalid_audience`, `expired`, `not_yet_valid`,
-  `algorithm_not_permitted`, …). A handler fails with `JwtValidationContext.Fail(failureCode, reason)`, and
-  `ClaimValueRequirement.FailureCode` names a claim check's code. `JwtValidationException.FailureCode` and
-  `JwtValidationResult.FailureCode` report the first failure's code
-  ([ADR-1278](docs/decisions/1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md),
-  [#343](https://github.com/NCodeGroup/identity/issues/343)).
-
-- **JWT audience validation follows [RFC 7519 §4.1.3](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3).** An
-  `aud` claim is valid when it contains at least one expected value, and extra audiences are allowed. A token minted for
-  several audiences, such as `["urn:ncode:management", "urn:ncode:openid"]`, is accepted by each resource that expects
-  one of them, so a signed-in management console calls the management API with its token. Issuer validation is
-  single-valued.
-
-- **A JWT's lifetime claims are required per token.** `JwtEncodingParameters.EnsureTokenLifetime` controls whether an
-  encoded JWT must carry a lifetime, so a JWT that is not a credential can omit `exp`
-  ([ADR-1168](docs/decisions/1168-introspection-reports-a-token-active-only-to-the-party-that-consumes-it.md)). On
-  validation, `TokenLifetimeRequirement` and `ValidateTokenLifeTimeOptions` carry `RequireNotBefore` and
-  `RequireIssuedAt` beside `RequireExpirationTime`
-  ([ADR-1187](docs/decisions/1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)).
+- **An access token minted for several audiences is accepted by each resource that expects one of them.** A token whose
+  `aud` is `["urn:ncode:management", "urn:ncode:openid"]` passes the audience check of either resource, as
+  [RFC 7519 §4.1.3](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3) allows, so a signed-in management
+  console calls the management API with its token.
 
 - **Applications protect their own data under the secret key hierarchy.** `ISecretProtector` is buffer-first: it writes
   into caller-supplied `IBufferWriter<T>`s, sizes its output with `GetProtectedLength`, and offers a `ProtectToString`
