@@ -1029,7 +1029,7 @@ The chart renders each remote key as `KeyRings__<ring>__RemoteKeys__<kid>__Provi
 registers the AWS KMS, Azure Key Vault and Google Cloud KMS providers without a key-creation location, and the console
 reads every key where the key's own identifier names, so the chart renders no
 `SecretProtection__RemoteKeyProviders__…` setting for it
-([ADR-1474](../../docs/decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)).
+([ADR-1474](../../docs/decisions/1474-ncode-identity-names-each-remote-keys-group-under-its-own-prefix-and-each-host-registers-the-providers-its-role-needs.md)).
 
 **Credentials.** The console has an identity of its own: `managementConsole.aws.webIdentity`, and under
 `managementConsole.secretProtection` `azureKeyVault.workloadIdentity` and `googleCloudKms.workloadIdentityFederation`,

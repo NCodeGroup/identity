@@ -70,7 +70,7 @@ holds it.**
      and 6 to 11, a tenant's stored shape, loading, creation, custody and rollover, stay);
    - [ADR-1472](1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md)
      (decisions 1, 2 and 4 to 8 go, with 3 for the product's callers; 3 stays for NCode.Identity's callers);
-   - [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
+   - [ADR-1474](1474-ncode-identity-names-each-remote-keys-group-under-its-own-prefix-and-each-host-registers-the-providers-its-role-needs.md)
      (decisions 1 to 11 go, and 13 but for how the OP and console hosts register providers; 12, the group name secrets
      persistence computes, and those two sentences stay);
    - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md)

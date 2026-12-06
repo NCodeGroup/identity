@@ -1,4 +1,4 @@
-# 1474. A remote key provider is described by data and reads, signs and decrypts by key identifier
+# 1474. NCode.Identity names each remote key's group under its own prefix, and each host registers the providers its role needs
 
 - **Status:** Accepted
 - **Date:** 2026-12-06

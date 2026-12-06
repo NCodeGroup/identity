@@ -1059,7 +1059,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#1015](https://github.com/NCodeGroup/identity/issues/1015),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
   [ADR-1260](docs/decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md),
-  [ADR-1474](docs/decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
+  [ADR-1474](docs/decisions/1474-ncode-identity-names-each-remote-keys-group-under-its-own-prefix-and-each-host-registers-the-providers-its-role-needs.md),
   [ADR-1476](docs/decisions/1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md),
   [ADR-1485](docs/decisions/1485-the-host-chart-enables-server-kms-vendors-and-holds-console-key-rings-under-the-consoles-identity.md)).
 
@@ -2726,7 +2726,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#651](https://github.com/NCodeGroup/identity/issues/651),
   [#721](https://github.com/NCodeGroup/identity/issues/721),
   [ADR-1479](docs/decisions/1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md),
-  [ADR-1474](docs/decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)).
+  [ADR-1474](docs/decisions/1474-ncode-identity-names-each-remote-keys-group-under-its-own-prefix-and-each-host-registers-the-providers-its-role-needs.md)).
 
 - **The OpenID protocol client pushes authorization requests.**
   `IAuthorizationRequestClient.CreateAuthorizationUriAsync` takes a `ClientRegistration` and an `AuthorizationRequest`
@@ -6796,7 +6796,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#659](https://github.com/NCodeGroup/identity/issues/659),
   [#651](https://github.com/NCodeGroup/identity/issues/651),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
-  [ADR-1474](docs/decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
+  [ADR-1474](docs/decisions/1474-ncode-identity-names-each-remote-keys-group-under-its-own-prefix-and-each-host-registers-the-providers-its-role-needs.md),
   [ADR-1478](docs/decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
   [ADR-1479](docs/decisions/1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)).
 
