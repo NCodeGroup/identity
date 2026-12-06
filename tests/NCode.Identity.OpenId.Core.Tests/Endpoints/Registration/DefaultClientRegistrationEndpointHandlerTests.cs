@@ -17,6 +17,7 @@ using NCode.Identity.OpenId.Errors;
 using NCode.Identity.OpenId.Management.Endpoints;
 using NCode.Identity.OpenId.Messages;
 using NCode.Identity.OpenId.Persistence.DataContracts;
+using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Secrets.Persistence;
@@ -54,7 +55,8 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
         ISecretKeyTypeCatalog secretKeyTypeCatalog,
         IClientCoherenceValidator? clientCoherenceValidator = null,
         IClientSecretIssuer? clientSecretIssuer = null,
-        ICryptoService? cryptoService = null
+        ICryptoService? cryptoService = null,
+        ISecretProtectorProvider? secretProtectorProvider = null
     ) =>
         new(
             TimeProvider.System,
@@ -63,7 +65,7 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
             clientSecretIssuer ?? CreateStrictMock<IClientSecretIssuer>().Object,
             CreateStrictMock<IClientKeyImporter>().Object,
             secretSerializer,
-            CreateStrictMock<ISecretProtectorProvider>().Object,
+            secretProtectorProvider ?? CreateStrictMock<ISecretProtectorProvider>().Object,
             secretKeyTypeCatalog,
             CreateStrictMock<IStoreManagerFactory>().Object,
             CreateStrictMock<IPersistedGrantService>().Object,
@@ -1536,7 +1538,7 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
                         SecretTypes.Symmetric,
                         SecretEncodings.Verifier
                     ),
-                    SecretMaterial = Secret.Create("issued-secret".AsSpan()),
+                    SecretMaterial = Secret.Create<char>("issued-secret"),
                 }
             )
             .Verifiable();
@@ -1571,11 +1573,85 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
         Assert.Null(result);
         Assert.Single(secrets);
         Assert.NotNull(clientSecret);
-        Assert.Equal("issued-secret", new string(clientSecret.Reveal()));
+        var revealed = clientSecret.Reveal().ToString();
+        Assert.Equal("issued-secret", revealed);
 
         await feature.CompleteAsync(CancellationToken.None);
 
         Assert.Throws<ObjectDisposedException>(() => clientSecret.Reveal().ToString());
+    }
+
+    #endregion
+
+    #region ReconcileClientSecretsAsync
+
+    [Fact]
+    public async Task ReconcileClientSecretsAsync_WhenASecretIsIssued_DisposesItOnceTheResponseCompletes()
+    {
+        const string method = OpenIdProtocol.ClientAuthenticationMethods.ClientSecretPost;
+        var protector = CreateStrictMock<ISecretProtector>().Object;
+        var mockSecretProtectorProvider = CreateStrictMock<ISecretProtectorProvider>();
+        mockSecretProtectorProvider
+            .Setup(x =>
+                x.GetProtectorAsync(
+                    It.IsAny<SecretOwner>(),
+                    It.IsAny<IReadOnlyCollection<string>>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync(protector)
+            .Verifiable();
+        var issued = CreateSecret("secret-1", SecretTypes.Symmetric, SecretEncodings.Verifier);
+        var material = Secret.Create<char>("issued-secret");
+        var reconciliation = new ClientSecretReconciliation
+        {
+            Secrets = [issued],
+            RemovedSecrets = [],
+            AddedSecrets = [issued],
+            IssuedSecret = new GeneratedSecret { Secret = issued, SecretMaterial = material },
+        };
+        var mockClientSecretIssuer = CreateStrictMock<IClientSecretIssuer>();
+        mockClientSecretIssuer
+            .Setup(x =>
+                x.ReconcileClientSecrets(
+                    protector,
+                    method,
+                    It.IsAny<IReadOnlyCollection<PersistedSecret>>()
+                )
+            )
+            .Returns(reconciliation)
+            .Verifiable();
+        var mockClientStore = CreateStrictMock<IClientStore>();
+        mockClientStore
+            .Setup(x => x.AddSecretAsync("client-1", issued, It.IsAny<CancellationToken>()))
+            .Returns(ValueTask.CompletedTask)
+            .Verifiable();
+        var handler = CreateHandler(
+            CreateStrictMock<IClientScopeService>().Object,
+            CreateStrictMock<ISecretSerializer>().Object,
+            CreateStrictMock<ISecretKeyTypeCatalog>().Object,
+            clientSecretIssuer: mockClientSecretIssuer.Object,
+            secretProtectorProvider: mockSecretProtectorProvider.Object
+        );
+        var settings = JsonSerializer.SerializeToElement(new Dictionary<string, object>());
+        var client = CreateClient(settings);
+        var feature = new CompletableResponseFeature();
+        var httpContext = new DefaultHttpContext();
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
+
+        var clientSecret = await handler.ReconcileClientSecretsAsync(
+            httpContext.Response,
+            mockClientStore.Object,
+            client,
+            method,
+            CancellationToken.None
+        );
+
+        Assert.Same(material, clientSecret);
+
+        await feature.CompleteAsync(CancellationToken.None);
+
+        Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
     }
 
     #endregion

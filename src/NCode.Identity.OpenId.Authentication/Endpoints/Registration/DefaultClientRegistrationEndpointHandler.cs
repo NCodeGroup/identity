@@ -660,7 +660,7 @@ internal class DefaultClientRegistrationEndpointHandler(
     /// other shared secret, none of which can authenticate it.
     /// </summary>
     // See ADR-1391.
-    private async ValueTask<Secret<char>?> ReconcileClientSecretsAsync(
+    internal async ValueTask<Secret<char>?> ReconcileClientSecretsAsync(
         HttpResponse response,
         IClientStore store,
         PersistedClient client,
