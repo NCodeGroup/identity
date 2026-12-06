@@ -18,7 +18,7 @@ NCodeGroup/Jose versions the product from its own `version.json`, above every ve
 `Directory.Packages.props`.**
 
 1. **One release.** Every product package is pinned at one version, the newest stable one nuget.org lists when a plan
-   takes it.
+   takes it, also a package no project references.
 2. **Taking a release is a plan.** A plan whose first step is `Take NCodeGroup/Jose <version>` raises the pins, and each
    pin of a dependency below the version a product package names; Dependabot's pull requests raise them as for any
    package.
