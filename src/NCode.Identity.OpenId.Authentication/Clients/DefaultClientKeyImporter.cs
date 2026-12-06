@@ -79,6 +79,9 @@ internal class DefaultClientKeyImporter(
         var keyIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var element in keys.EnumerateArray())
         {
+            if (TryFindPrivateKeyMaterial(element, out error))
+                return false;
+
             if (!TryGetKey(element, out var key))
             {
                 error = KeyTypeMemberError;
@@ -120,16 +123,13 @@ internal class DefaultClientKeyImporter(
         var keyIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var element in keys.EnumerateArray())
         {
+            // A published private key is compromised, and a set that publishes one is not used at all.
+            if (TryFindPrivateKeyMaterial(element, out error))
+                return false;
+
             // RFC 7517 §5: a member that is not a key is ignored.
             if (!TryGetKey(element, out var key))
                 continue;
-
-            // A published private key is compromised, and a set that publishes one is not used at all.
-            if (key.ContainsPrivateKeyMaterial)
-            {
-                error = PrivateKeyMaterialError(key);
-                return false;
-            }
 
             if (!TryImportSetKey(key, createdWhen, out var secret, out var keyError))
             {
@@ -167,15 +167,18 @@ internal class DefaultClientKeyImporter(
         if (request.Format != SecretKeyImportFormats.Jwk)
             return TryImport(request, descriptor, operationsUse: null, out secret, out error);
 
-        if (!TryParseKey(request.KeyMaterial, out var key))
+        if (!TryParseElement(request.KeyMaterial, out var element))
         {
             error = "The key material is not a JSON Web Key: a JSON object with a 'kty' member.";
             return false;
         }
 
-        if (key.ContainsPrivateKeyMaterial)
+        if (TryFindPrivateKeyMaterial(element, out error))
+            return false;
+
+        if (!TryGetKey(element, out var key))
         {
-            error = PrivateKeyMaterialError(key);
+            error = "The key material is not a JSON Web Key: a JSON object with a 'kty' member.";
             return false;
         }
 
@@ -335,20 +338,46 @@ internal class DefaultClientKeyImporter(
         }
     }
 
-    private bool TryParseKey(string keyMaterial, [NotNullWhen(true)] out JsonWebKey? key)
+    private static bool TryParseElement(string keyMaterial, out JsonElement element)
     {
-        JsonElement element;
         try
         {
             element = JsonElement.Parse(keyMaterial);
+            return true;
         }
         catch (JsonException)
         {
-            key = null;
+            element = default;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Finds a private or secret member in the JSON Web Key before a <see cref="JsonWebKey"/> is built, because a
+    /// <see cref="JsonWebKey"/> refuses one. An element that is not an object with a <c>kty</c> has none to find.
+    /// </summary>
+    private bool TryFindPrivateKeyMaterial(
+        JsonElement element,
+        [NotNullWhen(true)] out string? error
+    )
+    {
+        error = null;
+        if (
+            element.ValueKind != JsonValueKind.Object
+            || !element.TryGetPropertyValue<string>(JsonWebKeyParameterNames.KeyType, out var kty)
+            || kty.Length == 0
+        )
+        {
             return false;
         }
 
-        return TryGetKey(element, out key);
+        SecretKeyTypeCatalog.TryGetByJwkKeyType(kty, out var descriptor);
+        if (!JsonWebKey.ContainsPrivateKeyMaterial(element, descriptor?.JwkKeyType))
+            return false;
+
+        element.TryGetPropertyValue<string>(JsonWebKeyParameterNames.KeyId, out var kid);
+        error = PrivateKeyMaterialError(kid, kty);
+        return true;
     }
 
     /// <summary>
@@ -363,12 +392,6 @@ internal class DefaultClientKeyImporter(
     )
     {
         secret = null;
-
-        if (key.ContainsPrivateKeyMaterial)
-        {
-            error = PrivateKeyMaterialError(key);
-            return false;
-        }
 
         if (!SecretKeyTypeCatalog.TryGetByJwkKeyType(key.KeyType, out var descriptor))
         {
@@ -617,8 +640,8 @@ internal class DefaultClientKeyImporter(
         return true;
     }
 
-    private static string PrivateKeyMaterialError(JsonWebKey key) =>
-        $"The key '{key.KeyId ?? key.KeyType}' carries private or symmetric key material; only public keys may be "
+    private static string PrivateKeyMaterialError(string? keyId, string keyType) =>
+        $"The key '{keyId ?? keyType}' carries private or symmetric key material; only public keys may be "
         + "registered.";
 
     private static string DuplicateKeyIdError(JsonWebKey key) =>
