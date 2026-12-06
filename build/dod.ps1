@@ -25,6 +25,10 @@
     The build guards stage checks the guards of Directory.Build.targets (ADR-1197, ADR-1385, ADR-1501, ADR-1519)
     against fixture projects.
 
+    The markdown stage runs node .template/check-markdown.mjs, which checks each relative link and heading anchor in the
+    Markdown files Git lists, as CI's Markdown checks job does. Node.js comes from PATH, or from .template/Use-Node.ps1;
+    without it, or outside a Git working tree, the stage is skipped, saying why.
+
     The brand kit stage runs the fixture tests of ./build/brand-kit.ps1, which end with the repository's own kits. It
     checks brand/ and frontend/packages/brand against their locks and that both name one release, so it needs Node.js on
     PATH, the release .node-version names (ADR-1492, ADR-1516); the Landing section's prelude in AGENTS.md,
@@ -239,6 +243,25 @@ try {
     Invoke-Step 'adr index' {
         & (Join-Path $PSScriptRoot 'tests\adr-index.tests.ps1')
         $global:LASTEXITCODE = 0
+    }
+
+    # Markdown gate: CI's required Markdown checks job runs the same check (project-template ADR-0064), so a broken
+    # relative link or heading anchor fails here first. Build-free, so it runs before the slow stages.
+    Invoke-Step 'markdown' {
+        if (-not (Test-Path -LiteralPath .git)) {
+            'Skipped: this folder is not a Git working tree, so it has no Markdown files Git lists.'
+            $global:LASTEXITCODE = 0
+            return
+        }
+        if (-not (Get-Command node -ErrorAction Ignore) -and (Test-Path -LiteralPath .template/Use-Node.ps1)) {
+            try { . ./.template/Use-Node.ps1 } catch { "$_"; $global:LASTEXITCODE = 1; return }
+        }
+        if (Get-Command node -ErrorAction Ignore) { node .template/check-markdown.mjs }
+        else {
+            ('Skipped: Node.js is not on PATH. CI runs node .template/check-markdown.mjs in its Markdown checks job; ' +
+                'install Node.js LTS to run it here too.')
+            $global:LASTEXITCODE = 0
+        }
     }
 
     # Doc-comment citation gate: a /// comment ships in the package's XML documentation and, for HTTP contracts, in
