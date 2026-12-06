@@ -5436,21 +5436,19 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#445](https://github.com/NCodeGroup/identity/issues/445),
   [ADR-1320](docs/decisions/1320-a-rotated-client-secret-overlaps-its-replacement-until-it-expires-or-is-deleted.md)).
 
-- **Client assertions have a bounded lifetime, and JWT lifetime validation reads `iat`** (issue
+- **Client assertions have a bounded lifetime and a valid `iat`** (issue
   [#78](https://github.com/NCodeGroup/identity/issues/78),
-  [ADR-1187](docs/decisions/1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)). A `private_key_jwt` /
-  `client_secret_jwt` assertion is rejected with `invalid_client` when its lifetime exceeds the non-discoverable
-  `client_assertion_max_lifetime` setting (`OpenIdSettingKeys.ClientAssertionMaxLifetime`, default five minutes, Auth0's
-  maximum). The setting is a `Min` ceiling, so a tenant or client may only shorten it, and the FAPI 2.0 security profile
-  pins it at five minutes so a raised platform-wide value never reaches a FAPI client. The lifetime runs from the earlier
-  of the assertion's `iat` and `nbf` to its `exp`, or, when it carries neither, from the validation time plus the clock
-  skew, so it bounds both how long an assertion stays usable and how stale a pre-minted one may be (RFC 7523 §3). The
-  client-assertion replay record is retained for `exp` plus the effective clock skew. The cap is a general
-  JWT-validation capability: `ValidateTokenLifeTimeOptions.MaxLifetime` sets `TokenLifetimeRequirement.MaxLifetime`, and
-  a set maximum also requires `exp`. The lifetime requirement validates `iat` for every token: a present `iat` must be a
-  valid `NumericDate` and may not be later than the clock skew in the future, matching `nbf` (FAPI 2.0 §5.3.2.1). A
-  client assertion whose header or payload decodes to a JSON array, string or number is answered with `400`
-  `invalid_client`, like any other malformed assertion.
+  [ADR-1187](docs/decisions/1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)).
+  A `private_key_jwt` / `client_secret_jwt` assertion is rejected with `invalid_client` when its lifetime exceeds the
+  non-discoverable `client_assertion_max_lifetime` setting (`OpenIdSettingKeys.ClientAssertionMaxLifetime`, default five
+  minutes, Auth0's maximum). The setting is a `Min` ceiling, so a tenant or client may only shorten it, and the FAPI 2.0
+  security profile pins it at five minutes so a raised platform-wide value never reaches a FAPI client. The lifetime
+  runs from the earlier of the assertion's `iat` and `nbf` to its `exp`, or, when it carries neither, from the
+  validation time plus the clock skew, so it bounds both how long an assertion stays usable and how stale a pre-minted
+  one may be (RFC 7523 §3). The client-assertion replay record is retained for `exp` plus the effective clock skew. An
+  assertion must carry `exp`, and a present `iat` must be a valid `NumericDate` and may not be later than the clock skew
+  in the future, matching `nbf` (FAPI 2.0 §5.3.2.1). A client assertion whose header or payload decodes to a JSON array,
+  string or number is answered with `400` `invalid_client`, like any other malformed assertion.
 
 - **A DPoP proof or client assertion is accepted once, across every replica.** The replay stores record a DPoP proof or
   a `private_key_jwt` / `client_secret_jwt` assertion with one atomic add-if-absent, so two concurrent presentations of
