@@ -58,26 +58,15 @@ Whole numbers:
 ## Options considered
 
 - **Catch `ArgumentOutOfRangeException` at each site.** Leaves the policy scattered, depends on every site remembering
-  the guard, and does nothing for fractional values or the fail-open validator. Rejected.
-- **Read time claims through `TryGetPropertyValue<DateTimeOffset>`.** Range-guarded, but it parses date strings
-  leniently, accepting non-`NumericDate` input and comparing local ticks for offset strings. Rejected for time claims.
-- **Integer seconds only.** Simpler, but rejects values RFC 7519 allows and real clients send. Rejected.
-- **Round or truncate a fraction.** Invents a lifetime the provider never stated. Rejected.
-- **`TryGetDouble` for the whole-value test.** Binary rounding accepts `60.0000000000000001` as 60. Rejected in favor of
-  `decimal`.
-- **Accept numeric strings such as `"60"`.** The RFCs specify a JSON number, and a string is not a `NumericDate` either.
-  Rejected.
-- **Widen `TryGetValue<int>`.** Silently changes the result for every existing caller. Rejected.
-- **A private reader per client package.** Two copies of one rule. Rejected.
+  the guard, and does nothing for fractional values. Rejected.
+- **A private reader in each NCode.Identity package.** Two copies of one rule. Rejected.
 
-The chosen option is one shared set of readers in `NCode.Jose.Json` that every package references.
+The chosen option reads every such value through the readers of `NCode.Jose.Json` and bans the throwing conversion.
 
 ## Consequences
 
-- Hostile time values produce the protocol's own rejection (`invalid_dpop_proof`, `invalid_client`, a failed lifetime
-  validation, `invalid_request`), never a server error.
-- A token with an unreadable `nbf` or `exp` is rejected.
-- Fractional NumericDates are accepted everywhere, with sub-second precision preserved.
+- Hostile time values produce the protocol's own rejection (`invalid_dpop_proof`, `invalid_client`, `invalid_request`),
+  never a server error.
 - A provider that writes `expires_in` as `60.0` or `6e1` works, for both a pushed authorization response and a token
   response.
 - A value that is not a whole number in `int` range is rejected: the pushed authorization response with an
