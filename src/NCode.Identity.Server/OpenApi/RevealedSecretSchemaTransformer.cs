@@ -8,11 +8,11 @@ using NCode.Buffers;
 
 namespace NCode.Identity.Server.OpenApi;
 
-// See ADR-1050.
 /// <summary>
 /// Describes a <see cref="Secret{T}"/> of characters, which a JSON converter writes as a string, as a string inlined in
 /// the property that carries it, so the OpenAPI document never exposes the secret's own members.
 /// </summary>
+// See ADR-1050.
 internal sealed class RevealedSecretSchemaTransformer : IOpenApiSchemaTransformer
 {
     /// <summary>

@@ -139,10 +139,10 @@ public class DefaultSecretGeneratorTests : BaseTests
         );
     }
 
-    // Opens the envelope of a stored verifier to its text.
     private static string Reveal(GeneratedSecret generated) =>
         new(generated.SecretMaterial!.Reveal());
 
+    // Opens the envelope of a stored verifier to its text.
     private static string ReadVerifierText(DefaultSecretProtector protector, PersistedSecret secret)
     {
         IBufferWriter<byte> writer = new ArrayBufferWriter<byte>();
