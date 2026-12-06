@@ -67,24 +67,19 @@ provisioned key.**
 
 ## Options considered
 
-- **A `RemoteAsymmetricSecretKey` base.** Rejected: it would duplicate the RSA and ECC key behavior the remote types
-  inherit.
 - **Fetching public keys per request.** Rejected: every token would depend on a second round trip, and the JWKS would
   call the service.
-- **Unverified signatures.** Rejected: a wrong key or a tampered reference would issue tokens nobody can verify.
 - **Protecting the reference.** Rejected: the reference is not a secret, and integrity comes from local verification.
 - **A host-wide, per-algorithm or per-use setting.** Rejected: custody is one choice per tenant for every key.
 - **Switching custody at once.** Rejected: tokens signed by the old keys must stay verifiable, so the rollover
   supersedes keys and lets them expire after a grace.
 - **Exporting a key to agree locally.** Rejected: the private key would leave the service.
-- **Azure `Decrypt`.** Rejected: Azure unwraps the content key through `UnwrapKey`.
-- **Chosen:** remote subtypes of the RSA and ECC keys, one `tenant_key_provider` setting, local verification of every
-  remote result and the rollover for a custody change.
+- **Chosen:** a remote secret stored with its public half, one `tenant_key_provider` setting and the rollover for a
+  custody change.
 
 ## Consequences
 
-- Private keys never leave the service, a replica sees only one message's ECDH secret, buffers are zeroed and logs carry
-  ids.
+- A remote tenant's private keys never leave the service, so no replica holds one.
 - Each token costs a round trip, and an outage of the service stops issuance and decryption only for remote tenants.
 - A provider without a row for a provisioned key stops the host at start, not at the first token.
 - A change of custody is a rollover, so it needs no outage and no manual key handling.
