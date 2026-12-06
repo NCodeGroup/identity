@@ -1,4 +1,4 @@
-# 1104. A key type is one registered descriptor, and public keys are imported and stored by encoding
+# 1104. Caller-supplied public keys are imported through the key type's descriptor and stored by an encoding independent of the key type
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
@@ -7,9 +7,9 @@
 ## Context
 
 A secret key type has several operations: it is generated, imported, deserialized from storage, and exported as a JSON
-Web Key and a SubjectPublicKeyInfo (SPKI) PEM. When each operation lives in its own place, a new key type touches
-several unrelated seams, and a type the deserializer does not know persists but does not round-trip. One strategy
-registry per operation duplicates the role of the catalog that already says which key types exist and what they can do.
+Web Key and a SubjectPublicKeyInfo (SPKI) PEM. The persistence services generate, import and store keys of every type a
+host registers, so a persistence service that switches on the key type touches a seam for every new type, and a type it
+does not know persists but does not round-trip.
 
 A relying party's key cannot be onboarded if the server only generates keys. `private_key_jwt` (OpenID Connect Core
 section 9), JWT-Secured Authorization Requests (JAR) and `self_signed_tls_client_auth`
@@ -22,10 +22,6 @@ The persisted form has two independent facts. The crypto family (`symmetric`, `r
 key is. The stored container says how the bytes decode: a PKCS#8 private key, an SPKI public key or an X.509
 certificate. One discriminator cannot express both, and a certificate is a container of an `rsa` or `ecc` key, not a
 key type of its own.
-
-The runtime key classes need a verify-only form that holds only the public half. Exporting a public key through
-`AsymmetricAlgorithm` ties the contract to the RSA and ECDSA families, which leaves no room for Edwards-curve and
-post-quantum keys.
 
 NCode.Jose decides that a key type is one registered descriptor in one catalog and that stored key material is decoded
 by its encoding
@@ -96,7 +92,6 @@ is independent of the key type.**
   [`src/NCode.Jose.Secrets.Abstractions/KeyMaterial/SecretKeyImportFormats.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/KeyMaterial/SecretKeyImportFormats.cs)
 - `src/NCode.Identity.Secrets.Persistence.Abstractions/ISecretImporter.cs`
 - [ADR-1050](1050-a-secret-is-generated-by-the-server-revealed-once-and-never-cached.md),
-  [ADR-1067](1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md),
   [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md),
   [ADR-1161](1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
   [ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)

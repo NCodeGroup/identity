@@ -222,7 +222,7 @@ than inlining the rationale.
   package (`NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore`, and the NCode.Jose product's
   `NCode.Jose.Json` and `NCode.Jose.Time`) is the exception: any package may reference it
   ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
-  [ADR-1543](../../docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
+  [ADR-1543](../../docs/decisions/1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md)).
 - 👁 **An `.Abstractions` package holds contracts, data and the pure form rules of the values its contracts carry**
   (`TenantIdentifierRules`, `CellLabelRules`, `AbsoluteUri`, `DatabaseRoleNameRules` with the Postgres identifier
   quoting and runtime-role grant statements built on it, `PostgresIdentifiers` and `RuntimeRoleGrants`, and
@@ -689,7 +689,7 @@ than inlining the rationale.
   [ADR-1161](../../docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
   [ADR-1483](../../docs/decisions/1483-every-management-error-is-a-problem-document-that-its-route-declares.md),
   [ADR-1481](../../docs/decisions/1481-the-composition-layer-serves-the-api-reference-only-where-a-host-enables-it-and-each-management-problem-says-when-it-occurs.md) and
-  [ADR-1067](../../docs/decisions/1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md).
+  [ADR-1067](../../docs/decisions/1067-the-management-api-publishes-one-composable-capabilities-document-that-only-an-authenticated-management-caller-reads.md).
 - 👁 **A management route reads its caller only from what `ManagementCallerGate` published.** The gate answers `401`
   before the route binds its parameters to a request without a valid management access token, sets `HttpContext.User` to
   the principal a valid token authenticates whatever an authentication scheme set, and sets `IManagementCallerFeature`
@@ -1065,7 +1065,7 @@ invariants, and the Law of Demeter. The family adds:
   payload, a request body — is rejected unless `ValueKind == JsonValueKind.Object` before its members are read.
   Reference the **`NCode.Jose.Json`** foundation package — the shared home for these helpers
   ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
-  [ADR-1543](../../docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
+  [ADR-1543](../../docs/decisions/1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md)).
 - **Parse a date/time string with `NCode.Jose.Json.DateCoercion`, never a hand-rolled `DateTime(Offset).TryParse`.**
   `TryParseDateTimeOffset` / `TryParseDateTime` are the family's single lenient, invariant-culture date policy
   (zone-less → UTC, explicit offset honored, an out-of-range instant fails instead of clamping), so every package

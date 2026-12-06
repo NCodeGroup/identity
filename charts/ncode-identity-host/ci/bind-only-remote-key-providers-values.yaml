@@ -1,6 +1,7 @@
 # A production release whose root key is a local key, and whose server binds tenants' keys that AWS KMS,
 # Azure Key Vault and Google Cloud KMS already hold and creates none: each provider is enabled without its
-# key-creation location, so the release names no key-creating provider (ADR-1474, ADR-1485).
+# key-creation location, so the release names no key-creating provider (ADR-1485).
+# See NCodeGroup/Jose ADR-1568: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md
 cell:
   name: ci-bind-only-remote-keys
   region: ci

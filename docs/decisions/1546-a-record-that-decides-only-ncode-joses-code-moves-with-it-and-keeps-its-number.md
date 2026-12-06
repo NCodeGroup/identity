@@ -52,9 +52,9 @@ holds it.**
 2. **A moved record keeps its number** and file name, and the number is never taken again here. The product's repository
    numbers its other records above the highest number it holds, and a citation across repositories names its repository.
 3. **Records that split:**
-   - [ADR-1067](1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md)
+   - [ADR-1067](1067-the-management-api-publishes-one-composable-capabilities-document-that-only-an-authenticated-management-caller-reads.md)
      (decision 3, key types as registered descriptors, goes; the capabilities document stays);
-   - [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)
+   - [ADR-1104](1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md)
      (decisions 1, 3 to 6 and 9 go; 2, 7, 8 and 10, persistence and import, stay);
    - [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)
      (the readers and their strictness go; the rule that NCode.Identity reads every `NumericDate` and whole number a
@@ -70,17 +70,17 @@ holds it.**
      and 6 to 11, a tenant's stored shape, loading, creation, custody and rollover, stay);
    - [ADR-1472](1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md)
      (decisions 1, 2 and 4 to 8 go, with 3 for the product's callers; 3 stays for NCode.Identity's callers);
-   - [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
+   - [ADR-1474](1474-ncode-identity-names-each-remote-keys-group-under-its-own-prefix-and-each-host-registers-the-providers-its-role-needs.md)
      (decisions 1 to 11 go, and 13 but for how the OP and console hosts register providers; 12, the group name secrets
      persistence computes, and those two sentences stay);
    - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md)
      (decisions 3 and 9 to 12, how a provider lists, retags, locates and recoverably destroys keys and the permissions
      its calls need, go; 1, 2 and 4 to 8, the sweep, stay);
-   - [ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)
+   - [ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-jose-key-model-and-no-package-of-the-product-references-it.md)
      (decisions 1 and 2 go; 3 to 5 stay);
-   - [ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)
+   - [ADR-1542](1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md)
      (decisions 1, 2 and 5 go; 3 and 4 stay);
-   - [ADR-1543](1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)
+   - [ADR-1543](1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md)
      (decisions 1 and 3 go; 2, 4 and 5 stay).
 4. **Records the move rewrites.**
    [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) and
