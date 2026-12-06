@@ -285,11 +285,6 @@ newest release needs a higher band stays at its newest release on this band, hel
 `.github/dependabot.yml` whose comment names the issue that tracks its release on the band
 ([ADR-1519](docs/decisions/1519-every-microsoft-extensions-aspnet-core-and-ef-core-package-is-on-the-target-frameworks-release-band.md)).
 
-A shipping project references `JetBrains.Annotations`, whose attributes only the build and the IDE read, with
-`PrivateAssets="All"`, so no package lists it as a dependency. The build's `RequirePrivateJetBrainsAnnotations` guard
-fails a project under `src/` whose reference is not private
-([ADR-1547](docs/decisions/1547-every-shipping-package-references-jetbrains-annotations-privately-and-the-build-enforces-it.md)).
-
 ## Dependabot pull requests
 
 [`.github/dependabot.yml`](.github/dependabot.yml) groups updates per ecosystem (NuGet minor/patch, NuGet majors,
