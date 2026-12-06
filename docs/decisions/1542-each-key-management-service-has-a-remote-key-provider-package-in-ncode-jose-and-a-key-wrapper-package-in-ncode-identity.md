@@ -1,7 +1,7 @@
 # 1542. Each key management service has a remote-key provider package in NCode.Jose and a key-wrapper package in NCode.Identity
 
 - **Status:** Accepted
-- **Date:** 2026-12-03
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 
 ## Context
@@ -34,39 +34,26 @@ decision 3).
 No assembly reaches another's internals
 ([project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md)).
 
+NCode.Jose decides that each key management service has a remote-key provider package whose client is its public seam
+([NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)).
+
 ## Decision
 
-**Each service's adapter is two packages: the remote-key provider in NCode.Jose, named under the key model and
-referencing only the product, and the key wrapper in NCode.Identity, which keeps the adapter's name, references the
-provider's package for the service's client and applies the deployment's key residency to both.**
+**Each key management service has a key-wrapper package in NCode.Identity, which keeps the adapter's name, references
+the service's NCode.Jose remote-key provider package for the service's client and applies the deployment's key
+residency to both.**
 
-1. **Remote-key provider packages.** `NCode.Jose.Secrets.AwsKms`, `NCode.Jose.Secrets.AzureKeyVault` and
-   `NCode.Jose.Secrets.GoogleCloudKms` hold the provider, its descriptors (`…RemoteKeyDescriptors`), its options and
-   their validator, `SecretsLibraryRegistration` with `Add<Vendor>RemoteKeyProvider()` and
-   `Add<Vendor>RemoteKeyProviderIfConfigured()`, and the service's SDK references; they reference the key model and the
-   registration builder
-   ([ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md))
-   and no NCode.Identity project.
-2. **The service's client is the provider package's public seam.** The service's client with the deployment's own
-   credentials is public in the provider package: `IAwsKmsClientFactory`, `IAzureKeyVaultClientFactory`,
-   `IGoogleCloudKmsClientFactory`, their `Default…` implementations, `AwsKmsClientConfiguration`,
-   `AzureDirectoryClients` and the key identifier parsers. The clients that reach an owner's key through an access
-   identity are the key-wrapper package's internal access-client factory, such as `IAwsKmsKeyAccessClientFactory`,
-   which runs a call without an access through the provider's factory. Each registration registers the client
-   factory with `TryAdd`.
-3. **Key-wrapper packages.** `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` keep their names
+1. **Key-wrapper packages.** `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` keep their names
    and hold the key wrapper, its options and `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`.
    Each references its provider package, a layered reference as a MIME mail transport's to `NCode.Identity.Mail.Mime` is
    (ADR-1500 decision 4), `NCode.Identity.Secrets.Abstractions` and `NCode.Identity.Secrets.Persistence.Abstractions`.
-4. **Key residency stays in NCode.Identity.** The AWS and Google Cloud key-wrapper packages hold the post-configuration
+2. **Key residency stays in NCode.Identity.** The AWS and Google Cloud key-wrapper packages hold the post-configuration
    that applies `KeyResidencyOptions` to both roles' allowed regions, and `Add<Vendor>KeyWrapper()` registers it for
    both. The identity server's `AddConfiguration` registers every key wrapper, with no configuration gate, because a
    wrapper stays inert until the root or an owner selects it
    ([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)
    decision 8), and each remote key provider whose configuration section exists. A host outside NCode.Identity limits a
    provider's regions through the provider's own `AllowedRegions`.
-5. **Destruction.** The provider's `ListKeysAsync` and `DestroyKeyAsync` are the product's; the job that sweeps keys no
-   stored secret names, and its stored-reference lookup, stay in `NCode.Identity.Secrets.Persistence` (ADR-1478).
 
 ## Options considered
 
@@ -110,7 +97,7 @@ provider's package for the service's client and applies the deployment's key res
   the registration builder
 - [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md) — no cross-assembly
   internals
-- [`SecretsLibraryRegistration`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.AwsKms/SecretsLibraryRegistration.cs) — the remote-key
+- [`DefaultRegistration`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.AwsKms/DefaultRegistration.cs) — the remote-key
   provider's registration
 - [`DefaultRegistration`](../../src/NCode.Identity.Secrets.AwsKms/DefaultRegistration.cs) — the key wrapper's
   registration
