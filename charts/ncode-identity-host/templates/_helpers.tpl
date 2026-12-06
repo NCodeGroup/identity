@@ -946,6 +946,8 @@ same configuration the pods it rewraps keys for read.
 - name: SecretProtection__RemoteKeyProviders__AwsKms__Region
   value: {{ . | quote }}
 {{- end }}
+- name: SecretProtection__RemoteKeyProviders__AwsKms__TagPrefix
+  value: "ncode-identity"
 - name: SecretProtection__RemoteKeyProviders__AwsKms__PendingWindowInDays
   value: {{ $remoteKeyProviders.awsKms.pendingWindowInDays | quote }}
 {{- end }}
@@ -954,6 +956,8 @@ same configuration the pods it rewraps keys for read.
 - name: SecretProtection__RemoteKeyProviders__AzureKeyVault__VaultUri
   value: {{ . | quote }}
 {{- end }}
+- name: SecretProtection__RemoteKeyProviders__AzureKeyVault__TagPrefix
+  value: "ncode-identity"
 - name: SecretProtection__RemoteKeyProviders__AzureKeyVault__HardwareProtected
   value: {{ $remoteKeyProviders.azureKeyVault.hardwareProtected | quote }}
 {{- end }}
@@ -962,6 +966,8 @@ same configuration the pods it rewraps keys for read.
 - name: SecretProtection__RemoteKeyProviders__GoogleCloudKms__KeyRing
   value: {{ . | quote }}
 {{- end }}
+- name: SecretProtection__RemoteKeyProviders__GoogleCloudKms__LabelPrefix
+  value: "ncode-identity"
 - name: SecretProtection__RemoteKeyProviders__GoogleCloudKms__HardwareProtected
   value: {{ $remoteKeyProviders.googleCloudKms.hardwareProtected | quote }}
 {{- end }}
