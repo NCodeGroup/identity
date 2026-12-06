@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using JetBrains.Annotations;
+using NCode.Buffers;
+using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 
 namespace NCode.Identity.OpenId.Management.Contracts.Secrets;
@@ -75,5 +78,6 @@ public sealed class CreatedSecretResource
     /// externally-held material to reveal (asymmetric secrets). This value appears only in this create response
     /// and is never persisted, logged, audited, or returned by any read path.
     /// </summary>
-    public required string? SecretMaterial { get; init; }
+    [JsonConverter(typeof(RevealedSecretJsonConverter))]
+    public required Secret<char>? SecretMaterial { get; init; }
 }

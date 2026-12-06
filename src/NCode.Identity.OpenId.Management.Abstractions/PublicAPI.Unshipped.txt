@@ -883,7 +883,7 @@ NCode.Identity.OpenId.Management.Contracts.Secrets.CreatedSecretResource.RemoteK
 NCode.Identity.OpenId.Management.Contracts.Secrets.CreatedSecretResource.RemoteKeyProvider.init -> void
 NCode.Identity.OpenId.Management.Contracts.Secrets.CreatedSecretResource.SecretId.get -> string!
 NCode.Identity.OpenId.Management.Contracts.Secrets.CreatedSecretResource.SecretId.init -> void
-NCode.Identity.OpenId.Management.Contracts.Secrets.CreatedSecretResource.SecretMaterial.get -> string?
+NCode.Identity.OpenId.Management.Contracts.Secrets.CreatedSecretResource.SecretMaterial.get -> NCode.Buffers.Secret<char>?
 NCode.Identity.OpenId.Management.Contracts.Secrets.CreatedSecretResource.SecretMaterial.init -> void
 NCode.Identity.OpenId.Management.Contracts.Secrets.CreatedSecretResource.SecretType.get -> string!
 NCode.Identity.OpenId.Management.Contracts.Secrets.CreatedSecretResource.SecretType.init -> void
