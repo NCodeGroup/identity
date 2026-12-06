@@ -14,9 +14,9 @@ that have none of their own.
 
 ## Prerequisites
 
-A GitHub Codespace or a dev container has the .NET SDK and runtimes, PowerShell 7, the local tools, the restored NuGet
-packages, the Node.js release [`.node-version`](.node-version) names, the pinned pnpm and the installed frontend
-packages: [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created.
+A GitHub Codespace or a dev container has the .NET SDK and runtimes, PowerShell 7.6 or later, the local tools, the
+restored NuGet packages, the Node.js release [`.node-version`](.node-version) names, the pinned pnpm and the installed
+frontend packages: [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created.
 Elsewhere, install all of this list.
 
 - The .NET SDK that [`global.json`](global.json) selects, 10.0.403 or a later .NET 10 SDK (an older one stops the build
@@ -33,7 +33,8 @@ Elsewhere, install all of this list.
   `.claude/worktrees/` adds enough depth that some paths pass Windows' 260-character limit, and without it
   `git worktree remove` fails with "Filename too long" and leaves the folder behind.
 - Node.js, the release `.node-version` names, on `PATH`: the `brand kit` stage of `./build/dod.ps1` runs
-  `brand/vendor-brand.mjs` with it. `./.template/Initialize-Nvs.ps1` installs [nvs](https://github.com/jasongin/nvs) on
+  `brand/vendor-brand.mjs` with it, and its `markdown` stage runs `.template/check-markdown.mjs`, as CI's
+  `Markdown checks` job does. `./.template/Initialize-Nvs.ps1` installs [nvs](https://github.com/jasongin/nvs) on
   Linux and macOS (on Windows it names the winget command), sets it up in the bash and PowerShell profiles and installs
   that release; `. ./.template/Use-Node.ps1` puts it on `PATH` in the current PowerShell session, as the Landing
   section's prelude in `AGENTS.md` does before an agent runs the gate.
