@@ -168,18 +168,17 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1051](docs/decisions/1051-a-local-account-belongs-to-one-local-connection-behind-a-named-pluggable-store-seam.md),
   [ADR-1057](docs/decisions/1057-local-account-management-is-an-opt-in-capability-that-provisions-the-principal-eagerly-and-authorizes-per-tenant.md)).
 
-- **The library chain composes off typed builders.** `AddJoseLibrary()` extends `IServiceBuilder<SecretsLibrary>` and
-  `AddJwtLibrary()` extends `IServiceBuilder<JoseLibrary>`, each returning its own library builder, so the
-  `AddIdentityServer()` composition root chains `AddSecretsLibrary().AddJoseLibrary().AddJwtLibrary()` and exposes each
-  library's builder (`SecretsLibraryBuilder`, `JoseLibraryBuilder`, `JwtLibraryBuilder`,
-  `OpenIdAuthenticationLibraryBuilder`, `OpenIdManagementLibraryBuilder` and the rest). `AddOpenIdCoreLibrary()` extends
-  `IServiceBuilder<SettingsLibrary>` and takes `IServiceBuilder<ClaimsLibrary>` and
-  `IServiceBuilder<CryptographyLibrary>`, `AddOpenIdAuthenticationLibrary()` and `AddOpenIdManagementLibrary()` extend
-  `IServiceBuilder<OpenIdCoreLibrary>`, the first taking `IServiceBuilder<JoseLibrary>`, and
-  `AddInteractiveAuthentication(...)` extends `IServiceBuilder<OpenIdAuthenticationLibrary>`. Every library marker lives
-  in its abstractions package, such as `JwtLibrary` in `NCode.Jwt.Abstractions`, `SettingsLibrary`, `ClaimsLibrary` and
-  `CryptographyLibrary` in their abstractions packages, `OpenIdCoreLibrary` in `NCode.Identity.OpenId.Abstractions`,
-  `OpenIdManagementLibrary` in `NCode.Identity.OpenId.Management.Abstractions`, `LocalAccountLibrary` in
+- **The library chain composes off typed builders.** The `AddIdentityServer()` composition root chains the NCode.Jose
+  product's `AddSecretsLibrary().AddJoseLibrary().AddJwtLibrary()` and exposes each library's builder
+  (`SecretsLibraryBuilder`, `JoseLibraryBuilder`, `JwtLibraryBuilder`, `OpenIdAuthenticationLibraryBuilder`,
+  `OpenIdManagementLibraryBuilder` and the rest). `AddOpenIdCoreLibrary()` extends `IServiceBuilder<SettingsLibrary>`
+  and takes `IServiceBuilder<ClaimsLibrary>` and `IServiceBuilder<CryptographyLibrary>`,
+  `AddOpenIdAuthenticationLibrary()` and `AddOpenIdManagementLibrary()` extend `IServiceBuilder<OpenIdCoreLibrary>`, the
+  first taking `IServiceBuilder<JoseLibrary>`, and `AddInteractiveAuthentication(...)` extends
+  `IServiceBuilder<OpenIdAuthenticationLibrary>`. Every NCode.Identity library marker lives in its abstractions package,
+  such as `SettingsLibrary`, `ClaimsLibrary` and `CryptographyLibrary` in their abstractions packages,
+  `OpenIdCoreLibrary` in `NCode.Identity.OpenId.Abstractions`, `OpenIdManagementLibrary` in
+  `NCode.Identity.OpenId.Management.Abstractions`, `LocalAccountLibrary` in
   `NCode.Identity.OpenId.Accounts.Abstractions` and `StoreManagerLibrary` in `NCode.Identity.Persistence.Abstractions`.
   The `NCode.Identity.OpenId.Persistence.EntityFramework.Core` registration class is `DefaultRegistration`
   ([ADR-1069](docs/decisions/1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md)).
