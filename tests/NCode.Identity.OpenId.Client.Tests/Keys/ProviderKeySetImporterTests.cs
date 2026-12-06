@@ -4,7 +4,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using Moq;
 using NCode.Buffers;
 using NCode.Identity.OpenId.Client.Keys;
 using NCode.Jose.Secrets;
@@ -89,17 +88,18 @@ public class ProviderKeySetImporterTests : BaseTests, IAsyncLifetime
     public void TryImport_WithContributedTypesPrivateMember_RefusesTheSet()
     {
         var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
-        ISecretKeyTypeDescriptor? descriptor = Mock.Of<ISecretKeyTypeDescriptor>(x =>
-            x.KeyType == "xkp" && x.JwkKeyType == keyType
-        );
-        var catalog = new Mock<ISecretKeyTypeCatalog>();
-        catalog.Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor)).Returns(true);
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor))
+            .Returns(true)
+            .Verifiable();
+        var importer = new ProviderKeySetImporter(mockCatalog.Object);
+        var keySet = Parse("""{"keys":[{"kty":"XKP","pub":"AAAA","sk":"AAAA"}]}""");
 
-        var result = new ProviderKeySetImporter(catalog.Object).TryImport(
-            Parse("""{"keys":[{"kty":"XKP","pub":"AAAA","sk":"AAAA"}]}"""),
-            out _,
-            out var error
-        );
+        var result = importer.TryImport(keySet, out _, out var error);
 
         Assert.False(result);
         Assert.Contains("private", error, StringComparison.Ordinal);
@@ -109,17 +109,20 @@ public class ProviderKeySetImporterTests : BaseTests, IAsyncLifetime
     public void TryImport_WithUnregisteredKeyTypeCarryingARegisteredTypesPrivateMember_RefusesTheSet()
     {
         var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
-        ISecretKeyTypeDescriptor descriptor = Mock.Of<ISecretKeyTypeDescriptor>(x =>
-            x.KeyType == "xkp" && x.JwkKeyType == keyType
-        );
-        var catalog = new Mock<ISecretKeyTypeCatalog>();
-        catalog.Setup(x => x.Descriptors).Returns(new[] { descriptor });
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
+        ISecretKeyTypeDescriptor? unregistered = null;
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("XYZ", out unregistered))
+            .Returns(false)
+            .Verifiable();
+        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
+        var importer = new ProviderKeySetImporter(mockCatalog.Object);
+        var keySet = Parse("""{"keys":[{"kty":"XYZ","sk":"AAAA"}]}""");
 
-        var result = new ProviderKeySetImporter(catalog.Object).TryImport(
-            Parse("""{"keys":[{"kty":"XYZ","sk":"AAAA"}]}"""),
-            out _,
-            out var error
-        );
+        var result = importer.TryImport(keySet, out _, out var error);
 
         Assert.False(result);
         Assert.Contains("private", error, StringComparison.Ordinal);
@@ -129,17 +132,15 @@ public class ProviderKeySetImporterTests : BaseTests, IAsyncLifetime
     public void TryImport_WithoutKeyTypeCarryingARegisteredTypesPrivateMember_RefusesTheSet()
     {
         var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
-        ISecretKeyTypeDescriptor descriptor = Mock.Of<ISecretKeyTypeDescriptor>(x =>
-            x.KeyType == "xkp" && x.JwkKeyType == keyType
-        );
-        var catalog = new Mock<ISecretKeyTypeCatalog>();
-        catalog.Setup(x => x.Descriptors).Returns(new[] { descriptor });
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
+        var importer = new ProviderKeySetImporter(mockCatalog.Object);
+        var keySet = Parse("""{"keys":[{"sk":"AAAA"}]}""");
 
-        var result = new ProviderKeySetImporter(catalog.Object).TryImport(
-            Parse("""{"keys":[{"sk":"AAAA"}]}"""),
-            out _,
-            out var error
-        );
+        var result = importer.TryImport(keySet, out _, out var error);
 
         Assert.False(result);
         Assert.Contains("private", error, StringComparison.Ordinal);
