@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Routing;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Registration;
@@ -48,13 +51,15 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
         IClientScopeService clientScopeService,
         ISecretSerializer secretSerializer,
         ISecretKeyTypeCatalog secretKeyTypeCatalog,
-        IClientCoherenceValidator? clientCoherenceValidator = null
+        IClientCoherenceValidator? clientCoherenceValidator = null,
+        IClientSecretIssuer? clientSecretIssuer = null,
+        ICryptoService? cryptoService = null
     ) =>
         new(
             TimeProvider.System,
             CreateStrictMock<LinkGenerator>().Object,
-            CreateStrictMock<ICryptoService>().Object,
-            CreateStrictMock<IClientSecretIssuer>().Object,
+            cryptoService ?? CreateStrictMock<ICryptoService>().Object,
+            clientSecretIssuer ?? CreateStrictMock<IClientSecretIssuer>().Object,
             CreateStrictMock<IClientKeyImporter>().Object,
             secretSerializer,
             CreateStrictMock<ISecretProtectorProvider>().Object,
@@ -1508,6 +1513,72 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
 
     #endregion
 
+    #region BuildClientSecrets
+
+    [Fact]
+    public async Task BuildClientSecrets_WhenASecretIsIssued_DisposesItOnceTheResponseCompletes()
+    {
+        const string method = OpenIdProtocol.ClientAuthenticationMethods.ClientSecretPost;
+        var protector = CreateStrictMock<ISecretProtector>().Object;
+        var mockClientSecretIssuer = CreateStrictMock<IClientSecretIssuer>();
+        mockClientSecretIssuer
+            .Setup(x => x.RequiresClientSecret(method))
+            .Returns(true)
+            .Verifiable();
+        mockClientSecretIssuer
+            .Setup(x => x.GenerateClientSecret(protector, method, It.IsAny<SharedSecretRequest>()))
+            .Returns(
+                new GeneratedSecret
+                {
+                    Secret = CreateSecret(
+                        "secret-1",
+                        SecretTypes.Symmetric,
+                        SecretEncodings.Verifier
+                    ),
+                    SecretMaterial = Secret.Create("issued-secret".AsSpan()),
+                }
+            )
+            .Verifiable();
+        var mockCryptoService = CreateStrictMock<ICryptoService>();
+        mockCryptoService
+            .Setup(x => x.GenerateKey(It.IsAny<int>(), BinaryEncodings.Base64Url))
+            .Returns("secret-1")
+            .Verifiable();
+        var handler = CreateHandler(
+            CreateStrictMock<IClientScopeService>().Object,
+            CreateStrictMock<ISecretSerializer>().Object,
+            CreateStrictMock<ISecretKeyTypeCatalog>().Object,
+            clientSecretIssuer: mockClientSecretIssuer.Object,
+            cryptoService: mockCryptoService.Object
+        );
+        var feature = new CompletableResponseFeature();
+        var httpContext = new DefaultHttpContext();
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
+        var (factory, _) = CreateErrorFactory();
+
+        var result = handler.BuildClientSecrets(
+            httpContext.Response,
+            protector,
+            new RegisterClientRequest { TokenEndpointAuthMethod = method },
+            method,
+            DateTimeOffset.UnixEpoch,
+            factory,
+            out var secrets,
+            out var clientSecret
+        );
+
+        Assert.Null(result);
+        Assert.Single(secrets);
+        Assert.NotNull(clientSecret);
+        Assert.Equal("issued-secret", new string(clientSecret.Reveal()));
+
+        await feature.CompleteAsync(CancellationToken.None);
+
+        Assert.Throws<ObjectDisposedException>(() => clientSecret.Reveal().ToString());
+    }
+
+    #endregion
+
     #region ToResponseAsync
 
     [Fact]
@@ -1565,4 +1636,21 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
     ) => new PersistedClientBuilder { Settings = settings, Secrets = secrets }.Build();
 
     #endregion
+
+    private sealed class CompletableResponseFeature : HttpResponseFeature
+    {
+        private List<(Func<object, Task> Callback, object State)> Callbacks { get; } = [];
+
+        public override void OnCompleted(Func<object, Task> callback, object state) =>
+            Callbacks.Add((callback, state));
+
+        public async ValueTask CompleteAsync(CancellationToken cancellationToken)
+        {
+            foreach (var (callback, state) in Callbacks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                await callback(state);
+            }
+        }
+    }
 }

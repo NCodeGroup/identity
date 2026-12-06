@@ -4,6 +4,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Settings;
@@ -106,7 +107,7 @@ public class DefaultClientSecretIssuerTests : BaseTests
         new()
         {
             Secret = CreatePersistedSecret(secretId, SecretTypes.Symmetric, secretEncoding),
-            SecretMaterial = "the-client-secret",
+            SecretMaterial = Secret.Create("the-client-secret".AsSpan()),
         };
 
     private static PersistedSecret CreatePersistedSecret(
