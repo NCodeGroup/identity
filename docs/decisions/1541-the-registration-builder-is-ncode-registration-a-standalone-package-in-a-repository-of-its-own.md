@@ -39,7 +39,7 @@ NCode.Identity's host composition contracts.**
 4. **Publication.** `NCodeGroup/Registration` is made from the project template and publishes `NCode.Registration` to
    nuget.org. This repository takes the version `Directory.Packages.props` pins, and the product's packages reference no
    NCode.Identity project
-   ([ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)).
+   ([ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md)).
 
 ## Options considered
 
@@ -68,7 +68,7 @@ NCode.Identity's host composition contracts.**
   strict configuration binding
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
   — the package naming rule
-- [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+- [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
 - [`IRegistrationMarker`](https://github.com/NCodeGroup/Registration/blob/v0.1.0/src/NCode.Registration/IRegistrationMarker.cs)
   — the marker contract

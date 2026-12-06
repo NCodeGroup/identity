@@ -83,7 +83,7 @@ internal class DefaultOpenIdTeamFactory(
 
         var provider = SettingCollectionProviderFactory.Create(dataSources, owns: true);
 
-        await using var settingsReference = provider.AsSharedReference();
+        await using var settingsReference = provider.AsAsyncSharedReference();
 
         var teamPath = TeamPaths.Format([.. persistedTeam.AncestorTeamIds, persistedTeam.TeamId]);
         var parentReference = parentTeam.IsActive ? parentTeam.AddReference() : default;
@@ -100,7 +100,7 @@ internal class DefaultOpenIdTeamFactory(
             teamPropertyBag
         );
 
-        return team.AsSharedReference();
+        return team.AsAsyncSharedReference();
     }
 
     private readonly record struct RefreshSettingsState(

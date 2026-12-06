@@ -11,7 +11,7 @@ namespace NCode.Identity.OpenId.Management.Endpoints.Capabilities;
 /// Contributes the <c>eccCurves</c> section to the management capabilities document, projecting each supported
 /// <see cref="EccCurveSpecification"/> so clients can offer a curve picker for <c>ecc</c> secrets.
 /// </summary>
-// See ADR-1068.
+// See NCodeGroup/Jose ADR-1068: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md
 internal sealed class EccCurveCapabilitiesProvider(IEccCurveCatalog eccCurveCatalog)
     : ICommandHandler<DiscoverManagementCapabilitiesCommand>
 {

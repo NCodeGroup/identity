@@ -9,12 +9,12 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NCode.Identity.OpenId.Client.Abstractions\NCode.Identity.OpenId.Client.Abstractions.csproj" />
-        <ProjectReference Include="..\NCode.Jwt.Abstractions\NCode.Jwt.Abstractions.csproj" />
+        <PackageReference Include="NCode.Jwt.Abstractions" />
         <ProjectReference Include="..\NCode.Identity.SharedState.Abstractions\NCode.Identity.SharedState.Abstractions.csproj" />
-        <ProjectReference Include="..\NCode.Jose.Json\NCode.Jose.Json.csproj" />
+        <PackageReference Include="NCode.Jose.Json" />
         <ProjectReference Include="..\NCode.Identity.Registration\NCode.Identity.Registration.csproj" />
-        <ProjectReference Include="..\NCode.Jose.Abstractions\NCode.Jose.Abstractions.csproj" />
-        <ProjectReference Include="..\NCode.Jose.Secrets.Abstractions\NCode.Jose.Secrets.Abstractions.csproj" />
+        <PackageReference Include="NCode.Jose.Abstractions" />
+        <PackageReference Include="NCode.Jose.Secrets.Abstractions" />
     </ItemGroup>
 
     <ItemGroup>

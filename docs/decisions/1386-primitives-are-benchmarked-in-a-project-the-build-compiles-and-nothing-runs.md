@@ -1,7 +1,7 @@
 # 1386. Primitives are benchmarked in a project the build compiles and nothing runs
 
 - **Status:** Accepted
-- **Date:** 2026-11-02
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 - **Refines:** [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md), [project-template ADR-0112](project-template/0112-binary-data-uses-spans-pooled-buffers-and-cleared-secrets.md)
 
@@ -15,18 +15,23 @@ is such a primitive ([#470](https://github.com/NCodeGroup/identity/issues/470)).
 public `EdDsaSignatureAlgorithm` cannot isolate one operation such as a field multiplication, so a measurement needs a
 project that sees the internals without shipping them.
 
+NCode.Jose's EdDsa primitives and their benchmark project are in NCodeGroup/Jose, which holds the same rule for its own
+packages
+([NCodeGroup/Jose ADR-1556](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1556-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md));
+this record holds it for NCode.Identity's.
+
 ## Decision
 
 1. **A package's benchmarks are a BenchmarkDotNet console project.** It is `benchmarks/<Package>.Benchmarks/`, listed in
    `NCode.Identity.slnx` under `/benchmarks/`. `benchmarks/Directory.Build.props` sets `IsPackable` to false, so it
-   never packs. `NCode.Jose.EdDsa.Benchmarks` is such a project.
+   never packs.
 
 2. **The build compiles it and nothing runs it.** The solution build, and so the Definition of Done, compiles the
    project, so a primitive's signature change that breaks it fails the build. Nothing runs it, because `dotnet test`
    skips a project that is not a test project and `build/affected-tests.ps1` never maps `benchmarks/`.
 
-3. **The measured package grants `InternalsVisibleTo` to its `.Benchmarks` project.** `AssemblyInfo.cs` of
-   `NCode.Jose.EdDsa` carries the grant. A benchmark project is a non-shipping verification project like a test project,
+3. **The measured package grants `InternalsVisibleTo` to its `.Benchmarks` project.** The measured package's
+   `AssemblyInfo.cs` carries the grant. A benchmark project is a non-shipping verification project like a test project,
    so the rule of [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md) holds:
    production assemblies never see each other's internals.
 
@@ -39,8 +44,8 @@ project that sees the internals without shipping them.
    - `Main` returns `1` when a benchmark fails, so `--job Dry` is a smoke check.
 
 5. **An optimization quotes its measurement.** A pull request that optimizes a primitive quotes the before and after
-   tables of `dotnet run -c Release --project benchmarks/NCode.Jose.EdDsa.Benchmarks -- --filter '*<Class>*'` from the
-   same machine. The numbers come from a developer machine, never from CI.
+   tables of `dotnet run -c Release --project benchmarks/<Package>.Benchmarks -- --filter '*<Class>*'` from the same
+   machine. The numbers come from a developer machine, never from CI.
 
 ## Options considered
 
@@ -65,5 +70,6 @@ project that sees the internals without shipping them.
   [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md),
   [project-template ADR-0112](project-template/0112-binary-data-uses-spans-pooled-buffers-and-cleared-secrets.md)
 - Issue [#470](https://github.com/NCodeGroup/identity/issues/470)
-- `benchmarks/NCode.Jose.EdDsa.Benchmarks/`, `benchmarks/Directory.Build.props` and `AssemblyInfo.cs` in
-  `NCode.Jose.EdDsa`
+- `benchmarks/Directory.Build.props`
+- [NCodeGroup/Jose ADR-1556](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1556-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)
+  — the product's benchmarks

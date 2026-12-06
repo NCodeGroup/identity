@@ -190,12 +190,24 @@ public class ManagementConsoleHostTests
         {
             builder.UseSetting("SecretProtection:RemoteKeyProviders:AwsKms:Region", "us-west-2");
             builder.UseSetting(
+                "SecretProtection:RemoteKeyProviders:AwsKms:TagPrefix",
+                "ncode-identity"
+            );
+            builder.UseSetting(
                 "SecretProtection:RemoteKeyProviders:AzureKeyVault:VaultUri",
                 "https://contoso.vault.azure.net"
             );
             builder.UseSetting(
+                "SecretProtection:RemoteKeyProviders:AzureKeyVault:TagPrefix",
+                "ncode-identity"
+            );
+            builder.UseSetting(
                 "SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing",
                 "projects/p/locations/l/keyRings/r"
+            );
+            builder.UseSetting(
+                "SecretProtection:RemoteKeyProviders:GoogleCloudKms:LabelPrefix",
+                "ncode-identity"
             );
         });
 

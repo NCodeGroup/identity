@@ -24,7 +24,7 @@ token (issue [#347](https://github.com/NCodeGroup/identity/issues/347)).
 
 The conventions require a received JWT to be validated only through `IJwtValidator` under an explicit allow-list of
 algorithms and keys
-([ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
+([NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
 The decryption keys are the client's own private keys, which the client holds in a named key ring
 ([ADR-1285](1285-the-protocol-client-is-a-framework-free-library-over-the-familys-jose-stack-and-named-key-rings.md)).
 
@@ -96,7 +96,7 @@ the client registered encryption, every token must be encrypted.**
 - **Single-valued properties** (`IdTokenKeyManagementAlgorithm`, `IdTokenContentEncryptionAlgorithm`). The lists match
   `IdTokenSigningAlgorithms` and the OP's own settings. Rejected.
 - **A null list that permits everything.** The conventions use explicit allow-lists
-  ([ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md));
+  ([NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md));
   an empty list permits nothing. Rejected.
 - **Shared-key encryption** (`dir`, AES key wrap, PBES2). The OP encrypts only to a public key the client published, and
   a `private_key_jwt` client has no shared secret. Rejected.
@@ -127,7 +127,7 @@ the client registered encryption, every token must be encrypted.**
 - RFC 7519 §5.3 (replicating claims as header parameters); RFC 8725 §3.2 and §3.6 (`RSA1_5`; compression)
 - [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md) —
   the strict NumericDate read that the validators use for `auth_time` and the logout `exp`
-- [ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md) —
+- [NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md) —
   JWTs are validated only through `IJwtValidator` under explicit algorithm and key policy
 - [ADR-1285](1285-the-protocol-client-is-a-framework-free-library-over-the-familys-jose-stack-and-named-key-rings.md) — the client's named
   key rings

@@ -1,7 +1,7 @@
 # 1478. A background job destroys the key management service keys that no stored secret names
 
 - **Status:** Accepted
-- **Date:** 2026-11-08
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 
 ## Context
@@ -18,6 +18,15 @@ Such a key stays in the service, billed and usable by the deployment's identity
 `ncid-` group name, but nothing scopes a key to one cell, and cells can share an AWS account, an Azure Key
 Vault or a Google Cloud KMS key ring. A cell tags its keys with its name, and a tenant's rollover pass sees only the keys
 of its own secrets, so it never finds the keys of a deleted tenant.
+
+NCode.Jose decides how a provider lists, retags, locates and recoverably destroys keys
+([NCodeGroup/Jose ADR-1577](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)),
+the permissions its calls need
+([NCodeGroup/Jose ADR-1576](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1576-each-remote-key-provider-creates-its-rows-keys-with-the-matching-usage-and-needs-only-the-permissions-of-its-calls.md)),
+and that a provider finds a host's keys by the tag or label prefix the host configures
+([NCodeGroup/Jose ADR-1574](https://github.com/NCodeGroup/Jose/blob/v0.4.0/docs/decisions/1574-a-remote-key-provider-names-the-keys-it-creates-under-a-prefix-the-host-configures.md)).
+NCode.Identity sets that prefix to `ncode-identity` for each provider it registers, so its keys carry tags such as
+`ncode-identity:deployment` and labels such as `ncode-identity-group`.
 
 ## Decision
 
@@ -43,29 +52,20 @@ listed key that no stored secret names and that is older than a grace period.**
    ring never share a group. A cell is one database of stored secrets: every replica and release that shares the
    database uses its name, and no other cell in the same AWS account, vault or key ring uses it, because each
    cell destroys every key of its name that its own database does not name.
-3. **The provider lists its keys.** `IRemoteKeyProvider.ListKeysAsync(RemoteKeyListRequest { Deployment },
-   CancellationToken)` streams `RemoteKeyListing { KeyId, GroupName, CreatedWhen, OwnerId?, SecretId? }` of the enabled
-   keys in the provider's configured location that carry an `ncid-` group and the deployment. The listing is large and
-   I/O-backed, so it is streamed.
-   - AWS KMS: `ListKeys` in the region, then `ListResourceTags` and `DescribeKey`.
-   - Azure Key Vault: keys named `ncid-*`, then their enabled versions tagged with the deployment.
-   - Google Cloud KMS: the key ring's labeled crypto keys with `ENABLED` versions.
-
-   A key whose tags cannot be read is skipped.
-4. **The store lists the stored references.** `IRemoteKeyReferenceStore.GetKeyIdPageAsync(string provider, PageRequest
+3. **The store lists the stored references.** `IRemoteKeyReferenceStore.GetKeyIdPageAsync(string provider, PageRequest
    page, CancellationToken)` pages, by surrogate id, the key identifiers of every stored `remote` secret of the
    provider, for every owner.
-5. **A hosted service dispatches the sweep.** `RemoteKeySweepService` (a `BackgroundService` in
+4. **A hosted service dispatches the sweep.** `RemoteKeySweepService` (a `BackgroundService` in
    `NCode.Identity.OpenId.Core`) waits for the platform, then at start and every `SweepInterval`, under the shared-state
    lease `remote-key-sweep:platform` that lasts half the interval, dispatches one `RemoteKeySweepJob { Provider }` per
    provider that creates keys through `IJobDispatcher`. The dispatch port gives each provider its own retries and lets
    a durable dispatcher run it. A failed dispatch is logged, and the rest continue.
-6. **A job handler sweeps one provider.** `RemoteKeySweepJobHandler` lists the provider's keys created at or before now
+5. **A job handler sweeps one provider.** `RemoteKeySweepJobHandler` lists the provider's keys created at or before now
    minus `SweepGracePeriod`, only then reads every stored reference of that provider, and destroys each listed key that
    no reference names through `IRemoteSecretDestroyer.DestroyKeyAsync(RemoteKeyReference)`. Listing before reading
    means a key recorded during the pass is never swept, and the grace period means a key whose creation is in flight is
    never swept. A failed list or read throws so the dispatcher retries, and a repeated sweep is harmless.
-7. **The options.** `SecretProtection:RemoteKeys` binds strictly to `RemoteKeyOptions`.
+6. **The options.** `SecretProtection:RemoteKeys` binds strictly to `RemoteKeyOptions`.
 
    | Option | Default | Bounds |
    | --- | --- | --- |
@@ -74,31 +74,11 @@ listed key that no stored secret names and that is older than a grace period.**
    | `SweepInterval` | one day | at least one minute, at most the timer maximum |
    | `SweepGracePeriod` | one day | between one hour and 365 days |
 
-8. **A destruction is audited.** Each sweep destruction emits `RemoteKeyAuditEvent`: event `remote_key.destroyed`,
+7. **A destruction is audited.** Each sweep destruction emits `RemoteKeyAuditEvent`: event `remote_key.destroyed`,
    category `key`, actor `system`, resource `remote_key` whose identifier is the reference text, in the control-plane
    tenant, because the KMS key identifier never reaches a tenant's audit trail
    ([ADR-1476](1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md)). The
    details are `reason` (`orphaned`), `provider`, `key_id`, `group`, `owner`, `secret_id` and `key_created_when`.
-9. **Every destruction stays recoverable for the service's window.** AWS schedules a pending deletion, Azure disables
-   the version and Google schedules the destruction.
-10. **Permissions.** AWS needs `kms:ListKeys`, `kms:ListResourceTags` and `kms:DescribeKey`, with
-    `kms:ScheduleKeyDeletion` conditioned on the `ncode-identity:deployment` resource tag being the cell's name,
-    `kms:CreateKey` on the request tag being the cell's name, and `kms:TagResource` on the request tag being the name of
-    a cell of its region, so a tenant move tags a key to the target cell and back; `kms:ListKeys` names no resource, so
-    it takes no condition, and a bound key carries no deployment tag, so the deletion grant does not reach it. Azure
-    takes a vault of its own, or one vault for the cells of a region that move tenants between them, and a custom role
-    without delete or purge, because a role assignment cannot be conditioned on a key's tags. Google takes a key ring of
-    its own, or one for the cells of a region that move tenants between them, with `cloudkms.cryptoKeys.list` and
-    `cloudkms.cryptoKeyVersions.list`, and `cloudkms.cryptoKeys.get` and `cloudkms.cryptoKeys.update` for a move's
-    retag, because a grant on a key ring covers every crypto key in it.
-11. **A move retags the tenant's keys.** A tenant moves between cells of one region (ADR-1514), and its remote keys stay
-    in the key management service. The move calls `IRemoteKeyProvider.RetagKeyAsync` on each of them so that the key
-    carries the target cell's tag, and the source cell's sweep, which lists only keys of its own name, never destroys
-    them. The import refuses a key that lies outside the location that the target cell's provider uses
-    (`IRemoteKeyProvider.IsInLocation`), because the target cell's sweep lists only that location.
-12. **A key stays in the cell's cloud regions.** `Cell:CloudRegions` bounds the regions a cell uses. The AWS KMS adapter
-    refuses a key ARN whose region is not listed, and the Google Cloud KMS adapter refuses a key location that is not
-    listed, so the sweep and a created key stay inside them.
 
 ## Options considered
 

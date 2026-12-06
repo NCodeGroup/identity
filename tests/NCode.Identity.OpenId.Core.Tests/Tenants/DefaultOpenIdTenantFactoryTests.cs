@@ -81,7 +81,7 @@ public sealed class DefaultOpenIdTenantFactoryTests
                 )
             )
             .Callback(() => onLookup?.Invoke())
-            .ReturnsAsync(team.Object.AsSharedReference())
+            .ReturnsAsync(team.Object.AsAsyncSharedReference())
             .Verifiable();
         return teamProvider;
     }
@@ -103,7 +103,7 @@ public sealed class DefaultOpenIdTenantFactoryTests
             .Verifiable();
 
         var cachedTenant = Mock.Of<OpenIdTenant>(tenant => tenant.TenantId == "tenant-1");
-        await using var cachedLease = cachedTenant.AsSharedReference();
+        await using var cachedLease = cachedTenant.AsAsyncSharedReference();
 
         tenantCache
             .Setup(x =>
@@ -339,7 +339,7 @@ public sealed class DefaultOpenIdTenantFactoryTests
         tenantResolver.Setup(x => x.GetControlPlaneTenantId()).Returns("root").Verifiable();
 
         var cachedTenant = Mock.Of<OpenIdTenant>(tenant => tenant.TenantId == "root");
-        await using var cachedLease = cachedTenant.AsSharedReference();
+        await using var cachedLease = cachedTenant.AsAsyncSharedReference();
 
         tenantCache
             .Setup(x =>

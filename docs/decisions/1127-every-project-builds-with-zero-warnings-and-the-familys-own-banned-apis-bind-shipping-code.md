@@ -1,7 +1,7 @@
 # 1127. Every project builds with zero warnings, and the family's own banned APIs bind shipping code
 
 - **Status:** Accepted
-- **Date:** 2026-10-17
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 - **Refines:** [project-template ADR-0100](project-template/0100-warnings-are-errors-in-every-project.md), [project-template ADR-0102](project-template/0102-disallowed-apis-are-banned-at-build-time.md)
 
@@ -54,9 +54,9 @@ binds the projects that ship.**
    `NCode.Jose.Json.DateCoercion` or `JsonElement.TryGetNumericDate`. `Directory.Build.targets` adds the file only where
    `IsPackable` is not `false`.
 7. **That list stays off test projects.** Tests use independent implementations as cross-validation oracles, such as the
-   `jose-jwt` package that `NCode.Jose.Tests` references, and banning them would defeat the test strategy. The
-   banned-API analyzer itself runs in every project, so `BannedSymbols.Encoding.txt`, added to every project, binds
-   tests too
+   `jose-jwt` package that `NCode.Identity.OpenId.Core.Tests` references, and banning them would defeat the test
+   strategy. The banned-API analyzer itself runs in every project, so `BannedSymbols.Encoding.txt`, added to every
+   project, binds tests too
    ([ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
    So does `BannedSymbols.PropertyBag.txt`, which bans the property-bag factories
    ([ADR-1518](1518-a-long-lived-openid-object-owns-a-concurrent-property-bag-and-an-operation-layers-a-child-over-its-owners.md)).

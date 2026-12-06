@@ -499,18 +499,20 @@ jobs:
           reject "$(helm template release "$CHART" --values "$base" --set "$role")" 'AWS_ROLE_ARN' 'RemoteKeyProviders'
           # Enabled without its location, a provider binds keys and creates none.
           binding=$(helm template release "$CHART" --values "$base" --set "$role" --set "$aws.enabled=true")
-          expect "$binding" 'AWS_ROLE_ARN' 'SecretProtection__RemoteKeyProviders__AwsKms__PendingWindowInDays'
+          expect "$binding" 'AWS_ROLE_ARN' 'SecretProtection__RemoteKeyProviders__AwsKms__PendingWindowInDays' \
+            'SecretProtection__RemoteKeyProviders__AwsKms__TagPrefix'
           reject "$binding" 'SecretProtection__RemoteKeyProviders__AwsKms__Region'
           # Enabled with its location, a provider creates keys under the cell's name.
           creating=$(helm template release "$CHART" --values "$base" --set "$role" --set "$aws.enabled=true" \
             --set "$aws.region=us-west-2")
           expect "$creating" 'AWS_ROLE_ARN' 'SecretProtection__RemoteKeyProviders__AwsKms__Region' \
-            'Cell__Name'
+            'SecretProtection__RemoteKeyProviders__AwsKms__TagPrefix' 'Cell__Name'
           # Every vendor binds without its location.
           bound=$(helm template release "$CHART" --values "$CHART/ci/bind-only-remote-key-providers-values.yaml")
           expect "$bound" 'SecretProtection__RemoteKeyProviders__AzureKeyVault__HardwareProtected' \
             'SecretProtection__RemoteKeyProviders__GoogleCloudKms__HardwareProtected' 'AZURE_CLIENT_ID' \
-            'GOOGLE_APPLICATION_CREDENTIALS'
+            'GOOGLE_APPLICATION_CREDENTIALS' 'SecretProtection__RemoteKeyProviders__AzureKeyVault__TagPrefix' \
+            'SecretProtection__RemoteKeyProviders__GoogleCloudKms__LabelPrefix'
           reject "$bound" '__AwsKms__Region' '__AzureKeyVault__VaultUri' '__GoogleCloudKms__KeyRing'
 
       - name: Render the cell's identity and the control plane it reaches

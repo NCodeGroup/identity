@@ -38,7 +38,8 @@ public sealed class OpenIdTenantKeyOptions
     /// which a size alone does not. A stored key satisfies this key only when it is on the curve this key is generated
     /// on.
     /// </summary>
-    // See ADR-1389 and ADR-1398.
+    // See ADR-1398.
+    // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
     public string? Curve { get; set; }
 
     /// <summary>
@@ -50,6 +51,7 @@ public sealed class OpenIdTenantKeyOptions
     /// <c>EC</c> keys and, with a package that contributes them, <c>OKP</c> keys (RFC 8037 §3.2). The type must be one
     /// the algorithm accepts.
     /// </summary>
-    // See ADR-1389 and ADR-1398.
+    // See ADR-1398.
+    // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
     public string? SecretType { get; set; }
 }

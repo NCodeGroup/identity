@@ -29,7 +29,7 @@ logout token
 through one core
 ([ADR-1280](1280-the-protocol-client-validates-and-decrypts-every-provider-issued-jwt-through-one-core-under-registered-algorithms.md)),
 and the family maps JSON claims to `Claim`s once, in the JWT stack, typing each claim by its JSON value
-([ADR-1122](1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md)). A UserInfo reader that copied
+([NCodeGroup/Jose ADR-1122](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md)). A UserInfo reader that copied
 either would drift from it.
 
 ## Decision
@@ -61,7 +61,7 @@ way the claims are mapped through the family's one claim mapping.**
    not required, because §5.3.2 requires none of them. A failed check reports its `TokenValidationFailureCodes` value.
 6. **One claim mapping.** A JSON object, or a validated JWT payload, whose `sub` equals
    `UserInfoRequest.ExpectedSubject` is a `UserInfoResult` with the claims and an `Identity` mapped through
-   `IClaimsIdentityFactory` ([ADR-1122](1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md)),
+   `IClaimsIdentityFactory` ([NCodeGroup/Jose ADR-1122](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md)),
    so a UserInfo claim and an ID-token claim of the same JSON value are the same `Claim`.
 7. **Failures.** A `WWW-Authenticate` error (RFC 6750 §3), or an OAuth error body, is a `ProtocolError`. Any other
    failure is a `UserInfoFailureCodes` value (`subject_mismatch`, `invalid_issuer`, `invalid_response`,
@@ -125,7 +125,7 @@ claims once.
 - [RFC 9449 §7, §9](https://www.rfc-editor.org/rfc/rfc9449#section-7) — DPoP-bound access tokens and resource nonces
 - [RFC 8705 §5](https://www.rfc-editor.org/rfc/rfc8705#section-5) — mTLS endpoint aliases
 - [RFC 8725 §3.1, §3.2](https://www.rfc-editor.org/rfc/rfc8725#section-3.1) — algorithm verification and selection
-- [ADR-1122](1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md) — claim mapping
+- [NCodeGroup/Jose ADR-1122](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md) — claim mapping
 - [ADR-1280](1280-the-protocol-client-validates-and-decrypts-every-provider-issued-jwt-through-one-core-under-registered-algorithms.md)
   — the shared validation core
 - [ADR-1290](1290-the-bff-keeps-each-session-as-an-encrypted-server-side-record-under-a-cookie-handle.md) — BFF sessions

@@ -118,7 +118,7 @@ configuration. No package of the client references an ASP.NET Core shared framew
 ## Options considered
 
 - **`Microsoft.IdentityModel` or the ASP.NET Core OpenID Connect handler.** Rejected per the design and
-  [ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md):
+  [NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md):
   it is a second JOSE stack with a second key and algorithm policy.
 - **Credentials in configuration.** Rejected: it gives no rotation and puts secrets in configuration.
 - **`aud` equal to the token endpoint URL.** Rejected: RFC 7523bis and FAPI 2.0 require the issuer.
@@ -158,7 +158,7 @@ configuration. No package of the client references an ASP.NET Core shared framew
 - [ADR-1106](1106-a-clients-jwks-uri-key-set-is-fetched-when-needed-shared-between-callers-and-never-served-stale.md):
   runtime `jwks_uri` resolution and the shared SSRF guard
 - [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md): open vocabularies
-- [ADR-1154](1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md):
+- [NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md):
   JWT validation policy
 - [ADR-1197](1197-telemetry-has-one-owner-per-signal-bounded-attributes-and-spans-that-mirror-their-histograms.md): metrics
 - [ADR-1273](1273-the-protocol-client-validates-id-tokens-and-their-token-hashes-under-openid-connect-core.md): ID-token

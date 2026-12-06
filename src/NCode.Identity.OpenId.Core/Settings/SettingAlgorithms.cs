@@ -34,8 +34,8 @@ internal static class SettingAlgorithms
             AlgorithmCodes.KeyManagement.Direct,
             StringComparison.Ordinal
         )
-        // The default JOSE registry has neither none nor RSA1_5; this refuses one a host registers itself
-        // (ADR-1282).
+        // The default JOSE registry has neither none nor RSA1_5; this refuses one a host registers itself.
+        // See NCodeGroup/Jose ADR-1282: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1282-the-jose-library-implements-neither-none-nor-rsa1-5-and-a-failed-jwe-decryption-reveals-no-cause.md
         && !string.Equals(
             algorithm.Code,
             AlgorithmCodes.KeyManagement.RsaPkcs1,

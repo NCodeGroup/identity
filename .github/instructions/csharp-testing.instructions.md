@@ -16,7 +16,8 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
 
 - 👁 **Test files mirror the folder structure and namespace of the code under test** — template
   [File Location and Namespace](csharp-tests.instructions.md#file-location-and-namespace)
-  (`NCode.Jose/JoseSerializer.cs` → `NCode.Jose.Tests/JoseSerializerTests.cs`).
+  (`NCode.Identity.Json/DefaultPersistedPayloadSerializer.cs` →
+  `NCode.Identity.Json.Tests/DefaultPersistedPayloadSerializerTests.cs`).
 - 👁 **Test method names use the `Method_State_Expected` idiom** — template
   [Test Style](csharp-tests.instructions.md#test-style).
 - ⏳ **Warnings are errors in test projects too** — template
@@ -76,13 +77,13 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
   `StubOkpSecretKey` in `EdDsaSignatureAlgorithmTests`). An `OKP` key's use is tested the same way: an X25519 key
   has an Ed25519 key's size, so it proves that the curve's use, not the size check, refuses it for `EdDSA` and an
   Ed25519 key for `ECDH-ES`
-  ([ADR-1390](../../docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md)).
+  ([NCodeGroup/Jose ADR-1390](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1390-the-opt-in-eddsa-package-implements-ed25519-ed448-x25519-and-x448-clean-room-over-okp-keys.md)).
 - 👁 **A test of a curve the platform may lack skips through a fact attribute, and Linux proves the gate.** .NET serves
   secp256k1 only where the platform's cryptography does (not on macOS), so a test that needs the curve is a
   `[Secp256k1Fact]`, which sets `Skip` from the package's own probe, rather than one that returns early and reports a
   pass. One unconditional test asserts that the probe answers `true` on Linux, where CI runs, so a gate that wrongly
   answers `false` cannot skip every test silently (`Secp256k1CurveTests`)
-  ([ADR-1392](../../docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
+  ([NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
 - 👁 **Test a contributed key type's private members with a member no standard key type uses.** A JWK counts a
   member as private when it is a standard private name (`d`, `k`, `priv` and the RSA factors) or one of its key
   type's `JsonWebKeyTypeDescriptor.PrivateMembers`, so a contributed type that keeps its private half in `d` is

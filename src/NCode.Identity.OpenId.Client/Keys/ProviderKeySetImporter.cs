@@ -4,6 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
+using NCode.Jose.Json;
 using NCode.Jose.Secrets.KeyMaterial;
 using NCode.Jose.Secrets.Keys;
 using NCode.Jose.Secrets.KeyTypes;
@@ -49,27 +50,30 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
             if (element.ValueKind != JsonValueKind.Object)
                 continue;
 
-            JsonWebKey jwk;
-            ISecretKeyTypeDescriptor? descriptor;
-            try
-            {
-                jwk = new JsonWebKey(element);
-                SecretKeyTypeCatalog.TryGetByJwkKeyType(jwk.KeyType, out descriptor);
-                if (descriptor?.JwkKeyType is { } jwkKeyType)
-                    jwk = new JsonWebKey(element, jwkKeyType);
-            }
-            catch (ArgumentException)
-            {
-                continue;
-            }
+            element.TryGetPropertyValue<string>(JsonWebKeyParameterNames.KeyType, out var kty);
+            ISecretKeyTypeDescriptor? descriptor = null;
+            if (!string.IsNullOrEmpty(kty))
+                SecretKeyTypeCatalog.TryGetByJwkKeyType(kty, out descriptor);
 
             if (
-                jwk.ContainsPrivateKeyMaterial
-                || string.Equals(jwk.KeyType, JsonWebKeyTypes.Oct, StringComparison.Ordinal)
+                JsonWebKey.ContainsPrivateKeyMaterial(element, descriptor?.JwkKeyType)
+                || string.Equals(kty, JsonWebKeyTypes.Oct, StringComparison.Ordinal)
             )
             {
                 error = "The JSON Web Key Set must not contain private or symmetric key material.";
                 return false;
+            }
+
+            JsonWebKey jwk;
+            try
+            {
+                jwk = descriptor?.JwkKeyType is { } jwkKeyType
+                    ? new JsonWebKey(element, jwkKeyType)
+                    : new JsonWebKey(element);
+            }
+            catch (ArgumentException)
+            {
+                continue;
             }
 
             if (

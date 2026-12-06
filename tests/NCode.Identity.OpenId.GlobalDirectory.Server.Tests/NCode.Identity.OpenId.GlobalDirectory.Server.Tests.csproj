@@ -29,10 +29,10 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.GlobalDirectory\NCode.Identity.OpenId.GlobalDirectory.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.GlobalDirectory.Server\NCode.Identity.OpenId.GlobalDirectory.Server.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose\NCode.Jose.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jwt\NCode.Jwt.csproj" />
+        <PackageReference Include="NCode.Jose" />
+        <PackageReference Include="NCode.Jwt" />
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.Client\NCode.Identity.OpenId.Client.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
+        <PackageReference Include="NCode.Jose.Secrets" />
         <ProjectReference Include="..\..\src\NCode.Identity.SharedState\NCode.Identity.SharedState.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.Persistence.Abstractions\NCode.Identity.OpenId.Persistence.Abstractions.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.Persistence.Abstractions\NCode.Identity.Persistence.Abstractions.csproj" />

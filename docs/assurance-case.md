@@ -17,9 +17,9 @@ user-facing summary.
   ([ADR-1187](decisions/1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)).
 - **R2.** A token is accepted only as a signed token under an explicit algorithm, key, type and lifetime policy, and the
   server validates the tokens it issued under one policy
-  ([ADR-1154](decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md),
+  ([NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md),
   [ADR-1167](decisions/1167-the-server-validates-the-tokens-it-issued-under-one-policy.md),
-  [ADR-1392](decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
+  [NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)).
 - **R3.** A client authenticates only with the method it is registered for, a compared client secret is stored as a
   one-way verifier, a client assertion or DPoP proof is accepted once across every replica, and a mutual-TLS client's
   certificate chain and revocation are checked, failing closed
@@ -71,8 +71,8 @@ user-facing summary.
   ([ADR-1266](decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md),
   [ADR-1123](decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)),
   and an opt-in SD-JWT presentation or COSE message under bounded size, nesting and work
-  ([ADR-1405](decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md),
-  [ADR-1409](decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)).
+  ([NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md),
+  [NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)).
 - **R12.** Credential guessing is bounded: failed password attempts are limited per account and failed client
   authentications per remote address, a wrong password takes as long whether or not the account exists, and a password
   is judged by one policy and hashed in its NFC form
@@ -100,7 +100,7 @@ holds.
 | Threat | In scope | Countered by |
 | --- | --- | --- |
 | An authorization code intercepted or injected | Yes | R1: PKCE ([ADR-1144](decisions/1144-authorization-codes-are-bound-to-an-s256-pkce-challenge-unless-an-attested-client-uses-the-nonce.md)), exact redirect URIs ([ADR-1203](decisions/1203-redirect-uris-are-matched-exactly-as-written-and-their-kinds-are-narrowed-by-settings.md)) |
-| A forged token, `alg: none`, or an algorithm or curve its key isn't for | Yes | R2 ([ADR-1154](decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md), [ADR-1392](decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)) |
+| A forged token, `alg: none`, or an algorithm or curve its key isn't for | Yes | R2 ([NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md), [NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)) |
 | A stolen access or refresh token replayed | Yes | R4: DPoP or mutual-TLS binding ([ADR-1097](decisions/1097-access-tokens-are-sender-constrained-by-dpop-or-mutual-tls-through-one-proof-of-possession-seam.md)), rotation and family revocation ([ADR-1216](decisions/1216-a-refresh-token-rotates-unless-it-is-bound-and-rotation-spends-it-with-its-successor-atomically.md), [ADR-1217](decisions/1217-a-reused-refresh-token-revokes-its-family-unless-it-is-a-retry-within-an-opt-in-interval.md)) |
 | A client impersonated, or its assertion or DPoP proof replayed | Yes | R3 ([ADR-1102](decisions/1102-a-client-authenticates-with-a-single-use-jwt-assertion-signed-by-its-key-or-its-secret.md), [ADR-1391](decisions/1391-a-client-secret-is-a-one-way-verifier-unless-its-method-keys-from-its-utf-8-octets.md)) |
 | One tenant reads or changes another's data | Yes | R5: persistence-layer scoping and row-level security ([ADR-1018](decisions/1018-tenant-selection-is-shared-and-tenant-bound-rows-are-scoped-at-the-persistence-layer.md)), and the `NCID0004` analyzer, which reports an unexplained `IgnoreQueryFilters()` |
@@ -112,7 +112,7 @@ holds.
 | A cross-site request against a BFF or its logout | Yes | R10 ([ADR-1292](decisions/1292-the-bffs-cookie-authenticates-only-guarded-endpoints-which-refuse-cross-site-requests-and-reload-cookieless-navigations.md), [ADR-1293](decisions/1293-the-bff-ends-sessions-by-a-guarded-logout-form-post-and-by-back-channel-logout-through-indexes.md)) |
 | A forged `Host` header changes a published URL | Yes | R5: the issuer comes from the tenant's stored record ([ADR-1165](decisions/1165-a-tenants-stored-issuer-is-its-single-origin-and-its-mtls-alias-a-routed-second-host.md)) |
 | A deployment runs with development settings or an unprotected secret | Yes | R9: the host refuses to start ([ADR-1370](decisions/1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md)) |
-| Malformed input that a parser reads loosely, or an oversized SD-JWT presentation or COSE message, exhausts the server | Yes | R11 ([ADR-1266](decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md), [ADR-1123](decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md), [ADR-1405](decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md), [ADR-1409](decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)) |
+| Malformed input that a parser reads loosely, or an oversized SD-JWT presentation or COSE message, exhausts the server | Yes | R11 ([ADR-1266](decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md), [ADR-1123](decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md), [NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md), [NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)) |
 | A compromised KMS root key or cloud account | No | Outside the trust boundary above |
 
 ## Secure Design Principles Applied

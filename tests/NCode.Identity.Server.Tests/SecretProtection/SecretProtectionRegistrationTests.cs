@@ -91,24 +91,39 @@ public class SecretProtectionRegistrationTests : BaseTests
     }
 
     [Theory]
-    [InlineData("SecretProtection:RemoteKeyProviders:AwsKms:Region", "us-west-2")]
+    [InlineData(
+        "SecretProtection:RemoteKeyProviders:AwsKms:Region",
+        "us-west-2",
+        "SecretProtection:RemoteKeyProviders:AwsKms:TagPrefix"
+    )]
     [InlineData(
         "SecretProtection:RemoteKeyProviders:AzureKeyVault:VaultUri",
-        "https://contoso.vault.azure.net"
+        "https://contoso.vault.azure.net",
+        "SecretProtection:RemoteKeyProviders:AzureKeyVault:TagPrefix"
     )]
     [InlineData(
         "SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing",
-        "projects/p/locations/l/keyRings/r"
+        "projects/p/locations/l/keyRings/r",
+        "SecretProtection:RemoteKeyProviders:GoogleCloudKms:LabelPrefix"
     )]
     [InlineData(
         "secretprotection:REMOTEKEYPROVIDERS:Contoso:Endpoint",
-        "https://kms.contoso.example"
+        "https://kms.contoso.example",
+        null
     )]
-    public void AddSecretProtection_RemoteKeyProviderSection_DoesNotThrow(string key, string value)
+    public void AddSecretProtection_RemoteKeyProviderSection_DoesNotThrow(
+        string key,
+        string value,
+        string? prefixKey
+    )
     {
-        var serviceCollection = AddSecretProtection(
-            new Dictionary<string, string?> { [key] = value }
-        );
+        var settings = new Dictionary<string, string?> { [key] = value };
+        if (prefixKey is not null)
+        {
+            settings[prefixKey] = "ncode-identity";
+        }
+
+        var serviceCollection = AddSecretProtection(settings);
 
         Assert.Single(serviceCollection, IsWarmup);
     }
@@ -122,6 +137,7 @@ public class SecretProtectionRegistrationTests : BaseTests
             new Dictionary<string, string?>
             {
                 ["SecretProtection:RemoteKeyProviders:AwsKms:Region"] = "us-west-2",
+                ["SecretProtection:RemoteKeyProviders:AwsKms:TagPrefix"] = "ncode-identity",
                 ["SecretProtection:RemoteKeyProvider:AwsKms:Region"] = "us-west-2",
             }
         );

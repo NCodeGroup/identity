@@ -11,7 +11,7 @@ namespace NCode.Identity.OpenId.Management.Contracts.Capabilities;
 /// algorithm whose name serves several key types, such as <c>ECDH-ES</c> over <c>EC</c> and <c>OKP</c> keys
 /// (RFC 8037 §3.2), lists one per secret type, each with its own sizes and curves.
 /// </summary>
-// See ADR-1389.
+// See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
 [PublicAPI]
 [ExcludeFromCodeCoverage]
 public sealed class AlgorithmKeyTypeCapabilityResource

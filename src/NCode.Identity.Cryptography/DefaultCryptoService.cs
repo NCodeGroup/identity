@@ -64,7 +64,7 @@ internal class DefaultCryptoService : ICryptoService
     public string GenerateKey(int byteLength, string binaryEncoding)
     {
         var encoder = GetBinaryEncoder(binaryEncoding);
-        var lease = Disposable.Empty;
+        IDisposable lease = Disposable.Empty;
         try
         {
             // ReSharper disable once UseCollectionExpression
@@ -125,7 +125,7 @@ internal class DefaultCryptoService : ICryptoService
     )
     {
         var effectiveEncoding = encoding ?? SecureEncoding.UTF8;
-        var lease = Disposable.Empty;
+        IDisposable lease = Disposable.Empty;
         try
         {
             // ReSharper disable once UseCollectionExpression

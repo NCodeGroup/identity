@@ -1,7 +1,7 @@
 # 1471. A tenant's signing and encryption keys can be held in a key management service
 
 - **Status:** Accepted
-- **Date:** 2026-11-08
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 
 ## Context
@@ -22,61 +22,47 @@ keys.
 - **A stored secret must not be trusted blindly.** A reference to a remote key is data a tenant's document carries, so
   the signature, the decryption and the load all verify what the service returns.
 
+NCode.Jose decides the remote key types, their kinds, the factory's checks and local verification
+([NCodeGroup/Jose ADR-1575](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1575-a-remote-key-is-an-rsa-or-ecc-key-that-holds-its-public-half-acts-only-as-its-rows-kind-and-has-every-result-checked-locally.md)),
+and each provider's rows, key usages, protection and permissions
+([NCodeGroup/Jose ADR-1576](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1576-each-remote-key-provider-creates-its-rows-keys-with-the-matching-usage-and-needs-only-the-permissions-of-its-calls.md)).
+
 ## Decision
 
-**A tenant's signing and encryption keys can stay in a KMS: the service signs every token and unwraps every content key,
-and one tenant setting chooses the custody of every provisioned key.**
+**A tenant's signing and encryption keys can stay in a KMS, and one tenant setting chooses the custody of every
+provisioned key.**
 
-1. **Remote key types.** `RemoteRsaSecretKey : RsaSecretKey, IRemoteSecretKey` and
-   `RemoteEccSecretKey : EccSecretKey, IRemoteSecretKey` hold the stored SPKI, so algorithm checks, JWK export and
-   verification apply unchanged. `IRemoteSecretKey` exposes `RemoteKeyBinding`, `SignAsync`, `DecryptAsync` and
-   `DeriveSharedSecretAsync`. A type a service can hold implements `IRemoteSecretKeyTypeDescriptor` (RSA, ECC), on the
-   key-type seam of [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md).
-2. **Kinds.** An RSA remote key signs or decrypts and an ECC remote key signs or agrees, as its row's kind says. Each
-   refuses another algorithm or kind with `InvalidOperationException`, and `ISecretKeyFactory.CreateRsaRemote` and
-   `CreateEccRemote` refuse a type, size, curve or kind that differs from the row with `ArgumentException`.
-3. **Stored shape.** A remote `PersistedSecret` has `SecretType` `rsa` or `ecc`, encoding `remote`, `EncodedValue` the
-   `RemoteKeyReference` (`provider:keyId`, parsed at the first colon), `PublicKey` the SPKI read from the service,
-   `KeySizeBits`, a required `Algorithm` and its row's `Use`. It needs no master key, because integrity comes from local
-   verification.
-4. **Fail-closed load.** The serializer reads a remote secret fail-closed: an unregistered provider, a missing public key
+1. **Stored shape.** A remote `PersistedSecret` has `SecretType` `rsa` or `ecc`, encoding `remote`, `EncodedValue` the
+   `RemoteKeyReference`
+   ([NCodeGroup/Jose ADR-1575](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1575-a-remote-key-is-an-rsa-or-ecc-key-that-holds-its-public-half-acts-only-as-its-rows-kind-and-has-every-result-checked-locally.md)),
+   `PublicKey` the SPKI read from the service, `KeySizeBits`, a required `Algorithm` and its row's `Use`. It needs no
+   master key, because integrity comes from local verification.
+2. **Fail-closed load.** The serializer reads a remote secret fail-closed: an unregistered provider, a missing public key
    or algorithm, a missing row or a use other than the row's throws `InvalidOperationException` naming the secret, and
    the tenant does not load.
-5. **Verification.** Every remote signature is verified locally
-   ([ADR-1472](1472-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md)), a JWE's tag
-   authenticates every remote decryption, and the JWKS never calls the service.
-6. **Creation.** `ISecretGenerator.GenerateRemoteSecretAsync` resolves the lifecycle, descriptor, provider (which must
+3. **Creation.** `ISecretGenerator.GenerateRemoteSecretAsync` resolves the lifecycle, descriptor, provider (which must
    create keys) and row before any call, creates the key, checks its public half, and hands a key it cannot keep to
    `IRemoteSecretDestroyer`
    ([ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md)).
-7. **The custody setting.** `tenant_key_provider` (`OpenIdSettingKeys.TenantKeyProvider`,
+4. **The custody setting.** `tenant_key_provider` (`OpenIdSettingKeys.TenantKeyProvider`,
    `TenantKeyProviderSettingDescriptorDataSource`) chooses the custody of every provisioned key, signing and encryption
    alike: empty (local) or a provider that creates keys. It applies to tenants (platform and team documents carry it),
    is not discoverable, is environment-bound and merges by replacement.
-8. **Start-up check.** The host does not start when a provider that creates keys has no row for a provisioned key of
+5. **Start-up check.** The host does not start when a provider that creates keys has no row for a provisioned key of
    either use (`DefaultTenantKeyPolicy.ResolveSpecifications`), so Azure or Google deployments provision `RSA-OAEP*`
    keys rather than `ECDH-ES` keys.
-9. **Specifications.** `TenantKeySpecification.RemoteKeyProvider` (null for local) is set by
+6. **Specifications.** `TenantKeySpecification.RemoteKeyProvider` (null for local) is set by
    `ITenantKeyPolicy.ForTenant`, and `IsSatisfiedBy` requires the custody to match.
    `TenantKeyReconciliationHandler` compares specifications element by element.
-10. **Custody change.** A custody change supersedes the managed serving keys that do not satisfy the specification. The
-    successor activates at `H`: Max(now, earliest serving activation) when a serving key exists; else
-    Min(now + activation delay, latest retirement of the active superseded keys); else now. Superseded keys retire with
-    `custody_changed` (`TenantKeyChangeReasons.CustodyChanged`): active ones at `H` unless they retire sooner on their
-    own, upcoming ones at once, each expiring one grace later. An upcoming key that satisfies the specification
-    activates at once only when no satisfying key and no superseded key is active.
-11. **Rollover.** `DefaultTenantKeyRollover` generates remote keys through `GenerateRemoteSecretAsync`, loads a protector
-    only for local keys, destroys nothing, reports the keys it removes in `TenantKeyRolloverResult.RemovedSecrets`,
-    which its caller hands to the destroyer after the commit, and audits `remote_key_provider`.
-12. **Successors.** A successor is a new version of the group's key (Google; Azure `{GroupName}-h` or `-s`) or, on AWS, a
-    new key tagged with the group. Azure and Google keys are hardware-protected by default, and creation uses the row
-    kind's key usage (AWS `SIGN_VERIFY`, `ENCRYPT_DECRYPT`, `KEY_AGREEMENT`).
-13. **Rows.** AWS: RS, PS and ES 256-512, `RSA-OAEP` and `RSA-OAEP-256`, `ECDH-ES` and `ECDH-ES+A*KW`. Google: RS256,
-    PS256, RS512 and PS512 (4096), ES256 and ES384, `RSA-OAEP`, `RSA-OAEP-256` and `RSA-OAEP-512`. Azure: RS, PS and ES
-    256-512 and `RSA-OAEP` and `RSA-OAEP-256` through `UnwrapKey`. All three hold the defaults.
-14. **Permissions.** AWS needs `kms:CreateKey`, `TagResource`, `GetPublicKey`, `Sign`, `Decrypt`, `DeriveSharedSecret`,
-    `ScheduleKeyDeletion` and `DescribeKey`; Azure needs `Key Vault Crypto Officer`; Google needs create, get, view, use
-    and destroy on the key ring.
+7. **Custody change.** A custody change supersedes the managed serving keys that do not satisfy the specification. The
+   successor activates at `H`: Max(now, earliest serving activation) when a serving key exists; else
+   Min(now + activation delay, latest retirement of the active superseded keys); else now. Superseded keys retire with
+   `custody_changed` (`TenantKeyChangeReasons.CustodyChanged`): active ones at `H` unless they retire sooner on their
+   own, upcoming ones at once, each expiring one grace later. An upcoming key that satisfies the specification
+   activates at once only when no satisfying key and no superseded key is active.
+8. **Rollover.** `DefaultTenantKeyRollover` generates remote keys through `GenerateRemoteSecretAsync`, loads a protector
+   only for local keys, destroys nothing, reports the keys it removes in `TenantKeyRolloverResult.RemovedSecrets`,
+   which its caller hands to the destroyer after the commit, and audits `remote_key_provider`.
 
 ## Options considered
 

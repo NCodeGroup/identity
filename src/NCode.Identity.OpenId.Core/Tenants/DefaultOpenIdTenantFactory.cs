@@ -496,7 +496,7 @@ public class DefaultOpenIdTenantFactory(
 
         var provider = SettingCollectionProviderFactory.Create(dataSources, owns: true);
 
-        var sharedProvider = provider.AsSharedReference();
+        var sharedProvider = provider.AsAsyncSharedReference();
         return ValueTask.FromResult(sharedProvider);
     }
 
@@ -635,7 +635,7 @@ public class DefaultOpenIdTenantFactory(
 
         var provider = SecretKeyCollectionProviderFactory.Create(dataSource, owns: true);
 
-        return provider.AsSharedReference();
+        return provider.AsAsyncSharedReference();
     }
 
     // A tenant key that cannot be unprotected means the master key that protected it, or the root key that wraps that
@@ -748,7 +748,7 @@ public class DefaultOpenIdTenantFactory(
             teamPropertyBag
         );
 
-        var sharedTenant = tenant.AsSharedReference();
+        var sharedTenant = tenant.AsAsyncSharedReference();
         return ValueTask.FromResult(sharedTenant);
     }
 }

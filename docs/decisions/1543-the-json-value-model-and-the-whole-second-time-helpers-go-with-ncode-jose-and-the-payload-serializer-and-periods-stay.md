@@ -1,45 +1,41 @@
 # 1543. The JSON value model and the whole-second time helpers go with NCode.Jose, and the payload serializer and periods stay
 
 - **Status:** Accepted
-- **Date:** 2026-12-03
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 
 ## Context
 
 `NCode.Identity.Json` holds two groups that name nothing of each other. The JSON value model and its strict readers,
 which the JWK, JOSE, EdDSA, SD-JWT, JWT, COSE and CWT packages, the key model and NCode.Identity's OpenID, BFF and
-persistence packages use: the types decision 1 lists, among them `JsonElements`,
+persistence packages use: the types of `NCode.Jose.Json`, among them `JsonElements`,
 [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
 decision 6's one helper home, the shared readers of
 [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md). And
 the serializer of the payloads stored at rest, which OpenID and the directory server use, with two converters only
-OpenID uses: the types decision 2 lists.
+OpenID uses: the types decision 1 lists.
 
 `NCode.Identity.Time` holds the whole-second helpers of ADR-1500 decision 7, which the JWT, CWT, SD-JWT, BFF and OpenID
 authentication packages use; `TimerPeriod`, which BFF, OpenID, the directory, secrets persistence and the server use;
 and `TimePeriod`, which OpenID authentication alone uses.
 
+NCode.Jose decides that `NCode.Jose.Json` holds the JSON value model and its strict readers and `NCode.Jose.Time` the
+whole-second time helpers
+([NCodeGroup/Jose ADR-1566](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1566-ncode-jose-json-holds-the-json-value-model-and-its-strict-readers-and-ncode-jose-time-the-whole-second-time-helpers.md)).
+
 ## Decision
 
-**`NCode.Jose.Json` takes the JSON value model and its strict readers, and `NCode.Jose.Time` takes the whole-second
-helpers. `NCode.Identity.Json` keeps the persisted-payload serializer and the converters only NCode.Identity uses, and
-`NCode.Identity.Time` keeps `TimerPeriod` and `TimePeriod`.**
+**`NCode.Identity.Json` keeps the persisted-payload serializer and the converters only NCode.Identity uses, and
+`NCode.Identity.Time` keeps `TimerPeriod` and `TimePeriod`, over `NCode.Jose.Json` and `NCode.Jose.Time`.**
 
-1. **`NCode.Jose.Json`**, namespace `NCode.Jose.Json`: `JsonElements`, `DateCoercion`, `ObjectGraphExtensions`,
-   `WholeInt32JsonConverter`, `ObjectJsonConverter`, `ObjectJsonConverterOptions`, `ObjectJsonDateStringHandling`,
-   `ObjectJsonIntegerHandling` and `ObjectJsonRealHandling`. A foundation of the product that any of its packages may
-   reference; it references `NCode.Buffers` and nothing else.
-2. **`NCode.Identity.Json`** keeps `IPersistedPayloadSerializer`, `DefaultPersistedPayloadSerializer`,
+1. **`NCode.Identity.Json`** keeps `IPersistedPayloadSerializer`, `DefaultPersistedPayloadSerializer`,
    `IPersistedPayloadUpcaster`, `PersistedPayloadVersionAttribute`, `DefaultRegistration` with
    `AddPersistedPayloadSerializer()`, `UriJsonConverter`, `UriEnvelope` and
    `DelegatingJsonConverter<TInterface, TImplementation>`, in namespace `NCode.Identity.Json`, and stays a foundation
    package of NCode.Identity.
-3. **`NCode.Jose.Time`**, namespace `NCode.Jose.Time`: `DateTimeExtensions`, `DateTimeOffsetExtensions` and
-   `TimeProviderExtensions`, so a time the product writes equals the `NumericDate` it round-trips through. The JWT, CWT
-   and SD-JWT packages and NCode.Identity's BFF and OpenID authentication reference it.
-4. **`NCode.Identity.Time`** keeps `TimerPeriod` and `TimePeriod`, the periods NCode.Identity's settings and tokens
+2. **`NCode.Identity.Time`** keeps `TimerPeriod` and `TimePeriod`, the periods NCode.Identity's settings and tokens
    define; no product package references it.
-5. **One home each.** `JsonElements` stays the one JSON helper home for NCode.Identity too, which references
+3. **One home each.** `JsonElements` stays the one JSON helper home for NCode.Identity too, which references
    `NCode.Jose.Json` for it, and binary text goes only through NCode.Buffers' `BinaryTextEncoding`
    ([ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md));
    nothing copies either.
@@ -71,12 +67,12 @@ helpers. `NCode.Identity.Json` keeps the persisted-payload serializer and the co
   strict encodings
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
   — the package naming rule
-- [ADR-1538](1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+- [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [`JsonElements`](../../src/NCode.Jose.Json/JsonElements.cs) — the JSON helper home
+- [`JsonElements`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Json/JsonElements.cs) — the JSON helper home
 - [`DefaultPersistedPayloadSerializer`](../../src/NCode.Identity.Json/DefaultPersistedPayloadSerializer.cs) — the
   persisted-payload serializer
-- [`TimeProviderExtensions`](../../src/NCode.Jose.Time/TimeProviderExtensions.cs) — the whole-second helpers
+- [`TimeProviderExtensions`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Time/TimeProviderExtensions.cs) — the whole-second helpers
 - [`TimerPeriod`](../../src/NCode.Identity.Time/TimerPeriod.cs) — a period NCode.Identity keeps
 - [#1016](https://github.com/NCodeGroup/identity/issues/1016) (builds this decision)
 - [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)

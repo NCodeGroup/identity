@@ -111,7 +111,8 @@ public class DefaultRegistrationTests : BaseTests
     {
         var clientFactory = CreateStrictMock<IGoogleCloudKmsKeyAccessClientFactory>();
         var configuration = CreateConfiguration(
-            ("SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing", KeyRing)
+            ("SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing", KeyRing),
+            ("SecretProtection:RemoteKeyProviders:GoogleCloudKms:LabelPrefix", "ncode-identity")
         );
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddSingleton(clientFactory.Object);
@@ -135,7 +136,8 @@ public class DefaultRegistrationTests : BaseTests
     {
         var clientFactory = CreateStrictMock<IGoogleCloudKmsKeyAccessClientFactory>();
         var configuration = CreateConfiguration(
-            ("SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing", KeyRing)
+            ("SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing", KeyRing),
+            ("SecretProtection:RemoteKeyProviders:GoogleCloudKms:LabelPrefix", "ncode-identity")
         );
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddSingleton(clientFactory.Object);

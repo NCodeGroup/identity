@@ -28,9 +28,9 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.Client\NCode.Identity.OpenId.Client.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.Secrets\NCode.Jose.Secrets.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose\NCode.Jose.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jwt\NCode.Jwt.csproj" />
-        <ProjectReference Include="..\..\src\NCode.Jose.EdDsa\NCode.Jose.EdDsa.csproj" />
+        <PackageReference Include="NCode.Jose.Secrets" />
+        <PackageReference Include="NCode.Jose" />
+        <PackageReference Include="NCode.Jwt" />
+        <PackageReference Include="NCode.Jose.EdDsa" />
     </ItemGroup>
 </Project>

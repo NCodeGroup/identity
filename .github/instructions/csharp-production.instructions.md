@@ -1073,7 +1073,7 @@ invariants, and the Law of Demeter. The family adds:
   explicit claim value type, a date-typed target) — **never** to sniff whether an arbitrary string "looks like" a date:
   lenient parsing turns `"1.2"` or `"10:30"` into dates and would rewrite them. A decoded JSON string claim stays a
   verbatim `ClaimValueTypes.String`. See
-  [ADR-1122](../../docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md).
+  [NCodeGroup/Jose ADR-1122](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md).
 - ✅ **Read an RFC 7519 `NumericDate` (`exp`, `nbf`, `iat`, `auth_time`, a Unix-seconds parameter) strictly and
   range-guarded** — `JsonElement.TryGetNumericDate` / `TryGetPropertyNumericDate` for JSON (a number only, integer or
   fractional; never a string), `DateCoercion.TryParseNumericDate` for a claim value or parameter text, and
@@ -1112,7 +1112,7 @@ invariants, and the Law of Demeter. The family adds:
   value or a code of its own, and code that acts on why a token failed reads `JwtValidationResult.FailureCode` or a
   result's `FailureCode`, never the message text
   ([ADR-1278](../../docs/decisions/1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md)). See
-  [ADR-1154](../../docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md).
+  [NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md).
 - 👁 **Protect a JWT addressed to a client through `IClientJwtCredentialSelector`.** It signs with the algorithm the
   client registered (`*_signed_response_alg`) and encrypts to a public key the client published, within the client's
   effective `*_values_supported` ceilings, and fails with `server_error` rather than substitute an algorithm. Never pick
@@ -1146,7 +1146,7 @@ invariants, and the Law of Demeter. The family adds:
   `value.ToString(CultureInfo.InvariantCulture)`, never culture-formatted (`"1,000"`). The JWT claim ⇄ JSON mapping
   (`ClaimValueMapper`, the single place a `Claim.ValueType` is interpreted) parses each value strictly in its declared
   type and emits a value outside it as a verbatim string. See
-  [ADR-1122](../../docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md).
+  [NCodeGroup/Jose ADR-1122](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1122-jwt-claim-values-map-to-and-from-json-by-their-declared-type-alone.md).
 
 ## 7. Testability & unit-test-friendliness
 
@@ -1367,7 +1367,7 @@ IBufferWriter<byte>, allows ref struct` (as in `SymmetricSecretKey.ExportPrivate
   (1) constant-time code must not gain a data-dependent branch or memory access from any optimization; (2) correctness
   is pinned by test vectors / differential tests that must stay green. This is a deliberate, scoped exception to the
   clean-code rules above, limited to performance-critical primitives. A new optimization of a primitive is justified by
-  a benchmark in `benchmarks/NCode.Jose.EdDsa.Benchmarks`, whose before and after numbers the pull request quotes
+  a benchmark in `benchmarks/<Package>.Benchmarks`, whose before and after numbers the pull request quotes
   ([project-template ADR-0112](../../docs/decisions/project-template/0112-binary-data-uses-spans-pooled-buffers-and-cleared-secrets.md)).
   See
   [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)

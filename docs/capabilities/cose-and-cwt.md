@@ -9,7 +9,7 @@
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Status**         | Available: `COSE_Sign1`, `COSE_Sign`, `COSE_Mac0`, `COSE_Mac` and `COSE_Encrypt0` and `COSE_Encrypt` (RFC 9052 / 9053), public `COSE_Key`, and CWT issuance and validation (RFC 8392)            |
 | **Packages**       | `NCode.Cose(.Abstractions)` and `NCode.Cwt(.Abstractions)` over `NCode.Jose`                                                                                                                     |
-| **Key decisions**  | [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md), [ADR-1410](../decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md) |
+| **Key decisions**  | [NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md), [NCodeGroup/Jose ADR-1410](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md) |
 | **Operator guide** | None: the packages are libraries a host composes with `AddCoseLibrary()` and `AddCwtLibrary()`                                                                                                  |
 
 ## The promises
@@ -68,8 +68,8 @@ flowchart LR
 <details>
 <summary>Options we rejected</summary>
 
-See the Options considered of [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md#options-considered)
-and [ADR-1410](../decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md#options-considered).
+See the Options considered of [NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md#options-considered)
+and [NCodeGroup/Jose ADR-1410](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md#options-considered).
 
 </details>
 
@@ -85,7 +85,7 @@ HMAC 256/64, RSAES-OAEP with SHA-1 and RSASSA-PKCS1-v1_5 are offered as `CoseAlg
 `AddCoseAlgorithm` by an application that needs them.
 
 > [!TIP]
-> [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
+> [NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
 > decision 4; `CoseAlgorithms` in `NCode.Cose.Abstractions` and `DefaultCoseAlgorithmCatalog` in `NCode.Cose`.
 
 ## Keys mapped onto JSON Web Keys
@@ -99,7 +99,7 @@ key's `KeyId` names it as UTF-8 text, or in CBOR diagnostic notation (`h'a1b2'`)
 are matched by the bytes (`CoseKeyIdentifiers`).
 
 > [!TIP]
-> [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
+> [NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
 > decision 9; `CoseKeyTypeDescriptors`, `CoseKeyIdentifiers` and `ICoseKeyConverter` in `NCode.Cose.Abstractions`.
 
 ## Message processing
@@ -112,7 +112,7 @@ verifies, and a recipient of a `COSE_Mac` or `COSE_Encrypt` message yields the c
 key transport.
 
 > [!TIP]
-> [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
+> [NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md)
 > decisions 2, 3 and 5 to 8; `DefaultCoseSerializer`, `CborGuard` and `CborMapWriter` in `NCode.Cose`.
 
 ## CWT validation
@@ -124,7 +124,7 @@ are integers or finite floating-point numbers, `cti` is a byte string and `cnf` 
 refused unless the caller names its audiences. The lifetime rule is the JWT validator's.
 
 > [!TIP]
-> [ADR-1410](../decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md)
+> [NCodeGroup/Jose ADR-1410](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md)
 > decisions 3 to 8; `DefaultCwtValidator` and `CwtClaimsReader` in `NCode.Cwt`.
 
 ## Limits and roadmap
@@ -141,8 +141,8 @@ refused unless the caller names its audiences. The lifetime rule is the JWT vali
 
 ## Further reading
 
-- [ADR-1409](../decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
-  [ADR-1410](../decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md)
+- [NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
+  [NCodeGroup/Jose ADR-1410](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md)
 - [RFC 9052](https://datatracker.ietf.org/doc/html/rfc9052), [RFC 9053](https://datatracker.ietf.org/doc/html/rfc9053),
   [RFC 8392](https://datatracker.ietf.org/doc/html/rfc8392)
 - `src/NCode.Cose`, `src/NCode.Cwt`, `tests/NCode.Cose.Tests`, `tests/NCode.Cwt.Tests`

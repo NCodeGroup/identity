@@ -104,5 +104,5 @@ family the choice reduces to the ladder above:
 - `src/NCode.Identity.OpenId.Core/Exceptions/DefaultOpenIdExceptionHandler.cs`: exception handling routed through the
   mediator.
 - `ISecretKeyTypeDescriptor` ([ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)) and
-  `EccCurveSpecification` / `IEccCurveCatalog` ([ADR-1068](1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md)): the
+  `EccCurveSpecification` / `IEccCurveCatalog` ([NCodeGroup/Jose ADR-1068](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md)): the
   strategy-collection extension points (shape 2) chosen over the mediator.

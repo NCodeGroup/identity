@@ -94,7 +94,7 @@ sequenceDiagram
   a package of its own:
   [ADR-1542, Options considered](../decisions/1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md#options-considered).
   A retry layer of the family's over the SDK's:
-  [ADR-1474](../decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
+  [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
   decision 8.
 - Sweeping inside the rollover pass, relying on a dedicated account, vault or key ring alone, destroying without a
   grace period, and running the sweep inline rather than through the dispatcher:
@@ -211,11 +211,11 @@ identity server's `AddConfiguration` calls them. The providers register on the s
 providers with `Add<Vendor>RemoteKeyProvider` and no section. A host without secret persistence, such as a BFF, needs no
 `SecretProtection:RemoteKeys`.
 
-| Provider                    | Section                                                  | Settings                                                                                 |
-| --------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `aws-kms`                   | `SecretProtection:RemoteKeyProviders:AwsKms`             | `Region` (optional: where keys are created); `PendingWindowInDays`, 7 to 30 (default 30) |
-| `azure-key-vault`           | `SecretProtection:RemoteKeyProviders:AzureKeyVault`      | `VaultUri` (optional: where keys are created); `HardwareProtected` (default `true`)      |
-| `google-cloud-kms`          | `SecretProtection:RemoteKeyProviders:GoogleCloudKms`     | `KeyRing` (optional: where keys are created); `HardwareProtected` (default `true`)       |
+| Provider           | Section                                              | Settings                                                                                                                                                    |
+| ------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aws-kms`          | `SecretProtection:RemoteKeyProviders:AwsKms`         | `Region` and `TagPrefix` `ncode-identity` (optional: where keys are created, and the prefix of their tag keys); `PendingWindowInDays`, 7 to 30 (default 30) |
+| `azure-key-vault`  | `SecretProtection:RemoteKeyProviders:AzureKeyVault`  | `VaultUri` and `TagPrefix` `ncode-identity` (optional: where keys are created, and the prefix of their tag keys); `HardwareProtected` (default `true`)      |
+| `google-cloud-kms` | `SecretProtection:RemoteKeyProviders:GoogleCloudKms` | `KeyRing` and `LabelPrefix` `ncode-identity` (optional: where keys are created, and the prefix of their label keys); `HardwareProtected` (default `true`)   |
 
 The cell names itself through `Cell:Name` and tunes the sweep ([Orphaned keys](#orphaned-keys)) in
 `SecretProtection:RemoteKeys`, which binds strictly. The `SecretProtection` section recognizes the `RemoteKeys` and
@@ -459,15 +459,15 @@ the ECDH shared secret of one message passes through the replica, never the key.
   [ADR-1404](../decisions/1404-a-tenants-provisioned-keys-roll-over-ahead-of-retirement-and-expire-after-a-grace.md),
   [ADR-1169](../decisions/1169-every-tenant-is-provisioned-with-a-persisted-key-for-each-configured-algorithm-it-uses.md),
   [ADR-1351](../decisions/1351-work-that-follows-a-committed-change-runs-on-its-own-bounded-token.md)
-- Code: [`RemoteKeys`](../../src/NCode.Jose.Secrets.Abstractions/RemoteKeys),
-  [`RemoteKeySigning`](../../src/NCode.Jose.Secrets/RemoteKeys/RemoteKeySigning.cs),
-  [`IRemoteKeyResolver`](../../src/NCode.Jose.Secrets.Abstractions/RemoteKeys/IRemoteKeyResolver.cs),
-  [`IRemoteKeyProver`](../../src/NCode.Jose.Abstractions/IRemoteKeyProver.cs),
-  [`SignatureAlgorithm`](../../src/NCode.Jose.Abstractions/Algorithms/SignatureAlgorithm.cs),
+- Code: [`RemoteKeys`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/RemoteKeys),
+  [`RemoteKeySigning`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets/RemoteKeys/RemoteKeySigning.cs),
+  [`IRemoteKeyResolver`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/RemoteKeys/IRemoteKeyResolver.cs),
+  [`IRemoteKeyProver`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Abstractions/IRemoteKeyProver.cs),
+  [`SignatureAlgorithm`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Abstractions/Algorithms/SignatureAlgorithm.cs),
   [`DefaultRemoteSecretDestroyer`](../../src/NCode.Identity.Secrets.Persistence/DefaultRemoteSecretDestroyer.cs),
-  [`AwsKmsRemoteKeyProvider`](../../src/NCode.Jose.Secrets.AwsKms/AwsKmsRemoteKeyProvider.cs),
-  [`AzureKeyVaultRemoteKeyProvider`](../../src/NCode.Jose.Secrets.AzureKeyVault/AzureKeyVaultRemoteKeyProvider.cs),
-  [`GoogleCloudKmsRemoteKeyProvider`](../../src/NCode.Jose.Secrets.GoogleCloudKms/GoogleCloudKmsRemoteKeyProvider.cs),
+  [`AwsKmsRemoteKeyProvider`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.AwsKms/AwsKmsRemoteKeyProvider.cs),
+  [`AzureKeyVaultRemoteKeyProvider`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.AzureKeyVault/AzureKeyVaultRemoteKeyProvider.cs),
+  [`GoogleCloudKmsRemoteKeyProvider`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.GoogleCloudKms/GoogleCloudKmsRemoteKeyProvider.cs),
   [`DefaultTenantKeyPolicy`](../../src/NCode.Identity.OpenId.Core/Tenants/Keys/DefaultTenantKeyPolicy.cs),
   [`RemoteKeySweepService`](../../src/NCode.Identity.OpenId.Core/SecretProtection/RemoteKeySweepService.cs),
   [`RemoteKeySweepJobHandler`](../../src/NCode.Identity.OpenId.Core/SecretProtection/RemoteKeySweepJobHandler.cs)

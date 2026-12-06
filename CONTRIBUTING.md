@@ -99,19 +99,11 @@ When adding a project, place it in the solution folder that mirrors its director
 
 ## Benchmarks
 
-The EdDsa primitives are measured by `benchmarks/NCode.Jose.EdDsa.Benchmarks` (BenchmarkDotNet). Its results go to
-`BenchmarkDotNet.Artifacts/` (gitignored). A pull request that optimizes a primitive quotes the before and after tables
-from the same machine. CI and the Definition of Done only compile the project
-([ADR-1386](docs/decisions/1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)).
-
-```pwsh
-# Measure one class (any class-name pattern):
-dotnet run -c Release --project benchmarks/NCode.Jose.EdDsa.Benchmarks -- --filter '*Fe25519*'
-# List the benchmarks without running them:
-dotnet run -c Release --project benchmarks/NCode.Jose.EdDsa.Benchmarks -- --list flat
-# A quick smoke run of every benchmark (exits non-zero when one fails):
-dotnet run -c Release --project benchmarks/NCode.Jose.EdDsa.Benchmarks -- --filter '*' --job Dry
-```
+A primitive's benchmark is a BenchmarkDotNet project under `benchmarks/` that CI and the Definition of Done only compile
+([ADR-1386](docs/decisions/1386-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)); its
+results go to `BenchmarkDotNet.Artifacts/` (gitignored), and a pull request that optimizes a primitive quotes the before
+and after tables from the same machine. NCode.Jose's EdDsa primitives are benchmarked in
+[NCodeGroup/Jose](https://github.com/NCodeGroup/Jose).
 
 ## End-to-end suites
 

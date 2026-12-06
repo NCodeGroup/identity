@@ -47,8 +47,9 @@ export type AlgorithmOption = {
   /** The key use the algorithm implies: `sig` for signature, `enc` for key-management. */
   readonly use: string;
   /**
-   * The compatible secret types, each with its legal key sizes and curves: one algorithm, such as `ECDH-ES`, may
-   * accept several secret types with different sizes and curves (ADR-1389).
+   * The compatible secret types, each with its legal key sizes and curves: one algorithm, such as `ECDH-ES`, may accept
+   * several secret types with different sizes and curves
+   * ({@link https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md | NCodeGroup/Jose ADR-1389}).
    */
   readonly keyTypes: readonly AlgorithmKeyTypeOption[];
 };
@@ -220,8 +221,9 @@ export function SecretFormDialog({
   const keySizeRanges = keyTypeFor(selectedAlgorithm, secretType)?.keyBitSizes ?? [];
   const [singleRange] = keySizeRanges;
   // An algorithm bound to curves, such as ES256K or EdDSA, offers only those, since a curve of the same size is not one
-  // it accepts (ADR-1389); a curve fixes the key size. Two curves can share a size, so a secret type with curves takes
-  // a curve and never leaves it to the size.
+  // it accepts; a curve fixes the key size. Two curves can share a size, so a secret type with curves takes a curve and
+  // never leaves it to the size.
+  // See NCodeGroup/Jose ADR-1389: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md
   const offeredCurves = curvesFor(secretType, selectedAlgorithm, discovered, eccCurves ?? []);
   const selectedCurve = offeredCurves.find((curve) => curve.curveName === values.curve);
   const curveRequired = offeredCurves.length > 0;
