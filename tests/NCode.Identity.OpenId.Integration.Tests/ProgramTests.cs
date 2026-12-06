@@ -169,27 +169,35 @@ public class ProgramTests
     [InlineData(
         "SecretProtection:RemoteKeyProviders:AwsKms:Region",
         "us-west-2",
-        RemoteKeyProviderNames.AwsKms
+        RemoteKeyProviderNames.AwsKms,
+        "SecretProtection:RemoteKeyProviders:AwsKms:TagPrefix"
     )]
     [InlineData(
         "SecretProtection:RemoteKeyProviders:AzureKeyVault:VaultUri",
         "https://contoso.vault.azure.net",
-        RemoteKeyProviderNames.AzureKeyVault
+        RemoteKeyProviderNames.AzureKeyVault,
+        "SecretProtection:RemoteKeyProviders:AzureKeyVault:TagPrefix"
     )]
     [InlineData(
         "SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing",
         "projects/p/locations/l/keyRings/r",
-        RemoteKeyProviderNames.GoogleCloudKms
+        RemoteKeyProviderNames.GoogleCloudKms,
+        "SecretProtection:RemoteKeyProviders:GoogleCloudKms:LabelPrefix"
     )]
     public async Task RemoteKeyProviders_WhenAVendorSectionIsConfigured_StartsWithItsProviderRegistered(
         string key,
         string value,
-        string providerName
+        string providerName,
+        string prefixKey
     )
     {
         await using var host = new HostApplicationFactory();
         await using var factory = host.WithWebHostBuilder(builder =>
-            UseRemoteKeyProviderSettings(builder, new KeyValuePair<string, string>(key, value))
+            UseRemoteKeyProviderSettings(
+                builder,
+                new KeyValuePair<string, string>(key, value),
+                new KeyValuePair<string, string>(prefixKey, "ncode-identity")
+            )
         );
 
         var catalog = factory.Services.GetRequiredService<IRemoteKeyProviderCatalog>();
@@ -212,12 +220,24 @@ public class ProgramTests
                     "us-west-2"
                 ),
                 new KeyValuePair<string, string>(
+                    "SecretProtection:RemoteKeyProviders:AwsKms:TagPrefix",
+                    "ncode-identity"
+                ),
+                new KeyValuePair<string, string>(
                     "SecretProtection:RemoteKeyProviders:AzureKeyVault:VaultUri",
                     "https://contoso.vault.azure.net"
                 ),
                 new KeyValuePair<string, string>(
+                    "SecretProtection:RemoteKeyProviders:AzureKeyVault:TagPrefix",
+                    "ncode-identity"
+                ),
+                new KeyValuePair<string, string>(
                     "SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing",
                     "projects/p/locations/l/keyRings/r"
+                ),
+                new KeyValuePair<string, string>(
+                    "SecretProtection:RemoteKeyProviders:GoogleCloudKms:LabelPrefix",
+                    "ncode-identity"
                 )
             )
         );
@@ -230,6 +250,38 @@ public class ProgramTests
         Assert.True(catalog.TryGetProvider(RemoteKeyProviderNames.AzureKeyVault, out _));
         Assert.True(catalog.TryGetProvider(RemoteKeyProviderNames.GoogleCloudKms, out _));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(
+        "SecretProtection:RemoteKeyProviders:AwsKms:Region",
+        "us-west-2",
+        "SecretProtection:RemoteKeyProviders:AwsKms:TagPrefix"
+    )]
+    [InlineData(
+        "SecretProtection:RemoteKeyProviders:AzureKeyVault:VaultUri",
+        "https://contoso.vault.azure.net",
+        "SecretProtection:RemoteKeyProviders:AzureKeyVault:TagPrefix"
+    )]
+    [InlineData(
+        "SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing",
+        "projects/p/locations/l/keyRings/r",
+        "SecretProtection:RemoteKeyProviders:GoogleCloudKms:LabelPrefix"
+    )]
+    public async Task RemoteKeyProviders_WhenALocationIsSetWithoutItsPrefix_FailsAtStartup(
+        string key,
+        string value,
+        string prefixKey
+    )
+    {
+        await using var host = new HostApplicationFactory();
+        await using var factory = host.WithWebHostBuilder(builder =>
+            UseRemoteKeyProviderSettings(builder, new KeyValuePair<string, string>(key, value))
+        );
+
+        var exception = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+
+        Assert.Contains(prefixKey, exception.ToString(), StringComparison.Ordinal);
     }
 
     // The settings land in the host settings that Program.cs reads while its top-level statements run, where the vendor
