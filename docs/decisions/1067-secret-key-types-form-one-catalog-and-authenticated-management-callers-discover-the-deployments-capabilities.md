@@ -13,9 +13,8 @@ drifts from the server, and the server has no other surface that tells a client.
 
 The forces:
 
-- **The knowledge has one source.** Key types are registered descriptors
-  ([ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)), so the server already holds what each type can do,
-  and a client reads it instead of keeping a copy.
+- **The knowledge has one source.** The key type catalog already holds what each key type can do, so a client reads it
+  instead of keeping a copy.
 - **The set is open.** A sibling package adds a key type, an algorithm or a remote key provider by registering it, so
   the document that describes them is composed from registered parts, like the OpenID Connect discovery document.
 - **The document describes the deployment.** It lists the deployment's secret types, algorithms, curves and registered
@@ -89,7 +88,8 @@ The catalog is a strategy collection and the document is a mediator fan-out
   `RemoteKeyProviderCapabilitiesProvider`
 - `ManagementProblems.AuthenticationRequired(HttpContext)`, `IManagementCallerFeature`,
   `ManagementRouteProblemDeclarationTests`
-- [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md): the key-type catalog.
+- [NCodeGroup/Jose ADR-1560](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md):
+  the key-type catalog.
 - [NCodeGroup/Jose ADR-1389](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md): the algorithms section.
 - [ADR-1001](1001-behavior-is-a-service-a-strategy-collection-or-a-mediator-seam-chosen-by-one-ladder.md): strategy
   collection and mediator.
