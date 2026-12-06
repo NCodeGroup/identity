@@ -362,9 +362,6 @@ public sealed class ResourceServerApiEndpointHandlerTests : IDisposable
         );
     }
 
-    private static string? Reveal(Secret<char>? secret) =>
-        secret is null ? null : new string(secret.Reveal());
-
     private static HttpContext CreateHttpContext()
     {
         var httpContext = new DefaultHttpContext
@@ -2013,7 +2010,7 @@ public sealed class ResourceServerApiEndpointHandlerTests : IDisposable
                 new GeneratedSecret
                 {
                     Secret = generated,
-                    SecretMaterial = Secret.Create("revealed".AsSpan()),
+                    SecretMaterial = Secret.Create<char>("revealed"),
                 }
             )
             .Verifiable();
@@ -2049,9 +2046,12 @@ public sealed class ResourceServerApiEndpointHandlerTests : IDisposable
 
         var created = Assert.IsType<Created<CreatedSecretResource>>(result);
         Assert.Equal("secret-1", created.Value?.SecretId);
-        Assert.Equal("revealed", Reveal(created.Value?.SecretMaterial));
+        Assert.NotNull(created.Value);
+        var material = created.Value.SecretMaterial;
+        Assert.NotNull(material);
+        var revealed = material.Reveal().ToString();
+        Assert.Equal("revealed", revealed);
 
-        var material = created.Value!.SecretMaterial!;
         await feature.CompleteAsync(CancellationToken.None);
         Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
     }
