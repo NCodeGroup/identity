@@ -9,6 +9,7 @@ using Moq;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints;
 using NCode.Identity.OpenId.Contexts;
+using NCode.Identity.OpenId.Management.Endpoints;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Settings;
@@ -463,23 +464,6 @@ public class DefaultOpenIdClientResolverTests : BaseTests
         : IOpenIdEndpointResourceServerClientMetadata
     {
         public bool AcceptsResourceServerClients { get; } = accepts;
-    }
-
-    private sealed class CompletableResponseFeature : HttpResponseFeature
-    {
-        private List<(Func<object, Task> Callback, object State)> Callbacks { get; } = [];
-
-        public override void OnCompleted(Func<object, Task> callback, object state) =>
-            Callbacks.Add((callback, state));
-
-        public async ValueTask CompleteAsync(CancellationToken cancellationToken)
-        {
-            foreach (var (callback, state) in Callbacks)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                await callback(state);
-            }
-        }
     }
 
     private sealed class DisposalRecordingSecretVerifier : SecretVerifier

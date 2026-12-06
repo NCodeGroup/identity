@@ -14,6 +14,7 @@ using NCode.Identity.OpenId.Authentication.Endpoints.Registration.Messages;
 using NCode.Identity.OpenId.Authentication.Persistence;
 using NCode.Identity.OpenId.Authentication.ResourceServers;
 using NCode.Identity.OpenId.Errors;
+using NCode.Identity.OpenId.Management.Endpoints;
 using NCode.Identity.OpenId.Messages;
 using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.OpenId.Settings;
@@ -1636,21 +1637,4 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
     ) => new PersistedClientBuilder { Settings = settings, Secrets = secrets }.Build();
 
     #endregion
-
-    private sealed class CompletableResponseFeature : HttpResponseFeature
-    {
-        private List<(Func<object, Task> Callback, object State)> Callbacks { get; } = [];
-
-        public override void OnCompleted(Func<object, Task> callback, object state) =>
-            Callbacks.Add((callback, state));
-
-        public async ValueTask CompleteAsync(CancellationToken cancellationToken)
-        {
-            foreach (var (callback, state) in Callbacks)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                await callback(state);
-            }
-        }
-    }
 }
