@@ -67,6 +67,9 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
 
     #region Scaffolding
 
+    public static TheoryData<string> PrivateMembers =>
+        ["d", "p", "q", "dp", "dq", "qi", "oth", "k", "priv"];
+
     private JsonObject RsaKey(string? kid)
     {
         var parameters = Rsa.ExportParameters(includePrivateParameters: false);
@@ -207,9 +210,7 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("d")]
-    [InlineData("p")]
-    [InlineData("k")]
+    [MemberData(nameof(PrivateMembers))]
     public void TryImportRegisteredKeySet_WhenKeyCarriesPrivateMaterial_ReturnsError(
         string privateMember
     )
@@ -551,10 +552,13 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
         Assert.Equal("rsa-1", secret.KeyId);
     }
 
-    [Fact]
-    public void TryImportPublishedKeySet_WhenAKeyCarriesPrivateMaterial_RefusesTheSet()
+    [Theory]
+    [MemberData(nameof(PrivateMembers))]
+    public void TryImportPublishedKeySet_WhenAKeyCarriesPrivateMaterial_RefusesTheSet(
+        string privateMember
+    )
     {
-        var keySet = KeySet(RsaKey("rsa-1"), With(EcKey("ec-1"), "d", "AAAA"));
+        var keySet = KeySet(RsaKey("rsa-1"), With(EcKey("ec-1"), privateMember, "AAAA"));
 
         var imported = TryImportPublished(keySet, out var secrets, out var error);
 
@@ -701,10 +705,11 @@ public sealed class DefaultClientKeyImporterTests : IAsyncLifetime
         Assert.Contains(member, error, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void TryImportKey_WhenJwkCarriesPrivateMaterial_ReturnsError()
+    [Theory]
+    [MemberData(nameof(PrivateMembers))]
+    public void TryImportKey_WhenJwkCarriesPrivateMaterial_ReturnsError(string privateMember)
     {
-        var jwk = With(RsaKey("client-kid"), "d", "AAAA");
+        var jwk = With(RsaKey("client-kid"), privateMember, "AAAA");
         var request = CreateImportRequest(SecretKeyImportFormats.Jwk, jwk.ToJsonString());
 
         var imported = Importer.TryImportKey(request, out _, out var error);
