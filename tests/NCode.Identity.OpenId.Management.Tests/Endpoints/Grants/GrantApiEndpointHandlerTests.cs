@@ -4,7 +4,9 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Authentication.Endpoints.Registration.Grants;
 using NCode.Identity.OpenId.Authentication.Persistence;
@@ -577,14 +579,12 @@ public sealed class GrantApiEndpointHandlerTests : IDisposable
     {
         const string token = "minted-token";
         const string mintedGrantId = "iat-grant-1";
+        using var tokenSecret = Secret.Create<char>(token);
 
         SetupAuthorization(AuthorizationResult.Success());
         SetupTenant(exists: true);
 
-        MockCryptoService
-            .Setup(x => x.GenerateKey(32, BinaryEncodings.Base64Url))
-            .Returns(token)
-            .Verifiable();
+        MockCryptoService.Setup(x => x.GenerateUrlSafeSecret(32)).Returns(tokenSecret).Verifiable();
 
         var grantId = new PersistedGrantId
         {
@@ -651,7 +651,7 @@ public sealed class GrantApiEndpointHandlerTests : IDisposable
 
         var json = Assert.IsType<JsonHttpResult<CreatedInitialAccessTokenResource>>(result);
         Assert.Equal(StatusCodes.Status201Created, json.StatusCode);
-        Assert.Equal(token, json.Value?.InitialAccessToken);
+        Assert.Same(tokenSecret, json.Value?.InitialAccessToken);
         Assert.Equal(mintedGrantId, json.Value?.GrantId);
         Assert.Equal(TenantId, json.Value?.TenantId);
         Assert.Equal("ci pipeline", json.Value?.Description);
@@ -670,14 +670,12 @@ public sealed class GrantApiEndpointHandlerTests : IDisposable
         const string token = "minted-token";
         const string mintedGrantId = "iat-grant-2";
         const long lifetimeSeconds = 3600;
+        using var tokenSecret = Secret.Create<char>(token);
 
         SetupAuthorization(AuthorizationResult.Success());
         SetupTenant(exists: true);
 
-        MockCryptoService
-            .Setup(x => x.GenerateKey(32, BinaryEncodings.Base64Url))
-            .Returns(token)
-            .Verifiable();
+        MockCryptoService.Setup(x => x.GenerateUrlSafeSecret(32)).Returns(tokenSecret).Verifiable();
 
         var grantId = new PersistedGrantId
         {
@@ -732,6 +730,138 @@ public sealed class GrantApiEndpointHandlerTests : IDisposable
         var json = Assert.IsType<JsonHttpResult<CreatedInitialAccessTokenResource>>(result);
         Assert.NotNull(json.Value?.ExpiresWhen);
         Assert.Equal(json.Value!.CreatedWhen.AddSeconds(lifetimeSeconds), json.Value.ExpiresWhen);
+    }
+
+    [Fact]
+    public async Task CreateInitialAccessTokenAsync_WhenTheTokenIsMinted_DisposesItOnceTheResponseCompletes()
+    {
+        const string token = "minted-token";
+        const string mintedGrantId = "iat-grant-3";
+        var tokenSecret = Secret.Create<char>(token);
+
+        SetupAuthorization(AuthorizationResult.Success());
+        SetupTenant(exists: true);
+
+        MockCryptoService.Setup(x => x.GenerateUrlSafeSecret(32)).Returns(tokenSecret).Verifiable();
+
+        var grantId = new PersistedGrantId
+        {
+            TenantId = TenantId,
+            GrantType = OpenIdConstants.PersistedGrantTypes.InitialAccessToken,
+            GrantKey = token,
+        };
+        MockPersistedGrantService
+            .Setup(x =>
+                x.CreateGrantId(
+                    TenantId,
+                    OpenIdConstants.PersistedGrantTypes.InitialAccessToken,
+                    token
+                )
+            )
+            .Returns(grantId)
+            .Verifiable();
+
+        MockPersistedGrantService
+            .Setup(x =>
+                x.AddAsync(
+                    It.IsAny<OpenIdContext>(),
+                    grantId,
+                    It.IsAny<PersistedGrant<InitialAccessTokenGrant>>(),
+                    It.IsAny<DateTimeOffset>(),
+                    TimeSpan.FromDays(1),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync(mintedGrantId)
+            .Verifiable();
+
+        MockManagementAuditRecorder
+            .Setup(x =>
+                x.RecordResourceChangeAsync(
+                    It.IsAny<HttpContext>(),
+                    It.IsAny<InitialAccessTokenCreatedAuditEvent>()
+                )
+            )
+            .Returns(ValueTask.CompletedTask)
+            .Verifiable();
+
+        var httpContext = CreateHttpContext(authenticated: true);
+        var feature = new CompletableResponseFeature();
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
+
+        var result = await Handler.CreateInitialAccessTokenAsync(
+            httpContext,
+            TenantId,
+            new CreateInitialAccessTokenRequest { Description = "ci pipeline" },
+            CancellationToken.None
+        );
+
+        var json = Assert.IsType<JsonHttpResult<CreatedInitialAccessTokenResource>>(result);
+        Assert.Same(tokenSecret, json.Value?.InitialAccessToken);
+
+        await feature.CompleteAsync(CancellationToken.None);
+
+        Assert.Throws<ObjectDisposedException>(() => tokenSecret.Reveal().ToString());
+    }
+
+    [Fact]
+    public async Task CreateInitialAccessTokenAsync_WhenStoringTheGrantFails_DisposesTheTokenOnceTheResponseCompletes()
+    {
+        const string token = "minted-token";
+        var tokenSecret = Secret.Create<char>(token);
+
+        SetupAuthorization(AuthorizationResult.Success());
+        SetupTenant(exists: true);
+
+        MockCryptoService.Setup(x => x.GenerateUrlSafeSecret(32)).Returns(tokenSecret).Verifiable();
+
+        var grantId = new PersistedGrantId
+        {
+            TenantId = TenantId,
+            GrantType = OpenIdConstants.PersistedGrantTypes.InitialAccessToken,
+            GrantKey = token,
+        };
+        MockPersistedGrantService
+            .Setup(x =>
+                x.CreateGrantId(
+                    TenantId,
+                    OpenIdConstants.PersistedGrantTypes.InitialAccessToken,
+                    token
+                )
+            )
+            .Returns(grantId)
+            .Verifiable();
+
+        MockPersistedGrantService
+            .Setup(x =>
+                x.AddAsync(
+                    It.IsAny<OpenIdContext>(),
+                    grantId,
+                    It.IsAny<PersistedGrant<InitialAccessTokenGrant>>(),
+                    It.IsAny<DateTimeOffset>(),
+                    TimeSpan.FromDays(1),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ThrowsAsync(new InvalidOperationException("store failed"))
+            .Verifiable();
+
+        var httpContext = CreateHttpContext(authenticated: true);
+        var feature = new CompletableResponseFeature();
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await Handler.CreateInitialAccessTokenAsync(
+                httpContext,
+                TenantId,
+                new CreateInitialAccessTokenRequest { Description = "ci pipeline" },
+                CancellationToken.None
+            )
+        );
+
+        await feature.CompleteAsync(CancellationToken.None);
+
+        Assert.Throws<ObjectDisposedException>(() => tokenSecret.Reveal().ToString());
     }
 
     [Theory]
