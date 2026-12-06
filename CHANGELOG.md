@@ -1161,43 +1161,33 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1268](docs/decisions/1268-an-asymmetric-secrets-public-key-is-stored-beside-it-and-read-without-its-private-key.md),
   [#176](https://github.com/NCodeGroup/identity/issues/176), [#327](https://github.com/NCodeGroup/identity/issues/327)).
 
-- **The secret-key-type descriptor is the seam for every key operation, and its catalog is the single source of truth
-  for the key-type taxonomy.** `ISecretKeyTypeDescriptor` owns the full lifecycle of a key type (validate, generate,
-  import, export through `ExportPublicKey` to JWK and PEM, and deserialize), so registering one descriptor adds a key
-  type end to end; the persistence generator, importer and serializer are thin wrappers over `ISecretKeyTypeCatalog`,
-  and key-size validation, key generation and public-key export consult it with no per-type `switch`. The JWKS `keys`
-  array is JSON objects the descriptor produces, and the management public-key read path uses the same seam. The
-  extension bases `SecretKeyTypeDescriptor` and `AsymmetricSecretKeyTypeDescriptor` are public, so an application adds a
-  custom key type by deriving from them. Shared key state (metadata, key size, certificate handling) lives on
-  `AsymmetricSecretKey`, and the `Default*` / `Public*` concretes hold only their key material
-  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
-  [ADR-1067](docs/decisions/1067-the-management-api-publishes-one-composable-capabilities-document-that-only-an-authenticated-management-caller-reads.md)).
+- **A key type the NCode.Jose key type catalog registers works end to end in the server.** The secrets persistence
+  generator, importer and serializer, the JSON Web Key Set endpoint and the management public-key read go through
+  `ISecretKeyTypeCatalog` with no per-type `switch`, so a key type an application registers is generated, imported,
+  stored and published as a built-in one is
+  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md)).
 
-- **The secrets library registers logging and no Data Protection key ring.** `AddSecretsLibrary()` registers logging
-  itself (`AddLogging()`), which its key-type descriptors write to, so the secrets and JOSE libraries compose without
-  the host having registered it ([#327](https://github.com/NCodeGroup/identity/issues/327)). It protects key material in
-  memory under its own `ISecretKeyMaterialProtector` and registers no host Data Protection, so a host that composes only
-  the secrets, JOSE, JWT and protocol-client libraries, such as the directory host, starts without a key ring; the
-  OpenID core and management libraries register the host's Data Protection, whose key ring a server persists
+- **A host that composes only the key, JOSE, JWT and protocol-client libraries starts without a Data Protection key
+  ring.** The NCode.Jose product's secrets, JOSE and JWT libraries and the protocol client register no host Data
+  Protection, so a host that composes only them, such as the directory host, starts without a key ring; the OpenID core
+  and management libraries register the host's Data Protection, whose key ring a server persists
   ([#920](https://github.com/NCodeGroup/identity/issues/920)).
 
 - **Public-key import (BYOK) across the management API and dynamic client registration.** A relying party's public
   asymmetric key is imported and persisted as a first-class secret that round-trips and is used for client
   authentication and JAR verification. A persisted `SecretEncoding` axis (`symmetric_raw` / `pkcs8` / `spki` / `x509`,
   stored in its own column) records the stored form orthogonally to the crypto family, so a bare public key (the native
-  JWKS shape) persists and deserializes unambiguously, and a certificate is a family plus the `x509` encoding. An import
-  format is an open name that each key type declares: `SecretKeyImportFormats` holds the `const string` names `jwk`,
-  `pem` and `certificate`, `SecretKeyImportParameters.Format` and `SecretKeyImportRequest.Format` are strings, and
-  `ISecretKeyTypeDescriptor.PublicKeyImportFormats` lists the names a type imports, so a registered key type can bring a
-  format such as PKCS #12; OKP and AKP keys accept `jwk` and `pem`. `ISecretImporter` with `SecretKeyImportRequest`
-  imports at the persistence layer; every secret owner (tenant, client, resource server) has a
-  `POST …/secrets/import` endpoint taking the `ImportSecretRequest` management contract and returning the material-free
-  `SecretResource`, advertised by the capabilities response's `supportsPublicKeyImport`; and `ISecretKeyFactory` offers
-  `CreateRsaSpki` / `CreateEccSpki`. The management endpoints, the secret importer and client-key import reject a format
-  the secret type does not list, with a `400` message listing the type's formats; `format` compares ordinally, so `JWK`
-  is rejected. Import is public-only by construction (a private or symmetric key is rejected), so the reveal-once model
-  ([ADR-1050](docs/decisions/1050-a-secret-is-generated-by-the-server-revealed-once-and-never-cached.md)) is the sole path a symmetric value leaves
-  the server. Dynamic client registration consumes an inline `jwks` set at registration
+  JWKS shape) persists and deserializes unambiguously, and a certificate is a family plus the `x509` encoding. The
+  import format is a name the key type lists, such as `jwk`, `pem` or `certificate`, which
+  `SecretKeyImportRequest.Format` carries as a string. `ISecretImporter` with `SecretKeyImportRequest` imports at the
+  persistence layer; every secret owner (tenant, client, resource server) has a `POST …/secrets/import` endpoint taking
+  the `ImportSecretRequest` management contract and returning the material-free `SecretResource`, advertised by the
+  capabilities response's `supportsPublicKeyImport`. The management endpoints, the secret importer and client-key import
+  reject a format the secret type does not list, with a `400` message listing the type's formats; `format` compares
+  ordinally, so `JWK` is rejected. Import is public-only by construction (a private or symmetric key is rejected), so
+  the reveal-once model
+  ([ADR-1050](docs/decisions/1050-a-secret-is-generated-by-the-server-revealed-once-and-never-cached.md)) is the sole
+  path a symmetric value leaves the server. Dynamic client registration consumes an inline `jwks` set at registration
   ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
   [ADR-1150](docs/decisions/1150-vocabularies-are-open-unless-provably-closed.md),
   [#161](https://github.com/NCodeGroup/identity/issues/161), [#54](https://github.com/NCodeGroup/identity/issues/54)).
