@@ -211,11 +211,11 @@ identity server's `AddConfiguration` calls them. The providers register on the s
 providers with `Add<Vendor>RemoteKeyProvider` and no section. A host without secret persistence, such as a BFF, needs no
 `SecretProtection:RemoteKeys`.
 
-| Provider                    | Section                                                  | Settings                                                                                 |
-| --------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `aws-kms`                   | `SecretProtection:RemoteKeyProviders:AwsKms`             | `Region` (optional: where keys are created); `PendingWindowInDays`, 7 to 30 (default 30) |
-| `azure-key-vault`           | `SecretProtection:RemoteKeyProviders:AzureKeyVault`      | `VaultUri` (optional: where keys are created); `HardwareProtected` (default `true`)      |
-| `google-cloud-kms`          | `SecretProtection:RemoteKeyProviders:GoogleCloudKms`     | `KeyRing` (optional: where keys are created); `HardwareProtected` (default `true`)       |
+| Provider           | Section                                              | Settings                                                                                                                                                    |
+| ------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aws-kms`          | `SecretProtection:RemoteKeyProviders:AwsKms`         | `Region` and `TagPrefix` `ncode-identity` (optional: where keys are created, and the prefix of their tag keys); `PendingWindowInDays`, 7 to 30 (default 30) |
+| `azure-key-vault`  | `SecretProtection:RemoteKeyProviders:AzureKeyVault`  | `VaultUri` and `TagPrefix` `ncode-identity` (optional: where keys are created, and the prefix of their tag keys); `HardwareProtected` (default `true`)      |
+| `google-cloud-kms` | `SecretProtection:RemoteKeyProviders:GoogleCloudKms` | `KeyRing` and `LabelPrefix` `ncode-identity` (optional: where keys are created, and the prefix of their label keys); `HardwareProtected` (default `true`)   |
 
 The cell names itself through `Cell:Name` and tunes the sweep ([Orphaned keys](#orphaned-keys)) in
 `SecretProtection:RemoteKeys`, which binds strictly. The `SecretProtection` section recognizes the `RemoteKeys` and

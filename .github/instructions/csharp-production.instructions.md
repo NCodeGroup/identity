@@ -1367,7 +1367,7 @@ IBufferWriter<byte>, allows ref struct` (as in `SymmetricSecretKey.ExportPrivate
   (1) constant-time code must not gain a data-dependent branch or memory access from any optimization; (2) correctness
   is pinned by test vectors / differential tests that must stay green. This is a deliberate, scoped exception to the
   clean-code rules above, limited to performance-critical primitives. A new optimization of a primitive is justified by
-  a benchmark in `benchmarks/NCode.Jose.EdDsa.Benchmarks`, whose before and after numbers the pull request quotes
+  a benchmark in `benchmarks/<Package>.Benchmarks`, whose before and after numbers the pull request quotes
   ([project-template ADR-0112](../../docs/decisions/project-template/0112-binary-data-uses-spans-pooled-buffers-and-cleared-secrets.md)).
   See
   [ADR-1266](../../docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)

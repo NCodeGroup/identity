@@ -806,7 +806,8 @@ workload identity. The values are:
 The chart renders an enabled provider as `SecretProtection__RemoteKeyProviders__AwsKms__*`, `__AzureKeyVault__*` or
 `__GoogleCloudKms__*`, which registers it as the host registers a provider whose configuration section exists
 ([ADR-1485](../../docs/decisions/1485-the-host-chart-enables-server-kms-vendors-and-holds-console-key-rings-under-the-consoles-identity.md));
-it renders `pendingWindowInDays` and `hardwareProtected` whenever the provider is enabled and its location only when
+it renders `pendingWindowInDays`, `hardwareProtected` and the prefix `ncode-identity` (`TagPrefix` or `LabelPrefix`)
+whenever the provider is enabled and its location only when
 set, and `hardwareProtected` applies only to the keys the provider creates; a provider that is not enabled renders
 nothing and no tenant can choose it; the sweep renders as `SecretProtection__RemoteKeys__SweepEnabled`,
 `__SweepInterval` and `__SweepGracePeriod`, and the host derives the sweep's tag from `Cell:Name`.
