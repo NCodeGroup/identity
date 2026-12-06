@@ -11,9 +11,6 @@
     <Folder Name="/analyzers/">
         <Project Path="analyzers/NCode.Identity.Analyzers/NCode.Identity.Analyzers.csproj" />
     </Folder>
-    <Folder Name="/benchmarks/">
-        <Project Path="benchmarks/NCode.Jose.EdDsa.Benchmarks/NCode.Jose.EdDsa.Benchmarks.csproj" />
-    </Folder>
     <Folder Name="/hosts/">
         <Project Path="hosts/NCode.Identity.ManagementConsole.Host/NCode.Identity.ManagementConsole.Host.csproj" />
         <Project Path="hosts/NCode.Identity.OpenId.GlobalDirectory.Host/NCode.Identity.OpenId.GlobalDirectory.Host.csproj" />
@@ -34,24 +31,12 @@
         <Project Path="src/NCode.Identity.Bff/NCode.Identity.Bff.csproj" />
         <Project Path="src/NCode.Identity.Claims.Abstractions/NCode.Identity.Claims.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Claims/NCode.Identity.Claims.csproj" />
-        <Project Path="src/NCode.Cose.Abstractions/NCode.Cose.Abstractions.csproj" />
-        <Project Path="src/NCode.Cose/NCode.Cose.csproj" />
         <Project Path="src/NCode.Identity.Cryptography.Abstractions/NCode.Identity.Cryptography.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Cryptography/NCode.Identity.Cryptography.csproj" />
-        <Project Path="src/NCode.Cwt.Abstractions/NCode.Cwt.Abstractions.csproj" />
-        <Project Path="src/NCode.Cwt/NCode.Cwt.csproj" />
         <Project Path="src/NCode.Identity.Dispatch.Abstractions/NCode.Identity.Dispatch.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Dispatch/NCode.Identity.Dispatch.csproj" />
         <Project Path="src/NCode.Identity.Events.Abstractions/NCode.Identity.Events.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Events/NCode.Identity.Events.csproj" />
-        <Project Path="src/NCode.Jose.Abstractions/NCode.Jose.Abstractions.csproj" />
-        <Project Path="src/NCode.Jose.EdDsa/NCode.Jose.EdDsa.csproj" />
-        <Project Path="src/NCode.Jose.Secp256k1/NCode.Jose.Secp256k1.csproj" />
-        <Project Path="src/NCode.Jwt.SdJwt/NCode.Jwt.SdJwt.csproj" />
-        <Project Path="src/NCode.Jose/NCode.Jose.csproj" />
-        <Project Path="src/NCode.Jwk/NCode.Jwk.csproj" />
-        <Project Path="src/NCode.Jwt.Abstractions/NCode.Jwt.Abstractions.csproj" />
-        <Project Path="src/NCode.Jwt/NCode.Jwt.csproj" />
         <Project Path="src/NCode.Identity.Mail.Abstractions/NCode.Identity.Mail.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Mail.AmazonSes/NCode.Identity.Mail.AmazonSes.csproj" />
         <Project Path="src/NCode.Identity.Mail.Mime/NCode.Identity.Mail.Mime.csproj" />
@@ -88,16 +73,11 @@
         <Project Path="src/NCode.Identity.OpenId.Setup/NCode.Identity.OpenId.Setup.csproj" />
         <Project Path="src/NCode.Identity.Persistence.Abstractions/NCode.Identity.Persistence.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Secrets.Abstractions/NCode.Identity.Secrets.Abstractions.csproj" />
-        <Project Path="src/NCode.Jose.Secrets.Abstractions/NCode.Jose.Secrets.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Secrets.Persistence.Abstractions/NCode.Identity.Secrets.Persistence.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Secrets.AwsKms/NCode.Identity.Secrets.AwsKms.csproj" />
         <Project Path="src/NCode.Identity.Secrets.AzureKeyVault/NCode.Identity.Secrets.AzureKeyVault.csproj" />
         <Project Path="src/NCode.Identity.Secrets.GoogleCloudKms/NCode.Identity.Secrets.GoogleCloudKms.csproj" />
         <Project Path="src/NCode.Identity.Secrets.Persistence/NCode.Identity.Secrets.Persistence.csproj" />
-        <Project Path="src/NCode.Jose.Secrets/NCode.Jose.Secrets.csproj" />
-        <Project Path="src/NCode.Jose.Secrets.AwsKms/NCode.Jose.Secrets.AwsKms.csproj" />
-        <Project Path="src/NCode.Jose.Secrets.AzureKeyVault/NCode.Jose.Secrets.AzureKeyVault.csproj" />
-        <Project Path="src/NCode.Jose.Secrets.GoogleCloudKms/NCode.Jose.Secrets.GoogleCloudKms.csproj" />
         <Project Path="src/NCode.Identity.Server/NCode.Identity.Server.csproj" />
         <Project Path="src/NCode.Identity.Settings.Abstractions/NCode.Identity.Settings.Abstractions.csproj" />
         <Project Path="src/NCode.Identity.Settings/NCode.Identity.Settings.csproj" />
@@ -105,11 +85,9 @@
         <Project Path="src/NCode.Identity.SharedState.Valkey/NCode.Identity.SharedState.Valkey.csproj" />
         <Project Path="src/NCode.Identity.SharedState/NCode.Identity.SharedState.csproj" />
         <Project Path="src/NCode.Identity.Json/NCode.Identity.Json.csproj" />
-        <Project Path="src/NCode.Jose.Json/NCode.Jose.Json.csproj" />
         <Project Path="src/NCode.Identity.Registration.AspNetCore/NCode.Identity.Registration.AspNetCore.csproj" />
         <Project Path="src/NCode.Identity.Registration/NCode.Identity.Registration.csproj" />
         <Project Path="src/NCode.Identity.Time/NCode.Identity.Time.csproj" />
-        <Project Path="src/NCode.Jose.Time/NCode.Jose.Time.csproj" />
     </Folder>
     <Folder Name="/tests/">
         <Project Path="tests/NCode.Identity.Analyzers.Tests/NCode.Identity.Analyzers.Tests.csproj" />
@@ -123,21 +101,13 @@
         <Project Path="tests/NCode.Identity.Bff.Server.Tests/NCode.Identity.Bff.Server.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Bff.Tests/NCode.Identity.Bff.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Claims.Tests/NCode.Identity.Claims.Tests.csproj" />
-        <Project Path="tests/NCode.Cose.Tests/NCode.Cose.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Cryptography.Tests/NCode.Identity.Cryptography.Tests.csproj" />
-        <Project Path="tests/NCode.Cwt.Tests/NCode.Cwt.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Dispatch.Tests/NCode.Identity.Dispatch.Tests.csproj" />
         <Project Path="tests/NCode.Identity.EndToEnd.TestSupport.Tests/NCode.Identity.EndToEnd.TestSupport.Tests.csproj" />
         <Project Path="tests/NCode.Identity.EndToEnd.TestSupport/NCode.Identity.EndToEnd.TestSupport.csproj" />
         <Project Path="tests/NCode.Identity.Events.Tests/NCode.Identity.Events.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Frontend.EndToEnd.Tests/NCode.Identity.Frontend.EndToEnd.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Frontend.TestSupport/NCode.Identity.Frontend.TestSupport.csproj" />
-        <Project Path="tests/NCode.Jose.EdDsa.Tests/NCode.Jose.EdDsa.Tests.csproj" />
-        <Project Path="tests/NCode.Jose.Secp256k1.Tests/NCode.Jose.Secp256k1.Tests.csproj" />
-        <Project Path="tests/NCode.Jwt.SdJwt.Tests/NCode.Jwt.SdJwt.Tests.csproj" />
-        <Project Path="tests/NCode.Jose.Tests/NCode.Jose.Tests.csproj" />
-        <Project Path="tests/NCode.Jwk.Tests/NCode.Jwk.Tests.csproj" />
-        <Project Path="tests/NCode.Jwt.Tests/NCode.Jwt.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Mail.Abstractions.Tests/NCode.Identity.Mail.Abstractions.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Mail.AmazonSes.Tests/NCode.Identity.Mail.AmazonSes.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Mail.Mime.Tests/NCode.Identity.Mail.Mime.Tests.csproj" />
@@ -164,14 +134,9 @@
         <Project Path="tests/NCode.Identity.OpenId.Persistence.EntityFramework.Accounts.Tests/NCode.Identity.OpenId.Persistence.EntityFramework.Accounts.Tests.csproj" />
         <Project Path="tests/NCode.Identity.OpenId.Persistence.EntityFramework.Tests/NCode.Identity.OpenId.Persistence.EntityFramework.Tests.csproj" />
         <Project Path="tests/NCode.Identity.OpenId.Persistence.TestSupport/NCode.Identity.OpenId.Persistence.TestSupport.csproj" />
-        <Project Path="tests/NCode.Jose.Secrets.Abstractions.Tests/NCode.Jose.Secrets.Abstractions.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.Abstractions.Tests/NCode.Identity.Secrets.Abstractions.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.Persistence.Tests/NCode.Identity.Secrets.Persistence.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.Persistence.TestSupport/NCode.Identity.Secrets.Persistence.TestSupport.csproj" />
-        <Project Path="tests/NCode.Jose.Secrets.Tests/NCode.Jose.Secrets.Tests.csproj" />
-        <Project Path="tests/NCode.Jose.Secrets.AwsKms.Tests/NCode.Jose.Secrets.AwsKms.Tests.csproj" />
-        <Project Path="tests/NCode.Jose.Secrets.AzureKeyVault.Tests/NCode.Jose.Secrets.AzureKeyVault.Tests.csproj" />
-        <Project Path="tests/NCode.Jose.Secrets.GoogleCloudKms.Tests/NCode.Jose.Secrets.GoogleCloudKms.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.AwsKms.Tests/NCode.Identity.Secrets.AwsKms.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.AzureKeyVault.Tests/NCode.Identity.Secrets.AzureKeyVault.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Secrets.GoogleCloudKms.Tests/NCode.Identity.Secrets.GoogleCloudKms.Tests.csproj" />
@@ -180,10 +145,8 @@
         <Project Path="tests/NCode.Identity.SharedState.Tests/NCode.Identity.SharedState.Tests.csproj" />
         <Project Path="tests/NCode.Identity.SharedState.Valkey.Tests/NCode.Identity.SharedState.Valkey.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Json.Tests/NCode.Identity.Json.Tests.csproj" />
-        <Project Path="tests/NCode.Jose.Json.Tests/NCode.Jose.Json.Tests.csproj" />
         <Project Path="tests/NCode.Identity.OpenId.Setup.Tests/NCode.Identity.OpenId.Setup.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Persistence.Abstractions.Tests/NCode.Identity.Persistence.Abstractions.Tests.csproj" />
         <Project Path="tests/NCode.Identity.Time.Tests/NCode.Identity.Time.Tests.csproj" />
-        <Project Path="tests/NCode.Jose.Time.Tests/NCode.Jose.Time.Tests.csproj" />
     </Folder>
 </Solution>
