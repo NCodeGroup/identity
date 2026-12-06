@@ -965,11 +965,11 @@ Until the first stable release, the [Unreleased] section describes the product a
   removed key the server created is destroyed in its KMS after the commit, each SDK retries a repeatable call with
   jittered exponential back-off, and a key creation is made once; the setting's domain and the provisioning check read
   the descriptors, never the providers, and a provider signs, decrypts and agrees into the caller's buffer. The
-  management API creates a tenant's signing or encryption key in a registered provider (`POST
-  /api/tenants/{tenantId}/secrets/remote`) and binds a key a KMS already holds by its identifier and algorithm, reading
-  its public half from the KMS and storing it once the key proves it holds the private half — a challenge the key signs
-  verifies with that half, or a challenge encrypted to that half decrypts through the key (`POST
-  /api/tenants/{tenantId}/secrets/remote/import`, which needs update authority on the platform; the server never
+  management API creates a tenant's signing or encryption key in a registered provider
+  (`POST /api/tenants/{tenantId}/secrets/remote`) and binds a key a KMS already holds by its identifier and algorithm,
+  reading its public half from the KMS and storing it once the key proves it holds the private half — a challenge the
+  key signs verifies with that half, or a challenge encrypted to that half decrypts through the key
+  (`POST /api/tenants/{tenantId}/secrets/remote/import`, which needs update authority on the platform; the server never
   destroys a bound key); an update keeps a remote key's algorithm; `SecretResource`'s `remoteKeyProvider` and the
   console's secrets table name the provider; the capabilities response lists each registered provider, whether it
   creates keys (`createsKeys`), and the signature and key-management algorithms, uses, key types, sizes and curves it
