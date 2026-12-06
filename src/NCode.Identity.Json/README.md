@@ -18,7 +18,7 @@ as an enumerable, one per schema version step. The converters need no registrati
 - Any NCode.Identity package may reference this one: it sits below every capability
   ([ADR-1500](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)).
   No package of the NCode.Jose product references it
-  ([ADR-1543](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
+  ([ADR-1543](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md)).
 - `NCode.Jose.Json` holds the JSON value model and the strict readers of JOSE, OAuth and OpenID Connect.
 
 ## Documentation

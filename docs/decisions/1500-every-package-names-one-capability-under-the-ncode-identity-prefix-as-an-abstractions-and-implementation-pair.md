@@ -78,7 +78,7 @@ any package may reference.**
    family stores at rest as JSON, `IPersistedPayloadSerializer` with `IPersistedPayloadUpcaster` and
    `PersistedPayloadVersionAttribute`, and its registration `AddPersistedPayloadSerializer()`, so every package that
    stores such a payload registers and uses the one serializer without referencing another implementation
-   ([ADR-1543](1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
+   ([ADR-1543](1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md)).
 7. **Time.** `NCode.Identity.Time` holds `TimerPeriod`, the range of periods a timer accepts, and `TimePeriod`, the span
    between two instants such as a token's lifetime, as two types. `NCode.Jose.Time` holds the whole-second helpers
    `WithPrecisionInSeconds()` on `DateTime` and `DateTimeOffset`, and `GetUtcNowWithPrecisionInSeconds()` and

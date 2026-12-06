@@ -1,4 +1,4 @@
-# 1543. The JSON value model and the whole-second time helpers go with NCode.Jose, and the payload serializer and periods stay
+# 1543. NCode.Identity.Json keeps the persisted-payload serializer and NCode.Identity.Time the periods, over NCode.Jose.Json and NCode.Jose.Time
 
 - **Status:** Accepted
 - **Date:** 2026-12-06

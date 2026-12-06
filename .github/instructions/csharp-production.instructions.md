@@ -222,7 +222,7 @@ than inlining the rationale.
   package (`NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore`, and the NCode.Jose product's
   `NCode.Jose.Json` and `NCode.Jose.Time`) is the exception: any package may reference it
   ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
-  [ADR-1543](../../docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
+  [ADR-1543](../../docs/decisions/1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md)).
 - 👁 **An `.Abstractions` package holds contracts, data and the pure form rules of the values its contracts carry**
   (`TenantIdentifierRules`, `CellLabelRules`, `AbsoluteUri`, `DatabaseRoleNameRules` with the Postgres identifier
   quoting and runtime-role grant statements built on it, `PostgresIdentifiers` and `RuntimeRoleGrants`, and
@@ -1065,7 +1065,7 @@ invariants, and the Law of Demeter. The family adds:
   payload, a request body — is rejected unless `ValueKind == JsonValueKind.Object` before its members are read.
   Reference the **`NCode.Jose.Json`** foundation package — the shared home for these helpers
   ([ADR-1500](../../docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
-  [ADR-1543](../../docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)).
+  [ADR-1543](../../docs/decisions/1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md)).
 - **Parse a date/time string with `NCode.Jose.Json.DateCoercion`, never a hand-rolled `DateTime(Offset).TryParse`.**
   `TryParseDateTimeOffset` / `TryParseDateTime` are the family's single lenient, invariant-culture date policy
   (zone-less → UTC, explicit offset honored, an out-of-range instant fails instead of clamping), so every package

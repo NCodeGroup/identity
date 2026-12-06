@@ -324,7 +324,7 @@ The records are grouped by area; within an area they are in number order.
 | [1301](./1301-the-protocol-client-reads-userinfo-as-json-or-a-registered-jwt-under-the-familys-claim-mapping.md) | The protocol client reads UserInfo as JSON or a registered JWT under the family's claim mapping | Accepted |
 | [1336](./1336-the-protocol-client-bounds-every-call-with-a-polly-core-pipeline-and-retries-only-safe-requests.md) | The protocol client bounds every call with a Polly.Core pipeline and retries only safe requests | Accepted |
 | [1398](./1398-tenant-provisioning-and-secret-creation-share-one-key-resolver-and-a-stored-asymmetric-key-is-checked-by-its-public-half.md) | Tenant provisioning and secret creation share one key resolver, and a stored asymmetric key is checked by its public half | Accepted |
-| [1543](./1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md) | The JSON value model and the whole-second time helpers go with NCode.Jose, and the payload serializer and periods stay | Accepted |
+| [1543](./1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md) | NCode.Identity.Json keeps the persisted-payload serializer and NCode.Identity.Time the periods, over NCode.Jose.Json and NCode.Jose.Time | Accepted |
 
 ### Accounts, interactive login and audit
 

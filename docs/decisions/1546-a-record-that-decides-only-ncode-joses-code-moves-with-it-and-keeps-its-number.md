@@ -80,7 +80,7 @@ holds it.**
      (decisions 1 and 2 go; 3 to 5 stay);
    - [ADR-1542](1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md)
      (decisions 1, 2 and 5 go; 3 and 4 stay);
-   - [ADR-1543](1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md)
+   - [ADR-1543](1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md)
      (decisions 1 and 3 go; 2, 4 and 5 stay).
 4. **Records the move rewrites.**
    [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) and
