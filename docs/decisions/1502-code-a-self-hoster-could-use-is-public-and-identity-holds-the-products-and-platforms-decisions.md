@@ -1,7 +1,7 @@
 # 1502. Code a self-hoster could use is public, and identity holds the product's and platform's decisions
 
 - **Status:** Accepted
-- **Date:** 2026-11-11
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 - **Refines:** [project-template ADR-0010](project-template/0010-a-change-consumers-can-observe-is-decided-before-it-is-built.md)
 
@@ -63,6 +63,7 @@ platform.** Anything in the private repository that a self-hoster would want bel
    - NuGet packages: `NCode.Identity.*`
      ([ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)),
      under the `NCode` ID prefix the NCode Group holds on nuget.org.
+   - The NCode.Jose product's packages: as [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md) names them.
    - The chart and the images: the chart `ncode-identity-host`, the images `ghcr.io/ncodegroup/ncode-identity-host`,
      `ghcr.io/ncodegroup/ncode-identity-management-console` and `ghcr.io/ncodegroup/ncode-identity-directory`.
    - npm workspace packages: the `@ncodegroup` scope the NCode Group holds, product first: the workspace root
@@ -74,6 +75,10 @@ platform.** Anything in the private repository that a self-hoster would want bel
 8. **GitHub names.** Every link and reference spells a repository as its GitHub name, such as
    `https://github.com/NCodeGroup/identity` and `NCodeGroup/identity#760`. GitHub resolves a repository name without
    regard to case, so a link in any capitalization reaches the repository.
+9. **NCode.Jose.** NCode.Jose is a product of its own whose code, decisions and issues are in
+   [`NCodeGroup/Jose`](https://github.com/NCodeGroup/Jose), as NCode.Buffers' are in `NCodeGroup/Buffers`; a change
+   NCode.Identity needs in it starts as an issue there, and NCode.Identity's decisions on how it uses the product stay
+   here.
 
 ## Options considered
 

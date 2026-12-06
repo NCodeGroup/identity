@@ -1,7 +1,7 @@
 # 1546. A record that decides only NCode.Jose's code moves with it and keeps its number
 
 - **Status:** Accepted
-- **Date:** 2026-12-03
+- **Date:** 2026-12-06
 - **Deciders:** NCode Group
 
 ## Context
@@ -93,7 +93,6 @@ holds it.**
    NCode.Buffers' are in `NCodeGroup/Buffers`; a change NCode.Identity needs in it starts as an issue there; and
    NCode.Identity's decisions on how it uses the product stay here. Its decision 7 names the product's packages by
    [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md).
-7. **Until the move** every record is here and is cited by number.
 
 ## Options considered
 
