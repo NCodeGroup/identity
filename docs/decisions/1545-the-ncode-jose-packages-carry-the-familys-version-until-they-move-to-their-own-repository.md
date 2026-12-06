@@ -60,7 +60,7 @@ the product's repository starts its own version line above the newest version nu
   — the release tag and the version check
 - [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)
+- [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md)
   — the product's boundary
 - [`version.json`](../../version.json) — the family's version
 - [`build/package-version.ps1`](../../build/package-version.ps1) — the version check

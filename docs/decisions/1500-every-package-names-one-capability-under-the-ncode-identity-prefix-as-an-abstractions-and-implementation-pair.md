@@ -32,7 +32,7 @@ any package may reference.**
    with its own versioning. The packages of the NCode.Jose product, which
    [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
    names, carry that product's names in the same places, and
-   [ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)
+   [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md)
    bounds what they reference.
 2. **Pairs.** A capability's `.Abstractions` package holds contracts and data, and the form rules of the values its
    contracts carry: pure checks and builders over the BCL and the family's `NCode.Buffers` library, such as

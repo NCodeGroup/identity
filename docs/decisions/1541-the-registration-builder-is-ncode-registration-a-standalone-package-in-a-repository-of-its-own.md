@@ -39,7 +39,7 @@ NCode.Identity's host composition contracts.**
 4. **Publication.** `NCodeGroup/Registration` is made from the project template and publishes `NCode.Registration` to
    nuget.org. This repository takes the version `Directory.Packages.props` pins, and the product's packages reference no
    NCode.Identity project
-   ([ADR-1544](1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md)).
+   ([ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md)).
 
 ## Options considered
 

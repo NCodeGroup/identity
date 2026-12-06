@@ -84,7 +84,7 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   reference only each other and the packages [`build/NCode.Jose.Boundary.targets`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/build/NCode.Jose.Boundary.targets)
   allows, and their test and benchmark projects only them, which the build enforces
   ([NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md),
-  [ADR-1544](docs/decisions/1544-the-ncode-jose-packages-reference-only-each-other-and-an-allowed-set-of-packages-and-the-build-enforces-it.md))
+  [ADR-1544](docs/decisions/1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md))
 - **Secrets** — `NCode.Identity.Secrets.Abstractions` (key wrapping, the client-secret verifiers and key residency, over
   the key model), `NCode.Identity.Secrets.Persistence(.Abstractions)` and its opt-in KMS key wrappers
   `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, which wrap root keys over each service's
