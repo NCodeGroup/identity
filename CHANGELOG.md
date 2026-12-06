@@ -269,8 +269,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.175.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.175.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.181.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.181.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps the catalog, `## [Unreleased]` and the entry files in `changelog.d/`,
   under `### Added` and `### Security`, writing the entries it adds to a file of its own so plans that run at the same
@@ -370,10 +370,19 @@ Until the first stable release, the [Unreleased] section describes the product a
   first, filed there by `/ship-plan` (project-template ADR-0093); `/run-epic` reading a Ready story's comments again
   right before it starts the story and leaving one that has a `Plan snapshot.` comment; and `/plan-template-update`
   recording each template version an update takes as a `- Template <tag>:` decision, which `/ship-plan` lists in the
-  update's pull request description. The template's `file_header_template` is the two-line SPDX header
-  [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
-  `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's own: the
-  `project_owned_files` answer names them, so template updates leave them alone
+  update's pull request description. They also include a template update's plan writing its changelog entries right
+  before its gate, and a plan step that changes no file, such as a check step, written `- Files: none` and committing
+  nothing; `/triage-issues` judging an issue whose change already landed `done`; a maintainer's word in a
+  `/run-issues-all-in` filter run authorizing protected paths from then on (project-template ADR-0094); merge
+  recommendations that wait until every check run on the pull request's head has completed and none failed; pnpm as the
+  manager of the Node.js packages a project installs, as the frontend's are (project-template ADR-0202); and the web
+  frontend stack, TypeScript, React and MUI built with Vite and tested with Vitest for an application, Astro Starlight
+  for a documentation site and a look vendored from an NCodeGroup/brand release, which `/plan-feature` and
+  `/decompose-issue` name (project-template ADR-0095). The `markdown` stage of `build/dod.ps1` runs
+  `.template/check-markdown.mjs`, as CI's `Markdown checks` job does. The template's `file_header_template` is the
+  two-line SPDX header [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md)
+  enforces, and `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's
+  own: the `project_owned_files` answer names them, so template updates leave them alone
   ([#516](https://github.com/NCodeGroup/identity/issues/516), [#536](https://github.com/NCodeGroup/identity/issues/536),
   [#542](https://github.com/NCodeGroup/identity/issues/542), [#855](https://github.com/NCodeGroup/identity/issues/855),
   [#899](https://github.com/NCodeGroup/identity/issues/899), [#900](https://github.com/NCodeGroup/identity/issues/900),

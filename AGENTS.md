@@ -507,7 +507,7 @@ template's shipped text are fixed in the template's public repository, so `templ
 - template-feedback: NCodeGroup/project-template
 
 A plan with a `Release:` line also sets the `version` and `appVersion` of `charts/ncode-identity-host/Chart.yaml` and
-`charts/ncode-identity-directory/Chart.yaml` to its version, in the same last step that sets `version.json`'s: the
+`charts/ncode-identity-directory/Chart.yaml` to its version, in the same changelog step that sets `version.json`'s: the
 Definition of Done's `chart versions` stage fails while they differ, and each release publishes the charts at the
 version its tag names
 ([ADR-1505](docs/decisions/1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
