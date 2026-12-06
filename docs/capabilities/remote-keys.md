@@ -117,7 +117,7 @@ algorithm's key-type and curve checks, the key's JWK and every verification appl
 sign with any algorithm other than the one it is bound to.
 
 > [!TIP]
-> [ADR-1472](../decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md),
+> [NCodeGroup/Jose ADR-1565](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1565-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md),
 > `SignatureAlgorithm.SignAsync`, `IRemoteSecretKey`, `RemoteKeySigning`, `JoseEncoder`.
 
 ## The decryption seam
@@ -195,7 +195,7 @@ A deployment that registers Azure Key Vault or Google Cloud KMS provisions `RSA-
 
 > [!TIP]
 > [ADR-1471](../decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
-> [ADR-1474](../decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
+> [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
 > `AwsKmsRemoteKeyDescriptors`, `AzureKeyVaultRemoteKeyDescriptors`, `GoogleCloudKmsRemoteKeyDescriptors`,
 > `IRemoteKeyDescriptorSource`, `RemoteKeyAlgorithm`, `RemoteSigningAlgorithm`, `RemoteDecryptionAlgorithm`,
 > `RemoteKeyAgreementAlgorithm`.
