@@ -822,7 +822,7 @@ NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClie
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.ClientIdIssuedAt.init -> void
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.ClientName.get -> string?
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.ClientName.init -> void
-NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.ClientSecret.get -> string?
+NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.ClientSecret.get -> NCode.Buffers.Secret<char>?
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.ClientSecret.init -> void
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.ClientSecretExpiresAt.get -> long?
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.ClientSecretExpiresAt.init -> void

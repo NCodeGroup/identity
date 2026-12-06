@@ -4,6 +4,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using JetBrains.Annotations;
+using NCode.Buffers;
+using NCode.Identity.Secrets.Persistence;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results;
 
@@ -27,7 +29,8 @@ public sealed record RegisterClientResponse
     /// </summary>
     [JsonPropertyName("client_secret")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ClientSecret { get; init; }
+    [JsonConverter(typeof(RevealedSecretJsonConverter))]
+    public Secret<char>? ClientSecret { get; init; }
 
     /// <summary>
     /// Gets the time at which the client identifier was issued, as the number of seconds since the Unix epoch.
