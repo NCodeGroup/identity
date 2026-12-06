@@ -1579,19 +1579,18 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **Mutual-TLS client authentication (`tls_client_auth` / `self_signed_tls_client_auth`)** (issue
   [#54](https://github.com/NCodeGroup/identity/issues/54),
-  [ADR-1173](docs/decisions/1173-a-mutual-tls-client-is-authenticated-by-its-registered-certificate-chained-to-configured-trust-anchors.md)). A confidential client can authenticate with a
-  mutual-TLS client certificate (RFC 8705 §2), the second FAPI-permitted strong client-authentication mechanism beside
-  `private_key_jwt`. `self_signed_tls_client_auth` matches the presented certificate against one the client registered
-  by SHA-256 thumbprint; `tls_client_auth` matches its subject distinguished name or a subject alternative name
-  (`dns`/`uri`/`ip`/`email`) against the client's registered `tls_client_auth_subject_dn` / `tls_client_auth_san_*`
-  settings, and validates its chain. The handlers use `IClientCertificateResolver` (direct TLS or a trusted forwarded
-  header), are gated by the client's registered `token_endpoint_auth_method`, and both methods are advertised in
-  `token_endpoint_auth_methods_supported`. `AsymmetricSecretKey.CertificateRawData` gives raw DER access, so a
-  thumbprint is computed without materializing a certificate. `self_signed_tls_client_auth` matches the certificates in
-  a client's JSON Web Key Set: importing a JSON Web Key keeps the first certificate of its `x5c` (RFC 7517 §4.7) after
-  checking that it carries the key's public key, so a client that registers its keys as `jwks` or publishes them at a
-  `jwks_uri` authenticates with a certificate listed there (RFC 8705 §2.2), and a key whose `x5c` is empty, malformed,
-  or carries another key is refused
+  [ADR-1173](docs/decisions/1173-a-mutual-tls-client-is-authenticated-by-its-registered-certificate-chained-to-configured-trust-anchors.md)).
+  A confidential client can authenticate with a mutual-TLS client certificate (RFC 8705 §2), the second FAPI-permitted
+  strong client-authentication mechanism beside `private_key_jwt`. `self_signed_tls_client_auth` matches the presented
+  certificate against one the client registered by SHA-256 thumbprint; `tls_client_auth` matches its subject
+  distinguished name or a subject alternative name (`dns`/`uri`/`ip`/`email`) against the client's registered
+  `tls_client_auth_subject_dn` / `tls_client_auth_san_*` settings, and validates its chain. The handlers use
+  `IClientCertificateResolver` (direct TLS or a trusted forwarded header), are gated by the client's registered
+  `token_endpoint_auth_method`, and both methods are advertised in `token_endpoint_auth_methods_supported`.
+  `self_signed_tls_client_auth` matches the certificates in a client's JSON Web Key Set: importing a JSON Web Key keeps
+  the first certificate of its `x5c` (RFC 7517 §4.7) after checking that it carries the key's public key, so a client
+  that registers its keys as `jwks` or publishes them at a `jwks_uri` authenticates with a certificate listed there (RFC
+  8705 §2.2), and a key whose `x5c` is empty, malformed, or carries another key is refused
   ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md)).
 
 - **`DistinguishedName` matches a distinguished name as RFC 4517 `distinguishedNameMatch` does.**
@@ -2797,11 +2796,10 @@ Until the first stable release, the [Unreleased] section describes the product a
   issues [#415](https://github.com/NCodeGroup/identity/issues/415),
   [#421](https://github.com/NCodeGroup/identity/issues/421)).
 
-- **The protocol client accepts an `expires_in` written with a zero fraction.** A pushed authorization response or
-  token response whose `expires_in` is a whole number written as `60.0` or `6e1` is read as 60 seconds, and a non-zero
-  fraction such as `60.5` is rejected with `OpenIdProviderException`. `NCode.Jose.Json` provides
-  `JsonElement.TryGetWholeInt32`, `TryGetPropertyWholeInt32` and `WholeInt32JsonConverter` for such values, and
-  `NCode.Identity.OpenId.Client.Abstractions` references `NCode.Jose.Json`
+- **The protocol client accepts an `expires_in` written with a zero fraction.** A pushed authorization response or token
+  response whose `expires_in` is a whole number written as `60.0` or `6e1` is read as 60 seconds, and a non-zero
+  fraction such as `60.5` is rejected with `OpenIdProviderException`. The protocol client reads such values through the
+  strict whole-number readers of `NCode.Jose.Json`
   ([ADR-1123](docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md),
   issue [#352](https://github.com/NCodeGroup/identity/issues/352),
   [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
