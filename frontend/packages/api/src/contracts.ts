@@ -829,8 +829,10 @@ export type AlgorithmCurveCapability = {
 };
 
 /**
- * Mirror of `AlgorithmKeyTypeCapabilityResource` — one secret type an algorithm accepts, with the key sizes and
- * curves legal for keys of that type. An algorithm such as `ECDH-ES` lists one per secret type it serves (NCodeGroup/Jose ADR-1389 (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)).
+ * Mirror of `AlgorithmKeyTypeCapabilityResource` — one secret type an algorithm accepts, with the key sizes and curves
+ * legal for keys of that type. An algorithm such as `ECDH-ES` lists one per secret type it serves (NCodeGroup/Jose
+ * ADR-1389
+ * (https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md)).
  */
 export type AlgorithmKeyTypeCapability = {
   /** The secret-type discriminator (e.g. `rsa`, `ecc`, `okp`) whose key material is compatible with the algorithm. */
