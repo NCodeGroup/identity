@@ -1079,16 +1079,20 @@ invariants, and the Law of Demeter. The family adds:
   fractional; never a string), `DateCoercion.TryParseNumericDate` for a claim value or parameter text, and
   `DateCoercion.TryFromNumericDate` for a number already in hand. They return `false` instead of throwing, so wire input
   can never fault the caller; `DateTimeOffset.FromUnixTimeSeconds`/`FromUnixTimeMilliseconds` are **banned** (`RS0030`)
-  because they throw on out-of-range input. A time claim that is **present but invalid fails closed** — never read it
-  as absent. Saturate (don't overflow) when adding a margin to an instant near `DateTimeOffset.MaxValue`, or compare
-  the elapsed time instead (`now - instant - skew > limit`), which cannot overflow. See
-  [ADR-1123](../../docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md).
+  because they throw on out-of-range input. A time claim that is **present but invalid fails closed** — never read it as
+  absent. Saturate (don't overflow) when adding a margin to an instant near `DateTimeOffset.MaxValue`, or compare the
+  elapsed time instead (`now - instant - skew > limit`), which cannot overflow. See
+  [ADR-1123](../../docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)
+  and
+  [NCodeGroup/Jose ADR-1563](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1563-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-the-readers-of-ncode-jose-json.md).
 - **Read a count of seconds a remote party sends (`expires_in`, `interval`) with `JsonElement.TryGetWholeInt32` /
   `TryGetPropertyWholeInt32`, or `[JsonConverter(typeof(WholeInt32JsonConverter))]` on a serialized member** — never
   `JsonElement.TryGetInt32` or the serializer's default `int` handling. JSON has one number type, so a peer may write 60
   as `60.0` or `6e1`, which the BCL readers reject; the `NCode.Jose.Json` readers accept any whole value in `int` range
   and still refuse a non-zero fraction, a string, and an out-of-range number. See
-  [ADR-1123](../../docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md).
+  [ADR-1123](../../docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)
+  and
+  [NCodeGroup/Jose ADR-1563](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1563-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-the-readers-of-ncode-jose-json.md).
 - **Stamp an instant that a JWT or a stored grant carries with `NCode.Jose.Time`'s whole-second helpers.** Use
   `TimeProvider.GetUtcNowWithPrecisionInSeconds()` (or `GetTimestampWithPrecisionInSeconds()` for ticks) and
   `WithPrecisionInSeconds()`, so a stored time equals the `NumericDate` it round-trips through. Reference the
@@ -1111,7 +1115,9 @@ invariants, and the Law of Demeter. The family adds:
   validation handler fails with `JwtValidationContext.Fail(failureCode, reason)`, naming a `JwtValidationFailureCodes`
   value or a code of its own, and code that acts on why a token failed reads `JwtValidationResult.FailureCode` or a
   result's `FailureCode`, never the message text
-  ([ADR-1278](../../docs/decisions/1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md)). See
+  ([NCodeGroup/Jose ADR-1564](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1564-a-jwt-validation-failure-carries-a-machine-readable-code-set-where-the-failure-is-detected.md),
+  [ADR-1278](../../docs/decisions/1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md)).
+  See
   [NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md).
 - 👁 **Protect a JWT addressed to a client through `IClientJwtCredentialSelector`.** It signs with the algorithm the
   client registered (`*_signed_response_alg`) and encrypts to a public key the client published, within the client's
