@@ -1130,7 +1130,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   Edwards-curve (OKP) and post-quantum keys. RSA and ECC implement it from their family exports; OKP and PQC keys
   implement it from their own DER encoders. Callers that need a live classical algorithm use the family-specific
   `ExportRSA()` / `ExportECDsa()` accessors
-  ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md),
+  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
   [ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 
 - **Verify-only (public-only) asymmetric secret keys.** `ISecretKeyFactory.CreateRsaPublicKey` and `CreateEccPublicKey`
@@ -1139,7 +1139,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   certificate and yields a verify-only key, so a relying party's registered public certificate (persisted as an `x509`
   secret) is a usable verification key with no separate secret type. This is the primitive that lets the OP hold a
   client's public key for `private_key_jwt`, JAR and `jwks_uri` / BYOK onboarding
-  ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md),
+  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
   [#54](https://github.com/NCodeGroup/identity/issues/54), [#161](https://github.com/NCodeGroup/identity/issues/161)).
 
 - **An asymmetric key carries its issuers' certificates.** `AsymmetricSecretKey.IssuerCertificatesRawData` keeps the
@@ -1170,7 +1170,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   extension bases `SecretKeyTypeDescriptor` and `AsymmetricSecretKeyTypeDescriptor` are public, so an application adds a
   custom key type by deriving from them. Shared key state (metadata, key size, certificate handling) lives on
   `AsymmetricSecretKey`, and the `Default*` / `Public*` concretes hold only their key material
-  ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md),
+  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
   [ADR-1067](docs/decisions/1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md)).
 
 - **The secrets library registers logging and no Data Protection key ring.** `AddSecretsLibrary()` registers logging
@@ -1198,7 +1198,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   is rejected. Import is public-only by construction (a private or symmetric key is rejected), so the reveal-once model
   ([ADR-1050](docs/decisions/1050-a-secret-is-generated-by-the-server-revealed-once-and-never-cached.md)) is the sole path a symmetric value leaves
   the server. Dynamic client registration consumes an inline `jwks` set at registration
-  ([ADR-1104](docs/decisions/1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md),
+  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
   [ADR-1150](docs/decisions/1150-vocabularies-are-open-unless-provably-closed.md),
   [#161](https://github.com/NCodeGroup/identity/issues/161), [#54](https://github.com/NCodeGroup/identity/issues/54)).
 

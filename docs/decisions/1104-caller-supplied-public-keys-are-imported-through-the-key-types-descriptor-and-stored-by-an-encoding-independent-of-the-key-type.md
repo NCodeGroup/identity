@@ -1,4 +1,4 @@
-# 1104. A key type is one registered descriptor, and public keys are imported and stored by encoding
+# 1104. Caller-supplied public keys are imported through the key type's descriptor and stored by an encoding independent of the key type
 
 - **Status:** Accepted
 - **Date:** 2026-12-06

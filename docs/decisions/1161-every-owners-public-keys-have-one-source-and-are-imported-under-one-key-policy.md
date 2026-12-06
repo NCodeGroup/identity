@@ -13,9 +13,10 @@ enter the server at four points: the JSON Web Key Set a client registers by valu
 7591, [ADR-1192](1192-dynamic-client-registration-rides-the-client-and-grant-stores-authorized-by-single-use-initial-access-tokens.md)),
 the set it publishes at its `jwks_uri`
 ([ADR-1106](1106-a-clients-jwks-uri-key-set-is-fetched-when-needed-shared-between-callers-and-never-served-stale.md)),
-a key imported for it through the management API ([ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)), and
-the metadata an administrator updates on a stored key. Tenants and resource servers import and update keys through the
-same management API. The forces are:
+a key imported for it through the management API
+([ADR-1104](1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md)),
+and the metadata an administrator updates on a stored key. Tenants and resource servers import and update keys
+through the same management API. The forces are:
 
 - **One by-value store.** Keys are secrets, data-protected at rest and managed as resources, not untyped metadata. A
   second copy of a key in plaintext settings would be stored, echoed and never used.

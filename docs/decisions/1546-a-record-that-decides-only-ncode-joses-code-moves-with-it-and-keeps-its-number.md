@@ -54,7 +54,7 @@ holds it.**
 3. **Records that split:**
    - [ADR-1067](1067-secret-key-types-form-one-catalog-and-authenticated-management-callers-discover-the-deployments-capabilities.md)
      (decision 3, key types as registered descriptors, goes; the capabilities document stays);
-   - [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)
+   - [ADR-1104](1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md)
      (decisions 1, 3 to 6 and 9 go; 2, 7, 8 and 10, persistence and import, stay);
    - [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)
      (the readers and their strictness go; the rule that NCode.Identity reads every `NumericDate` and whole number a
