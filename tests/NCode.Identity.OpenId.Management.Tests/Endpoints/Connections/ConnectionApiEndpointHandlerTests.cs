@@ -93,6 +93,9 @@ public sealed class ConnectionApiEndpointHandlerTests : IDisposable
 
         public string GenerateKey(int byteLength, string binaryEncoding) => ResourceIds.Dequeue();
 
+        public NCode.Buffers.Secret<char> GenerateUrlSafeSecret(int byteLength) =>
+            throw new NotSupportedException();
+
         public string EncodeBinary(ReadOnlySpan<byte> data, string binaryEncoding) =>
             throw new NotSupportedException();
 
