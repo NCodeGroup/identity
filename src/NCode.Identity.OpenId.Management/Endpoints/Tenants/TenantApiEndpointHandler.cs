@@ -2210,6 +2210,9 @@ internal class TenantApiEndpointHandler(
             );
         }
 
+        // See ADR-1050.
+        httpContext.Response.RegisterForDispose(generatedSecret);
+
         await store.AddSecretAsync(tenantId, generatedSecret.Secret, cancellationToken);
 
         await storeManager.SaveChangesAsync(cancellationToken);

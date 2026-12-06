@@ -146,6 +146,9 @@ internal sealed class IdentityServerBuilder : IIdentityServerBuilder
             options.AddDocumentTransformer<SecuritySchemeDocumentTransformer>();
             options.AddDocumentTransformer<TokenEndpointExamplesDocumentTransformer>();
             options.AddDocumentTransformer<BootstrapTokenExampleDocumentTransformer>();
+            options.AddSchemaTransformer<RevealedSecretSchemaTransformer>();
+            options.CreateSchemaReferenceId =
+                RevealedSecretSchemaTransformer.CreateSchemaReferenceId;
         });
     }
 

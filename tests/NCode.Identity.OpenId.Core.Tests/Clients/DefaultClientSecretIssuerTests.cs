@@ -4,6 +4,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Settings;
@@ -106,7 +107,7 @@ public class DefaultClientSecretIssuerTests : BaseTests
         new()
         {
             Secret = CreatePersistedSecret(secretId, SecretTypes.Symmetric, secretEncoding),
-            SecretMaterial = "the-client-secret",
+            SecretMaterial = Secret.Create<char>("the-client-secret"),
         };
 
     private static PersistedSecret CreatePersistedSecret(
@@ -270,7 +271,7 @@ public class DefaultClientSecretIssuerTests : BaseTests
     {
         SetupKeyedMethod();
         var request = CreateRequest();
-        var expected = CreateGeneratedSecret("secret-1", SecretEncodings.SymmetricRaw);
+        using var expected = CreateGeneratedSecret("secret-1", SecretEncodings.SymmetricRaw);
         MockSecretGenerator
             .Setup(x => x.GenerateReversibleSharedSecret(Protector, request))
             .Returns(expected)
@@ -286,7 +287,7 @@ public class DefaultClientSecretIssuerTests : BaseTests
     {
         SetupComparedMethod();
         var request = CreateRequest();
-        var expected = CreateGeneratedSecret("secret-1", SecretEncodings.Verifier);
+        using var expected = CreateGeneratedSecret("secret-1", SecretEncodings.Verifier);
         MockSecretGenerator
             .Setup(x => x.GenerateSharedSecretVerifier(Protector, request))
             .Returns(expected)
@@ -302,7 +303,7 @@ public class DefaultClientSecretIssuerTests : BaseTests
     {
         SetupUnregisteredMethod("unregistered_method");
         var request = CreateRequest();
-        var expected = CreateGeneratedSecret("secret-1", SecretEncodings.Verifier);
+        using var expected = CreateGeneratedSecret("secret-1", SecretEncodings.Verifier);
         MockSecretGenerator
             .Setup(x => x.GenerateSharedSecretVerifier(Protector, request))
             .Returns(expected)
@@ -317,7 +318,7 @@ public class DefaultClientSecretIssuerTests : BaseTests
     public void GenerateClientSecret_WhenTheMethodCannotBeResolved_GeneratesAVerifier()
     {
         var request = CreateRequest();
-        var expected = CreateGeneratedSecret("secret-1", SecretEncodings.Verifier);
+        using var expected = CreateGeneratedSecret("secret-1", SecretEncodings.Verifier);
         MockSecretGenerator
             .Setup(x => x.GenerateSharedSecretVerifier(Protector, request))
             .Returns(expected)
@@ -397,7 +398,7 @@ public class DefaultClientSecretIssuerTests : BaseTests
         SetupResourceIds("issued-1");
         var verifier = CreateVerifierSecret("verifier-1");
         var publicKey = CreatePublicKey("key-1");
-        var issued = CreateGeneratedSecret("issued-1", SecretEncodings.SymmetricRaw);
+        using var issued = CreateGeneratedSecret("issued-1", SecretEncodings.SymmetricRaw);
         MockSecretGenerator
             .Setup(x =>
                 x.GenerateReversibleSharedSecret(
@@ -428,7 +429,7 @@ public class DefaultClientSecretIssuerTests : BaseTests
         SetupComparedMethod();
         SetupResourceIds("issued-1");
         var expired = CreateVerifierSecret("verifier-1", expiresWhen: Now);
-        var issued = CreateGeneratedSecret("issued-1", SecretEncodings.Verifier);
+        using var issued = CreateGeneratedSecret("issued-1", SecretEncodings.Verifier);
         MockSecretGenerator
             .Setup(x =>
                 x.GenerateSharedSecretVerifier(

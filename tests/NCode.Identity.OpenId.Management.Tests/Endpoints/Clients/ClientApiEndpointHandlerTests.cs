@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -2937,7 +2938,7 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                 IssuedSecret = new GeneratedSecret
                 {
                     Secret = issued,
-                    SecretMaterial = "issued-material",
+                    SecretMaterial = Secret.Create<char>("issued-material"),
                 },
             },
             OpenIdProtocol.ClientAuthenticationMethods.ClientSecretJwt,
@@ -2952,7 +2953,9 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
             .Setup(x => x.AddSecretAsync(ClientId, issued, It.IsAny<CancellationToken>()))
             .Returns(ValueTask.CompletedTask)
             .Verifiable();
+        var feature = new CompletableResponseFeature();
         var httpContext = CreateHttpContext(authenticated: true);
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
 
         var result = await Handler.UpdateSettingsAsync(
             httpContext,
@@ -2965,8 +2968,15 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
 
         var ok = Assert.IsType<Ok<CreatedSecretResource>>(result);
         Assert.Equal("issued-1", ok.Value?.SecretId);
-        Assert.Equal("issued-material", ok.Value?.SecretMaterial);
+        Assert.NotNull(ok.Value);
+        var material = ok.Value.SecretMaterial;
+        Assert.NotNull(material);
+        var revealed = material.Reveal().ToString();
+        Assert.Equal("issued-material", revealed);
         Assert.Equal("\"settings-ct\"", httpContext.Response.Headers.ETag);
+
+        await feature.CompleteAsync(CancellationToken.None);
+        Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
     }
 
     [Fact]
@@ -3051,7 +3061,7 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                 IssuedSecret = new GeneratedSecret
                 {
                     Secret = issued,
-                    SecretMaterial = "issued-material",
+                    SecretMaterial = Secret.Create<char>("issued-material"),
                 },
             },
             OpenIdProtocol.ClientAuthenticationMethods.ClientSecretJwt,
@@ -3462,7 +3472,11 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                 )
             )
             .Returns(
-                new GeneratedSecret { Secret = generated, SecretMaterial = "revealed-material" }
+                new GeneratedSecret
+                {
+                    Secret = generated,
+                    SecretMaterial = Secret.Create<char>("revealed-material"),
+                }
             )
             .Verifiable();
         MockClientStore
@@ -3474,7 +3488,9 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
             .Returns(ValueTask.CompletedTask)
             .Verifiable();
 
+        var feature = new CompletableResponseFeature();
         var httpContext = CreateHttpContext(authenticated: true);
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
 
         var result = await Handler.CreateSecretAsync(
             httpContext,
@@ -3486,8 +3502,15 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
 
         var created = Assert.IsType<Created<CreatedSecretResource>>(result);
         Assert.Equal("secret-1", created.Value?.SecretId);
-        Assert.Equal("revealed-material", created.Value?.SecretMaterial);
+        Assert.NotNull(created.Value);
+        var material = created.Value.SecretMaterial;
+        Assert.NotNull(material);
+        var revealed = material.Reveal().ToString();
+        Assert.Equal("revealed-material", revealed);
         Assert.Equal("\"secret-ct\"", httpContext.Response.Headers.ETag);
+
+        await feature.CompleteAsync(CancellationToken.None);
+        Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
     }
 
     [Fact]
@@ -3535,7 +3558,11 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                 )
             )
             .Returns(
-                new GeneratedSecret { Secret = generated, SecretMaterial = "revealed-material" }
+                new GeneratedSecret
+                {
+                    Secret = generated,
+                    SecretMaterial = Secret.Create<char>("revealed-material"),
+                }
             )
             .Verifiable();
         MockClientStore
@@ -3580,7 +3607,11 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                 )
             )
             .Returns(
-                new GeneratedSecret { Secret = generated, SecretMaterial = "revealed-material" }
+                new GeneratedSecret
+                {
+                    Secret = generated,
+                    SecretMaterial = Secret.Create<char>("revealed-material"),
+                }
             )
             .Verifiable();
         MockClientStore
@@ -3638,7 +3669,13 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                     It.IsAny<SharedSecretRequest>()
                 )
             )
-            .Returns(new GeneratedSecret { Secret = generated, SecretMaterial = "key-material" })
+            .Returns(
+                new GeneratedSecret
+                {
+                    Secret = generated,
+                    SecretMaterial = Secret.Create<char>("key-material"),
+                }
+            )
             .Verifiable();
         MockClientStore
             .Setup(x => x.AddSecretAsync(ClientId, generated, It.IsAny<CancellationToken>()))
@@ -3658,7 +3695,11 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
         );
 
         var created = Assert.IsType<Created<CreatedSecretResource>>(result);
-        Assert.Equal("key-material", created.Value?.SecretMaterial);
+        Assert.NotNull(created.Value);
+        var material = created.Value.SecretMaterial;
+        Assert.NotNull(material);
+        var revealed = material.Reveal().ToString();
+        Assert.Equal("key-material", revealed);
     }
 
     [Fact]
@@ -3983,7 +4024,13 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                     It.IsAny<SharedSecretRequest>()
                 )
             )
-            .Returns(new GeneratedSecret { Secret = generated, SecretMaterial = "material" })
+            .Returns(
+                new GeneratedSecret
+                {
+                    Secret = generated,
+                    SecretMaterial = Secret.Create<char>("material"),
+                }
+            )
             .Verifiable();
         MockClientStore
             .Setup(x => x.AddSecretAsync(ClientId, generated, It.IsAny<CancellationToken>()))
@@ -4061,7 +4108,13 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                     It.IsAny<SharedSecretRequest>()
                 )
             )
-            .Returns(new GeneratedSecret { Secret = generated, SecretMaterial = "material" })
+            .Returns(
+                new GeneratedSecret
+                {
+                    Secret = generated,
+                    SecretMaterial = Secret.Create<char>("material"),
+                }
+            )
             .Verifiable();
         MockClientStore
             .Setup(x => x.AddSecretAsync(ClientId, generated, It.IsAny<CancellationToken>()))
@@ -4929,7 +4982,11 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                 )
             )
             .Returns(
-                new GeneratedSecret { Secret = replacement, SecretMaterial = "revealed-material" }
+                new GeneratedSecret
+                {
+                    Secret = replacement,
+                    SecretMaterial = Secret.Create<char>("revealed-material"),
+                }
             )
             .Verifiable();
         MockClientStore
@@ -4955,7 +5012,11 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
 
         var created = Assert.IsType<Created<CreatedSecretResource>>(result);
         Assert.Equal("secret-2", created.Value?.SecretId);
-        Assert.Equal("revealed-material", created.Value?.SecretMaterial);
+        Assert.NotNull(created.Value);
+        var material = created.Value.SecretMaterial;
+        Assert.NotNull(material);
+        var revealed = material.Reveal().ToString();
+        Assert.Equal("revealed-material", revealed);
         Assert.Equal($"/tenants/{TenantId}/clients/{ClientId}/secrets/secret-2", created.Location);
         Assert.Equal("\"replacement-ct\"", httpContext.Response.Headers.ETag);
         MockManagementAuditRecorder.Verify(
@@ -5049,7 +5110,13 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                     It.Is<SharedSecretRequest>(generate => generate.SecretId == "secret-2")
                 )
             )
-            .Returns(new GeneratedSecret { Secret = replacement, SecretMaterial = "key-material" })
+            .Returns(
+                new GeneratedSecret
+                {
+                    Secret = replacement,
+                    SecretMaterial = Secret.Create<char>("key-material"),
+                }
+            )
             .Verifiable();
         MockClientStore
             .Setup(x => x.AddSecretAsync(ClientId, replacement, It.IsAny<CancellationToken>()))
@@ -5060,8 +5127,12 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
             .Returns(ValueTask.CompletedTask)
             .Verifiable();
 
+        var feature = new CompletableResponseFeature();
+        var httpContext = CreateHttpContext(authenticated: true);
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
+
         var result = await Handler.RotateSecretAsync(
-            CreateHttpContext(authenticated: true),
+            httpContext,
             TenantId,
             ClientId,
             "secret-1",
@@ -5071,7 +5142,14 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
         );
 
         var created = Assert.IsType<Created<CreatedSecretResource>>(result);
-        Assert.Equal("key-material", created.Value?.SecretMaterial);
+        Assert.NotNull(created.Value);
+        var material = created.Value.SecretMaterial;
+        Assert.NotNull(material);
+        var revealed = material.Reveal().ToString();
+        Assert.Equal("key-material", revealed);
+
+        await feature.CompleteAsync(CancellationToken.None);
+        Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
     }
 
     [Fact]
@@ -5212,7 +5290,11 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
                 )
             )
             .Returns(
-                new GeneratedSecret { Secret = replacement, SecretMaterial = "revealed-material" }
+                new GeneratedSecret
+                {
+                    Secret = replacement,
+                    SecretMaterial = Secret.Create<char>("revealed-material"),
+                }
             )
             .Verifiable();
         MockClientStore

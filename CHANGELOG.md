@@ -5603,11 +5603,16 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md)).
 
 - **A client's key set carries only consistent public keys.** A key carrying any private or symmetric member (`d`, `p`,
-  `q`, `dp`, `dq`, `qi`, `oth`, `k`, `priv`) is refused at registration, at the management import, and by every key-type
-  descriptor, and a `jwks_uri` set that publishes one is refused as a whole, so no private or symmetric key material is
-  stored in settings or echoed back. A key's `use`, `key_ops`, and `alg` must agree with each other and with the key at
-  every entry point, including the management update of a client key's metadata
-  ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md)).
+  `q`, `dp`, `dq`, `qi`, `oth`, `k`, `priv` or a private member its registered key type declares) is refused at
+  registration, at the management import, and by every key-type descriptor, and a `jwks_uri` set that publishes one is
+  refused as a whole, so no private or symmetric key material is stored in settings or echoed back. Client-key import
+  and the protocol client's import of a provider's JWKS screen each key with the key type catalog's
+  `ContainsPrivateKeyMaterial`, so a key whose `kty` is missing or names no registered type is refused when it carries
+  any registered key type's private member. A key's `use`, `key_ops`, and `alg` must agree with each other and with
+  the key at every entry point, including the management update of a client key's metadata
+  ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
+  [#1064](https://github.com/NCodeGroup/identity/issues/1064),
+  [NCodeGroup/Jose ADR-1584](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md)).
 
 - **`tls_client_auth` validates the presented certificate's chain in the server and fails closed.** Matching a
   registered subject is not enough, and the server never trusts a TLS terminator to have validated the chain, so a

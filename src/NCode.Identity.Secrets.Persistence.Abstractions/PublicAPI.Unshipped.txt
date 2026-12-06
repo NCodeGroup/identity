@@ -112,11 +112,16 @@ NCode.Identity.Secrets.Persistence.GenerateSecretRequest.SecretType.init -> void
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.Use.get -> string?
 NCode.Identity.Secrets.Persistence.GenerateSecretRequest.Use.init -> void
 NCode.Identity.Secrets.Persistence.GeneratedSecret
+NCode.Identity.Secrets.Persistence.GeneratedSecret.Dispose() -> void
 NCode.Identity.Secrets.Persistence.GeneratedSecret.GeneratedSecret() -> void
 NCode.Identity.Secrets.Persistence.GeneratedSecret.Secret.get -> NCode.Identity.Secrets.Persistence.DataContracts.PersistedSecret!
 NCode.Identity.Secrets.Persistence.GeneratedSecret.Secret.init -> void
-NCode.Identity.Secrets.Persistence.GeneratedSecret.SecretMaterial.get -> string?
+NCode.Identity.Secrets.Persistence.GeneratedSecret.SecretMaterial.get -> NCode.Buffers.Secret<char>?
 NCode.Identity.Secrets.Persistence.GeneratedSecret.SecretMaterial.init -> void
+NCode.Identity.Secrets.Persistence.RevealedSecretJsonConverter
+NCode.Identity.Secrets.Persistence.RevealedSecretJsonConverter.RevealedSecretJsonConverter() -> void
+override NCode.Identity.Secrets.Persistence.RevealedSecretJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> NCode.Buffers.Secret<char>!
+override NCode.Identity.Secrets.Persistence.RevealedSecretJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, NCode.Buffers.Secret<char>! value, System.Text.Json.JsonSerializerOptions! options) -> void
 NCode.Identity.Secrets.Persistence.Protection.ISecretOwnerParentResolver
 NCode.Identity.Secrets.Persistence.Protection.ISecretOwnerParentResolver.GetAncestorsAsync(NCode.Identity.Secrets.Persistence.Protection.SecretOwner owner, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<NCode.Identity.Secrets.Persistence.Protection.SecretOwner>!>
 NCode.Identity.Secrets.Persistence.SharedSecretRequest

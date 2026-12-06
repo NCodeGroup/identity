@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Buffers;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Management.Authorization;
 using NCode.Identity.OpenId.Management.Contracts;
@@ -350,11 +351,14 @@ internal abstract class BaseApiEndpointHandler : ManagementApiEndpointHandler
     /// client-secret create path; every read path returns the material-free <see cref="SecretResource"/>.
     /// </summary>
     /// <param name="secret">The <see cref="PersistedSecret"/> instance to map.</param>
-    /// <param name="secretMaterial">The one-time unprotected material to reveal, or <c>null</c> when none.</param>
+    /// <param name="secretMaterial">
+    /// The one-time unprotected material to reveal, which the caller disposes once the response is written, or
+    /// <c>null</c> when none.
+    /// </param>
     /// <returns>The mapped <see cref="CreatedSecretResource"/>.</returns>
     internal virtual CreatedSecretResource ToCreatedSecretResource(
         PersistedSecret secret,
-        string? secretMaterial
+        Secret<char>? secretMaterial
     )
     {
         return new CreatedSecretResource

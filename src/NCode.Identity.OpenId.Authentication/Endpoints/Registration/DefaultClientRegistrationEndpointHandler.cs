@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Net.Http.Headers;
+using NCode.Buffers;
 using NCode.Identity.AspNetCore;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Authentication.Clients;
@@ -268,6 +269,7 @@ internal class DefaultClientRegistrationEndpointHandler(
         );
 
         var secretsError = BuildClientSecrets(
+            httpContext.Response,
             protector,
             request,
             resolved.TokenEndpointAuthMethod,
@@ -592,6 +594,7 @@ internal class DefaultClientRegistrationEndpointHandler(
         client.Secrets.Value = await ReplacePublicKeysAsync(store, client, keys, cancellationToken);
 
         var clientSecret = await ReconcileClientSecretsAsync(
+            httpContext.Response,
             store,
             client,
             resolved.TokenEndpointAuthMethod,
@@ -657,7 +660,8 @@ internal class DefaultClientRegistrationEndpointHandler(
     /// other shared secret, none of which can authenticate it.
     /// </summary>
     // See ADR-1391.
-    private async ValueTask<string?> ReconcileClientSecretsAsync(
+    internal async ValueTask<Secret<char>?> ReconcileClientSecretsAsync(
+        HttpResponse response,
         IClientStore store,
         PersistedClient client,
         string tokenEndpointAuthMethod,
@@ -675,6 +679,12 @@ internal class DefaultClientRegistrationEndpointHandler(
             tokenEndpointAuthMethod,
             client.Secrets.Value
         );
+
+        // See ADR-1050.
+        if (reconciliation.IssuedSecret is { } issued)
+        {
+            response.RegisterForDispose(issued);
+        }
 
         foreach (var secret in reconciliation.RemovedSecrets)
         {
@@ -1359,14 +1369,15 @@ internal class DefaultClientRegistrationEndpointHandler(
     /// registers by value, imported under the client-key policy. Returns an error result when the set is refused;
     /// otherwise <see langword="null"/> with the secrets and one-time client secret.
     /// </summary>
-    private IResult? BuildClientSecrets(
+    internal IResult? BuildClientSecrets(
+        HttpResponse response,
         ISecretProtector protector,
         RegisterClientRequest request,
         string tokenEndpointAuthMethod,
         DateTimeOffset createdWhen,
         IOpenIdErrorFactory errorFactory,
         out List<PersistedSecret> secrets,
-        out string? clientSecret
+        out Secret<char>? clientSecret
     )
     {
         secrets = [];
@@ -1375,6 +1386,8 @@ internal class DefaultClientRegistrationEndpointHandler(
         if (ClientSecretIssuer.RequiresClientSecret(tokenEndpointAuthMethod))
         {
             var generated = GenerateClientSecret(protector, tokenEndpointAuthMethod, createdWhen);
+            // See ADR-1050.
+            response.RegisterForDispose(generated);
             clientSecret = generated.SecretMaterial;
             secrets.Add(generated.Secret);
         }

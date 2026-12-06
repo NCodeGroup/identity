@@ -68,6 +68,24 @@ replica reloads, under the API's `ETag` and `If-Match` model.
   is the only gate on the reveal. The plaintext never reaches an audit event, a log, a trace or the stored row, and a
   lost secret is recovered only by issuing another.
 
+### The revealed material is held as a secret
+
+`GeneratedSecret.SecretMaterial` is a `Secret<char>` (`NCode.Buffers`), and a `GeneratedSecret` owns it: disposing
+the `GeneratedSecret` zeroes and releases the material. `ISecretGenerator` writes a generated key's base64url text,
+and a generated shared secret's URL-safe text, straight into that secret, so the server never holds the material as
+a `string`, as
+[NCodeGroup/Jose ADR-1572](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1572-a-generated-symmetric-key-is-revealed-once-as-base64url-text-in-a-secret-that-its-caller-disposes.md)
+does for the product's generated keys.
+
+- `CreatedSecretResource.SecretMaterial` and the registration response's `client_secret`
+  (`RegisterClientResponse.ClientSecret`) are `Secret<char>` properties. `RevealedSecretJsonConverter` writes the
+  secret's characters as a JSON string, so the response's JSON is a plain string, and the host's OpenAPI document
+  describes each as a nullable string (`RevealedSecretSchemaTransformer`).
+- Each endpoint that generates or issues a secret registers its `GeneratedSecret` with
+  `HttpResponse.RegisterForDispose` as soon as it holds it, so the material is disposed once the response is
+  written, on every path, a refusal or an error included. A caller that keeps only the stored form, such as the
+  tenant key rollover, disposes the `GeneratedSecret` at once.
+
 ### The response is uncacheable
 
 An endpoint whose response can carry a secret is mapped `.WithNoStore()` (`NCode.Identity.AspNetCore`).
@@ -111,6 +129,10 @@ no secret and is not marked. A secret-revealing endpoint of an extending package
 - **A server-generated asymmetric key pair with the private key handed back.** Rejected: the server would mint a private
   key only to put it on the wire. A client authenticating with `private_key_jwt` generates its own pair and registers
   the public half.
+- **A `string` copy of the material in the response.** Rejected: a string stays on the managed heap until a
+  collection, where no code can zero it, and a memory dump or a debugger shows it.
+- **Disposing the material when the handler returns.** Rejected: the response is serialized after the handler
+  returns, so the material would be gone before it is written.
 - **The owner-scoped reveal with `.WithNoStore()` on each revealing endpoint.** Chosen: the route and the response type
   show where a secret can appear, no handler path can skip the headers, and a tenant's key is unreachable by
   construction.
@@ -124,7 +146,7 @@ no secret and is not marked. A secret-revealing endpoint of an extending package
 - A lost secret is unrecoverable by design; recovery is issuing another, an auditable path.
 - Smells: a route that returns a `CreatedSecretResource`, a token, a `client_secret`, a `request_uri`, a `device_code`, a
   `user_code` or an `auth_req_id` without `.WithNoStore()`; a read path that returns `SecretMaterial`; generation outside
-  `ISecretGenerator`.
+  `ISecretGenerator`; a `string` copy of revealed material; a `GeneratedSecret` that nothing disposes.
 - Integration tests cover the headers on each revealing route and the material-free responses.
 
 ## References
@@ -151,8 +173,9 @@ no secret and is not marked. A secret-revealing endpoint of an extending package
   [ADR-1320](1320-a-rotated-client-secret-overlaps-its-replacement-until-it-expires-or-is-deleted.md),
   [ADR-1391](1391-a-client-secret-is-a-one-way-verifier-unless-its-method-keys-from-its-utf-8-octets.md),
   [ADR-1424](1424-a-management-route-authorizes-at-the-node-it-names-before-it-reads-through-replaceable-validators.md)
-- Issues [#473](https://github.com/NCodeGroup/identity/issues/473), [#488](https://github.com/NCodeGroup/identity/issues/488)
-  and [#492](https://github.com/NCodeGroup/identity/issues/492)
+- Issues [#473](https://github.com/NCodeGroup/identity/issues/473), [#488](https://github.com/NCodeGroup/identity/issues/488),
+  [#492](https://github.com/NCodeGroup/identity/issues/492) and
+  [#1063](https://github.com/NCodeGroup/identity/issues/1063)
 - RFC [6749](https://www.rfc-editor.org/rfc/rfc6749), [7591](https://www.rfc-editor.org/rfc/rfc7591),
   [7592](https://www.rfc-editor.org/rfc/rfc7592), [8628](https://www.rfc-editor.org/rfc/rfc8628),
   [9111](https://www.rfc-editor.org/rfc/rfc9111) and [9126](https://www.rfc-editor.org/rfc/rfc9126);

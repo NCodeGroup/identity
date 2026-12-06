@@ -123,13 +123,14 @@ internal class DefaultSecretGenerator(
             ManagedBy = request.ManagedBy,
         };
 
-        return new GeneratedSecret
+        Secret<char>? revealedMaterial = null;
+        if (material.SecretMaterial is { } revealed)
         {
-            Secret = secret,
-            SecretMaterial = material.SecretMaterial is { } revealed
-                ? revealed.Reveal().ToString()
-                : null,
-        };
+            var revealedChars = revealed.Reveal();
+            revealedMaterial = Secret.Create(revealedChars);
+        }
+
+        return new GeneratedSecret { Secret = secret, SecretMaterial = revealedMaterial };
     }
 
     /// <inheritdoc />
@@ -336,19 +337,46 @@ internal class DefaultSecretGenerator(
     )
     {
         var secretMaterial = GenerateSecretMaterial(request);
-        using var utf8Lease = RentUtf8(secretMaterial, out var utf8);
+        return GenerateSharedSecretVerifier(protector, request, secretMaterial);
+    }
 
-        // A generated secret has at least 256 bits of entropy, which no search can guess, so its scheme needs no work
-        // factor.
-        var secret = CreateVerifierSecret(
-            protector,
-            GeneratedSecretScheme,
-            request,
-            SecretOrigins.Generated,
-            utf8
-        );
+    /// <summary>
+    /// Stores a one-way verifier of the given secret material and returns the material with it, taking ownership of the
+    /// material: the result owns it, and a failure disposes it before the exception propagates.
+    /// </summary>
+    /// <param name="protector">The <see cref="ISecretProtector"/> for the owner of the secret.</param>
+    /// <param name="request">The <see cref="SharedSecretRequest"/> describing the shared secret.</param>
+    /// <param name="secretMaterial">The generated secret material, which the result owns.</param>
+    /// <returns>The <see cref="GeneratedSecret"/> with the protected verifier and the secret material.</returns>
+    // See ADR-1050.
+    internal GeneratedSecret GenerateSharedSecretVerifier(
+        ISecretProtector protector,
+        SharedSecretRequest request,
+        Secret<char> secretMaterial
+    )
+    {
+        try
+        {
+            var revealed = secretMaterial.Reveal();
+            using var utf8Lease = RentUtf8(revealed, out var utf8);
 
-        return new GeneratedSecret { Secret = secret, SecretMaterial = secretMaterial };
+            // A generated secret has at least 256 bits of entropy, which no search can guess, so its scheme needs no
+            // work factor.
+            var secret = CreateVerifierSecret(
+                protector,
+                GeneratedSecretScheme,
+                request,
+                SecretOrigins.Generated,
+                utf8
+            );
+
+            return new GeneratedSecret { Secret = secret, SecretMaterial = secretMaterial };
+        }
+        catch
+        {
+            secretMaterial.Dispose();
+            throw;
+        }
     }
 
     /// <inheritdoc />
@@ -358,11 +386,39 @@ internal class DefaultSecretGenerator(
     )
     {
         var secretMaterial = GenerateSecretMaterial(request);
-        using var utf8Lease = RentUtf8(secretMaterial, out var utf8);
+        return GenerateReversibleSharedSecret(protector, request, secretMaterial);
+    }
 
-        var secret = CreateReversibleSecret(protector, request, SecretOrigins.Generated, utf8);
+    /// <summary>
+    /// Stores the UTF-8 bytes of the given secret material as protected symmetric key material and returns the material
+    /// with it, taking ownership of the material: the result owns it, and a failure disposes it before the exception
+    /// propagates.
+    /// </summary>
+    /// <param name="protector">The <see cref="ISecretProtector"/> for the owner of the secret.</param>
+    /// <param name="request">The <see cref="SharedSecretRequest"/> describing the shared secret.</param>
+    /// <param name="secretMaterial">The generated secret material, which the result owns.</param>
+    /// <returns>The <see cref="GeneratedSecret"/> with the protected key material and the secret material.</returns>
+    // See ADR-1050.
+    internal static GeneratedSecret GenerateReversibleSharedSecret(
+        ISecretProtector protector,
+        SharedSecretRequest request,
+        Secret<char> secretMaterial
+    )
+    {
+        try
+        {
+            var revealed = secretMaterial.Reveal();
+            using var utf8Lease = RentUtf8(revealed, out var utf8);
 
-        return new GeneratedSecret { Secret = secret, SecretMaterial = secretMaterial };
+            var secret = CreateReversibleSecret(protector, request, SecretOrigins.Generated, utf8);
+
+            return new GeneratedSecret { Secret = secret, SecretMaterial = secretMaterial };
+        }
+        catch
+        {
+            secretMaterial.Dispose();
+            throw;
+        }
     }
 
     /// <inheritdoc />
@@ -448,9 +504,9 @@ internal class DefaultSecretGenerator(
         );
     }
 
-    // Generates the opaque, URL-safe secret string an external party holds and later presents: the one-time reveal
-    // returned to the caller, a wire-boundary string.
-    private static string GenerateSecretMaterial(SharedSecretRequest request)
+    // Generates the opaque, URL-safe secret text an external party holds and later presents: the one-time reveal
+    // returned to the caller, written straight into a secret.
+    private static Secret<char> GenerateSecretMaterial(SharedSecretRequest request)
     {
         if (request.EntropyBits <= 0 || request.EntropyBits % 8 != 0)
         {
@@ -475,7 +531,29 @@ internal class DefaultSecretGenerator(
             out Span<byte> entropy
         );
 
-        return BinaryTextEncoding.EncodeToString(entropy, BinaryTextFormat.Base64UrlStrict);
+        var encodedLength = BinaryTextEncoding.GetEncodedLength(
+            entropy.Length,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        return Secret.Create<char, ReadOnlySpan<byte>>(
+            encodedLength,
+            entropy,
+            static (chars, bytes) =>
+            {
+                var success = BinaryTextEncoding.TryEncode(
+                    bytes,
+                    BinaryTextFormat.Base64UrlStrict,
+                    chars,
+                    out _
+                );
+                if (!success)
+                {
+                    throw new InvalidOperationException(
+                        "The generated shared secret does not fit its encoded length."
+                    );
+                }
+            }
+        );
     }
 
     /// <summary>
@@ -485,7 +563,10 @@ internal class DefaultSecretGenerator(
     /// <param name="utf8">The UTF-8 bytes, which are valid until the returned lease is disposed.</param>
     /// <returns>The lease that returns the memory to the pool, which the caller disposes.</returns>
     // What is stored is computed from the secret's UTF-8 octets, which is what a presented secret is compared as.
-    private static IDisposable RentUtf8(string secretMaterial, out ReadOnlySpan<byte> utf8)
+    private static IDisposable RentUtf8(
+        ReadOnlySpan<char> secretMaterial,
+        out ReadOnlySpan<byte> utf8
+    )
     {
         var lease = SecureEncoding.UTF8.RentBytes(
             secretMaterial,
