@@ -1,4 +1,4 @@
-# 1543. The JSON value model and the whole-second time helpers go with NCode.Jose, and the payload serializer and periods stay
+# 1543. NCode.Identity.Json keeps the persisted-payload serializer and NCode.Identity.Time the periods, over NCode.Jose.Json and NCode.Jose.Time
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
@@ -6,18 +6,17 @@
 
 ## Context
 
-`NCode.Identity.Json` holds two groups that name nothing of each other. The JSON value model and its strict readers,
-which the JWK, JOSE, EdDSA, SD-JWT, JWT, COSE and CWT packages, the key model and NCode.Identity's OpenID, BFF and
-persistence packages use: the types of `NCode.Jose.Json`, among them `JsonElements`,
+`NCode.Identity.Json` holds the serializer of the payloads stored at rest, which OpenID and the directory server use,
+and two converters only OpenID uses: the types decision 1 lists. NCode.Identity's OpenID, BFF and persistence packages
+read JSON through the NCode.Jose product's `NCode.Jose.Json`, whose `JsonElements` is
 [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
-decision 6's one helper home, the shared readers of
-[ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md). And
-the serializer of the payloads stored at rest, which OpenID and the directory server use, with two converters only
-OpenID uses: the types decision 1 lists.
+decision 6's one helper home, and they read every `NumericDate` and whole number a remote party sends through its strict
+readers
+([ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)).
 
-`NCode.Identity.Time` holds the whole-second helpers of ADR-1500 decision 7, which the JWT, CWT, SD-JWT, BFF and OpenID
-authentication packages use; `TimerPeriod`, which BFF, OpenID, the directory, secrets persistence and the server use;
-and `TimePeriod`, which OpenID authentication alone uses.
+`NCode.Identity.Time` holds `TimerPeriod`, which BFF, OpenID, the directory, secrets persistence and the server use, and
+`TimePeriod`, which OpenID authentication alone uses. The whole-second helpers of ADR-1500 decision 7, which the BFF and
+OpenID authentication packages use, are `NCode.Jose.Time`'s.
 
 NCode.Jose decides that `NCode.Jose.Json` holds the JSON value model and its strict readers and `NCode.Jose.Time` the
 whole-second time helpers

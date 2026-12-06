@@ -1,4 +1,4 @@
-# 1474. A remote key provider is described by data and reads, signs and decrypts by key identifier
+# 1474. NCode.Identity names each remote key's group under its own prefix, and each host registers the providers its role needs
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
@@ -7,34 +7,22 @@
 ## Context
 
 [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) holds a tenant's keys
-in a key management service through vendor packages. This record defines the provider contract those packages
-implement, and these forces shape it:
+in a key management service through the NCode.Jose product's remote key providers, whose contract leaves two choices to
+the host
+([NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)).
+These forces shape them:
 
-- **Validators reach providers.** The setting data source and `DefaultTenantKeyPolicy` ask which algorithms a provider
-  holds, so code that only validates a setting would resolve providers, and a provider's constructor could read
-  options, build a client or call the network.
-- **A creation that is retried or fails after the service acted leaves a key.** An SDK that retries a key-creation call
-  can create two keys, and a provider that creates a key and then fails a check (usage, spec, public key, size, curve)
-  or is cancelled drops the identifier of a key it created. A key that no record names is never destroyed.
-- **Exception types must tell a retry from a refusal.** A response that fails an integrity check is worth repeating; a
-  key the provider refuses is not.
-- **Signatures are returned as arrays.** Each signature would allocate an array that the caller then copies into its own
-  buffer.
+- **The caller names a key's group.** A provider creates each key under the `RemoteKeyCreationRequest.GroupName` its
+  caller computes, the stable key whose versions are one owner's successive keys for one algorithm and key specification
+  ([NCodeGroup/Jose ADR-1574](https://github.com/NCodeGroup/Jose/blob/v0.4.0/docs/decisions/1574-a-remote-key-provider-names-the-keys-it-creates-under-a-prefix-the-host-configures.md)).
+  Two deployments, or two owners, that share a service must never share a group.
 - **A hash does not belong in an abstractions type.** `NCode.Jose.Secrets.Abstractions` holds contracts and data.
-- **A location serves creation only.** Each vendor has a key-creation location: `Region` for AWS KMS, `VaultUri` for
-  Azure Key Vault and `KeyRing` for Google Cloud KMS. A provider uses it only to create and list keys; it reads, signs
-  with, decrypts with and destroys a key where the key's own identifier names it. A BFF host only reads the keys its key
-  rings name and proves them when it starts
-  ([ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)),
-  so it has no location to name. A server whose identity lacks `kms:CreateKey` and `ListKeys` binds keys an operator
-  created and never creates one. Every consumer that creates, lists or sweeps a provider's keys (the
-  `tenant_key_provider` domain, the tenant key policy's start check, the secret generator, the sweep service and job,
-  the management API's create) must know whether the provider can.
-
-NCode.Jose decides how a remote key provider is described, creates, signs and decrypts, and the text form of
-`RemoteKeyReference`
-([NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
-decision 12 for the text form).
+- **A configuration section is consent.** A registered provider reaches its service with the deployment's identity,
+  which an operator grants by naming the service in configuration.
+- **Reading a key needs no configuration.** A provider does no I/O when it is constructed, and it reads, signs with and
+  decrypts with a key where the key's own identifier names it. The management console and a BFF host only read and prove
+  the keys that stored secrets and key rings name
+  ([ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)).
 
 ## Decision
 
@@ -71,8 +59,8 @@ its hosts decide which providers they register.**
 ## References
 
 - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)
-- [ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)
-- [ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)
 - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md)
 - [ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)
+- [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
+- [NCodeGroup/Jose ADR-1574](https://github.com/NCodeGroup/Jose/blob/v0.4.0/docs/decisions/1574-a-remote-key-provider-names-the-keys-it-creates-under-a-prefix-the-host-configures.md)
 - `NCode.Jose.Secrets.AwsKms`, `NCode.Jose.Secrets.AzureKeyVault`, `NCode.Jose.Secrets.GoogleCloudKms` (the providers)

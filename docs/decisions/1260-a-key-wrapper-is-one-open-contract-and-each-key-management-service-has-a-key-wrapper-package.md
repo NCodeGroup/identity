@@ -25,8 +25,8 @@ uploaded JWKS, so its issuer need not be public.
 
 Each service's key wrapper is a package of its own, `NCode.Identity.Secrets.<Vendor>`, over the service's remote-key
 provider package, `NCode.Jose.Secrets.<Vendor>`
-([ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
-[ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)),
+([NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md),
+[ADR-1542](1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md)),
 whose client it uses.
 
 ## Decision
@@ -71,7 +71,7 @@ a key-wrapper package named for the service, `NCode.Identity.Secrets.<Vendor>`.*
    `NCode.Identity.Secrets.AzureKeyVault` and `NCode.Identity.Secrets.GoogleCloudKms` (project, assembly, root namespace
    and test project). Each registers its key wrapper on the `SecretPersistenceLibrary` builder and builds on the
    service's remote-key provider package, `NCode.Jose.Secrets.<Vendor>`, which holds the service's client
-   ([ADR-1542](1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md)).
+   ([ADR-1542](1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md)).
    A package that adds another service names itself the same way.
 8. **An adapter is inert until selected.** A registered adapter is used only when the root, an owner's root provider or
    a remote key provider selects it: its key configuration is checked only for a selected provider, by the wrapper's
@@ -112,7 +112,7 @@ a key-wrapper package named for the service, `NCode.Identity.Secrets.<Vendor>`.*
   persistence to use a contract that has nothing to do with persisted-secret data. Rejected.
 - **A new package for the contract.** Three small types that need only the BCL and `NCode.Buffers` do not justify a
   package, and `NCode.Identity.Secrets.Abstractions` already holds secrets management's contracts over the key model
-  ([ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)).
+  ([ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-jose-key-model-and-no-package-of-the-product-references-it.md)).
   Rejected.
 - **JOSE's `KeyManagementAlgorithm` as the contract.** It is synchronous over local key material with formats fixed by
   RFC 7518, whereas a wrapper is asynchronous, reaches a key it does not hold and returns storable text. Rejected.
@@ -162,8 +162,8 @@ a key-wrapper package named for the service, `NCode.Identity.Secrets.<Vendor>`.*
 - [ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md) — the
   key hierarchy and the root role.
 - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) and
-  [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md) —
-  the remote key provider of each service.
+  [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
+  — the remote key provider of each service.
 - [ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md) —
   the remote key providers that clients and BFFs select.
 - [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md) — open vocabularies.

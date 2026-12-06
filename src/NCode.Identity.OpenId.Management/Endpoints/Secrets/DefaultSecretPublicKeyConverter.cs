@@ -16,7 +16,8 @@ namespace NCode.Identity.OpenId.Management.Endpoints.Secrets;
 /// it as a <c>JWK</c> and a <c>SubjectPublicKeyInfo</c> <c>PEM</c>. Secrets without exportable public material (for
 /// example symmetric keys) yield <c>null</c>.
 /// </summary>
-// See ADR-1104.
+// See ADR-1268.
+// See NCodeGroup/Jose ADR-1560: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md
 internal class DefaultSecretPublicKeyConverter(
     ISecretSerializer secretSerializer,
     ISecretKeyTypeCatalog secretKeyTypeCatalog

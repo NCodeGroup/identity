@@ -26,8 +26,8 @@ namespace NCode.Identity.OpenId.Management.Endpoints.Secrets;
 /// supports (including any custom algorithms an integrator registers): the same <see cref="KeyedAlgorithm"/>
 /// metadata the crypto runtime uses to validate a key is what gates its creation here.
 /// </remarks>
-// See ADR-1067.
-// See ADR-1474.
+// See NCodeGroup/Jose ADR-1560: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md
+// See NCodeGroup/Jose ADR-1568: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md
 // See ADR-1476.
 internal sealed class DefaultSecretValidator(
     IAlgorithmCollectionProvider algorithmCollectionProvider,

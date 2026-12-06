@@ -57,7 +57,7 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   over the NCode.Jose product's foundations `NCode.Jose.Json` (the JSON value model of JOSE, OAuth and OpenID Connect
   and its strict readers) and `NCode.Jose.Time` (`NumericDate` whole-second precision), which any package of either
   product may reference
-  ([ADR-1543](docs/decisions/1543-the-json-value-model-and-the-whole-second-time-helpers-go-with-ncode-jose-and-the-payload-serializer-and-periods-stay.md))
+  ([ADR-1543](docs/decisions/1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md))
 - **NCode.Jose** — the JOSE, JWT, JWK, COSE and CWT packages, the key model `NCode.Jose.Secrets(.Abstractions)` and its
   remote-key providers, and the foundations `NCode.Jose.Json` and `NCode.Jose.Time` are the NCode.Jose product, a
   dependency that [NCodeGroup/Jose](https://github.com/NCodeGroup/Jose) publishes to nuget.org;

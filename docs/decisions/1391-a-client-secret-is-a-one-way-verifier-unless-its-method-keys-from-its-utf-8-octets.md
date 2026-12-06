@@ -161,5 +161,5 @@ A rotated secret overlaps its replacement as
   [ADR-1320](1320-a-rotated-client-secret-overlaps-its-replacement-until-it-expires-or-is-deleted.md),
   [ADR-1399](1399-failed-client-authentications-are-limited-per-remote-address-by-default.md),
   [ADR-1483](1483-every-management-error-is-a-problem-document-that-its-route-declares.md),
-  [ADR-1104](1104-a-key-type-is-one-registered-descriptor-and-public-keys-are-imported-and-stored-by-encoding.md)
+  [ADR-1104](1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md)
 - RFC 6749 section 5.2 (`invalid_client`)

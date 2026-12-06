@@ -63,9 +63,10 @@ internal class DefaultJwksEndpointHandler(
         var openIdEnvironment = openIdContext.Environment;
         var secretKeys = openIdContext.Tenant.SecretsProvider.Collection;
 
-        // Each key's descriptor (the single extensibility seam, ADR-1104) produces its public JWK; keys with no
+        // Each key's descriptor, the key type's one extension seam, produces its public JWK; keys with no
         // exportable public material (for example symmetric keys) are omitted, and so is an expired key, which
         // verifies nothing a relying party could still accept (ADR-1403).
+        // See NCodeGroup/Jose ADR-1560: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md
         var now = TimeProvider.GetUtcNow();
         var keys = new List<JsonWebKey>();
         foreach (var secretKey in secretKeys)

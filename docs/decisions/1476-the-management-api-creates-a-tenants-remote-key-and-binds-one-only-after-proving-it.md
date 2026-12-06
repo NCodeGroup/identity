@@ -9,8 +9,8 @@
 A tenant's signing and encryption keys can be held in a key management service (KMS)
 ([ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)), and every remote
 key provider is described by data and reads a key's public half with `IRemoteKeyProvider.GetPublicKeyAsync`
-([ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)). An
-operator who manages a tenant through the management API needs more than provisioning gives. The forces:
+([NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)).
+An operator who manages a tenant through the management API needs more than provisioning gives. The forces:
 
 - **Reading custody.** The secrets of a tenant list a `remote` secret like any other, and nothing in the resource says
   which provider holds its private half.
@@ -136,8 +136,8 @@ row the operator names and proving that the key signs or decrypts under the depl
 
 - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md): the remote keys
   this decision manages.
-- [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md): the
-  descriptor catalog and `GetPublicKeyAsync`.
+- [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md):
+  the descriptor catalog and `GetPublicKeyAsync`.
 - [ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md):
   `IRemoteKeyResolver`, `IRemoteKeyProver` and `RemoteKeyRefusedException`.
 - [ADR-1424](1424-a-management-route-authorizes-at-the-node-it-names-before-it-reads-through-replaceable-validators.md):

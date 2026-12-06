@@ -30,7 +30,7 @@ namespace NCode.Identity.Secrets.Persistence;
 /// whose key type, provider or algorithm row cannot be resolved, and a key whose public half does not match its row,
 /// throw <see cref="RemoteKeyRefusedException"/>. A provider whose descriptor creates no keys is refused.
 /// </summary>
-// See ADR-1067, ADR-1391, ADR-1471, ADR-1478 and ADR-1479.
+// See ADR-1104, ADR-1391, ADR-1471, ADR-1478 and ADR-1479.
 internal class DefaultSecretGenerator(
     ISecretKeyTypeCatalog secretKeyTypeCatalog,
     ISecretVerifierSchemeCatalog secretVerifierSchemeCatalog,

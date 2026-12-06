@@ -1,4 +1,4 @@
-# 1542. Each key management service has a remote-key provider package in NCode.Jose and a key-wrapper package in NCode.Identity
+# 1542. Each key management service has a key-wrapper package in NCode.Identity that uses its NCode.Jose provider's client and applies key residency to both
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
@@ -6,36 +6,29 @@
 
 ## Context
 
-`NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` each hold two roles over one service
-([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)). A
-remote-key provider (`AwsKmsRemoteKeyProvider`, …) implements the key model's `IRemoteKeyProvider` for keys the service
-holds ([ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
-[ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md),
-[ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
-[ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)), registered by
-`Add<Vendor>RemoteKeyProvider()` and `Add<Vendor>RemoteKeyProviderIfConfigured()` on `IServiceBuilder<SecretsLibrary>`.
-A key wrapper (`AwsKmsKeyWrapper`, …) implements secrets management's `IKeyWrapper` over the root key
-([ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md)),
-registered by `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`, the one reason each adapter
-references `NCode.Identity.Secrets.Persistence.Abstractions`.
+Each key management service's NCode.Identity package, `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` or
+`.GoogleCloudKms`
+([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)),
+holds its key wrapper (`AwsKmsKeyWrapper`, …), which implements secrets management's `IKeyWrapper` over the root key
+([ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md)) and
+is registered by `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`. The same service holds
+tenants', protocol clients' and BFFs' remote keys
+([ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
+[ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)) through the NCode.Jose
+product's remote-key provider package for that service, `NCode.Jose.Secrets.<Vendor>`, whose client factory
+(`IAwsKmsClientFactory`, …) and key identifier parsers (`AwsKmsKeyArn`, …) are its public seam
+([NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)).
 
-Both roles share each adapter's client factory (`IAwsKmsClientFactory`, `IAzureKeyVaultClientFactory`,
-`IGoogleCloudKmsClientFactory`) and key identifier parsers (`AwsKmsKeyArn`, `AzureKeyVaultKeyId`,
-`GoogleCloudKmsKeyName`, `GoogleCloudKmsChecksum`). The client factories also take an access identity, which only the
-key wrapper uses: `KeyAccess` and `KeyAccessClientCache` are secrets management, and the key wrapper reaches an owner's
-key through an assumed identity
-([ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)).
+The key wrapper also reaches an owner's key through an assumed identity: `KeyAccess` and `KeyAccessClientCache` are
+secrets management's ([ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)).
 
-The AWS and Google Cloud adapters post-configure both roles' allowed regions from `KeyResidencyOptions`, which the
-server sets to its cell's cloud regions
+Both roles of the AWS and Google Cloud services take allowed regions, and the server sets the deployment's key
+residency, `KeyResidencyOptions`, to its cell's cloud regions
 ([ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
 decision 3).
 
 No assembly reaches another's internals
 ([project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md)).
-
-NCode.Jose decides that each key management service has a remote-key provider package whose client is its public seam
-([NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)).
 
 ## Decision
 
@@ -79,8 +72,8 @@ to both.**
   key wrapper contract and the adapter packages
 - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) — keys held in a key
   management service
-- [ADR-1474](1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md) — the
-  remote-key provider
+- [NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)
+  — the remote-key provider packages
 - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md) — the
   destruction job
 - [ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md) — a protocol client's
@@ -89,8 +82,8 @@ to both.**
   — the package naming rule
 - [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [ADR-1539](1539-the-key-model-is-a-package-pair-of-ncode-jose-and-secrets-management-stays-in-ncode-identity-and-builds-on-it.md)
-  — the key model
+- [ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-jose-key-model-and-no-package-of-the-product-references-it.md)
+  — secrets management over the key model
 - [ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md) —
   the registration builder
 - [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md) — no cross-assembly
