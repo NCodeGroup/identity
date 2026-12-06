@@ -10,18 +10,17 @@ Each key management service's NCode.Identity package, `NCode.Identity.Secrets.Aw
 `.GoogleCloudKms`
 ([ADR-1260](1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md)),
 holds its key wrapper (`AwsKmsKeyWrapper`, …), which implements secrets management's `IKeyWrapper` over the root key
-([ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md))
-and is registered by `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`. The same service holds
+([ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md)) and
+is registered by `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`. The same service holds
 tenants', protocol clients' and BFFs' remote keys
 ([ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
-[ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md))
-through the NCode.Jose product's remote-key provider package for that service, `NCode.Jose.Secrets.<Vendor>`, whose
-client factory (`IAwsKmsClientFactory`, …) and key identifier parsers (`AwsKmsKeyArn`, …) are its public seam
+[ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)) through the NCode.Jose
+product's remote-key provider package for that service, `NCode.Jose.Secrets.<Vendor>`, whose client factory
+(`IAwsKmsClientFactory`, …) and key identifier parsers (`AwsKmsKeyArn`, …) are its public seam
 ([NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)).
 
 The key wrapper also reaches an owner's key through an assumed identity: `KeyAccess` and `KeyAccessClientCache` are
-secrets management's
-([ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)).
+secrets management's ([ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)).
 
 Both roles of the AWS and Google Cloud services take allowed regions, and the server sets the deployment's key
 residency, `KeyResidencyOptions`, to its cell's cloud regions

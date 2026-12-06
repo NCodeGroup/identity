@@ -13,16 +13,15 @@ the host
 These forces shape them:
 
 - **The caller names a key's group.** A provider creates each key under the `RemoteKeyCreationRequest.GroupName` its
-  caller computes, the stable key whose versions are one owner's successive keys for one algorithm and key
-  specification
+  caller computes, the stable key whose versions are one owner's successive keys for one algorithm and key specification
   ([NCodeGroup/Jose ADR-1574](https://github.com/NCodeGroup/Jose/blob/v0.4.0/docs/decisions/1574-a-remote-key-provider-names-the-keys-it-creates-under-a-prefix-the-host-configures.md)).
   Two deployments, or two owners, that share a service must never share a group.
 - **A hash does not belong in an abstractions type.** `NCode.Jose.Secrets.Abstractions` holds contracts and data.
 - **A configuration section is consent.** A registered provider reaches its service with the deployment's identity,
   which an operator grants by naming the service in configuration.
 - **Reading a key needs no configuration.** A provider does no I/O when it is constructed, and it reads, signs with and
-  decrypts with a key where the key's own identifier names it. The management console and a BFF host only read and
-  prove the keys that stored secrets and key rings name
+  decrypts with a key where the key's own identifier names it. The management console and a BFF host only read and prove
+  the keys that stored secrets and key rings name
   ([ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)).
 
 ## Decision

@@ -7,9 +7,9 @@
 ## Context
 
 A secret key type has several operations: it is generated, imported, deserialized from storage, and exported as a JSON
-Web Key and a SubjectPublicKeyInfo (SPKI) PEM. The persistence services generate, import and store keys of every type
-a host registers, so a persistence service that switches on the key type touches a seam for every new type, and a
-type it does not know persists but does not round-trip.
+Web Key and a SubjectPublicKeyInfo (SPKI) PEM. The persistence services generate, import and store keys of every type a
+host registers, so a persistence service that switches on the key type touches a seam for every new type, and a type it
+does not know persists but does not round-trip.
 
 A relying party's key cannot be onboarded if the server only generates keys. `private_key_jwt` (OpenID Connect Core
 section 9), JWT-Secured Authorization Requests (JAR) and `self_signed_tls_client_auth`

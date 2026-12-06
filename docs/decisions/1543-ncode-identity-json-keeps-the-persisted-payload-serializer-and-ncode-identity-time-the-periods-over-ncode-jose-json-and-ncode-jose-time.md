@@ -10,8 +10,8 @@
 and two converters only OpenID uses: the types decision 1 lists. NCode.Identity's OpenID, BFF and persistence packages
 read JSON through the NCode.Jose product's `NCode.Jose.Json`, whose `JsonElements` is
 [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
-decision 6's one helper home, and they read every `NumericDate` and whole number a remote party sends through its
-strict readers
+decision 6's one helper home, and they read every `NumericDate` and whole number a remote party sends through its strict
+readers
 ([ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)).
 
 `NCode.Identity.Time` holds `TimerPeriod`, which BFF, OpenID, the directory, secrets persistence and the server use, and

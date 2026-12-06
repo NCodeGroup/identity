@@ -6,8 +6,8 @@
 
 ## Context
 
-`NCode.Identity.Secrets.Abstractions` holds secrets management: `KeyWrapping/` with `IKeyWrapper`, `Verifiers/` with
-the client-secret verifiers, and `Options/KeyResidencyOptions`. `NCode.Identity.Secrets.Persistence` and the KMS key
+`NCode.Identity.Secrets.Abstractions` holds secrets management: `KeyWrapping/` with `IKeyWrapper`, `Verifiers/` with the
+client-secret verifiers, and `Options/KeyResidencyOptions`. `NCode.Identity.Secrets.Persistence` and the KMS key
 wrappers implement it. It references the NCode.Jose product's key model, the package pair
 `NCode.Jose.Secrets.Abstractions` and `NCode.Jose.Secrets`
 ([NCodeGroup/Jose ADR-1562](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1562-the-key-model-is-the-package-pair-ncode-jose-secrets-abstractions-and-ncode-jose-secrets.md)).
