@@ -69,26 +69,22 @@ is independent of the key type.**
   ambiguous. An explicit encoding is unambiguous.
 - **Private-key import.** Rejected. Reversible storage of a private key is a separate threat model, and public
   onboarding does not need it.
-- **A parallel JWK-converter registry or a serializer switch.** Rejected. Each duplicates the descriptor's role and
-  adds a seam to touch for every key type.
+- **A switch on the secret type in each persistence service.** Rejected. It repeats the descriptor's role and adds a
+  seam to touch for every key type.
 - **Trying RSA, then ECC.** Rejected. The format and key type are named, so guessing adds ambiguity and exception
   control flow.
-- **A separate public-key class hierarchy.** Rejected. Verify-only subclasses of the private-capable classes share the
-  verification code and the metadata.
-- **`AsymmetricAlgorithm` as the base primitive.** Rejected. It cannot hold Edwards-curve or post-quantum keys.
-- **Chosen.** One descriptor per key type, an explicit `SecretEncoding`, public-only import, and a buffer-writer SPKI
-  primitive.
+- **Chosen.** Persistence services that delegate to the key type's descriptor, an explicit `SecretEncoding` and
+  public-only import.
 
 ## Consequences
 
 - A relying party's JWK, PEM or certificate is a persisted `SecretKey` that round-trips through the store and that
   client authentication and JAR verification consume.
 - Import is a deterministic operation over supplied bytes. It makes no outbound request, so it has no SSRF surface.
-- A consumer adds a key type by registering one descriptor, and nothing else changes. The base classes supply the
-  shared import, deserialize and export dispatch.
+- The persistence services generate, import and store a key type a consumer registers without a change of their own.
 - The importer accepts public material only, so no private or symmetric material enters through an import path.
-- Tests cover the descriptors, the serializer's dispatch on `(SecretType, SecretEncoding)`, the verify-only keys, the
-  refusal of private and symmetric material, the per-type format lists and the import endpoint on each owner.
+- Tests cover the serializer's dispatch on `(SecretType, SecretEncoding)`, the refusal of private and symmetric material
+  and the import endpoint on each owner.
 
 ## References
 
