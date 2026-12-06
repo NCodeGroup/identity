@@ -17,8 +17,8 @@ A KMS can hold a tenant's signing and encryption keys, and the key's row kind gi
 ([ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
 [NCodeGroup/Jose ADR-1575](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1575-a-remote-key-is-an-rsa-or-ecc-key-that-holds-its-public-half-acts-only-as-its-rows-kind-and-has-every-result-checked-locally.md)).
 The secret generator reads a bound key's public half and the management API proves that the key signs or decrypts
-([ADR-1476](1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md)). Each of
-those reads and proves a key in its own code.
+([ADR-1476](1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md)). Each of those
+reads and proves a key in its own code.
 
 A keyed provider is resolved synchronously, so a key that is read from a KMS when the provider is first resolved blocks
 on I/O and surfaces a broken key at the first login. The orphaned-key sweep destroys only keys that carry its

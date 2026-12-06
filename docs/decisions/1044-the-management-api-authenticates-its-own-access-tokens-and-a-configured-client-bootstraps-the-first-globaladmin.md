@@ -17,8 +17,8 @@ The management API under `/api` is a resource server for its own issuer. The for
   (`IAuthorizationService.AuthorizeAsync` and validators that take `HttpContext.User`), so a principal that does not
   come from a management token acts on the management API. A host can make another authentication scheme its default,
   and a session cookie is such a principal that a browser also sends on a cross-site navigation.
-- **The who-am-I routes describe a caller.** `GET /api/me`, `/api/me/teams`, `/api/me/tenants` and
-  `/api/capabilities` report a caller's principal, platform authority, role assignments and deployment capabilities
+- **The who-am-I routes describe a caller.** `GET /api/me`, `/api/me/teams`, `/api/me/tenants` and `/api/capabilities`
+  report a caller's principal, platform authority, role assignments and deployment capabilities
   ([ADR-1465](1465-role-lists-share-one-audited-grant-and-revoke-flow-and-a-caller-discovers-its-own-assignments.md),
   [ADR-1067](1067-the-management-api-publishes-one-composable-capabilities-document-that-only-an-authenticated-management-caller-reads.md)).
   A principal from another scheme is not a management caller.
