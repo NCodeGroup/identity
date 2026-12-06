@@ -5,14 +5,7 @@
 # keys and secrets, and the code that authenticates users and clients and serves the protocol. NCodeGroup/project-template#141
 # weighs this set against a narrower one.
 sensitive:
-  - "src/NCode.Jose/**"
-  - "src/NCode.Jose.Abstractions/**"
-  - "src/NCode.Jose.EdDsa/**"
-  - "src/NCode.Jose.Secp256k1/**"
-  - "src/NCode.Jwt*/**"
-  - "src/NCode.Jwk/**"
   - "src/NCode.Identity.Secrets*/**"
-  - "src/NCode.Jose.Secrets*/**"
   - "src/NCode.Identity.OpenId.Authentication*/**"
   - "src/NCode.Identity.OpenId.Accounts.Authentication/**"
   - "src/NCode.Identity.OpenId.Client*/**"
