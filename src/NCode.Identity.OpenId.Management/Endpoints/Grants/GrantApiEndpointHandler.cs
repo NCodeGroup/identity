@@ -319,7 +319,9 @@ internal class GrantApiEndpointHandler(
 
         var openIdContext = httpContext.GetOpenIdContext();
         var createdWhen = TimeProvider.GetUtcNow();
-        var token = CryptoService.GenerateUrlSafeKey();
+        var token = CryptoService.GenerateUrlSafeSecret();
+        // See ADR-1050.
+        httpContext.Response.RegisterForDispose(token);
 
         var grant = new PersistedGrant<InitialAccessTokenGrant>
         {
@@ -335,10 +337,12 @@ internal class GrantApiEndpointHandler(
             },
         };
 
+        // The grant is keyed by a hash of the token's text, which the persisted-grant service takes as a string.
+        var grantKey = token.Reveal().ToString();
         var persistedGrantId = PersistedGrantService.CreateGrantId(
             tenantId,
             OpenIdConstants.PersistedGrantTypes.InitialAccessToken,
-            token
+            grantKey
         );
         var grantId = await PersistedGrantService.AddAsync(
             openIdContext,
