@@ -94,7 +94,7 @@ sequenceDiagram
   a package of its own:
   [ADR-1542, Options considered](../decisions/1542-each-key-management-service-has-a-remote-key-provider-package-in-ncode-jose-and-a-key-wrapper-package-in-ncode-identity.md#options-considered).
   A retry layer of the family's over the SDK's:
-  [ADR-1474](../decisions/1474-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
+  [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
   decision 8.
 - Sweeping inside the rollover pass, relying on a dedicated account, vault or key ring alone, destroying without a
   grace period, and running the sweep inline rather than through the dispatcher:
