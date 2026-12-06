@@ -645,10 +645,14 @@ public sealed class IdentityServerBuilderExtensionsTests : BaseTests
                 ["Cell:Kind"] = "shared",
                 ["Cell:IsControlPlane"] = "true",
                 ["SecretProtection:RemoteKeyProviders:AwsKms:Region"] = "us-west-2",
+                ["SecretProtection:RemoteKeyProviders:AwsKms:TagPrefix"] = "ncode-identity",
                 ["SecretProtection:RemoteKeyProviders:AzureKeyVault:VaultUri"] =
                     "https://contoso.vault.azure.net",
+                ["SecretProtection:RemoteKeyProviders:AzureKeyVault:TagPrefix"] = "ncode-identity",
                 ["SecretProtection:RemoteKeyProviders:GoogleCloudKms:KeyRing"] =
                     "projects/p/locations/l/keyRings/r",
+                ["SecretProtection:RemoteKeyProviders:GoogleCloudKms:LabelPrefix"] =
+                    "ncode-identity",
             },
             out var secretProtectorProvider
         );
