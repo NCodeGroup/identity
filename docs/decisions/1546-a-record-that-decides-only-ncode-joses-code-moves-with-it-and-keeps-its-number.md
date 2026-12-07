@@ -27,8 +27,8 @@ and NCode.Identity.
 
 **A record whose every decision governs the product's code moves to `NCodeGroup/Jose` with its number, file name and
 text. A record that decides both is split on the move, its product decisions going to a record of the product's
-repository. A record that stays cites the product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first
-holds it.**
+repository. A record the product holds whole under another number leaves this repository. A record that stays cites the
+product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first holds it.**
 
 1. **Records that move:**
    [NCodeGroup/Jose ADR-1068](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1068-elliptic-curves-are-one-extensible-catalog-and-an-imported-point-is-checked-against-its-curve.md),
@@ -100,6 +100,13 @@ holds it.**
    NCode.Buffers' are in `NCodeGroup/Buffers`; a change NCode.Identity needs in it starts as an issue there; and
    NCode.Identity's decisions on how it uses the product stay here. Its decision 7 names the product's packages by
    [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md).
+7. **A record the product holds under another number.** A record whose decision a record of `NCodeGroup/Jose` holds
+   whole under a number of its own leaves this repository: its file and its index row are removed, its number is retired
+   and never taken again here, and each citation of it here names the product's record as `NCodeGroup/Jose ADR-NNNN`,
+   linked at the release tag that first holds it. The product's record names the one it holds, linked at a release tag
+   of this repository that has it.
+   [NCodeGroup/Jose ADR-1580](https://github.com/NCodeGroup/Jose/blob/v0.5.4/docs/decisions/1580-dpop-proofs-are-created-and-validated-by-one-jose-service-and-their-stateful-checks-stay-with-the-caller.md)
+   holds the DPoP proof service's decision this way.
 
 ## Options considered
 
