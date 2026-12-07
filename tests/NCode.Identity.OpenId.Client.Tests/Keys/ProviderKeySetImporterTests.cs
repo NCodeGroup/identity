@@ -198,7 +198,7 @@ public class ProviderKeySetImporterTests : BaseTests, IAsyncLifetime
     }
 
     [Fact]
-    public void TryImport_WithKeyTypeWithoutJsonWebKeyForm_SkipsIt()
+    public void TryImport_WithOnlyAKeyTypeWithoutJsonWebKeyForm_ReturnsError()
     {
         var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
         mockDescriptor
