@@ -346,28 +346,12 @@ internal class DefaultClientRegistrationEndpointHandler(
             await storeManager.SaveChangesAsync(cancellationToken);
         }
 
-        var registrationAccessToken = CryptoService.GenerateUrlSafeKey();
-        var registrationGrant = new PersistedGrant<RegistrationAccessTokenGrant>
-        {
-            Status = PersistedGrantStatus.Active,
-            TenantId = tenantId,
-            ClientId = clientId,
-            SubjectId = null,
-            SessionId = null,
-            Payload = new RegistrationAccessTokenGrant { ClientId = clientId },
-        };
-
-        var registrationGrantId = PersistedGrantService.CreateGrantId(
-            tenantId,
-            OpenIdConstants.PersistedGrantTypes.RegistrationAccessToken,
-            registrationAccessToken
-        );
-        await PersistedGrantService.AddAsync(
+        var registrationAccessToken = await AddRegistrationAccessTokenAsync(
+            httpContext.Response,
             openIdContext,
-            registrationGrantId,
-            registrationGrant,
+            tenantId,
+            clientId,
             createdWhen,
-            lifetime: null,
             cancellationToken
         );
 
@@ -388,6 +372,60 @@ internal class DefaultClientRegistrationEndpointHandler(
             openIdEnvironment.JsonSerializerOptions,
             statusCode: StatusCodes.Status201Created
         );
+    }
+
+    /// <summary>
+    /// Generates the client's registration access token, which the response reveals once, and stores the grant that
+    /// lets it read, update and delete the client's registration. The token is disposed once the response is written,
+    /// on every path.
+    /// </summary>
+    /// <param name="response">The <see cref="HttpResponse"/> whose completion disposes the token.</param>
+    /// <param name="openIdContext">The <see cref="OpenIdContext"/> for the current request.</param>
+    /// <param name="tenantId">The identifier of the tenant that owns the client.</param>
+    /// <param name="clientId">The identifier of the registered client.</param>
+    /// <param name="createdWhen">The time the grant is created.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> that may be used to cancel the asynchronous operation.</param>
+    /// <returns>The registration access token.</returns>
+    // See ADR-1050.
+    internal async ValueTask<Secret<char>> AddRegistrationAccessTokenAsync(
+        HttpResponse response,
+        OpenIdContext openIdContext,
+        string tenantId,
+        string clientId,
+        DateTimeOffset createdWhen,
+        CancellationToken cancellationToken
+    )
+    {
+        var registrationAccessToken = CryptoService.GenerateUrlSafeSecret();
+        response.RegisterForDispose(registrationAccessToken);
+
+        var registrationGrant = new PersistedGrant<RegistrationAccessTokenGrant>
+        {
+            Status = PersistedGrantStatus.Active,
+            TenantId = tenantId,
+            ClientId = clientId,
+            SubjectId = null,
+            SessionId = null,
+            Payload = new RegistrationAccessTokenGrant { ClientId = clientId },
+        };
+
+        // The grant is keyed by a hash of the token's text, which the persisted-grant service takes as a string.
+        var grantKey = registrationAccessToken.Reveal().ToString();
+        var registrationGrantId = PersistedGrantService.CreateGrantId(
+            tenantId,
+            OpenIdConstants.PersistedGrantTypes.RegistrationAccessToken,
+            grantKey
+        );
+        await PersistedGrantService.AddAsync(
+            openIdContext,
+            registrationGrantId,
+            registrationGrant,
+            createdWhen,
+            lifetime: null,
+            cancellationToken
+        );
+
+        return registrationAccessToken;
     }
 
     /// <summary>

@@ -602,7 +602,7 @@ NCode.Identity.OpenId.Management.Contracts.Grants.CreatedInitialAccessTokenResou
 NCode.Identity.OpenId.Management.Contracts.Grants.CreatedInitialAccessTokenResource.ExpiresWhen.init -> void
 NCode.Identity.OpenId.Management.Contracts.Grants.CreatedInitialAccessTokenResource.GrantId.get -> string!
 NCode.Identity.OpenId.Management.Contracts.Grants.CreatedInitialAccessTokenResource.GrantId.init -> void
-NCode.Identity.OpenId.Management.Contracts.Grants.CreatedInitialAccessTokenResource.InitialAccessToken.get -> string!
+NCode.Identity.OpenId.Management.Contracts.Grants.CreatedInitialAccessTokenResource.InitialAccessToken.get -> NCode.Buffers.Secret<char>!
 NCode.Identity.OpenId.Management.Contracts.Grants.CreatedInitialAccessTokenResource.InitialAccessToken.init -> void
 NCode.Identity.OpenId.Management.Contracts.Grants.CreatedInitialAccessTokenResource.TenantId.get -> string!
 NCode.Identity.OpenId.Management.Contracts.Grants.CreatedInitialAccessTokenResource.TenantId.init -> void

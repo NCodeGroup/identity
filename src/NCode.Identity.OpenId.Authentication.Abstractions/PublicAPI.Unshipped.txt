@@ -856,7 +856,7 @@ NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClie
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.PolicyUri.init -> void
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.RedirectUris.get -> System.Collections.Generic.IReadOnlyList<string!>?
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.RedirectUris.init -> void
-NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.RegistrationAccessToken.get -> string?
+NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.RegistrationAccessToken.get -> NCode.Buffers.Secret<char>?
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.RegistrationAccessToken.init -> void
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.RegistrationClientUri.get -> string?
 NCode.Identity.OpenId.Authentication.Endpoints.Registration.Results.RegisterClientResponse.RegistrationClientUri.init -> void

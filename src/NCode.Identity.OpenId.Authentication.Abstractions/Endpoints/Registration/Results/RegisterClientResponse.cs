@@ -48,12 +48,14 @@ public sealed record RegisterClientResponse
     public long? ClientSecretExpiresAt { get; init; }
 
     /// <summary>
-    /// Gets the access token the client uses to read, update, or delete its own registration at the
-    /// registration management endpoint (RFC 7592). Revealed only in the registration response.
+    /// Gets the access token the client uses to read, update, or delete its own registration at the registration
+    /// management endpoint (RFC 7592), as text in a <see cref="Secret{T}"/> that never prints it. Revealed only in the
+    /// registration response.
     /// </summary>
     [JsonPropertyName("registration_access_token")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? RegistrationAccessToken { get; init; }
+    [JsonConverter(typeof(RevealedSecretJsonConverter))]
+    public Secret<char>? RegistrationAccessToken { get; init; }
 
     /// <summary>
     /// Gets the fully qualified URL of the client's registration management endpoint (RFC 7592).

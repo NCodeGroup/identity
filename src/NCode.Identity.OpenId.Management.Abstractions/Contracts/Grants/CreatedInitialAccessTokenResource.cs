@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using JetBrains.Annotations;
+using NCode.Buffers;
+using NCode.Identity.Secrets.Persistence;
 
 namespace NCode.Identity.OpenId.Management.Contracts.Grants;
 
@@ -16,10 +19,12 @@ namespace NCode.Identity.OpenId.Management.Contracts.Grants;
 public sealed class CreatedInitialAccessTokenResource
 {
     /// <summary>
-    /// Gets the one-time plaintext initial access token value. The bearer presents it to the registration endpoint; it
-    /// is never retrievable again and should be delivered to the registrant securely.
+    /// Gets the one-time initial access token as text in a <see cref="Secret{T}"/>, which never prints it. The bearer
+    /// presents it to the registration endpoint; it is never retrievable again and should be delivered to the
+    /// registrant securely.
     /// </summary>
-    public required string InitialAccessToken { get; init; }
+    [JsonConverter(typeof(RevealedSecretJsonConverter))]
+    public required Secret<char> InitialAccessToken { get; init; }
 
     /// <summary>
     /// Gets the opaque, server-generated public identifier of the persisted grant backing the token, used to revoke it

@@ -116,6 +116,53 @@ public class DefaultCryptoServiceTests
 
     #endregion
 
+    #region GenerateUrlSafeSecret Tests
+
+    [Theory]
+    [InlineData(16, 22)]
+    [InlineData(32, 43)]
+    [InlineData(64, 86)]
+    public void GenerateUrlSafeSecret_ReturnsBase64UrlTextOfTheKeyLength(
+        int byteLength,
+        int textLength
+    )
+    {
+        using var secret = Service.GenerateUrlSafeSecret(byteLength);
+
+        var revealed = secret.Reveal().ToString();
+
+        Assert.Equal(textLength, revealed.Length);
+        Assert.DoesNotContain('+', revealed);
+        Assert.DoesNotContain('/', revealed);
+        Assert.DoesNotContain('=', revealed);
+    }
+
+    [Fact]
+    public void GenerateUrlSafeSecret_ProducesDifferentSecrets()
+    {
+        using var first = Service.GenerateUrlSafeSecret(32);
+        using var second = Service.GenerateUrlSafeSecret(32);
+
+        var firstText = first.Reveal().ToString();
+        var secondText = second.Reveal().ToString();
+
+        Assert.NotEqual(firstText, secondText);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void GenerateUrlSafeSecret_WhenTheLengthIsNotPositive_Throws(int byteLength)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Service.GenerateUrlSafeSecret(byteLength)
+        );
+
+        Assert.Equal("byteLength", exception.ParamName);
+    }
+
+    #endregion
+
     #region HashValue (bytes) Tests
 
     [Theory]
