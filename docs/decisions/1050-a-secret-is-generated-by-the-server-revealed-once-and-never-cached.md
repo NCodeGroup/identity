@@ -81,6 +81,12 @@ does for the product's generated keys.
   (`RegisterClientResponse.ClientSecret`) are `Secret<char>` properties. `RevealedSecretJsonConverter` writes the
   secret's characters as a JSON string, so the response's JSON is a plain string, and the host's OpenAPI document
   describes each as a nullable string (`RevealedSecretSchemaTransformer`).
+- The registration response's `registration_access_token` (`RegisterClientResponse.RegistrationAccessToken`) and the
+  initial access token that the grant management endpoint mints (`CreatedInitialAccessTokenResource.InitialAccessToken`)
+  are `Secret<char>` properties too. `ICryptoService.GenerateUrlSafeSecret` writes each token's base64url text straight
+  into its secret, the endpoint registers the secret with `HttpResponse.RegisterForDispose` as soon as it holds it, and
+  `RevealedSecretJsonConverter` writes it. Each token keys its persisted grant through
+  `IPersistedGrantService.CreateGrantId`, which takes the token's text as a `string`.
 - Each endpoint that generates or issues a secret registers its `GeneratedSecret` with
   `HttpResponse.RegisterForDispose` as soon as it holds it, so the material is disposed once the response is
   written, on every path, a refusal or an error included. A caller that keeps only the stored form, such as the
@@ -174,8 +180,8 @@ no secret and is not marked. A secret-revealing endpoint of an extending package
   [ADR-1391](1391-a-client-secret-is-a-one-way-verifier-unless-its-method-keys-from-its-utf-8-octets.md),
   [ADR-1424](1424-a-management-route-authorizes-at-the-node-it-names-before-it-reads-through-replaceable-validators.md)
 - Issues [#473](https://github.com/NCodeGroup/identity/issues/473), [#488](https://github.com/NCodeGroup/identity/issues/488),
-  [#492](https://github.com/NCodeGroup/identity/issues/492) and
-  [#1063](https://github.com/NCodeGroup/identity/issues/1063)
+  [#492](https://github.com/NCodeGroup/identity/issues/492), [#1063](https://github.com/NCodeGroup/identity/issues/1063)
+  and [#1070](https://github.com/NCodeGroup/identity/issues/1070)
 - RFC [6749](https://www.rfc-editor.org/rfc/rfc6749), [7591](https://www.rfc-editor.org/rfc/rfc7591),
   [7592](https://www.rfc-editor.org/rfc/rfc7592), [8628](https://www.rfc-editor.org/rfc/rfc8628),
   [9111](https://www.rfc-editor.org/rfc/rfc9111) and [9126](https://www.rfc-editor.org/rfc/rfc9126);

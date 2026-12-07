@@ -10,9 +10,11 @@ using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Endpoints.Registration;
+using NCode.Identity.OpenId.Authentication.Endpoints.Registration.Grants;
 using NCode.Identity.OpenId.Authentication.Endpoints.Registration.Messages;
 using NCode.Identity.OpenId.Authentication.Persistence;
 using NCode.Identity.OpenId.Authentication.ResourceServers;
+using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Errors;
 using NCode.Identity.OpenId.Management.Endpoints;
 using NCode.Identity.OpenId.Messages;
@@ -56,7 +58,8 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
         IClientCoherenceValidator? clientCoherenceValidator = null,
         IClientSecretIssuer? clientSecretIssuer = null,
         ICryptoService? cryptoService = null,
-        ISecretProtectorProvider? secretProtectorProvider = null
+        ISecretProtectorProvider? secretProtectorProvider = null,
+        IPersistedGrantService? persistedGrantService = null
     ) =>
         new(
             TimeProvider.System,
@@ -68,7 +71,7 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
             secretProtectorProvider ?? CreateStrictMock<ISecretProtectorProvider>().Object,
             secretKeyTypeCatalog,
             CreateStrictMock<IStoreManagerFactory>().Object,
-            CreateStrictMock<IPersistedGrantService>().Object,
+            persistedGrantService ?? CreateStrictMock<IPersistedGrantService>().Object,
             CreateStrictMock<IInitialAccessTokenValidator>().Object,
             CreateStrictMock<ISectorIdentifierValidator>().Object,
             clientScopeService,
@@ -1655,6 +1658,140 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
         await feature.CompleteAsync(CancellationToken.None);
 
         Assert.Throws<ObjectDisposedException>(() => material.Reveal().ToString());
+    }
+
+    #endregion
+
+    #region AddRegistrationAccessTokenAsync
+
+    [Fact]
+    public async Task AddRegistrationAccessTokenAsync_WhenTheGrantIsStored_DisposesTheTokenOnceTheResponseCompletes()
+    {
+        var token = Secret.Create<char>("registration-token");
+        var openIdContext = CreateStrictMock<OpenIdContext>().Object;
+        var grantId = new PersistedGrantId
+        {
+            TenantId = "tenant-1",
+            GrantType = OpenIdConstants.PersistedGrantTypes.RegistrationAccessToken,
+            GrantKey = "registration-token",
+        };
+        var mockCryptoService = CreateStrictMock<ICryptoService>();
+        mockCryptoService.Setup(x => x.GenerateUrlSafeSecret(32)).Returns(token).Verifiable();
+        var mockPersistedGrantService = CreateStrictMock<IPersistedGrantService>();
+        mockPersistedGrantService
+            .Setup(x =>
+                x.CreateGrantId(
+                    "tenant-1",
+                    OpenIdConstants.PersistedGrantTypes.RegistrationAccessToken,
+                    "registration-token"
+                )
+            )
+            .Returns(grantId)
+            .Verifiable();
+        mockPersistedGrantService
+            .Setup(x =>
+                x.AddAsync(
+                    openIdContext,
+                    grantId,
+                    It.IsAny<PersistedGrant<RegistrationAccessTokenGrant>>(),
+                    DateTimeOffset.UnixEpoch,
+                    null,
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync("grant-1")
+            .Verifiable();
+        var handler = CreateHandler(
+            CreateStrictMock<IClientScopeService>().Object,
+            CreateStrictMock<ISecretSerializer>().Object,
+            CreateStrictMock<ISecretKeyTypeCatalog>().Object,
+            cryptoService: mockCryptoService.Object,
+            persistedGrantService: mockPersistedGrantService.Object
+        );
+        var feature = new CompletableResponseFeature();
+        var httpContext = new DefaultHttpContext();
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
+
+        var result = await handler.AddRegistrationAccessTokenAsync(
+            httpContext.Response,
+            openIdContext,
+            "tenant-1",
+            "client-1",
+            DateTimeOffset.UnixEpoch,
+            CancellationToken.None
+        );
+
+        Assert.Same(token, result);
+        var revealed = result.Reveal().ToString();
+        Assert.Equal("registration-token", revealed);
+
+        await feature.CompleteAsync(CancellationToken.None);
+
+        Assert.Throws<ObjectDisposedException>(() => token.Reveal().ToString());
+    }
+
+    [Fact]
+    public async Task AddRegistrationAccessTokenAsync_WhenStoringTheGrantFails_DisposesTheTokenOnceTheResponseCompletes()
+    {
+        var token = Secret.Create<char>("registration-token");
+        var openIdContext = CreateStrictMock<OpenIdContext>().Object;
+        var grantId = new PersistedGrantId
+        {
+            TenantId = "tenant-1",
+            GrantType = OpenIdConstants.PersistedGrantTypes.RegistrationAccessToken,
+            GrantKey = "registration-token",
+        };
+        var mockCryptoService = CreateStrictMock<ICryptoService>();
+        mockCryptoService.Setup(x => x.GenerateUrlSafeSecret(32)).Returns(token).Verifiable();
+        var mockPersistedGrantService = CreateStrictMock<IPersistedGrantService>();
+        mockPersistedGrantService
+            .Setup(x =>
+                x.CreateGrantId(
+                    "tenant-1",
+                    OpenIdConstants.PersistedGrantTypes.RegistrationAccessToken,
+                    "registration-token"
+                )
+            )
+            .Returns(grantId)
+            .Verifiable();
+        mockPersistedGrantService
+            .Setup(x =>
+                x.AddAsync(
+                    openIdContext,
+                    grantId,
+                    It.IsAny<PersistedGrant<RegistrationAccessTokenGrant>>(),
+                    DateTimeOffset.UnixEpoch,
+                    null,
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ThrowsAsync(new InvalidOperationException("store failed"))
+            .Verifiable();
+        var handler = CreateHandler(
+            CreateStrictMock<IClientScopeService>().Object,
+            CreateStrictMock<ISecretSerializer>().Object,
+            CreateStrictMock<ISecretKeyTypeCatalog>().Object,
+            cryptoService: mockCryptoService.Object,
+            persistedGrantService: mockPersistedGrantService.Object
+        );
+        var feature = new CompletableResponseFeature();
+        var httpContext = new DefaultHttpContext();
+        httpContext.Features.Set<IHttpResponseFeature>(feature);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await handler.AddRegistrationAccessTokenAsync(
+                httpContext.Response,
+                openIdContext,
+                "tenant-1",
+                "client-1",
+                DateTimeOffset.UnixEpoch,
+                CancellationToken.None
+            )
+        );
+
+        await feature.CompleteAsync(CancellationToken.None);
+
+        Assert.Throws<ObjectDisposedException>(() => token.Reveal().ToString());
     }
 
     #endregion

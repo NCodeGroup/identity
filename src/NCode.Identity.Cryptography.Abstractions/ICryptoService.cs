@@ -4,6 +4,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using JetBrains.Annotations;
+using NCode.Buffers;
 
 namespace NCode.Identity.Cryptography;
 
@@ -36,6 +37,16 @@ public interface ICryptoService
     /// as a string, such as a <see cref="BinaryEncodings"/> name.</param>
     /// <returns>The newly generated random bytes encoded as a string.</returns>
     string GenerateKey(int byteLength, string binaryEncoding);
+
+    /// <summary>
+    /// Generates a random key of the specified length and writes its URL-safe Base64 text, without padding, straight
+    /// into a <see cref="Secret{T}"/>, so the text is never held in a <see cref="string"/>. The caller disposes the
+    /// secret.
+    /// </summary>
+    /// <param name="byteLength">Specifies the number of random bytes to generate. Must be greater than zero.</param>
+    /// <returns>The newly generated random bytes as URL-safe Base64 text in a <see cref="Secret{T}"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="byteLength"/> is zero or negative.</exception>
+    Secret<char> GenerateUrlSafeSecret(int byteLength);
 
     /// <summary>
     /// Hashes binary data and returns an encoded string of the hash.
