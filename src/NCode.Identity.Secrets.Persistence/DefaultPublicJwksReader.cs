@@ -24,8 +24,17 @@ internal sealed class DefaultPublicJwksReader(
     TimeProvider timeProvider
 ) : IPublicJwksReader
 {
+    /// <summary>
+    /// The error returned when a key in the set is not a JSON object, or its <c>kty</c> is missing, not a string or
+    /// empty.
+    /// </summary>
     private const string KeyTypeMemberError =
         "Every key in the JSON Web Key Set must be a JSON object with a 'kty' member.";
+
+    /// <summary>
+    /// The error returned when a key in the set carries a member that its key type, or any registered key type when its
+    /// <c>kty</c> is not registered, holds private.
+    /// </summary>
     private const string PrivateKeyMaterialError =
         "A key in the JSON Web Key Set carries private or symmetric key material.";
 
