@@ -39,8 +39,11 @@ public static class CryptoServiceExtensions
         /// <see cref="Secret{T}"/>, which the caller disposes.
         /// </summary>
         /// <returns>The newly generated random bytes as Base64Url text in a <see cref="Secret{T}"/>.</returns>
-        public Secret<char> GenerateUrlSafeSecret() =>
-            cryptoService.GenerateUrlSafeSecret(DefaultKeyByteLength);
+        public Secret<char> GenerateUrlSafeSecret()
+        {
+            ArgumentNullException.ThrowIfNull(cryptoService);
+            return cryptoService.GenerateUrlSafeSecret(DefaultKeyByteLength);
+        }
 
         /// <summary>
         /// Generates a new opaque canonical resource identifier (128 bits of CSPRNG entropy, Base64Url encoded).
