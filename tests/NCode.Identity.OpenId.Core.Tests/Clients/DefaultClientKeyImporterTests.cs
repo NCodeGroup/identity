@@ -289,7 +289,10 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     [InlineData("""{"kty":"","kid":"x-1"}""")]
     public void TryImportRegisteredKeySet_WhenAKeyHasNoKeyType_ReturnsError(string json)
     {
-        var keySet = KeySet(RsaKey("rsa-1"), JsonNode.Parse(json)!);
+        var key =
+            JsonNode.Parse(json) ?? throw new InvalidOperationException("The test JSON is null.");
+        var rsaKey = RsaKey("rsa-1");
+        var keySet = KeySet(rsaKey, key);
 
         var imported = TryImportRegistered(keySet, out var secrets, out var error);
 
@@ -301,7 +304,8 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     [Fact]
     public void TryImportRegisteredKeySet_WhenTheKeyTypeHasNoJsonWebKeyForm_ReturnsError()
     {
-        var importer = CreateImporter(CreateCatalogWithoutJsonWebKeyForm("XKP"));
+        var catalog = CreateCatalogWithoutJsonWebKeyForm("XKP");
+        var importer = CreateImporter(catalog);
         var keySet = KeySet(
             new JsonObject
             {
@@ -635,7 +639,10 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     [InlineData("""{"kty":"","kid":"x-1"}""")]
     public void TryImportPublishedKeySet_WhenAKeyHasNoKeyType_IgnoresIt(string json)
     {
-        var keySet = KeySet(JsonNode.Parse(json)!, RsaKey("rsa-1"));
+        var key =
+            JsonNode.Parse(json) ?? throw new InvalidOperationException("The test JSON is null.");
+        var rsaKey = RsaKey("rsa-1");
+        var keySet = KeySet(key, rsaKey);
 
         var imported = TryImportPublished(keySet, out var secrets, out var error);
 
@@ -648,7 +655,8 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     [Fact]
     public void TryImportPublishedKeySet_WhenTheKeyTypeHasNoJsonWebKeyForm_IgnoresTheKey()
     {
-        var importer = CreateImporter(CreateCatalogWithoutJsonWebKeyForm("XKP"));
+        var catalog = CreateCatalogWithoutJsonWebKeyForm("XKP");
+        var importer = CreateImporter(catalog);
         var keySet = KeySet(
             new JsonObject
             {
