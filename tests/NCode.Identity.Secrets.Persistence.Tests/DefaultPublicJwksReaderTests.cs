@@ -85,6 +85,8 @@ public class DefaultPublicJwksReaderTests : BaseTests
     private static string With(string jwk, string member, string value) =>
         $"{jwk[..^1]},\"{member}\":\"{value}\"}}";
 
+    #region TryRead Tests
+
     [Fact]
     public void TryRead_WhenEcAndRsaKeys_ReturnsKeysInOrder()
     {
@@ -272,4 +274,6 @@ public class DefaultPublicJwksReaderTests : BaseTests
         Assert.Null(keys);
         Assert.NotNull(error);
     }
+
+    #endregion
 }
