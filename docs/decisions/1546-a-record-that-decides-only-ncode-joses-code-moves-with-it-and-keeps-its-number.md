@@ -122,8 +122,8 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
 - The story that moves the product moves and splits these records, rewrites ADR-1502, ADR-1544 and ADR-1545, and writes
   every citation here of a moved record as `NCodeGroup/Jose ADR-NNNN` with its link, which
   [`build/adr-index.ps1`](../../build/adr-index.ps1) reads as another repository's.
-- Smell: a moved record that cites an NCode.Identity record, a number taken twice here, or one decision stated in both
-  repositories.
+- Smell: a moved record that cites an NCode.Identity record, a number taken twice here, one decision stated in both
+  repositories, or a record here whose decision a record of the product holds whole.
 
 ## References
 
@@ -135,6 +135,8 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
   record is rewritten in place
 - [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
+- [NCodeGroup/Jose ADR-1580](https://github.com/NCodeGroup/Jose/blob/v0.5.4/docs/decisions/1580-dpop-proofs-are-created-and-validated-by-one-jose-service-and-their-stateful-checks-stay-with-the-caller.md)
+  — a record the product holds under another number
 - [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) — the product's
   boundary
 - [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md) — the
@@ -142,3 +144,4 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
 - [`docs/decisions/README.md`](README.md) — the citation of another repository's record
 - [`build/adr-index.ps1`](../../build/adr-index.ps1) — the citation check
 - [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)
+- [#1076](https://github.com/NCodeGroup/identity/issues/1076) (a record held under another number)
