@@ -273,7 +273,6 @@ The records are grouped by area; within an area they are in number order.
 | [1161](./1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md) | Every owner's public keys have one source and are imported under one key policy | Accepted |
 | [1172](./1172-a-forwarded-client-certificate-is-decoded-by-the-decoder-registered-for-its-format.md) | A forwarded client certificate is decoded by the decoder registered for its format | Accepted |
 | [1173](./1173-a-mutual-tls-client-is-authenticated-by-its-registered-certificate-chained-to-configured-trust-anchors.md) | A mutual-TLS client is authenticated by its registered certificate, chained to configured trust anchors | Accepted |
-| [1176](./1176-dpop-proofs-are-created-and-validated-by-a-jose-service.md) | DPoP proofs are created and validated by a JOSE service | Accepted |
 | [1259](./1259-the-built-in-revocation-sources-check-ocsp-and-every-crl-form-rfc-5280-defines.md) | The built-in revocation sources check OCSP and every CRL form RFC 5280 defines | Accepted |
 | [1315](./1315-calls-to-caller-supplied-urls-share-one-guarded-bounded-client-and-one-single-flight-helper.md) | Calls to caller-supplied URLs share one guarded, bounded client and one single-flight helper | Accepted |
 | [1365](./1365-no-url-the-server-publishes-or-compares-takes-its-origin-from-the-requests-host.md) | No URL the server publishes or compares takes its origin from the request's Host | Accepted |
