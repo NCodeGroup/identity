@@ -154,7 +154,11 @@ public class DefaultCryptoServiceTests
     [InlineData(-1)]
     public void GenerateUrlSafeSecret_WhenTheLengthIsNotPositive_Throws(int byteLength)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Service.GenerateUrlSafeSecret(byteLength));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Service.GenerateUrlSafeSecret(byteLength)
+        );
+
+        Assert.Equal("byteLength", exception.ParamName);
     }
 
     #endregion
