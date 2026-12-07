@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Logging.Abstractions;
+using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.Events.Audit;
 using NCode.Identity.OpenId.Connections;
@@ -93,7 +94,7 @@ public sealed class ConnectionApiEndpointHandlerTests : IDisposable
 
         public string GenerateKey(int byteLength, string binaryEncoding) => ResourceIds.Dequeue();
 
-        public NCode.Buffers.Secret<char> GenerateUrlSafeSecret(int byteLength) =>
+        public Secret<char> GenerateUrlSafeSecret(int byteLength) =>
             throw new NotSupportedException();
 
         public string EncodeBinary(ReadOnlySpan<byte> data, string binaryEncoding) =>
