@@ -62,21 +62,9 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
                 return false;
             }
 
-            ISecretKeyTypeDescriptor? descriptor = null;
-            if (!string.IsNullOrEmpty(kty))
-                SecretKeyTypeCatalog.TryGetByJwkKeyType(kty, out descriptor);
-
-            JsonWebKey jwk;
-            try
-            {
-                jwk = descriptor?.JwkKeyType is { } jwkKeyType
-                    ? new JsonWebKey(element, jwkKeyType)
-                    : new JsonWebKey(element);
-            }
-            catch (ArgumentException)
-            {
+            // See NCodeGroup/Jose ADR-1585: https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md
+            if (!SecretKeyTypeCatalog.TryCreateJsonWebKey(element, out var jwk, out var descriptor))
                 continue;
-            }
 
             if (
                 jwk.PublicKeyUse is { } use

@@ -73,9 +73,13 @@ key enters.**
    the server cannot use is `invalid_client_metadata`. A published set may also serve other parties, so, as RFC 7517 §5
    directs, a key of an unknown type or algorithm, without a `kid`, malformed or self-contradictory is ignored; the
    set is refused whole for private or symmetric material, or for two usable keys with one `kid`.
-7. **The vocabularies stay open.** `ISecretKeyTypeDescriptor.JwkKeyType` states the `kty` of each key type and
-   `ISecretKeyTypeCatalog.TryGetByJwkKeyType` resolves it; the catalog refuses two key types that claim one `kty`. So
-   `OKP`, `AKP` and any registered key type are accepted at every entry point.
+7. **The vocabularies stay open.** `ISecretKeyTypeDescriptor.JwkKeyType` states the `kty` of each key type, and the key
+   type catalog's `TryCreateJsonWebKey` builds each key under the rules of the key type its `kty` names and reports that
+   key type's descriptor, or none for a `kty` no key type registers
+   ([NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md));
+   the catalog refuses two key types that claim one `kty`. Every importer takes a key's type from that builder and looks
+   up none itself, so `OKP`, `AKP` and any registered key type are accepted at every entry point, and a key the builder
+   reports no key type for is unsupported.
 8. **A certificate travels with its key.** A JWK's first `x5c` certificate (RFC 7517 §4.7) is kept once it is shown to
    carry the key's public key; an empty, malformed or mismatched `x5c` is refused. A `self_signed_tls_client_auth`
    client can therefore register or publish its certificates (RFC 8705 §2.2). A JWT signed with such a key is refused

@@ -198,6 +198,32 @@ public class ProviderKeySetImporterTests : BaseTests, IAsyncLifetime
     }
 
     [Fact]
+    public void TryImport_WithOnlyAKeyTypeWithoutJsonWebKeyForm_ReturnsError()
+    {
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor
+            .Setup(x => x.JwkKeyType)
+            .Returns((JsonWebKeyTypeDescriptor?)null)
+            .Verifiable();
+        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
+        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor))
+            .Returns(true)
+            .Verifiable();
+        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
+        var importer = new ProviderKeySetImporter(mockCatalog.Object);
+        var keySet = Parse("""{"keys":[{"kty":"XKP","kid":"x-1","pub":"AAAA"}]}""");
+
+        var result = importer.TryImport(keySet, out var keys, out var error);
+
+        Assert.False(result);
+        Assert.Null(keys);
+        Assert.Contains("no usable", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TryImport_WithNonObjectElement_SkipsIt()
     {
         using var rsa = RSA.Create(2048);

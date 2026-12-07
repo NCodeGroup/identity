@@ -20,10 +20,11 @@ using NCode.Jwk;
 namespace NCode.Identity.OpenId.Authentication.Clients;
 
 /// <summary>
-/// Provides the default implementation of <see cref="IClientKeyImporter"/>. A key's type is matched to its registered
-/// <see cref="ISecretKeyTypeDescriptor"/> by its JSON Web Key <c>kty</c>, its material is parsed by that descriptor
-/// (which refuses private material), and its declared <c>alg</c> is checked against the registered algorithms, so a key
-/// type or algorithm a package registers is accepted without changes here.
+/// Provides the default implementation of <see cref="IClientKeyImporter"/>. A key is built by the key type catalog's
+/// <c>TryCreateJsonWebKey</c> under the rules of the registered <see cref="ISecretKeyTypeDescriptor"/> its JSON Web Key
+/// <c>kty</c> names, its material is parsed by that descriptor (which refuses private material), and its declared
+/// <c>alg</c> is checked against the registered algorithms, so a key type or algorithm a package registers is accepted
+/// without changes here.
 /// </summary>
 // See ADR-1161.
 internal class DefaultClientKeyImporter(
@@ -82,7 +83,7 @@ internal class DefaultClientKeyImporter(
             if (TryFindPrivateKeyMaterial(element, out error))
                 return false;
 
-            if (!TryGetKey(element, out var key))
+            if (!TryGetKey(element, out var key, out var descriptor))
             {
                 error = KeyTypeMemberError;
                 return false;
@@ -91,7 +92,7 @@ internal class DefaultClientKeyImporter(
             if (!TryNameKey(key, out var named, out error))
                 return false;
 
-            if (!TryImportSetKey(named, createdWhen, out var secret, out error))
+            if (!TryImportSetKey(named, descriptor, createdWhen, out var secret, out error))
                 return false;
 
             if (!keyIds.Add(named.KeyId ?? string.Empty))
@@ -128,10 +129,10 @@ internal class DefaultClientKeyImporter(
                 return false;
 
             // RFC 7517 §5: a member that is not a key is ignored.
-            if (!TryGetKey(element, out var key))
+            if (!TryGetKey(element, out var key, out var descriptor))
                 continue;
 
-            if (!TryImportSetKey(key, createdWhen, out var secret, out var keyError))
+            if (!TryImportSetKey(key, descriptor, createdWhen, out var secret, out var keyError))
             {
                 Logger.ClientJwksKeyIgnored(key.KeyType, key.KeyId, keyError);
                 continue;
@@ -176,7 +177,7 @@ internal class DefaultClientKeyImporter(
         if (TryFindPrivateKeyMaterial(element, out error))
             return false;
 
-        if (!TryGetKey(element, out var key))
+        if (!TryGetKey(element, out var key, out _))
         {
             error = "The key material is not a JSON Web Key: a JSON object with a 'kty' member.";
             return false;
@@ -250,29 +251,24 @@ internal class DefaultClientKeyImporter(
         return false;
     }
 
-    private bool TryGetKey(JsonElement element, [NotNullWhen(true)] out JsonWebKey? key)
+    /// <summary>
+    /// Builds a key of a JSON Web Key Set under the rules of the registered key type its <c>kty</c> names and reports
+    /// that key type's descriptor, or <c>null</c> for a <c>kty</c> no key type registers. A member that is not a JSON
+    /// object, or whose <c>kty</c> is missing, not a string or empty, is not a key. The caller screens the member for
+    /// private material first.
+    /// </summary>
+    // See NCodeGroup/Jose ADR-1585: https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md
+    private bool TryGetKey(
+        JsonElement element,
+        [NotNullWhen(true)] out JsonWebKey? key,
+        out ISecretKeyTypeDescriptor? descriptor
+    )
     {
-        if (
-            element.ValueKind == JsonValueKind.Object
-            && element.TryGetPropertyValue<string>(JsonWebKeyParameterNames.KeyType, out var kty)
-            && kty.Length > 0
-        )
-        {
-            key = new JsonWebKey(element);
-
-            // A key of a registered type carries that type's JWK rules, so its own private members are detected.
-            if (
-                SecretKeyTypeCatalog.TryGetByJwkKeyType(key.KeyType, out var descriptor)
-                && descriptor.JwkKeyType is { } jwkKeyType
-            )
-            {
-                key = new JsonWebKey(element, jwkKeyType);
-            }
-
-            return true;
-        }
+        if (element.ValueKind == JsonValueKind.Object)
+            return SecretKeyTypeCatalog.TryCreateJsonWebKey(element, out key, out descriptor);
 
         key = null;
+        descriptor = null;
         return false;
     }
 
@@ -379,10 +375,12 @@ internal class DefaultClientKeyImporter(
 
     /// <summary>
     /// Imports one key of a JSON Web Key Set: a key of a registered type that carries a <c>kid</c> and consistent
-    /// metadata, identified by that <c>kid</c> under a newly generated secret identifier.
+    /// metadata, identified by that <c>kid</c> under a newly generated secret identifier. The key is imported through
+    /// the descriptor the builder reported, and a key without one names an unregistered <c>kty</c> and is refused.
     /// </summary>
     private bool TryImportSetKey(
         JsonWebKey key,
+        ISecretKeyTypeDescriptor? descriptor,
         DateTimeOffset createdWhen,
         [NotNullWhen(true)] out PersistedSecret? secret,
         [NotNullWhen(false)] out string? error
@@ -390,7 +388,7 @@ internal class DefaultClientKeyImporter(
     {
         secret = null;
 
-        if (!SecretKeyTypeCatalog.TryGetByJwkKeyType(key.KeyType, out var descriptor))
+        if (descriptor is null)
         {
             error = $"The key type '{key.KeyType}' is not supported.";
             return false;

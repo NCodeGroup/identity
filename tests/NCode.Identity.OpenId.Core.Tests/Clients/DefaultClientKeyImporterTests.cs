@@ -146,6 +146,24 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
             ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>()
         );
 
+    private ISecretKeyTypeCatalog CreateCatalogWithoutJsonWebKeyForm(string jwkKeyType)
+    {
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor
+            .Setup(x => x.JwkKeyType)
+            .Returns((JsonWebKeyTypeDescriptor?)null)
+            .Verifiable();
+        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
+        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType(jwkKeyType, out descriptor))
+            .Returns(true)
+            .Verifiable();
+        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
+        return mockCatalog.Object;
+    }
+
     private static SecretKeyImportRequest CreateImportRequest(
         string format,
         string keyMaterial,
@@ -263,6 +281,49 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
 
         Assert.False(imported);
         Assert.Contains("'XYZ'", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{"kid":"x-1"}""")]
+    [InlineData("""{"kty":1,"kid":"x-1"}""")]
+    [InlineData("""{"kty":"","kid":"x-1"}""")]
+    public void TryImportRegisteredKeySet_WhenAKeyHasNoKeyType_ReturnsError(string json)
+    {
+        var key =
+            JsonNode.Parse(json) ?? throw new InvalidOperationException("The test JSON is null.");
+        var rsaKey = RsaKey("rsa-1");
+        var keySet = KeySet(rsaKey, key);
+
+        var imported = TryImportRegistered(keySet, out var secrets, out var error);
+
+        Assert.False(imported);
+        Assert.Null(secrets);
+        Assert.Contains("'kty'", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryImportRegisteredKeySet_WhenTheKeyTypeHasNoJsonWebKeyForm_ReturnsError()
+    {
+        var catalog = CreateCatalogWithoutJsonWebKeyForm("XKP");
+        var importer = CreateImporter(catalog);
+        var keySet = KeySet(
+            new JsonObject
+            {
+                ["kty"] = "XKP",
+                ["kid"] = "x-1",
+                ["pub"] = "AAAA",
+            }
+        );
+
+        var imported = importer.TryImportRegisteredKeySet(
+            keySet,
+            DateTimeOffset.UnixEpoch,
+            out _,
+            out var error
+        );
+
+        Assert.False(imported);
+        Assert.Contains("'XKP' is not supported", error, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -573,6 +634,51 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     }
 
     [Theory]
+    [InlineData("""{"kid":"x-1"}""")]
+    [InlineData("""{"kty":1,"kid":"x-1"}""")]
+    [InlineData("""{"kty":"","kid":"x-1"}""")]
+    public void TryImportPublishedKeySet_WhenAKeyHasNoKeyType_IgnoresIt(string json)
+    {
+        var key =
+            JsonNode.Parse(json) ?? throw new InvalidOperationException("The test JSON is null.");
+        var rsaKey = RsaKey("rsa-1");
+        var keySet = KeySet(key, rsaKey);
+
+        var imported = TryImportPublished(keySet, out var secrets, out var error);
+
+        Assert.True(imported, error);
+        Assert.NotNull(secrets);
+        var secret = Assert.Single(secrets);
+        Assert.Equal("rsa-1", secret.KeyId);
+    }
+
+    [Fact]
+    public void TryImportPublishedKeySet_WhenTheKeyTypeHasNoJsonWebKeyForm_IgnoresTheKey()
+    {
+        var catalog = CreateCatalogWithoutJsonWebKeyForm("XKP");
+        var importer = CreateImporter(catalog);
+        var keySet = KeySet(
+            new JsonObject
+            {
+                ["kty"] = "XKP",
+                ["kid"] = "x-1",
+                ["pub"] = "AAAA",
+            }
+        );
+
+        var imported = importer.TryImportPublishedKeySet(
+            keySet,
+            DateTimeOffset.UnixEpoch,
+            out var secrets,
+            out var error
+        );
+
+        Assert.True(imported, error);
+        Assert.NotNull(secrets);
+        Assert.Empty(secrets);
+    }
+
+    [Theory]
     [MemberData(nameof(PrivateMembers))]
     public void TryImportPublishedKeySet_WhenAKeyCarriesPrivateMaterial_RefusesTheSet(
         string privateMember
@@ -811,6 +917,21 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     public void TryImportKey_WhenMaterialIsNotAJwk_ReturnsError()
     {
         var request = CreateImportRequest(SecretKeyImportFormats.Jwk, "not json");
+
+        var imported = Importer.TryImportKey(request, out _, out var error);
+
+        Assert.False(imported);
+        Assert.Contains("not a JSON Web Key", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{"kid":"x-1"}""")]
+    [InlineData("""{"kty":1,"kid":"x-1"}""")]
+    [InlineData("""{"kty":"","kid":"x-1"}""")]
+    [InlineData("[]")]
+    public void TryImportKey_WhenJwkHasNoKeyType_ReturnsError(string json)
+    {
+        var request = CreateImportRequest(SecretKeyImportFormats.Jwk, json);
 
         var imported = Importer.TryImportKey(request, out _, out var error);
 

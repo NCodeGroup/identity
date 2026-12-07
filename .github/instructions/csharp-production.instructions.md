@@ -1138,8 +1138,10 @@ invariants, and the Law of Demeter. The family adds:
   that agree with each other and the key, and a `kid` unique among the client's keys. Never call `ISecretImporter`
   directly for a client's key, never read `OpenIdClient.SecretKeys` for a client's public keys (it ignores the
   `jwks_uri`), and never use a key's `kid` as its secret identifier: a `kid` is the owner's name for the key
-  (`PersistedSecret.KeyId`), while a secret identifier is globally unique. Match a key type by its JSON Web Key `kty`
-  through `ISecretKeyTypeCatalog.TryGetByJwkKeyType`, never a `switch` over `kty` values. See
+  (`PersistedSecret.KeyId`), while a secret identifier is globally unique. Build a JSON Web Key and match its key type
+  through the key type catalog's `TryCreateJsonWebKey`, which applies the rules of the key type its `kty` names and
+  reports that key type's descriptor, or `null` for a `kty` no key type registers: never look a key type up yourself or
+  `switch` over `kty` values. See
   [ADR-1161](../../docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md).
 - 👁 **Read a client's certificate only through `IClientCertificateResolver`.** It is the one place that knows where the
   deployment's certificate comes from: the connection under direct TLS, and behind a proxy only the trusted forwarded
