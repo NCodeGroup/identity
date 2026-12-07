@@ -61,6 +61,12 @@ public class DefaultPublicJwksReaderTests : IDisposable
     private static JsonElement Set(params string[] keys) =>
         JsonElement.Parse($"{{\"keys\":[{string.Join(",", keys)}]}}");
 
+    public static TheoryData<string> PrivateMembers =>
+        ["d", "p", "q", "dp", "dq", "qi", "oth", "k", "priv"];
+
+    private static string With(string jwk, string member, string value) =>
+        $"{jwk[..^1]},\"{member}\":\"{value}\"}}";
+
     [Fact]
     public void TryRead_WhenEcAndRsaKeys_ReturnsKeysInOrder()
     {
@@ -81,18 +87,22 @@ public class DefaultPublicJwksReaderTests : IDisposable
         Assert.IsAssignableFrom<RsaSecretKey>(keys[1]);
     }
 
-    [Fact]
-    public void TryRead_WhenKeyHasPrivateMember_ReturnsFalse()
+    [Theory]
+    [MemberData(nameof(PrivateMembers))]
+    public void TryRead_WhenAKeyCarriesAStandardPrivateMember_RefusesTheSetAsPrivateMaterial(
+        string privateMember
+    )
     {
-        var result = Reader.TryRead(
-            Set(EcJwk("ec-1", includePrivate: true)),
-            out var keys,
-            out var error
-        );
+        var rsaJwk = RsaJwk("rsa-1");
+        var ecJwk = EcJwk("ec-1");
+        var withPrivate = With(ecJwk, privateMember, "AAAA");
+        var jwks = Set(rsaJwk, withPrivate);
+
+        var result = Reader.TryRead(jwks, out var keys, out var error);
 
         Assert.False(result);
         Assert.Null(keys);
-        Assert.Contains("'d'", error);
+        Assert.Contains("private or symmetric", error, StringComparison.Ordinal);
     }
 
     [Fact]
