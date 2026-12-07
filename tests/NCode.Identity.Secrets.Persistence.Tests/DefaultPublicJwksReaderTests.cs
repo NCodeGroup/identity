@@ -9,10 +9,11 @@ using NCode.Identity.Secrets.Persistence.Verifiers;
 using NCode.Jose.Secrets.Keys;
 using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Jwk;
 
 namespace NCode.Identity.Secrets.Persistence;
 
-public class DefaultPublicJwksReaderTests : IDisposable
+public class DefaultPublicJwksReaderTests : BaseTests
 {
     private ServiceProvider Services { get; }
     private DefaultPublicJwksReader Reader { get; }
@@ -36,7 +37,25 @@ public class DefaultPublicJwksReaderTests : IDisposable
         );
     }
 
-    public void Dispose() => Services.Dispose();
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            Services.Dispose();
+
+        base.Dispose(disposing);
+    }
+
+    private DefaultPublicJwksReader CreateReader(ISecretKeyTypeCatalog catalog)
+    {
+        var mockImporter = CreateStrictMock<ISecretImporter>();
+        var mockSerializer = CreateStrictMock<ISecretSerializer>();
+        return new DefaultPublicJwksReader(
+            catalog,
+            mockImporter.Object,
+            mockSerializer.Object,
+            TimeProvider.System
+        );
+    }
 
     private static string EcJwk(string kid, bool includePrivate = false)
     {
@@ -103,6 +122,116 @@ public class DefaultPublicJwksReaderTests : IDisposable
         Assert.False(result);
         Assert.Null(keys);
         Assert.Contains("private or symmetric", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{"kid":"x-1"}""")]
+    [InlineData("""{"kty":1,"kid":"x-1"}""")]
+    [InlineData("""{"kty":"","kid":"x-1"}""")]
+    public void TryRead_WhenAKeyHasNoKeyType_RefusesTheSetForItsKty(string json)
+    {
+        var ecJwk = EcJwk("ec-1");
+        var jwks = Set(ecJwk, json);
+
+        var result = Reader.TryRead(jwks, out var keys, out var error);
+
+        Assert.False(result);
+        Assert.Null(keys);
+        Assert.Contains("'kty'", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryRead_WhenAKeyTypeIsNotRegistered_RefusesTheSetAsUnsupported()
+    {
+        var ecJwk = EcJwk("ec-1");
+        var unregistered = """{"kty":"XYZ","kid":"x-1","pub":"AAAA"}""";
+        var jwks = Set(ecJwk, unregistered);
+
+        var result = Reader.TryRead(jwks, out var keys, out var error);
+
+        Assert.False(result);
+        Assert.Null(keys);
+        Assert.Contains("'XYZ' is not supported", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryRead_WhenAContributedKeyCarriesItsPrivateMember_RefusesTheSetAsPrivateMaterial()
+    {
+        var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor))
+            .Returns(true)
+            .Verifiable();
+        var reader = CreateReader(mockCatalog.Object);
+        var jwks = JsonElement.Parse(
+            """{"keys":[{"kty":"XKP","kid":"x-1","pub":"AAAA","sk":"AAAA"}]}"""
+        );
+        var keyElement = jwks.GetProperty("keys")[0];
+        var standardRulesFindPrivate = JsonWebKey.ContainsPrivateKeyMaterial(
+            keyElement,
+            keyTypeDescriptor: null
+        );
+
+        var result = reader.TryRead(jwks, out var keys, out var error);
+
+        Assert.False(standardRulesFindPrivate);
+        Assert.False(result);
+        Assert.Null(keys);
+        Assert.Contains("private or symmetric", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryRead_WhenAnUnregisteredKeyCarriesARegisteredTypesPrivateMember_RefusesTheSetAsPrivateMaterial()
+    {
+        var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
+        ISecretKeyTypeDescriptor? unregistered = null;
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("XYZ", out unregistered))
+            .Returns(false)
+            .Verifiable();
+        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
+        var reader = CreateReader(mockCatalog.Object);
+        var jwks = JsonElement.Parse("""{"keys":[{"kty":"XYZ","kid":"x-1","sk":"AAAA"}]}""");
+
+        var result = reader.TryRead(jwks, out var keys, out var error);
+
+        Assert.False(result);
+        Assert.Null(keys);
+        Assert.Contains("private or symmetric", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryRead_WhenTheKeyTypeHasNoJsonWebKeyForm_RefusesTheSetAsUnsupported()
+    {
+        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
+        mockDescriptor
+            .Setup(x => x.JwkKeyType)
+            .Returns((JsonWebKeyTypeDescriptor?)null)
+            .Verifiable();
+        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
+        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
+        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor))
+            .Returns(true)
+            .Verifiable();
+        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
+        var reader = CreateReader(mockCatalog.Object);
+        var jwks = JsonElement.Parse("""{"keys":[{"kty":"XKP","kid":"x-1","pub":"AAAA"}]}""");
+
+        var result = reader.TryRead(jwks, out var keys, out var error);
+
+        Assert.False(result);
+        Assert.Null(keys);
+        Assert.Contains("'XKP' is not supported", error, StringComparison.Ordinal);
     }
 
     [Fact]
