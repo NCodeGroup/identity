@@ -12,9 +12,10 @@ using NCode.Jwk;
 namespace NCode.Identity.Secrets.Persistence;
 
 /// <summary>
-/// Provides the default implementation of <see cref="IPublicJwksReader"/>. Each key's type is matched to its registered
-/// <see cref="ISecretKeyTypeDescriptor"/> by its <c>kty</c>, imported as public material and deserialized as a
-/// verification-only secret key.
+/// Provides the default implementation of <see cref="IPublicJwksReader"/>. Each key is screened for private or
+/// symmetric material by the key type catalog's <c>ContainsPrivateKeyMaterial</c>, built by its
+/// <c>TryCreateJsonWebKey</c> under the rules of the registered <see cref="ISecretKeyTypeDescriptor"/> its <c>kty</c>
+/// names, imported as public material and deserialized as a verification-only secret key.
 /// </summary>
 internal sealed class DefaultPublicJwksReader(
     ISecretKeyTypeCatalog secretKeyTypeCatalog,
@@ -23,7 +24,19 @@ internal sealed class DefaultPublicJwksReader(
     TimeProvider timeProvider
 ) : IPublicJwksReader
 {
-    private static string[] PrivateMembers { get; } = ["d", "p", "q", "dp", "dq", "qi", "k"];
+    /// <summary>
+    /// The error returned when a key in the set is not a JSON object, or its <c>kty</c> is missing, not a string or
+    /// empty.
+    /// </summary>
+    private const string KeyTypeMemberError =
+        "Every key in the JSON Web Key Set must be a JSON object with a 'kty' member.";
+
+    /// <summary>
+    /// The error returned when a key in the set carries a member that its key type, or any registered key type when its
+    /// <c>kty</c> is not registered, holds private.
+    /// </summary>
+    private const string PrivateKeyMaterialError =
+        "A key in the JSON Web Key Set carries private or symmetric key material.";
 
     private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
     private ISecretImporter SecretImporter { get; } = secretImporter;
@@ -76,23 +89,24 @@ internal sealed class DefaultPublicJwksReader(
     {
         key = null;
 
-        if (
-            element.ValueKind != JsonValueKind.Object
-            || !element.TryGetProperty(JsonWebKeyParameterNames.KeyType, out var kty)
-            || kty.ValueKind != JsonValueKind.String
-        )
+        if (element.ValueKind != JsonValueKind.Object)
         {
-            error = "Every key in the JSON Web Key Set must be a JSON object with a 'kty' member.";
+            error = KeyTypeMemberError;
             return false;
         }
 
-        foreach (var member in PrivateMembers)
+        // See NCodeGroup/Jose ADR-1584: https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md
+        if (SecretKeyTypeCatalog.ContainsPrivateKeyMaterial(element))
         {
-            if (element.TryGetProperty(member, out _))
-            {
-                error = $"A key in the JSON Web Key Set carries the private member '{member}'.";
-                return false;
-            }
+            error = PrivateKeyMaterialError;
+            return false;
+        }
+
+        // See NCodeGroup/Jose ADR-1585: https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md
+        if (!SecretKeyTypeCatalog.TryCreateJsonWebKey(element, out var jwk, out var descriptor))
+        {
+            error = KeyTypeMemberError;
+            return false;
         }
 
         if (
@@ -111,10 +125,9 @@ internal sealed class DefaultPublicJwksReader(
             return false;
         }
 
-        var keyType = kty.GetString() ?? string.Empty;
-        if (!SecretKeyTypeCatalog.TryGetByJwkKeyType(keyType, out var descriptor))
+        if (descriptor is null)
         {
-            error = $"The key type '{keyType}' is not supported.";
+            error = $"The key type '{jwk.KeyType}' is not supported.";
             return false;
         }
 
