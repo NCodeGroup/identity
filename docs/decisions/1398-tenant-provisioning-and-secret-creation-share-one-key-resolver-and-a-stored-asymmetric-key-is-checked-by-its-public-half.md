@@ -13,18 +13,10 @@ description into a key: management secret creation, tenant key provisioning and 
 key type's `ValidateGeneration`; the third reaches the key type alone, as does a management request that names no
 algorithm.
 
-A curve fixes the size of its keys: P-256 keys are 256 bits, Ed448 keys 456 bits, ML-DSA-65 keys 15616 bits. The key
-type's descriptor holds that fact for its own curves, including those an application or a package registers, and an
-algorithm's `AlgorithmCurve` list restates it so that a size can select one of the algorithm's curves and the
-capabilities document can show each curve's size.
-
-Two curves of one algorithm, or of one key type's catalog, can share a size. The core's `ECDH-ES` agreement serves
-P-256, and a package that adds an agreement over brainpoolP256r1 gives `ECDH-ES` a second 256-bit `EC` curve;
-`AddSecp256k1()` registers secp256k1 beside P-256 in the elliptic-curve catalog, so the `ecc` key type holds two
-256-bit curves. The two are different keys with different provenance, and the size, which states a key's strength, does
-not say which of them is meant. The `okp` key type's curves differ by use as well as by size: Ed25519 signs and X25519
-agrees keys, and both are 256 bits, while the descriptor has no algorithm to tell a signing request from an agreement
-request. The `AKP` parameter sets, ML-DSA-44, ML-DSA-65 and ML-DSA-87, have distinct sizes.
+A key type can refuse a description. A curve fixes the size of its keys, and two curves of one algorithm can share a
+size, as P-256 and a contributed brainpoolP256r1 do for `ECDH-ES`, so a size alone may name neither. An algorithm can
+also accept several key types: `ECDH-ES` agrees over `EC` keys and, with a package that contributes them, over `OKP`
+keys, whose X25519 curve has P-256's size, so a description that one key type refuses can be one that another accepts.
 
 A held key whose material is not at hand is checked by `ValidateKeySize` over its type and size. A symmetric key is a
 byte string: its type and size are all of its parameters, and its material is protected under the key hierarchy

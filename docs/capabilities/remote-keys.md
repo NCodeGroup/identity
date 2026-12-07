@@ -344,8 +344,9 @@ destroys them.
 
 > [!TIP]
 > [ADR-1478](../decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
-> `RemoteKeySweepService`, `RemoteKeySweepJobHandler`, `IRemoteKeyProvider.ListKeysAsync`,
-> `IRemoteKeyReferenceStore`, `RemoteKeyAuditEvent`.
+> [NCodeGroup/Jose ADR-1577](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md),
+> `RemoteKeySweepService`, `RemoteKeySweepJobHandler`, `IRemoteKeyProvider.ListKeysAsync`, `IRemoteKeyReferenceStore`,
+> `RemoteKeyAuditEvent`.
 
 ## Client keys
 

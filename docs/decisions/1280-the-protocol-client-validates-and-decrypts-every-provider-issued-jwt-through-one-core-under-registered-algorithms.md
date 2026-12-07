@@ -125,8 +125,9 @@ the client registered encryption, every token must be encrypted.**
 - OpenID Connect Core 1.0 §3.1.3.7 step 1; OpenID Connect Back-Channel Logout 1.0 §2.4 and §2.6 step 1; OpenID Connect
   Dynamic Client Registration 1.0 §2
 - RFC 7519 §5.3 (replicating claims as header parameters); RFC 8725 §3.2 and §3.6 (`RSA1_5`; compression)
-- [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md) —
-  the strict NumericDate read that the validators use for `auth_time` and the logout `exp`
+- [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md) and
+  [NCodeGroup/Jose ADR-1563](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1563-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-the-readers-of-ncode-jose-json.md)
+  — the validators read `auth_time` and the logout `exp` through the strict NumericDate readers
 - [NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md) —
   JWTs are validated only through `IJwtValidator` under explicit algorithm and key policy
 - [ADR-1285](1285-the-protocol-client-is-a-framework-free-library-over-the-familys-jose-stack-and-named-key-rings.md) — the client's named

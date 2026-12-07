@@ -168,18 +168,17 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1051](docs/decisions/1051-a-local-account-belongs-to-one-local-connection-behind-a-named-pluggable-store-seam.md),
   [ADR-1057](docs/decisions/1057-local-account-management-is-an-opt-in-capability-that-provisions-the-principal-eagerly-and-authorizes-per-tenant.md)).
 
-- **The library chain composes off typed builders.** `AddJoseLibrary()` extends `IServiceBuilder<SecretsLibrary>` and
-  `AddJwtLibrary()` extends `IServiceBuilder<JoseLibrary>`, each returning its own library builder, so the
-  `AddIdentityServer()` composition root chains `AddSecretsLibrary().AddJoseLibrary().AddJwtLibrary()` and exposes each
-  library's builder (`SecretsLibraryBuilder`, `JoseLibraryBuilder`, `JwtLibraryBuilder`,
-  `OpenIdAuthenticationLibraryBuilder`, `OpenIdManagementLibraryBuilder` and the rest). `AddOpenIdCoreLibrary()` extends
-  `IServiceBuilder<SettingsLibrary>` and takes `IServiceBuilder<ClaimsLibrary>` and
-  `IServiceBuilder<CryptographyLibrary>`, `AddOpenIdAuthenticationLibrary()` and `AddOpenIdManagementLibrary()` extend
-  `IServiceBuilder<OpenIdCoreLibrary>`, the first taking `IServiceBuilder<JoseLibrary>`, and
-  `AddInteractiveAuthentication(...)` extends `IServiceBuilder<OpenIdAuthenticationLibrary>`. Every library marker lives
-  in its abstractions package, such as `JwtLibrary` in `NCode.Jwt.Abstractions`, `SettingsLibrary`, `ClaimsLibrary` and
-  `CryptographyLibrary` in their abstractions packages, `OpenIdCoreLibrary` in `NCode.Identity.OpenId.Abstractions`,
-  `OpenIdManagementLibrary` in `NCode.Identity.OpenId.Management.Abstractions`, `LocalAccountLibrary` in
+- **The library chain composes off typed builders.** The `AddIdentityServer()` composition root chains the NCode.Jose
+  product's `AddSecretsLibrary().AddJoseLibrary().AddJwtLibrary()` and exposes each library's builder
+  (`SecretsLibraryBuilder`, `JoseLibraryBuilder`, `JwtLibraryBuilder`, `OpenIdAuthenticationLibraryBuilder`,
+  `OpenIdManagementLibraryBuilder` and the rest). `AddOpenIdCoreLibrary()` extends `IServiceBuilder<SettingsLibrary>`
+  and takes `IServiceBuilder<ClaimsLibrary>` and `IServiceBuilder<CryptographyLibrary>`,
+  `AddOpenIdAuthenticationLibrary()` and `AddOpenIdManagementLibrary()` extend `IServiceBuilder<OpenIdCoreLibrary>`, the
+  first taking `IServiceBuilder<JoseLibrary>`, and `AddInteractiveAuthentication(...)` extends
+  `IServiceBuilder<OpenIdAuthenticationLibrary>`. Every NCode.Identity library marker lives in its abstractions package,
+  such as `SettingsLibrary`, `ClaimsLibrary` and `CryptographyLibrary` in their abstractions packages,
+  `OpenIdCoreLibrary` in `NCode.Identity.OpenId.Abstractions`, `OpenIdManagementLibrary` in
+  `NCode.Identity.OpenId.Management.Abstractions`, `LocalAccountLibrary` in
   `NCode.Identity.OpenId.Accounts.Abstractions` and `StoreManagerLibrary` in `NCode.Identity.Persistence.Abstractions`.
   The `NCode.Identity.OpenId.Persistence.EntityFramework.Core` registration class is `DefaultRegistration`
   ([ADR-1069](docs/decisions/1069-di-registration-proves-every-prerequisite-at-compile-time-through-marker-builders.md)).
@@ -814,72 +813,10 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1151](docs/decisions/1151-every-frontend-workspace-builds-and-tests-from-one-preset-that-fails-on-warnings-and-oversized-chunks.md)).
   The conformance runner's CLI logic lives in a tested `cli.ts`, and its `--help` documents exit code `2`.
 
-- **The JOSE serializer encodes and decodes the Compact, Flattened and General JSON serializations, with multiple
-  signatures and recipients (RFC 7515 §7.2, RFC 7516 §7.2).** The JSON serializations carry multiple signatures (JWS) or
-  multiple recipients (JWE), unprotected header members and JWE additional authenticated data (`aad`), the shape many
-  verifiable-credential and multi-audience scenarios require. One encode-options model covers every serialization:
-  `JoseSigningOptions` / `JoseEncryptionOptions` select a `JoseSerializationFormat` (`Compact` / `Flattened` /
-  `General`), with signatures and recipients always expressed as collections (`JoseSignatureOptions` /
-  `JoseRecipientOptions`); compact is the one-element case. The shared content-encryption (`enc`) and compression
-  (`zip`) algorithms live on the operation, per-recipient key management is carried by `JoseKeyManagementCredentials`,
-  and `KeyManagementAlgorithm.SupportsKeyWrapping` gates multi-recipient encodes (direct `dir` / `ECDH-ES` agreement is
-  single-recipient). `IJoseSerializer.DecodeAsync` / `DeserializeAsync` auto-detect the JSON serialization and verify
-  or decrypt against each signature or recipient until one matches the supplied key; a recipient the key does not
-  decrypt is skipped, and any other failure, such as a key management service that cannot be reached, ends the
-  decode. Decoding is asynchronous: a JWE's content key is unwrapped through `KeyManagementAlgorithm.UnwrapKeyAsync`,
-  which a key held in a KMS unwraps through its service, and a JWS decodes synchronously behind its `ValueTask`.
-  Encoding is asynchronous (`JoseEncoder.EncodeAsync`), and every signature goes through
-  `SignatureAlgorithm.SignAsync`, which signs with a local key synchronously behind its `ValueTask` and verifies a
-  remote key's signature before a token carries it
-  ([#75](https://github.com/NCodeGroup/identity/issues/75),
-  [ADR-1472](docs/decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md),
-  [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)).
-
-- **The JOSE library creates and validates DPoP proofs.** `IDPoPProofService`, registered by `AddJoseLibrary()`, signs a
-  `dpop+jwt` proof through `CreateProofAsync` (RFC 9449) with any asymmetric `JoseSigningCredentials`. The proof embeds the public `jwk` and
-  carries the `htm`, `htu`, `jti`, `iat`, and optional `ath` and `nonce` claims. `TryValidateProof` checks the
-  structure, the `typ`, the absence of a `crit` header, an allow-listed asymmetric `alg` that matches the `jwk` key
-  type, the signature, the HTTP binding, `ath`, and `iat` freshness, and returns the `jkt` thumbprint, `jti`, and
-  `nonce`. The `jwk` is imported through the registered key types and verified by the registered signature algorithms,
-  so EdDSA proofs (Ed25519 and Ed448) work once the opt-in EdDSA package is registered. The OpenId DPoP validator
-  consumes the service and keeps the server-nonce challenge and the replay cache. The DPoP vocabulary is
-  `JoseTokenTypes.DPoPJwt` and `JoseClaimNames.Payload.Htm`, `.Htu`, and `.Ath`
-  ([ADR-1176](docs/decisions/1176-dpop-proofs-are-created-and-validated-by-a-jose-service.md),
-  [ADR-1472](docs/decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md)).
-
-- **A key type refuses a curve requested with another size, and a size two of its curves share.** The `ecc`, `okp`
-  and `AKP` secret key types refuse generation parameters that name a curve, or an ML-DSA parameter set, whose keys
-  are not the requested `SecretKeyGenerationParameters.KeySizeBits`, such as P-256 at 384 bits or Ed25519 at 456 bits.
-  An `ecc` key requested without a curve is generated on the one curve of the elliptic-curve catalog whose keys are
-  that size (`IEccCurveCatalog.GetByCurveSizeBits`) and refused, with the curves named, when several catalog curves
-  share it, as P-256 and secp256k1 do with `AddSecp256k1()`; an `okp` key is generated only on a named curve.
-  Management secret creation, tenant key provisioning and every other caller of the key types meet the same checks
-  ([#534](https://github.com/NCodeGroup/identity/issues/534),
-  [ADR-1398](docs/decisions/1398-tenant-provisioning-and-secret-creation-share-one-key-resolver-and-a-stored-asymmetric-key-is-checked-by-its-public-half.md)).
-
-- **Hash names are open.** `HashAlgorithmName.GetHashSizeBits` and `GetHashFunction` serve every hash the platform
-  supports, SHA-3 included, and refuse `MD5` by name ([#377](https://github.com/NCodeGroup/identity/issues/377)).
-
-- **A JWT validation failure carries a machine-readable code.** `JwtValidationFailureCodes` is the open vocabulary of
-  the JWT validator's codes (`invalid_signature`, `invalid_issuer`, `invalid_audience`, `expired`, `not_yet_valid`,
-  `algorithm_not_permitted`, …). A handler fails with `JwtValidationContext.Fail(failureCode, reason)`, and
-  `ClaimValueRequirement.FailureCode` names a claim check's code. `JwtValidationException.FailureCode` and
-  `JwtValidationResult.FailureCode` report the first failure's code
-  ([ADR-1278](docs/decisions/1278-token-validation-failures-carry-a-machine-readable-code-set-where-the-failure-is-detected.md),
-  [#343](https://github.com/NCodeGroup/identity/issues/343)).
-
-- **JWT audience validation follows [RFC 7519 §4.1.3](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3).** An
-  `aud` claim is valid when it contains at least one expected value, and extra audiences are allowed. A token minted for
-  several audiences, such as `["urn:ncode:management", "urn:ncode:openid"]`, is accepted by each resource that expects
-  one of them, so a signed-in management console calls the management API with its token. Issuer validation is
-  single-valued.
-
-- **A JWT's lifetime claims are required per token.** `JwtEncodingParameters.EnsureTokenLifetime` controls whether an
-  encoded JWT must carry a lifetime, so a JWT that is not a credential can omit `exp`
-  ([ADR-1168](docs/decisions/1168-introspection-reports-a-token-active-only-to-the-party-that-consumes-it.md)). On
-  validation, `TokenLifetimeRequirement` and `ValidateTokenLifeTimeOptions` carry `RequireNotBefore` and
-  `RequireIssuedAt` beside `RequireExpirationTime`
-  ([ADR-1187](docs/decisions/1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)).
+- **An access token minted for several audiences is accepted by each resource that expects one of them.** A token whose
+  `aud` is `["urn:ncode:management", "urn:ncode:openid"]` passes the audience check of either resource, as
+  [RFC 7519 §4.1.3](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3) allows, so a signed-in management
+  console calls the management API with its token.
 
 - **Applications protect their own data under the secret key hierarchy.** `ISecretProtector` is buffer-first: it writes
   into caller-supplied `IBufferWriter<T>`s, sizes its output with `GetProtectedLength`, and offers a `ProtectToString`
@@ -1005,31 +942,30 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **A tenant's signing and encryption keys can stay inside a key management service, which signs every token and unwraps
   every content key sent to the tenant.** The tenant setting `tenant_key_provider` names a registered remote key
   provider that creates keys — `aws-kms`, `azure-key-vault` or `google-cloud-kms`, which `AddAwsKmsRemoteKeyProvider`,
-  `AddAzureKeyVaultRemoteKeyProvider` and `AddGoogleCloudKmsRemoteKeyProvider`
-  register on the secrets library's builder from `SecretProtection:RemoteKeyProviders:<Vendor>` — and every key the
-  tenant provisions, signature and encryption alike, is created in that KMS. The server stores each key's public half
-  and a `remote` reference, publishes the stored public half in the JSON Web Key Set with its `use` without calling the
-  KMS, signs through the KMS, sending a digest and turning an ECDSA DER signature into the `r‖s` form JWS uses, and
-  unwraps a JWE's content key through it: `RSA-OAEP` and `RSA-OAEP-256` on all three services and `RSA-OAEP-512` on
-  Google Cloud KMS through the service's decryption, and `ECDH-ES` and `ECDH-ES+A128KW`, `+A192KW` and `+A256KW` on AWS
-  KMS through `DeriveSharedSecret`, with the Concat KDF and the AES key unwrap run locally. An RSA-OAEP encrypted key
-  that is not the size of the key's modulus fails at the tag without a service call, and the JWT validator tries only
-  the decryption keys whose id a JWE header's `kid` names, or every eligible key when no key has that id. Registered
-  `IRemoteKeyDescriptorSource` instances describe each provider (`RemoteKeyProviderDescriptor`) and contribute the rows
-  of the `RemoteKeyAlgorithm` vocabulary — `RemoteSigningAlgorithm` (`RS*`, `PS*` and `ES*`),
-  `RemoteDecryptionAlgorithm` and `RemoteKeyAgreementAlgorithm` — that map each JOSE algorithm onto a provider's key
-  spec and operation and give the key its use, so a provider holds only the keys its service can use, and a host whose
-  provider cannot hold a provisioned key, or holds it for another use, does not start. A provider registered without its
-  region, vault URI or key ring (`RemoteKeyProviderDescriptor.CreatesKeys` is `false`) binds a key a KMS already holds
-  and reads, signs with, decrypts with and destroys keys by their identifiers, but creates and lists none: the setting
-  cannot name it, the management API refuses to create a key in it, the sweep skips it, and the tag of the keys a
-  provider creates is `Cell:Name`, from which the host derives `SecretProtection:RemoteKeys:Deployment`. A change of
-  custody hands each
-  key over after the activation delay (`custody_changed`), a successor is a new version of its KMS key (a new tagged key
-  on AWS KMS), a removed key the server created is destroyed in its KMS after the commit, each SDK retries a repeatable
-  call with jittered exponential back-off, and a key creation is made once; the setting's domain and the provisioning
-  check read the descriptors, never the providers, and a provider signs, decrypts and agrees into the caller's buffer.
-  The management API creates a tenant's signing or encryption key in a registered provider
+  `AddAzureKeyVaultRemoteKeyProvider` and `AddGoogleCloudKmsRemoteKeyProvider` register on the secrets library's builder
+  from `SecretProtection:RemoteKeyProviders:<Vendor>` — and every key the tenant provisions, signature and encryption
+  alike, is created in that KMS. The server stores each key's public half and a `remote` reference, publishes the stored
+  public half in the JSON Web Key Set with its `use` without calling the KMS, signs through the KMS, sending a digest
+  and turning an ECDSA DER signature into the `r‖s` form JWS uses, and unwraps a JWE's content key through it:
+  `RSA-OAEP` and `RSA-OAEP-256` on all three services and `RSA-OAEP-512` on Google Cloud KMS through the service's
+  decryption, and `ECDH-ES` and `ECDH-ES+A128KW`, `+A192KW` and `+A256KW` on AWS KMS through `DeriveSharedSecret`, with
+  the Concat KDF and the AES key unwrap run locally. An RSA-OAEP encrypted key that is not the size of the key's modulus
+  fails at the tag without a service call, and the JWT validator tries only the decryption keys whose id a JWE header's
+  `kid` names, or every eligible key when no key has that id. Registered `IRemoteKeyDescriptorSource` instances describe
+  each provider (`RemoteKeyProviderDescriptor`) and contribute the rows of the `RemoteKeyAlgorithm` vocabulary —
+  `RemoteSigningAlgorithm` (`RS*`, `PS*` and `ES*`), `RemoteDecryptionAlgorithm` and `RemoteKeyAgreementAlgorithm` —
+  that map each JOSE algorithm onto a provider's key spec and operation and give the key its use, so a provider holds
+  only the keys its service can use, and a host whose provider cannot hold a provisioned key, or holds it for another
+  use, does not start. A provider registered without its region, vault URI or key ring
+  (`RemoteKeyProviderDescriptor.CreatesKeys` is `false`) binds a key a KMS already holds and reads, signs with, decrypts
+  with and destroys keys by their identifiers, but creates and lists none: the setting cannot name it, the management
+  API refuses to create a key in it, the sweep skips it, and the tag of the keys a provider creates is `Cell:Name`, from
+  which the host derives `SecretProtection:RemoteKeys:Deployment`. A change of custody hands each key over after the
+  activation delay (`custody_changed`), a successor is a new version of its KMS key (a new tagged key on AWS KMS), a
+  removed key the server created is destroyed in its KMS after the commit, each SDK retries a repeatable call with
+  jittered exponential back-off, and a key creation is made once; the setting's domain and the provisioning check read
+  the descriptors, never the providers, and a provider signs, decrypts and agrees into the caller's buffer. The
+  management API creates a tenant's signing or encryption key in a registered provider
   (`POST /api/tenants/{tenantId}/secrets/remote`) and binds a key a KMS already holds by its identifier and algorithm,
   reading its public half from the KMS and storing it once the key proves it holds the private half — a challenge the
   key signs verifies with that half, or a challenge encrypted to that half decrypts through the key
@@ -1043,18 +979,14 @@ Until the first stable release, the [Unreleased] section describes the product a
   API's validation and its capabilities read the descriptors as well. The Helm chart registers each provider that
   `secretProtection.remoteKeyProviders.<vendor>.enabled` turns on, renders its region, vault URI or key ring only when
   it is set, so a release binds keys a KMS already holds without creating any, refuses a location on a provider that is
-  not enabled, and mounts the vendor's workload identity. `IRemoteKeyProvider`,
-  `IRemoteKeyProviderCatalog`, `IRemoteKeyDescriptorCatalog`, `RemoteKeyAlgorithm`, `IRemoteSecretKey` and
-  `IRemoteSecretKeyTypeDescriptor` are open, so a package adds a provider or a key type. The providers live in
-  `NCode.Jose.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms`, and each service's key wrapper builds on its
-  provider package
-  ([#165](https://github.com/NCodeGroup/identity/issues/165),
-  [#648](https://github.com/NCodeGroup/identity/issues/648), [#649](https://github.com/NCodeGroup/identity/issues/649),
-  [#650](https://github.com/NCodeGroup/identity/issues/650), [#652](https://github.com/NCodeGroup/identity/issues/652),
-  [#653](https://github.com/NCodeGroup/identity/issues/653), [#655](https://github.com/NCodeGroup/identity/issues/655),
-  [#657](https://github.com/NCodeGroup/identity/issues/657), [#687](https://github.com/NCodeGroup/identity/issues/687),
-  [#690](https://github.com/NCodeGroup/identity/issues/690), [#691](https://github.com/NCodeGroup/identity/issues/691),
-  [#721](https://github.com/NCodeGroup/identity/issues/721),
+  not enabled, and mounts the vendor's workload identity. The providers live in `NCode.Jose.Secrets.AwsKms`,
+  `.AzureKeyVault` and `.GoogleCloudKms`, and each service's key wrapper builds on its provider package
+  ([#165](https://github.com/NCodeGroup/identity/issues/165), [#648](https://github.com/NCodeGroup/identity/issues/648),
+  [#649](https://github.com/NCodeGroup/identity/issues/649), [#650](https://github.com/NCodeGroup/identity/issues/650),
+  [#652](https://github.com/NCodeGroup/identity/issues/652), [#653](https://github.com/NCodeGroup/identity/issues/653),
+  [#655](https://github.com/NCodeGroup/identity/issues/655), [#657](https://github.com/NCodeGroup/identity/issues/657),
+  [#687](https://github.com/NCodeGroup/identity/issues/687), [#690](https://github.com/NCodeGroup/identity/issues/690),
+  [#691](https://github.com/NCodeGroup/identity/issues/691), [#721](https://github.com/NCodeGroup/identity/issues/721),
   [#725](https://github.com/NCodeGroup/identity/issues/725),
   [#1015](https://github.com/NCodeGroup/identity/issues/1015),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
@@ -1123,33 +1055,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   [ADR-1370](docs/decisions/1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md),
   [ADR-1247](docs/decisions/1247-the-platform-master-key-protects-the-data-protection-ring-and-an-unreadable-key-stops-the-host.md)).
 
-- **Asymmetric secret keys model their public half as `SubjectPublicKeyInfo` DER through a buffer writer.** The
-  `AsymmetricSecretKey` base exposes `ExportSubjectPublicKeyInfo<TWriter>(ref TWriter destination)`, writing into a
-  caller-supplied `IBufferWriter<byte>`, and derives `ExportSubjectPublicKeyInfoPem()` from it through a pooled
-  non-sensitive writer, so the key model is not coupled to `System.Security.Cryptography.AsymmetricAlgorithm` and covers
-  Edwards-curve (OKP) and post-quantum keys. RSA and ECC implement it from their family exports; OKP and PQC keys
-  implement it from their own DER encoders. Callers that need a live classical algorithm use the family-specific
-  `ExportRSA()` / `ExportECDsa()` accessors
-  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
-  [ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
-
-- **Verify-only (public-only) asymmetric secret keys.** `ISecretKeyFactory.CreateRsaPublicKey` and `CreateEccPublicKey`
-  produce `RsaSecretKey` / `EccSecretKey` instances that hold only the public half (a `SubjectPublicKeyInfo`, stored
-  unprotected): they verify signatures but cannot sign. `Create(KeyMetadata, X509Certificate2)` accepts a public-only
-  certificate and yields a verify-only key, so a relying party's registered public certificate (persisted as an `x509`
-  secret) is a usable verification key with no separate secret type. This is the primitive that lets the OP hold a
-  client's public key for `private_key_jwt`, JAR and `jwks_uri` / BYOK onboarding
-  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
-  [#54](https://github.com/NCodeGroup/identity/issues/54), [#161](https://github.com/NCodeGroup/identity/issues/161)).
-
-- **An asymmetric key carries its issuers' certificates.** `AsymmetricSecretKey.IssuerCertificatesRawData` keeps the
-  certificates of the authorities that issued a key's certificate, and `ExportIssuerCertificates()` materializes them.
-  `ISecretKeyFactory.Create(KeyMetadata, X509Certificate2Collection)`, which every `ISecretKeyFactory` implements,
-  builds a key from a collection such as a loaded PKCS#12 file: the one certificate with a private key is the key's, and
-  the others are its issuers
-  ([ADR-1300](docs/decisions/1300-the-protocol-client-authenticates-with-a-key-rings-tls-client-certificate-and-its-issuers-certificates.md),
-  [#407](https://github.com/NCodeGroup/identity/issues/407)).
-
 - **A generated private key stores its public key.** `PersistedSecret.PublicKey` holds the base64url SPKI of every
   generated asymmetric key, set from the required `GeneratedSecretKeyMaterial.PublicKey`, and
   `PersistedSecret.HasPublicKey()` tells whether a secret has one. `ISecretSerializer.DeserializePublicSecret` reads it,
@@ -1161,43 +1066,33 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1268](docs/decisions/1268-an-asymmetric-secrets-public-key-is-stored-beside-it-and-read-without-its-private-key.md),
   [#176](https://github.com/NCodeGroup/identity/issues/176), [#327](https://github.com/NCodeGroup/identity/issues/327)).
 
-- **The secret-key-type descriptor is the seam for every key operation, and its catalog is the single source of truth
-  for the key-type taxonomy.** `ISecretKeyTypeDescriptor` owns the full lifecycle of a key type (validate, generate,
-  import, export through `ExportPublicKey` to JWK and PEM, and deserialize), so registering one descriptor adds a key
-  type end to end; the persistence generator, importer and serializer are thin wrappers over `ISecretKeyTypeCatalog`,
-  and key-size validation, key generation and public-key export consult it with no per-type `switch`. The JWKS `keys`
-  array is JSON objects the descriptor produces, and the management public-key read path uses the same seam. The
-  extension bases `SecretKeyTypeDescriptor` and `AsymmetricSecretKeyTypeDescriptor` are public, so an application adds a
-  custom key type by deriving from them. Shared key state (metadata, key size, certificate handling) lives on
-  `AsymmetricSecretKey`, and the `Default*` / `Public*` concretes hold only their key material
-  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
-  [ADR-1067](docs/decisions/1067-the-management-api-publishes-one-composable-capabilities-document-that-only-an-authenticated-management-caller-reads.md)).
+- **A key type the NCode.Jose key type catalog registers works end to end in the server.** The secrets persistence
+  generator, importer and serializer, the JSON Web Key Set endpoint and the management public-key read go through
+  `ISecretKeyTypeCatalog` with no per-type `switch`, so a key type an application registers is generated, imported,
+  stored and published as a built-in one is
+  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md)).
 
-- **The secrets library registers logging and no Data Protection key ring.** `AddSecretsLibrary()` registers logging
-  itself (`AddLogging()`), which its key-type descriptors write to, so the secrets and JOSE libraries compose without
-  the host having registered it ([#327](https://github.com/NCodeGroup/identity/issues/327)). It protects key material in
-  memory under its own `ISecretKeyMaterialProtector` and registers no host Data Protection, so a host that composes only
-  the secrets, JOSE, JWT and protocol-client libraries, such as the directory host, starts without a key ring; the
-  OpenID core and management libraries register the host's Data Protection, whose key ring a server persists
+- **A host that composes only the key, JOSE, JWT and protocol-client libraries starts without a Data Protection key
+  ring.** The NCode.Jose product's secrets, JOSE and JWT libraries and the protocol client register no host Data
+  Protection, so a host that composes only them, such as the directory host, starts without a key ring; the OpenID core
+  and management libraries register the host's Data Protection, whose key ring a server persists
   ([#920](https://github.com/NCodeGroup/identity/issues/920)).
 
 - **Public-key import (BYOK) across the management API and dynamic client registration.** A relying party's public
   asymmetric key is imported and persisted as a first-class secret that round-trips and is used for client
   authentication and JAR verification. A persisted `SecretEncoding` axis (`symmetric_raw` / `pkcs8` / `spki` / `x509`,
   stored in its own column) records the stored form orthogonally to the crypto family, so a bare public key (the native
-  JWKS shape) persists and deserializes unambiguously, and a certificate is a family plus the `x509` encoding. An import
-  format is an open name that each key type declares: `SecretKeyImportFormats` holds the `const string` names `jwk`,
-  `pem` and `certificate`, `SecretKeyImportParameters.Format` and `SecretKeyImportRequest.Format` are strings, and
-  `ISecretKeyTypeDescriptor.PublicKeyImportFormats` lists the names a type imports, so a registered key type can bring a
-  format such as PKCS #12; OKP and AKP keys accept `jwk` and `pem`. `ISecretImporter` with `SecretKeyImportRequest`
-  imports at the persistence layer; every secret owner (tenant, client, resource server) has a
-  `POST …/secrets/import` endpoint taking the `ImportSecretRequest` management contract and returning the material-free
-  `SecretResource`, advertised by the capabilities response's `supportsPublicKeyImport`; and `ISecretKeyFactory` offers
-  `CreateRsaSpki` / `CreateEccSpki`. The management endpoints, the secret importer and client-key import reject a format
-  the secret type does not list, with a `400` message listing the type's formats; `format` compares ordinally, so `JWK`
-  is rejected. Import is public-only by construction (a private or symmetric key is rejected), so the reveal-once model
-  ([ADR-1050](docs/decisions/1050-a-secret-is-generated-by-the-server-revealed-once-and-never-cached.md)) is the sole path a symmetric value leaves
-  the server. Dynamic client registration consumes an inline `jwks` set at registration
+  JWKS shape) persists and deserializes unambiguously, and a certificate is a family plus the `x509` encoding. The
+  import format is a name the key type lists, such as `jwk`, `pem` or `certificate`, which
+  `SecretKeyImportRequest.Format` carries as a string. `ISecretImporter` with `SecretKeyImportRequest` imports at the
+  persistence layer; every secret owner (tenant, client, resource server) has a `POST …/secrets/import` endpoint taking
+  the `ImportSecretRequest` management contract and returning the material-free `SecretResource`, advertised by the
+  capabilities response's `supportsPublicKeyImport`. The management endpoints, the secret importer and client-key import
+  reject a format the secret type does not list, with a `400` message listing the type's formats; `format` compares
+  ordinally, so `JWK` is rejected. Import is public-only by construction (a private or symmetric key is rejected), so
+  the reveal-once model
+  ([ADR-1050](docs/decisions/1050-a-secret-is-generated-by-the-server-revealed-once-and-never-cached.md)) is the sole
+  path a symmetric value leaves the server. Dynamic client registration consumes an inline `jwks` set at registration
   ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
   [ADR-1150](docs/decisions/1150-vocabularies-are-open-unless-provably-closed.md),
   [#161](https://github.com/NCodeGroup/identity/issues/161), [#54](https://github.com/NCodeGroup/identity/issues/54)).
@@ -1579,19 +1474,18 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **Mutual-TLS client authentication (`tls_client_auth` / `self_signed_tls_client_auth`)** (issue
   [#54](https://github.com/NCodeGroup/identity/issues/54),
-  [ADR-1173](docs/decisions/1173-a-mutual-tls-client-is-authenticated-by-its-registered-certificate-chained-to-configured-trust-anchors.md)). A confidential client can authenticate with a
-  mutual-TLS client certificate (RFC 8705 §2), the second FAPI-permitted strong client-authentication mechanism beside
-  `private_key_jwt`. `self_signed_tls_client_auth` matches the presented certificate against one the client registered
-  by SHA-256 thumbprint; `tls_client_auth` matches its subject distinguished name or a subject alternative name
-  (`dns`/`uri`/`ip`/`email`) against the client's registered `tls_client_auth_subject_dn` / `tls_client_auth_san_*`
-  settings, and validates its chain. The handlers use `IClientCertificateResolver` (direct TLS or a trusted forwarded
-  header), are gated by the client's registered `token_endpoint_auth_method`, and both methods are advertised in
-  `token_endpoint_auth_methods_supported`. `AsymmetricSecretKey.CertificateRawData` gives raw DER access, so a
-  thumbprint is computed without materializing a certificate. `self_signed_tls_client_auth` matches the certificates in
-  a client's JSON Web Key Set: importing a JSON Web Key keeps the first certificate of its `x5c` (RFC 7517 §4.7) after
-  checking that it carries the key's public key, so a client that registers its keys as `jwks` or publishes them at a
-  `jwks_uri` authenticates with a certificate listed there (RFC 8705 §2.2), and a key whose `x5c` is empty, malformed,
-  or carries another key is refused
+  [ADR-1173](docs/decisions/1173-a-mutual-tls-client-is-authenticated-by-its-registered-certificate-chained-to-configured-trust-anchors.md)).
+  A confidential client can authenticate with a mutual-TLS client certificate (RFC 8705 §2), the second FAPI-permitted
+  strong client-authentication mechanism beside `private_key_jwt`. `self_signed_tls_client_auth` matches the presented
+  certificate against one the client registered by SHA-256 thumbprint; `tls_client_auth` matches its subject
+  distinguished name or a subject alternative name (`dns`/`uri`/`ip`/`email`) against the client's registered
+  `tls_client_auth_subject_dn` / `tls_client_auth_san_*` settings, and validates its chain. The handlers use
+  `IClientCertificateResolver` (direct TLS or a trusted forwarded header), are gated by the client's registered
+  `token_endpoint_auth_method`, and both methods are advertised in `token_endpoint_auth_methods_supported`.
+  `self_signed_tls_client_auth` matches the certificates in a client's JSON Web Key Set: importing a JSON Web Key keeps
+  the first certificate of its `x5c` (RFC 7517 §4.7) after checking that it carries the key's public key, so a client
+  that registers its keys as `jwks` or publishes them at a `jwks_uri` authenticates with a certificate listed there (RFC
+  8705 §2.2), and a key whose `x5c` is empty, malformed, or carries another key is refused
   ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md)).
 
 - **`DistinguishedName` matches a distinguished name as RFC 4517 `distinguishedNameMatch` does.**
@@ -2797,11 +2691,10 @@ Until the first stable release, the [Unreleased] section describes the product a
   issues [#415](https://github.com/NCodeGroup/identity/issues/415),
   [#421](https://github.com/NCodeGroup/identity/issues/421)).
 
-- **The protocol client accepts an `expires_in` written with a zero fraction.** A pushed authorization response or
-  token response whose `expires_in` is a whole number written as `60.0` or `6e1` is read as 60 seconds, and a non-zero
-  fraction such as `60.5` is rejected with `OpenIdProviderException`. `NCode.Jose.Json` provides
-  `JsonElement.TryGetWholeInt32`, `TryGetPropertyWholeInt32` and `WholeInt32JsonConverter` for such values, and
-  `NCode.Identity.OpenId.Client.Abstractions` references `NCode.Jose.Json`
+- **The protocol client accepts an `expires_in` written with a zero fraction.** A pushed authorization response or token
+  response whose `expires_in` is a whole number written as `60.0` or `6e1` is read as 60 seconds, and a non-zero
+  fraction such as `60.5` is rejected with `OpenIdProviderException`. The protocol client reads such values through the
+  strict whole-number readers of `NCode.Jose.Json`
   ([ADR-1123](docs/decisions/1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md),
   issue [#352](https://github.com/NCodeGroup/identity/issues/352),
   [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
@@ -5125,15 +5018,6 @@ Until the first stable release, the [Unreleased] section describes the product a
   framework ([#895](https://github.com/NCodeGroup/identity/issues/895),
   [ADR-1519](docs/decisions/1519-every-microsoft-extensions-aspnet-core-and-ef-core-package-is-on-the-target-frameworks-release-band.md)).
 
-- **JWT validation enforces an explicit, expected `typ` (RFC 8725 §3.11).**
-  `JwtValidationParameters.ValidateTokenType(...)` adds a `TokenTypeRequirement`, which defeats token substitution and
-  cross-JWT confusion, beside the `ValidateIssuer`, `ValidateAudience` and `ValidateTokenLifeTime` requirements.
-  Matching follows the media-type rules of RFC 7515 §4.1.9 (the `application/` prefix is optional and the comparison is
-  case-insensitive), exposed as the reusable `JoseTokenTypes.Normalize` / `JoseTokenTypes.AreSame` helpers.
-  `JoseTokenTypes` carries the registered `typ` constants `Jwt`, `AccessTokenJwt`, `DPoPJwt` (`dpop+jwt`, RFC 9449),
-  `LogoutJwt` (`logout+jwt`, OIDC Back-Channel Logout), `SecurityEventJwt` (`secevent+jwt`, RFC 8417) and
-  `AuthorizationRequestJwt` (`oauth-authz-req+jwt`, RFC 9101).
-
 - **Algorithm settings name only what the server can safely honor.** The server neither compresses what it encrypts nor
   accepts a compressed JWT (RFC 8725 §3.6), so no setting offers compression, and CIBA defines no encrypted
   authentication request, so none offers one. The ID token, UserInfo and request-object encryption lists admit only
@@ -5143,30 +5027,16 @@ Until the first stable release, the [Unreleased] section describes the product a
   that registration metadata
   ([ADR-1155](docs/decisions/1155-jwts-exchanged-with-a-client-follow-its-registered-metadata-within-its-effective-ceilings.md)).
 
-- **A JOSE token's encoded members are decoded whole or refused.** Every base64url segment of a JWS or JWE, the
-  `PBES2` salt input (`p2s`), the AES-GCM key wrap's `iv` and `tag`, and the `x5t` and `x5t#S256` certificate
-  thumbprints a JWT names are read only when they decode whole to the size they must have. A value that is not
-  base64url or has another size fails with `JoseException`, or `JwtValidationException` for a thumbprint, before any
-  key is derived from it or compared with it, and `PBES2` refuses an iteration count (`p2c`) outside its bounds and an
-  encrypted key that is not a whole AES key wrap before it derives a key encryption key
-  ([#541](https://github.com/NCodeGroup/identity/issues/541)).
-
 - **Binary text is encoded and decoded through one API, and base64url only strictly.** Base64, base64url and hexadecimal
   text is encoded, decoded, validated and sized only through NCode.Buffers' `BinaryTextEncoding`, and base64url only in
   its `BinaryTextFormat.Base64UrlStrict`, which accepts only the canonical unpadded base64url of RFC 4648 §5 and RFC
   7515 §2, refuses padding, whitespace, a one-character remainder and non-zero trailing bits before it decodes, and
-  encodes the same text. Every JOSE, SD-JWT and client-assertion segment, every JWK and COSE key member, the JWE header
-  members, `dpop_jkt`, the secret envelopes, the key wraps, the root key files, the verifiers, the stored password
-  hashes, the page cursors and the configured client secrets are decoded through it, and a call to the .NET `Base64Url`,
-  `Base64` or the Base64 and hexadecimal members of `Convert` in any project, tests included, fails the build, so no
-  test builds or accepts base64url text the product refuses ([#889](https://github.com/NCodeGroup/identity/issues/889),
-  [#892](https://github.com/NCodeGroup/identity/issues/892), [#971](https://github.com/NCodeGroup/identity/issues/971),
-  [#972](https://github.com/NCodeGroup/identity/issues/972),
-  [ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
-
-- **Decrypted JOSE payloads are zeroed when released.** A decrypted JWE payload, a payload serialized or compressed
-  before encryption, and their decoded text are held in pinned buffers from the secure pool and zeroed on release
-  ([#440](https://github.com/NCodeGroup/identity/issues/440),
+  encodes the same text. `dpop_jkt`, the secret envelopes, the key wraps, the root key files, the verifiers, the stored
+  password hashes, the page cursors and the configured client secrets are decoded through it, and a call to the .NET
+  `Base64Url`, `Base64` or the Base64 and hexadecimal members of `Convert` in any project, tests included, fails the
+  build, so no test builds or accepts base64url text the product refuses
+  ([#889](https://github.com/NCodeGroup/identity/issues/889), [#892](https://github.com/NCodeGroup/identity/issues/892),
+  [#971](https://github.com/NCodeGroup/identity/issues/971), [#972](https://github.com/NCodeGroup/identity/issues/972),
   [ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 
 - **A JWT signed with a certificate key is checked against the certificate's validity in UTC.** Client assertions,
@@ -5177,17 +5047,14 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **JSON is parsed into detached elements only.** `JsonDocument.Parse`, `ParseAsync`, `ParseValue` and `TryParseValue`
   are banned (`RS0030`) in production and test code, which parse with `JsonElement.Parse` and read a stream with
   `JsonSerializer.Deserialize<JsonElement>`, so no code owns a `JsonDocument` that leaks its pooled buffers when it is
-  not disposed. `NCode.Jose.Json` provides the static extension `JsonElement.Parse(ReadOnlySequence<byte>)`, which reads
-  one value from a segmented buffer, honors every `JsonDocumentOptions` member and refuses trailing content. A parsed
-  value is named `jsonElement`, never `document`, including the parameter of `IPersistedPayloadSerializer.Deserialize`
-  ([#386](https://github.com/NCodeGroup/identity/issues/386),
+  not disposed. A parsed value is named `jsonElement`, never `document`, including the parameter of
+  `IPersistedPayloadSerializer.Deserialize` ([#386](https://github.com/NCodeGroup/identity/issues/386),
   [#1016](https://github.com/NCodeGroup/identity/issues/1016)).
 
-- **Text is encoded and decoded only through strict encodings.** The compact `b64=false` JWS signature covers the
-  payload's real UTF-8 bytes, non-ASCII characters included. DPoP proof validation rejects a non-ASCII access token.
-  `request_uri` request objects and other inbound text are decoded strictly. JWT UserInfo and introspection responses
-  are written as strict UTF-8 bytes with `Content-Type: application/jwt`, and `text/plain` responses declare
-  `charset=utf-8`. The build bans lenient encodings with `RS0030` in every project
+- **Text is encoded and decoded only through strict encodings.** `request_uri` request objects and other inbound text
+  are decoded strictly. JWT UserInfo and introspection responses are written as strict UTF-8 bytes with
+  `Content-Type: application/jwt`, and `text/plain` responses declare `charset=utf-8`. The build bans lenient encodings
+  with `RS0030` in every project
   ([ADR-1266](docs/decisions/1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)).
 
 - **Buffers are rented only through `BufferFactory`.** Every pooled buffer states its sensitivity at the call, with
@@ -5569,21 +5436,19 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([#445](https://github.com/NCodeGroup/identity/issues/445),
   [ADR-1320](docs/decisions/1320-a-rotated-client-secret-overlaps-its-replacement-until-it-expires-or-is-deleted.md)).
 
-- **Client assertions have a bounded lifetime, and JWT lifetime validation reads `iat`** (issue
+- **Client assertions have a bounded lifetime and a valid `iat`** (issue
   [#78](https://github.com/NCodeGroup/identity/issues/78),
-  [ADR-1187](docs/decisions/1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)). A `private_key_jwt` /
-  `client_secret_jwt` assertion is rejected with `invalid_client` when its lifetime exceeds the non-discoverable
-  `client_assertion_max_lifetime` setting (`OpenIdSettingKeys.ClientAssertionMaxLifetime`, default five minutes, Auth0's
-  maximum). The setting is a `Min` ceiling, so a tenant or client may only shorten it, and the FAPI 2.0 security profile
-  pins it at five minutes so a raised platform-wide value never reaches a FAPI client. The lifetime runs from the earlier
-  of the assertion's `iat` and `nbf` to its `exp`, or, when it carries neither, from the validation time plus the clock
-  skew, so it bounds both how long an assertion stays usable and how stale a pre-minted one may be (RFC 7523 §3). The
-  client-assertion replay record is retained for `exp` plus the effective clock skew. The cap is a general
-  JWT-validation capability: `ValidateTokenLifeTimeOptions.MaxLifetime` sets `TokenLifetimeRequirement.MaxLifetime`, and
-  a set maximum also requires `exp`. The lifetime requirement validates `iat` for every token: a present `iat` must be a
-  valid `NumericDate` and may not be later than the clock skew in the future, matching `nbf` (FAPI 2.0 §5.3.2.1). A
-  client assertion whose header or payload decodes to a JSON array, string or number is answered with `400`
-  `invalid_client`, like any other malformed assertion.
+  [ADR-1187](docs/decisions/1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)).
+  A `private_key_jwt` / `client_secret_jwt` assertion is rejected with `invalid_client` when its lifetime exceeds the
+  non-discoverable `client_assertion_max_lifetime` setting (`OpenIdSettingKeys.ClientAssertionMaxLifetime`, default five
+  minutes, Auth0's maximum). The setting is a `Min` ceiling, so a tenant or client may only shorten it, and the FAPI 2.0
+  security profile pins it at five minutes so a raised platform-wide value never reaches a FAPI client. The lifetime
+  runs from the earlier of the assertion's `iat` and `nbf` to its `exp`, or, when it carries neither, from the
+  validation time plus the clock skew, so it bounds both how long an assertion stays usable and how stale a pre-minted
+  one may be (RFC 7523 §3). The client-assertion replay record is retained for `exp` plus the effective clock skew. An
+  assertion must carry `exp`, and a present `iat` must be a valid `NumericDate` and may not be later than the clock skew
+  in the future, matching `nbf` (FAPI 2.0 §5.3.2.1). A client assertion whose header or payload decodes to a JSON array,
+  string or number is answered with `400` `invalid_client`, like any other malformed assertion.
 
 - **A DPoP proof or client assertion is accepted once, across every replica.** The replay stores record a DPoP proof or
   a `private_key_jwt` / `client_secret_jwt` assertion with one atomic add-if-absent, so two concurrent presentations of

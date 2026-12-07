@@ -56,7 +56,8 @@ client registration demands it, and returns a PAR endpoint's OAuth error as data
 8. **Push response** (RFC 9126 §2.2, §2.3). Only `201` with a JSON object whose `request_uri` is a non-empty string and
    whose `expires_in` is a positive whole number succeeds. The client reads `expires_in` with
    `TryGetPropertyWholeInt32`, so a zero fraction such as `60.0` is accepted
-   ([ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md)).
+   ([ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md);
+   [NCodeGroup/Jose ADR-1563](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1563-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-the-readers-of-ncode-jose-json.md)).
    A `201` lacking either throws `OpenIdProviderException`. An OAuth error object, at any status, returns
    `AuthorizationRequestResult` with the `ProtocolError`. Anything else throws `OpenIdProviderException`.
 9. **The pushed URL** is `authorization_endpoint` with `client_id` and `request_uri` only (RFC 9126 §4). The
@@ -91,6 +92,7 @@ client registration demands it, and returns a PAR endpoint's OAuth error as data
 
 - [ADR-1089](1089-a-pushed-authorization-request-is-a-single-use-client-bound-grant-expanded-before-anything-is-trusted.md) — the OP's PAR endpoint
 - [ADR-1123](1123-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-shared-readers.md) — whole numbers read from a remote party
+- [NCodeGroup/Jose ADR-1563](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1563-a-numericdate-and-a-whole-number-a-remote-party-sends-are-read-strictly-through-the-readers-of-ncode-jose-json.md) — what the whole-number reader accepts
 - [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md) — open vocabularies
 - [ADR-1285](1285-the-protocol-client-is-a-framework-free-library-over-the-familys-jose-stack-and-named-key-rings.md) — the protocol client
 - [ADR-1274](1274-the-protocol-client-validates-logout-tokens-and-records-each-only-after-the-client-handles-it.md) — logout-token validation
