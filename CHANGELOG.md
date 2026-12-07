@@ -1103,10 +1103,13 @@ Until the first stable release, the [Unreleased] section describes the product a
   the set: a registered key keeps the `kid` it was registered with and a registered key without one is named by its
   RFC 7638 thumbprint, and a published key without one is ignored. The `kid` is stored in `KeyId` of `PersistedSecret`,
   `SecretKeyImportRequest` and `SecretEntity` (a nullable column; a key without one is selected by its secret
-  identifier). Key types are matched by their JSON Web Key `kty` through `ISecretKeyTypeDescriptor.JwkKeyType` and
-  `ISecretKeyTypeCatalog.TryGetByJwkKeyType`, so a client may register `OKP` (EdDSA) and `AKP` (ML-DSA) keys as well as
-  RSA and EC, and the key-to-algorithm rule is `IAlgorithmCollection.ValidateKeyAlgorithm` (`KeyAlgorithmDeclaration`)
-  ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md)).
+  identifier). A key is built and its type matched by its JSON Web Key `kty` through the key type catalog's
+  `TryCreateJsonWebKey`, under the rules `ISecretKeyTypeDescriptor.JwkKeyType` states, so a client may register `OKP`
+  (EdDSA) and `AKP` (ML-DSA) keys as well as RSA and EC, and the key-to-algorithm rule is
+  `IAlgorithmCollection.ValidateKeyAlgorithm` (`KeyAlgorithmDeclaration`)
+  ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
+  [#1074](https://github.com/NCodeGroup/identity/issues/1074),
+  [NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md)).
 
 - **A client secret is stored as a one-way verifier or as the UTF-8 bytes of the string it reveals, and a cryptographic
   key as raw bytes.** A symmetric `PersistedSecret` serves three purposes with three storage shapes: a shared secret an
