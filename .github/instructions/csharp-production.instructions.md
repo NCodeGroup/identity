@@ -1138,11 +1138,18 @@ invariants, and the Law of Demeter. The family adds:
   that agree with each other and the key, and a `kid` unique among the client's keys. Never call `ISecretImporter`
   directly for a client's key, never read `OpenIdClient.SecretKeys` for a client's public keys (it ignores the
   `jwks_uri`), and never use a key's `kid` as its secret identifier: a `kid` is the owner's name for the key
-  (`PersistedSecret.KeyId`), while a secret identifier is globally unique. Build a JSON Web Key and match its key type
-  through the key type catalog's `TryCreateJsonWebKey`, which applies the rules of the key type its `kty` names and
-  reports that key type's descriptor, or `null` for a `kty` no key type registers: never look a key type up yourself or
-  `switch` over `kty` values. See
+  (`PersistedSecret.KeyId`), while a secret identifier is globally unique. See
   [ADR-1161](../../docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md).
+- 👁 **Read every JSON Web Key through the key type catalog.** Screen a key's JSON object with the catalog's
+  `ContainsPrivateKeyMaterial` before building it, then build it and match its key type with `TryCreateJsonWebKey`,
+  which applies the rules of the key type its `kty` names and reports that key type's descriptor, or `null` for a `kty`
+  no key type registers. Never keep a list of private member names, look a key type up yourself or `switch` over `kty`
+  values: the screen judges a key whose `kty` is missing or names no registered key type against every registered key
+  type's private members, so it fails closed. `IClientKeyImporter`, the protocol client's import of a provider's JSON
+  Web Key Set and `IPublicJwksReader` read keys this way. See
+  [ADR-1161](../../docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
+  [NCodeGroup/Jose ADR-1584](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md),
+  [NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md).
 - 👁 **Read a client's certificate only through `IClientCertificateResolver`.** It is the one place that knows where the
   deployment's certificate comes from: the connection under direct TLS, and behind a proxy only the trusted forwarded
   header, decoded by the `IClientCertificateHeaderDecoder` registered for the configured format. Never read
