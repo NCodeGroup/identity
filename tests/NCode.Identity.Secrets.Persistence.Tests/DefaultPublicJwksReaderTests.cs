@@ -57,13 +57,12 @@ public class DefaultPublicJwksReaderTests : BaseTests
         );
     }
 
-    private static string EcJwk(string kid, bool includePrivate = false)
+    private static string EcJwk(string kid)
     {
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var parameters = ecdsa.ExportParameters(includePrivate);
-        var d = includePrivate ? $",\"d\":\"{Base64Url(parameters.D!)}\"" : string.Empty;
+        var parameters = ecdsa.ExportParameters(false);
         return $"{{\"kty\":\"EC\",\"crv\":\"P-256\",\"kid\":\"{kid}\",\"use\":\"sig\",\"alg\":\"ES256\","
-            + $"\"x\":\"{Base64Url(parameters.Q.X!)}\",\"y\":\"{Base64Url(parameters.Q.Y!)}\"{d}}}";
+            + $"\"x\":\"{Base64Url(parameters.Q.X!)}\",\"y\":\"{Base64Url(parameters.Q.Y!)}\"}}";
     }
 
     private static string RsaJwk(string kid)
