@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import HomeIcon from '@mui/icons-material/Home';
 import LogoutIcon from '@mui/icons-material/Logout';
+import instrument from '@ncodegroup/identity-brand/instrument.json';
 import { ScopeBadge, type ScopeKind } from '@ncodegroup/identity-ui';
 
 export type AppLayoutProps = {
@@ -29,10 +30,11 @@ export type AppLayoutProps = {
 };
 
 /**
- * Stateless console chrome. The security boundary (platform, team or tenant) is rendered prominently in the
- * header via {@link ScopeBadge} when a scope is active; the Home control is only shown when a home handler is
- * provided, the back control only when the active scope has an enclosing scope to return to, and the subject +
- * sign-out control only when a session is active. Holds no state.
+ * Stateless console chrome. The security boundary (platform, team or tenant) is rendered prominently in the header via
+ * {@link ScopeBadge} when a scope is active; the Home control is only shown when a home handler is provided, the back
+ * control only when the active scope has an enclosing scope to return to, and the subject + sign-out control only when
+ * a session is active. The page's data stands on one sheet, `sheet` edged by a hairline with the module's radius (NCode
+ * Brand's ADR-1024). Holds no state.
  */
 export function AppLayout({
   title,
@@ -92,7 +94,18 @@ export function AppLayout({
         </Toolbar>
       </AppBar>
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        {children}
+        <Box
+          data-testid="console-sheet"
+          sx={{
+            p: 3,
+            bgcolor: 'instrument.sheet',
+            border: '1px solid',
+            borderColor: 'instrument.border',
+            borderRadius: `${String(instrument.radius.module)}px`,
+          }}
+        >
+          {children}
+        </Box>
       </Container>
     </Box>
   );
