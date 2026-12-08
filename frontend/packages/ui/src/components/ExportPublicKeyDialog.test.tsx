@@ -128,7 +128,7 @@ describe('ExportPublicKeyDialog', () => {
     expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith('blob:x');
   });
 
-  it('shows a spinner while loading', () => {
+  it('says that the public key is loading', () => {
     render(
       <ExportPublicKeyDialog
         open
@@ -140,7 +140,9 @@ describe('ExportPublicKeyDialog', () => {
       />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('Loading the public key');
-    expect(screen.getByRole('status')).toHaveAttribute('data-testid', 'export-public-key-loading');
+    expect(screen.getByTestId('export-public-key-loading')).toHaveTextContent(
+      'Loading the public key',
+    );
     expect(screen.queryByTestId('export-public-key-jwk-value')).not.toBeInTheDocument();
     expect(screen.queryByTestId('export-public-key-pem-value')).not.toBeInTheDocument();
   });
