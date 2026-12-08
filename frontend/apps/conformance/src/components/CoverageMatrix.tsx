@@ -13,6 +13,7 @@ import type {
   CoverageReport,
   CoverageStatus,
 } from '@ncodegroup/identity-conformance-core';
+import { Status } from '@ncodegroup/identity-ui';
 import { CoverageStatusChip } from './CoverageStatusChip.js';
 
 const ISSUE_URL = 'https://github.com/NCodeGroup/identity/issues/';
@@ -85,19 +86,15 @@ export function CoverageMatrix({ report }: CoverageMatrixProps) {
                   {category.name}
                 </Typography>
                 {counts['non-conformant'] > 0 ? (
-                  <Chip
-                    size="small"
-                    color="error"
-                    label={`${counts['non-conformant']} non-conformant`}
-                  />
+                  <Status kind="danger">{`${counts['non-conformant']} non-conformant`}</Status>
                 ) : null}
                 {counts.missing > 0 ? (
-                  <Chip size="small" variant="outlined" label={`${counts.missing} missing`} />
+                  <Status kind="off">{`${counts.missing} missing`}</Status>
                 ) : null}
                 {counts.partial > 0 ? (
-                  <Chip size="small" color="info" label={`${counts.partial} partial`} />
+                  <Status kind="info">{`${counts.partial} partial`}</Status>
                 ) : null}
-                <Chip size="small" color="success" label={`${counts.implemented} implemented`} />
+                <Status kind="success">{`${counts.implemented} implemented`}</Status>
               </Stack>
             </AccordionSummary>
             <AccordionDetails sx={{ pt: 0 }}>
