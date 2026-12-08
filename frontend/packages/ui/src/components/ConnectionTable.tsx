@@ -9,6 +9,7 @@ import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { Status } from './Status.js';
 
 /** The minimal connection shape this presentational table needs (decoupled from the API contract). */
 export type ConnectionRow = {
@@ -68,11 +69,9 @@ export function ConnectionTable({ connections, onSelect, onEdit, onDelete }: Con
             <TableCell>{connection.displayName}</TableCell>
             <TableCell>{connection.strategy}</TableCell>
             <TableCell>
-              <Chip
-                size="small"
-                color={connection.isEnabled ? 'success' : 'default'}
-                label={connection.isEnabled ? 'Enabled' : 'Disabled'}
-              />
+              <Status kind={connection.isEnabled ? 'success' : 'off'}>
+                {connection.isEnabled ? 'Enabled' : 'Disabled'}
+              </Status>
             </TableCell>
             {showActions && (
               <TableCell align="right">

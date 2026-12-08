@@ -1,4 +1,3 @@
-import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
@@ -12,6 +11,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import KeyIcon from '@mui/icons-material/Key';
+import { Status } from './Status.js';
 
 /** The minimal local-account shape this presentational table needs (decoupled from the API contract). */
 export type LocalAccountRow = {
@@ -74,11 +74,9 @@ export function LocalAccountTable({
               <TableCell>{account.email ?? '—'}</TableCell>
               <TableCell>{account.principalId ?? '—'}</TableCell>
               <TableCell>
-                <Chip
-                  size="small"
-                  color={account.isEnabled ? 'success' : 'default'}
-                  label={account.isEnabled ? 'Active' : 'Disabled'}
-                />
+                <Status kind={account.isEnabled ? 'success' : 'off'}>
+                  {account.isEnabled ? 'Active' : 'Disabled'}
+                </Status>
               </TableCell>
               {showActions && (
                 <TableCell align="right">

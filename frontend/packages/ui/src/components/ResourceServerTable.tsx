@@ -9,6 +9,7 @@ import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { Status } from './Status.js';
 
 /** The minimal resource-server shape this presentational table needs (decoupled from the API contract). */
 export type ResourceServerRow = {
@@ -74,11 +75,9 @@ export function ResourceServerTable({
             <TableCell>{resourceServer.identifier}</TableCell>
             <TableCell align="right">{resourceServer.scopeCount}</TableCell>
             <TableCell>
-              <Chip
-                size="small"
-                color={resourceServer.isDisabled ? 'default' : 'success'}
-                label={resourceServer.isDisabled ? 'Disabled' : 'Active'}
-              />
+              <Status kind={resourceServer.isDisabled ? 'off' : 'success'}>
+                {resourceServer.isDisabled ? 'Disabled' : 'Active'}
+              </Status>
             </TableCell>
             {showActions && (
               <TableCell align="right">
