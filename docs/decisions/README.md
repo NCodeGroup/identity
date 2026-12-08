@@ -48,6 +48,9 @@ standards.
   this one relies on.
 - When two records come to decide one thing, they become one record that keeps the more-cited number; the other number
   is retired, never taken again, and every citation of it names the record that holds its decision.
+- Name a pinned tool, package, action or template version by the file that pins it, such as a workflow,
+  `Directory.Packages.props` or `.copier-answers.yml`, never by its version number, so a routine pin bump leaves the
+  record true.
 - Keep ADRs short, concrete, and link to real code so future readers can verify the decision
   against the current source.
 - Write each ADR as a **timeless, present-tense record** of the decision and its rationale — never a
