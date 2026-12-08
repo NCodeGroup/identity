@@ -48,6 +48,27 @@ describe('RevealInitialAccessTokenDialog', () => {
     });
   });
 
+  it('shows the token in the literal ink on the field of a listing', () => {
+    const colors = createAppTheme().palette.instrument;
+    render(
+      <AppThemeProvider>
+        <RevealInitialAccessTokenDialog
+          open
+          token="iat-123"
+          grantId="g-1"
+          expiresWhen="2027-01-01T00:00:00Z"
+          onClose={vi.fn()}
+        />
+      </AppThemeProvider>,
+    );
+
+    expect(screen.getByTestId('reveal-iat-token').parentElement).toHaveStyle({
+      backgroundColor: colors['code-surface'],
+      borderTopColor: colors['code-border'],
+      color: colors['code-literal'],
+    });
+  });
+
   it('copies the token and confirms it in the copy tooltip', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });
