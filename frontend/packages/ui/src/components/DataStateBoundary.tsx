@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
+import { Waiting } from './Waiting.js';
 
 export type DataStateBoundaryProps = {
   readonly isLoading: boolean;
   readonly error?: string | undefined;
   readonly isEmpty?: boolean;
   readonly emptyMessage?: string;
+  /** What the boundary waits for while it loads, such as "Loading clients"; "Loading" when absent. */
+  readonly loadingMessage?: string;
   readonly children: ReactNode;
 };
 
@@ -21,12 +23,13 @@ export function DataStateBoundary({
   error,
   isEmpty = false,
   emptyMessage = 'Nothing to show yet.',
+  loadingMessage = 'Loading',
   children,
 }: DataStateBoundaryProps) {
   if (isLoading) {
     return (
       <Box data-testid="data-loading" sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-        <CircularProgress />
+        <Waiting>{loadingMessage}</Waiting>
       </Box>
     );
   }
