@@ -29,8 +29,8 @@ the management API's resources, one per tag; the site draws no OpenAPI document.
    and gives the `oras pull` command that fetches a release's document.
 2. **A host's own reference.** The page says that a host whose `ApiReference` section sets `DocumentEnabled` and
    `PageEnabled` serves the document and its Scalar page, as the reference host does in Development.
-3. **The resources.** The page lists one entry per tag of `ManagementOpenApiTags.Names`, in that order: the tag, what it
-   manages, and the guide that uses it.
+3. **The resources.** The page lists one entry per tag of `ManagementOpenApiTags.Names`, in the order the array in
+   `ManagementOpenApiTags.cs` lists them: the tag, what it manages, and the guide that uses it.
 4. **One text.** The site holds no copy of an operation, a schema or an example; the document is their one text.
 
 ## Options considered
