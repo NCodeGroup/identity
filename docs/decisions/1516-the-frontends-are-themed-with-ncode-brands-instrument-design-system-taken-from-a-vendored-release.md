@@ -53,10 +53,10 @@ by SHA-256, and `createAppTheme` builds each surface's theme from them.**
 
 4. **One derivation.** `createAppTheme(branding?, options?)` always calls `deriveBrand(primaryColor, secondaryColor)`.
    The result of a call without input is NCode's own colors, so NCode and a tenant share one mapping.
-5. **The palette.** `primary` takes `primary`, `primary-hover` and `on-primary` from the derivation. `secondary` takes
-   `screen`, `screen-raised` and `on-screen` in the light mode, and `screen-lit`, `on-screen-secondary` and `screen` in
-   the dark mode. The status colors, the background, the text and the divider come from Instrument. `palette.instrument`
-   holds Instrument's roles overlaid with the derived colors.
+5. **The palette.** `primary` takes `primary`, `primary-hover` and `on-primary` from the derivation. `secondary` is
+   Instrument's neutral text, the same in both modes and driven by no tenant's color: `text`, `text-secondary` and
+   `page`. The status colors, the background, the text and the divider come from Instrument. `palette.instrument` holds
+   Instrument's roles overlaid with the derived colors.
 6. **The mode.** The mode is `branding.mode`, else the reader's `prefers-color-scheme`, else light. `CssBaseline` sets
    `enableColorScheme`.
 7. **Reduced motion.** Under `prefers-reduced-motion: reduce` every duration is 0, `transitions.create` returns
@@ -66,29 +66,36 @@ by SHA-256, and `createAppTheme` builds each surface's theme from them.**
    `field`, `value` and `readout` to `<span>`. Every code value is set in the `code` variant: `variant="code"` on a
    `Typography`, `typography: 'code'` in `sx`, or on a field's input through `inputBaseClasses.input`, so the field's
    label keeps its style; the playground's sensitive `CodeBlock` sits on `warning-subtle` with a `warning-border` edge.
-9. **Measures.** The radius is 6 and the spacing is 8. The theme holds the mode's 25 shadows and
-   `theme.instrument = { radius, space, size, focus }`.
-10. **Motion.** The durations are `shortest` 70, `shorter` and `short` 120, `standard` 200, `complex` and
-    `enteringScreen` 280, and `leavingScreen` 200. The easings are `easeOut` and `easeInOut`.
+9. **Measures.** The radius is 6 and the spacing is 8. The theme holds the mode's 25 shadows, which are flat: none up to
+   7, and from 8, under a menu, a sheet, a dialog or a tooltip, the one soft shadow, `overlay`. `theme.instrument` is
+   `{ radius, space, size, focus }`.
+10. **Motion.** The durations are `shortest`, `shorter` and `short` 120, `standard` 200, `complex` and `enteringScreen`
+    280, and `leavingScreen` 200. The easings are `easeOut` and `easeInOut`.
 11. **Breakpoints.** `xs` is 0, `sm` 641, `md` 1089, `lg` 1281 and `xl` 1536, so `down('sm')` ends at 640 px.
-12. **The parts.** The theme draws Instrument's parts with Material UI's components: a key stands on a lip of its edge
-    color and travels down 2 px when pressed (a contained key, a plain outlined key on the control face, a ghost key as
-    the text variant), with no ripple; a disabled key is sunken and unlit; a well is cut in with a shade under its top
-    edge, and its field's label stands above it in sentence case, never inside it; a card is a plate with the module's
-    radius, and a sheet takes no elevation overlay; a dialog dims the page with the scrim and is a sheet on a phone; a
-    tooltip is a small screen; a table's head is engraved on a sunken ground; an alert has a signal bar in its role's
-    mark and its title in the role's text color, and a caution's bar is hazard tape; a non-production tenant's banner is
-    a hazard band, its text on the hazard color between two runs of tape (`HazardBand`). The focus ring is 2 px of
-    `focus`, 2 px off the part, and the brand as text is `primary-text` (links, and text and outlined primary keys, with
-    `primary-edge` as the outlined border); a key whose ink is `primary-text` is tinted with `primary-subtle` when
-    touched, because `deriveBrand` holds `primary-text` at 4.5 to 1 on it.
+12. **The parts.** The theme draws Instrument's parts with Material UI's components in the calm style an application
+    takes, where a control is flat
+    ([NCodeGroup/brand ADR-1022](https://github.com/NCodeGroup/brand/blob/v0.25.0/docs/decisions/1022-an-application-takes-the-calm-style-and-its-controls-are-flat.md)):
+    a key is a hairline edge and a face whose fill steps when touched and when pressed, and it keeps its place (a
+    contained key, a plain outlined key on the control face, a ghost key as the text variant), with no ripple; a
+    disabled key is sunken and unlit; a well is its face on an edge of `border-strong`, `danger-mark` in error, and its
+    field's label stands above it in sentence case, never inside it; a card is a plate with the module's radius, and a
+    sheet takes no elevation overlay; an app bar stands on the page on a hairline foot; a dialog dims the page with the
+    scrim and is a sheet on a phone; a tooltip is an overlay, `text` on `surface-raised` edged by a hairline under the
+    one soft shadow; a table's head names its columns in sentence case at weight 600 in `text`, with no fill
+    ([NCodeGroup/brand ADR-1029](https://github.com/NCodeGroup/brand/blob/v0.25.0/docs/decisions/1029-an-applications-names-are-in-sentence-case-and-only-a-boundarys-kind-is-engraved.md));
+    an alert has a signal bar in its role's mark and its title in the role's text color, and a caution's bar is hazard
+    tape; a non-production tenant's banner is a hazard band, its text on the hazard color between two runs of tape
+    (`HazardBand`). The focus ring is 2 px of `focus`, 2 px off the part, and the brand as text is `primary-text`
+    (links, and text and outlined primary keys, with `primary-edge` as the outlined border); a key whose ink is
+    `primary-text` is tinted with `primary-subtle` when touched, because `deriveBrand` holds `primary-text` at 4.5 to 1
+    on it.
 13. **Storybook.** The toolbar has the globals `mode` and `tenant`.
 
 ### The brace, the watch and the fonts
 
 14. **The brace.** `Brace` draws NCode Brand's stretching brace inline from `brace/brace.json`, so it needs no image
-    source, and `TenantCard` sets the sign-in, consent and authorization error cards as raised plates between two
-    braces in the tenant's `scope-tenant` ink, `brace-lg` and `brace-md` on a phone.
+    source, and `TenantCard` sets the sign-in, consent and authorization error cards as flat plates between two braces
+    in the tenant's `scope-tenant` ink, `brace-lg` and `brace-md` on a phone.
 15. **The watch.** `build/brand-watch.ps1` and the weekly `brand-watch` workflow keep one `brand-update` issue open
     while a release that is at least three days old is newer than the one the locks pin, and close it once the locks
     pin that release.

@@ -218,11 +218,12 @@ file that differs from its SHA-256. To take another release, run
 root, and the same for `brand/brand.lock.json`, so both name one release, then review the diff; the weekly brand watch
 opens a `brand-update` issue when one is due. The theme and its parts read only `instrument.json`, `brace.json` and
 `deriveBrand`; `brandRelease.test.ts` proves the copy derives every vector of the release. `createAppTheme` also draws
-Instrument's parts (keys on a lip, wells with their field's label above them, plates, dialogs that are sheets on a
-phone, tooltips as screens, engraved table heads and alerts with a signal bar), and a page a tenant shows its user wraps
-its card in `TenantCard`, which draws the tenant's braces. A non-production tenant's banner is a `HazardBand`, its text
-between two runs of hazard tape. Set code in `typography.code` (`variant="code"`, or `typography: 'code'` in `sx`) and a
-color by its Instrument role under `palette.instrument`, never a font family or a color literal. Each app imports
+Instrument's parts flat, in the calm style an application takes (keys on a hairline edge, wells with their field's label
+above them, plates, app bars on a hairline foot, dialogs that are sheets on a phone, tooltips as overlays, table heads
+in sentence case and alerts with a signal bar), and a page a tenant shows its user wraps its card in `TenantCard`, which
+draws the tenant's braces. A non-production tenant's banner is a `HazardBand`, its text between two runs of hazard tape.
+Set code in `typography.code` (`variant="code"`, or `typography: 'code'` in `sx`) and a color by its Instrument role
+under `palette.instrument`, never a font family or a color literal. Each app imports
 `@ncodegroup/identity-brand/fonts.css` once, first in `src/main.tsx`: the build emits the four font files into `assets/`
 and, through the preset's `emitFontLicenses()`, each typeface's license beside them, and the hosts serve them under the
 pages' `font-src 'self'`. The `End-to-end` check's `NCode.Identity.Frontend.EndToEnd.Tests` opens the login, setup and
