@@ -313,23 +313,24 @@ command, such as `/orchestrate-plan` or `/run-issues`, starts on Sonnet and hand
   `/plan-performance`, `/plan-security`, `/plan-docs`, and `/handoff-plan` after planning in conversation — select Opus
   themselves but run in the built-in Agent, which has no handoff buttons: continue by picking **Copilot Orchestrator**
   with Claude Sonnet 5.5 and asking it to execute `PLAN.md`.
-- **Copilot CLI:** start on Opus — `copilot --model claude-opus-5.5 --reasoning-effort high` — then `/plan-feature …`,
-  `/orchestrate-plan` (delegates each step to the `plan-executor` agent on `claude-sonnet-5.5`), and
-  `/review-plan-diff`.
+- **Copilot CLI:** start on Opus — `copilot --model claude-opus-5.5 --reasoning-effort high` — and run
+  `/plan-feature …`; then select Sonnet with `/model claude-sonnet-5.5` and run `/orchestrate-plan`, which delegates
+  each step to the `plan-executor` agent on `claude-sonnet-5.5` and each re-plan to the `planning-stage` agent on
+  `claude-opus-5.5`, then `/review-plan-diff`.
 - **VS Code (session target Copilot):** use the same skills as Copilot CLI. Select **Claude Opus 5.5** in the model
-  picker before `/plan-feature …` or `/orchestrate-plan`; a skill runs on the session's model and cannot switch it. The
-  orchestrator delegates execution as above. Select **Claude Sonnet 5.5** before `/review-plan-diff`, or the intended
-  execution model before running `/execute-step` yourself. Selecting Auto for the planning session does not become Opus
-  merely because the corresponding Local prompt selects it. If this session cannot delegate to the Claude Sonnet 5.5
-  executor, select Claude Sonnet 5.5 yourself, run `/execute-step` one step at a time, and switch back to the planning
-  model for verification or re-planning. Do not hand-edit generated agents to work around a session-specific
+  picker before `/plan-feature …`, and **Claude Sonnet 5.5** before `/orchestrate-plan` or `/review-plan-diff`; a skill
+  runs on the session's model and cannot switch it. The orchestrator delegates execution and re-planning as above.
+  Select the intended execution model before running `/execute-step` yourself. Selecting Auto for the planning session
+  does not become Opus merely because the corresponding Local prompt selects it. If this session cannot delegate to the
+  Claude Sonnet 5.5 executor, select Claude Sonnet 5.5 yourself, run `/execute-step` one step at a time, and switch to
+  Claude Opus 5.5 only to re-plan a step. Do not hand-edit generated agents to work around a session-specific
   model-availability error.
 - **Claude Code** (CLI, VS Code extension or desktop app): run `/plan-feature …` and the other planning commands on
-  Claude Opus 5.5; `/orchestrate-plan` (from another session, `/orchestrate-plan <name>`) delegates each step to the
-  `plan-executor` subagent on Claude Sonnet 5.5, and `/review-plan-diff` reviews the result. [`CLAUDE.md`](CLAUDE.md)
-  imports this file. The subagent runs every command, its Done-when check included, with the PowerShell tool, which
-  Claude Code allows in a worktree, so a plan whose steps run commands rather than edit files runs in its worktree
-  like any other.
+  Claude Opus 5.5, and `/orchestrate-plan` (from another session, `/orchestrate-plan <name>`) on Claude Sonnet 5.5: it
+  delegates each step to the `plan-executor` subagent on Claude Sonnet 5.5 and each re-plan to a subagent on Opus, and
+  `/review-plan-diff` reviews the result. [`CLAUDE.md`](CLAUDE.md) imports this file. The subagent runs every command,
+  its Done-when check included, with the PowerShell tool, which Claude Code allows in a worktree, so a plan whose steps
+  run commands rather than edit files runs in its worktree like any other.
 - **Worktrees:** each plan lives in its own git worktree, `.claude/worktrees/<name>/` on the branch `worktree-<name>`,
   in every tool, so several sessions can work on different plans in one clone; `/orchestrate-plan <name>` names the
   plan when several are open. A Copilot session starts every command in the plan's folder with `Set-Location`,
