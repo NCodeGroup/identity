@@ -9,13 +9,13 @@
 Each release publishes the host's OpenAPI document, generated at build time, to
 `oci://ghcr.io/ncodegroup/openapi/ncode-identity-host` under the release's version, signed and attested
 ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)),
-and `oras pull ghcr.io/ncodegroup/openapi/ncode-identity-host:<version>` fetches it as `v1.json` without signing in.
-A host serves the document at `/openapi/v1.json` and a Scalar page at `/scalar/v1` only where its `ApiReference`
-section turns them on, as the reference host's Development configuration does
+and `oras pull ghcr.io/ncodegroup/openapi/ncode-identity-host:<version>` fetches it as `v1.json` without signing in. A
+host serves the document at `/openapi/v1.json` and a Scalar page at `/scalar/v1` only where its `ApiReference` section
+turns them on, as the reference host's Development configuration does
 ([ADR-1481](1481-the-composition-layer-serves-the-api-reference-only-where-a-host-enables-it-and-each-management-problem-says-when-it-occurs.md)).
 The management operations carry the fifteen tags `ManagementOpenApiTags.Names` lists, in
-`src/NCode.Identity.Server/OpenApi/ManagementOpenApiTags.cs`. A site's page imports only the toolchain's components,
-the site's own and Astro's image components, never an npm package, and a site can't serve a file at a fixed URL
+`src/NCode.Identity.Server/OpenApi/ManagementOpenApiTags.cs`. A site's page imports only the toolchain's components, the
+site's own and Astro's image components, never an npm package, and a site can't serve a file at a fixed URL
 ([NCodeGroup/docs `CONTRACT.md`](https://github.com/NCodeGroup/docs/blob/v0.25.1/CONTRACT.md), sections 6 and 7). The
 toolchain builds on Starlight core alone
 ([NCodeGroup/docs ADR-1000](https://github.com/NCodeGroup/docs/blob/v0.25.1/docs/decisions/1000-library-sites-are-built-with-astro-starlight-core-only.md)).
@@ -25,12 +25,12 @@ toolchain builds on Starlight core alone
 **The Reference section's `reference/management-api` page links the OpenAPI document each release publishes and lists
 the management API's resources, one per tag; the site draws no OpenAPI document.**
 
-1. **The document.** The page names `ghcr.io/ncodegroup/openapi/ncode-identity-host`, links its package page on
-   GitHub, and gives the `oras pull` command that fetches a release's document.
+1. **The document.** The page names `ghcr.io/ncodegroup/openapi/ncode-identity-host`, links its package page on GitHub,
+   and gives the `oras pull` command that fetches a release's document.
 2. **A host's own reference.** The page says that a host whose `ApiReference` section sets `DocumentEnabled` and
    `PageEnabled` serves the document and its Scalar page, as the reference host does in Development.
-3. **The resources.** The page lists one entry per tag of `ManagementOpenApiTags.Names`, in that order: the tag, what
-   it manages, and the guide that uses it.
+3. **The resources.** The page lists one entry per tag of `ManagementOpenApiTags.Names`, in that order: the tag, what it
+   manages, and the guide that uses it.
 4. **One text.** The site holds no copy of an operation, a schema or an example; the document is their one text.
 
 ## Options considered

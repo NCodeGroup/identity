@@ -53,8 +53,8 @@ The site's tests live in `tests/NCode.Identity.Site.Tests`
 
 ## Consequences
 
-- A change that adds, removes or renames a public type, or changes its summary, fails `ApiMapTests` until it writes
-  the map again.
+- A change that adds, removes or renames a public type, or changes its summary, fails `ApiMapTests` until it writes the
+  map again.
 - A new package needs a row in the table of families, and its family's map page draws its group.
 - Smell: an entry written by hand, or a public type the map leaves out.
 

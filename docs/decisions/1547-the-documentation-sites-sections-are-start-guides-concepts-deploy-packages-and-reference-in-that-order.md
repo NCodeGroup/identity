@@ -12,25 +12,24 @@ ADR-0095 says of a project's documentation site. It is laid out on the toolchain
 ([NCodeGroup/docs ADR-1024](https://github.com/NCodeGroup/docs/blob/v0.25.1/docs/decisions/1024-a-site-is-laid-out-on-one-of-two-master-pages.md))
 and starts from what `pnpm run site new --kind product` writes
 ([NCodeGroup/docs ADR-1027](https://github.com/NCodeGroup/docs/blob/v0.25.1/docs/decisions/1027-a-new-site-starts-from-the-starter-that-site-new-writes.md)).
-On a product, each top-level group of `sidebar` in `site.config.json` is a section: the site bar names each section
-and links its first page, and the navigation shows the section being read. The toolchain fixes the first section's
-shape: it is labelled `Start`, its first entry is the landing page labelled `Overview`, and its second is
-`start/quick-start`
+On a product, each top-level group of `sidebar` in `site.config.json` is a section: the site bar names each section and
+links its first page, and the navigation shows the section being read. The toolchain fixes the first section's shape: it
+is labelled `Start`, its first entry is the landing page labelled `Overview`, and its second is `start/quick-start`
 ([NCodeGroup/docs ADR-1026](https://github.com/NCodeGroup/docs/blob/v0.25.1/docs/decisions/1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md)).
 A section with no page stops the build
 ([NCodeGroup/docs `CONTRACT.md`](https://github.com/NCodeGroup/docs/blob/v0.25.1/CONTRACT.md), section 2).
 
 The product has readers with different goals: a developer who signs users in or calls the management API, an operator
 who deploys the hosts, and a developer who composes the packages into a host of their own. It ships 68 packages under
-`src/`, which [`AGENTS.md`](../../AGENTS.md)'s Layout groups into capability families, the host, console and
-directory images, and the host and directory charts
+`src/`, which [`AGENTS.md`](../../AGENTS.md)'s Layout groups into capability families, the host, console and directory
+images, and the host and directory charts
 ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 
 ## Decision
 
 **The site has six sections, in this order: Start, Guides, Concepts, Deploy, Packages and Reference. A section's pages
-are in a folder of `docs/site/` named for it in lower case, apart from the landing page, `index.mdx` at its root, and
-a section joins `sidebar` in the change that writes its first page.**
+are in a folder of `docs/site/` named for it in lower case, apart from the landing page, `index.mdx` at its root, and a
+section joins `sidebar` in the change that writes its first page.**
 
 1. **Start** holds the landing page (`index`, labelled `Overview`), the quick start (`start/quick-start`, the local
    stack of `hosts/NCode.Identity.OpenId.LocalDev` running to a first sign-in) and what the product is and is not
@@ -45,19 +44,18 @@ a section joins `sidebar` in the change that writes its first page.**
    packages.
 6. **Reference** holds the facts a reader looks up: `reference/configuration`, `reference/management-api`,
    `reference/metrics` and `reference/audit-records`, in that order, then the API map in `reference/api-map/`.
-7. **The navigation.** Start and Reference list their pages by slug, in the order items 1 and 6 give, and Reference
-   ends with a nested group labelled `API map` that lists the folder `reference/api-map/` with `autogenerate`. Every
-   other section lists its folder with `autogenerate`, ordered by each page's `sidebar.order`, and has no nested group.
-8. **A section joins with its pages.** A section enters `sidebar` in the change that writes its first page, at its
-   place in this order whatever order the sections are written in, so the site bar never names a section that has no
-   page.
+7. **The navigation.** Start and Reference list their pages by slug, in the order items 1 and 6 give, and Reference ends
+   with a nested group labelled `API map` that lists the folder `reference/api-map/` with `autogenerate`. Every other
+   section lists its folder with `autogenerate`, ordered by each page's `sidebar.order`, and has no nested group.
+8. **A section joins with its pages.** A section enters `sidebar` in the change that writes its first page, at its place
+   in this order whatever order the sections are written in, so the site bar never names a section that has no page.
 
 ## Options considered
 
 - **Packages before Guides,** the order of a library's site. Rejected: most readers come to run the server or to call
   it, not to compose packages, and a reader picks a package once a guide has shown what it does.
-- **Deploy inside Guides.** Rejected: an operator reads the images, the charts and the configuration as one path, and
-  a developer's guides would bury it.
+- **Deploy inside Guides.** Rejected: an operator reads the images, the charts and the configuration as one path, and a
+  developer's guides would bury it.
 - **Concepts before Guides.** Rejected: Start's quick start comes first by the toolchain's rule, and a reader opens a
   concept when a guide sends them there.
 - **Nested groups by topic inside each section.** Rejected: each section holds a handful of pages, a nested group hides

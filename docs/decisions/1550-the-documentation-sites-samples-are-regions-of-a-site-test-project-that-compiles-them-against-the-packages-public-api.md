@@ -33,18 +33,18 @@ package grants `InternalsVisibleTo`, and `samples` in `site.config.json` names t
    `NCode.Identity.Site.Guides`. Each sample is a region of a fact named `<Key>Sample_Runs`, and a sample of
    declarations sits beside the fact that uses it. A key is PascalCase and starts with its page's name, such as
    `SignInUsersRegisterClient`.
-4. **No coverage.** The Definition of Done leaves the project out when it collects coverage, so a sample never stands
-   in for a package's unit test.
+4. **No coverage.** The Definition of Done leaves the project out when it collects coverage, so a sample never stands in
+   for a package's unit test.
 5. **Files no test compiles.** A page shows a file of the repository that no test compiles, such as a chart's
    `values.yaml`, an `appsettings.json` or a Dockerfile, with a `file=` block
-   ([NCodeGroup/docs `CONTRACT.md`](https://github.com/NCodeGroup/docs/blob/v0.25.1/CONTRACT.md), section 4), never
-   with a copy.
+   ([NCodeGroup/docs `CONTRACT.md`](https://github.com/NCodeGroup/docs/blob/v0.25.1/CONTRACT.md), section 4), never with
+   a copy.
 
 ## Options considered
 
-- **Regions in the existing test projects, with `"samples": ["tests/**/*.cs"]`,** as each NCode library site marks
-  them. Rejected: those projects see their package's internal members, so a sample could compile there and not in a
-  reader's project, and every test file would share the samples' key space.
+- **Regions in the existing test projects, with `"samples": ["tests/**/*.cs"]`,** as each NCode library site marks them.
+  Rejected: those projects see their package's internal members, so a sample could compile there and not in a reader's
+  project, and every test file would share the samples' key space.
 - **Samples typed into the pages.** Rejected: nothing compiles them.
 - **A sample project that compiles and runs nothing.** Rejected: a sample that compiles can still show a call that
   fails.

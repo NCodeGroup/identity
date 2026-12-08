@@ -26,18 +26,18 @@ which carries the hosted platform's site and docs
 
 1. **The address.** `site.url` in `docs/site/site.config.json` is `https://identity.ncode.io`, with no trailing slash.
    The repository's About > Website and `PackageProjectUrl` in [`Directory.Build.props`](../../Directory.Build.props),
-   which nuget.org shows as each package's project website, are `https://identity.ncode.io/` from the change that
-   stands the site up.
-2. **The setup.** The `ncode.io` zone has a CNAME record `identity` → `ncodegroup.github.io`, DNS only. The
-   repository's Pages source is GitHub Actions, its `github-pages` environment deploys from `main` alone, and its custom
-   domain is `identity.ncode.io` with HTTPS enforced. The repository holds no `CNAME` file.
-3. **One address for the product's documentation.** The hosted platform's site and docs on `ncodeid.com` link this
-   site for the product and hold only what the hosted service adds, and no host of `ncodeid.net` serves it.
+   which nuget.org shows as each package's project website, are `https://identity.ncode.io/` from the change that stands
+   the site up.
+2. **The setup.** The `ncode.io` zone has a CNAME record `identity` → `ncodegroup.github.io`, DNS only. The repository's
+   Pages source is GitHub Actions, its `github-pages` environment deploys from `main` alone, and its custom domain is
+   `identity.ncode.io` with HTTPS enforced. The repository holds no `CNAME` file.
+3. **One address for the product's documentation.** The hosted platform's site and docs on `ncodeid.com` link this site
+   for the product and hold only what the hosted service adds, and no host of `ncodeid.net` serves it.
 
 ## Options considered
 
-- **An address under the product's own domains, such as `docs.ncodeid.com`.** Rejected: it needs the domain verified
-  for the organization's Pages and a record in its zone, ties the open-source product's documentation to the hosted
+- **An address under the product's own domains, such as `docs.ncodeid.com`.** Rejected: it needs the domain verified for
+  the organization's Pages and a record in its zone, ties the open-source product's documentation to the hosted
   offering's brand, and sets this site apart from every other NCodeGroup site.
 - **`https://ncodegroup.github.io/identity/`.** Rejected: NCodeGroup's documentation lives under `ncode.io`, and the
   base path changes once a custom domain is set.
