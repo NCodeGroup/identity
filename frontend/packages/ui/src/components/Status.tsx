@@ -27,8 +27,8 @@ const KINDS = {
 
 /**
  * Stateless status: a word at weight 500 beside the icon of its kind, the icon in its kind's mark color, so the word
- * and the icon carry the state and color never works alone; an `off` status sets its word in `text-secondary` (NCode
- * Brand's ADR-1023).
+ * and the icon carry the state and color never works alone; an `off` status sets its word in `text-secondary`
+ * (ADR-1516).
  */
 export function Status({ kind, children, testId }: StatusProps) {
   const { Icon, mark } = KINDS[kind];

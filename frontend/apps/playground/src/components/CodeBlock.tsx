@@ -13,8 +13,8 @@ export type CodeBlockProps = {
 /**
  * Stateless block in the theme's code style for a URL, token, or JSON document, on the field of a listing:
  * `code-surface` edged by `code-border`. A sensitive value is set in `code-literal`, as a secret shown once is, and any
- * other in `code-text` (NCode Brand's ADR-1026). Wraps long values and preserves whitespace so the artifact is legible
- * without truncation. Prop-driven so it renders in isolation.
+ * other in `code-text` (ADR-1516). Wraps long values and preserves whitespace so the artifact is legible without
+ * truncation. Prop-driven so it renders in isolation.
  */
 export function CodeBlock({ label, value, sensitive = false }: CodeBlockProps) {
   return (

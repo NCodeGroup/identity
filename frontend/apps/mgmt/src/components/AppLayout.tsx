@@ -33,8 +33,8 @@ export type AppLayoutProps = {
  * Stateless console chrome. The security boundary (platform, team or tenant) is rendered prominently in the header via
  * {@link ScopeBadge} when a scope is active; the Home control is only shown when a home handler is provided, the back
  * control only when the active scope has an enclosing scope to return to, and the subject + sign-out control only when
- * a session is active. The page's data stands on one sheet, `sheet` edged by a hairline with the module's radius (NCode
- * Brand's ADR-1024). Holds no state.
+ * a session is active. The page's data stands on one sheet, `sheet` edged by a hairline with the module's radius
+ * (ADR-1516). Holds no state.
  */
 export function AppLayout({
   title,

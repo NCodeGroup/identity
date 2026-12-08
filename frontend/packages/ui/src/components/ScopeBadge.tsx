@@ -36,7 +36,7 @@ const appearances = {
 /**
  * Stateless visual marker of the security boundary a view belongs to. The platform, a team and a tenant are each styled
  * distinctly so the boundary is always visible (see docs/decisions/1064), and the boundary's kind is engraved in the
- * `label` type role, the one engraved label an application has, before its name (NCode Brand's ADR-1029).
+ * `label` type role, the one engraved label an application has, before its name (ADR-1516).
  */
 export function ScopeBadge({ kind, label }: ScopeBadgeProps) {
   const appearance = appearances[kind];

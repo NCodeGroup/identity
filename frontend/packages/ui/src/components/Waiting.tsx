@@ -10,8 +10,7 @@ export type WaitingProps = {
 
 /**
  * Stateless wait: a word that says what is awaited, in `text-secondary`, in a live region a screen reader announces,
- * where the result will appear. Nothing loops, so a reader who asks for reduced motion loses nothing (NCode Brand's
- * ADR-1023).
+ * where the result will appear. Nothing loops, so a reader who asks for reduced motion loses nothing (ADR-1516).
  */
 export function Waiting({ children, testId }: WaitingProps) {
   return (
