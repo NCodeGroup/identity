@@ -95,7 +95,7 @@ by SHA-256, and `createAppTheme` builds each surface's theme from them.**
     off the part, and the brand as text is `primary-text` (links, and text and outlined primary keys, with
     `primary-edge` as the outlined border); a key whose ink is `primary-text` is tinted with `primary-subtle` when
     touched, because `deriveBrand` holds `primary-text` at 4.5 to 1 on it. The management console sets each page's data
-    on one sheet, `sheet` edged by a hairline `border` with the module's radius
+    on one sheet (`Sheet`), `sheet` edged by a hairline `border` with the module's radius
     ([NCodeGroup/brand ADR-1024](https://github.com/NCodeGroup/brand/blob/v0.25.0/docs/decisions/1024-the-consoles-workspace-is-one-sheet-between-the-boundarys-braces.md)).
     A wait is a word that says what is awaited, in `text-secondary`, in a `role="status"` live region (`Waiting`), and
     nothing loops. The current tab is `primary-text` at weight 600 over a 2-pixel line of `primary-text`; a latched

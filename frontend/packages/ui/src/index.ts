@@ -10,6 +10,7 @@ export { AppThemeProvider, type AppThemeProviderProps } from './theme/AppThemePr
 export { Brace, type BraceProps, type BraceSize } from './components/Brace.js';
 export { TenantCard, type TenantCardProps } from './components/TenantCard.js';
 export { HazardBand, type HazardBandProps } from './components/HazardBand.js';
+export { Sheet, type SheetProps } from './components/Sheet.js';
 export { ScopeBadge, type ScopeBadgeProps, type ScopeKind } from './components/ScopeBadge.js';
 export { DataStateBoundary, type DataStateBoundaryProps } from './components/DataStateBoundary.js';
 export { LoadMoreButton, type LoadMoreButtonProps } from './components/LoadMoreButton.js';
