@@ -61,11 +61,14 @@ by SHA-256, and `createAppTheme` builds each surface's theme from them.**
    `enableColorScheme`.
 7. **Reduced motion.** Under `prefers-reduced-motion: reduce` every duration is 0, `transitions.create` returns
    `none`, and `CssBaseline` stops every CSS animation and transition.
-8. **Typography.** The typography comes from `instrument.typography`. `typography.fontFamilyMono` and the `code`
-   variant set code, and a module augmentation types them. `variantMapping` maps `code` to `<code>`, and `label`,
-   `field`, `value` and `readout` to `<span>`. Every code value is set in the `code` variant: `variant="code"` on a
-   `Typography`, `typography: 'code'` in `sx`, or on a field's input through `inputBaseClasses.input`, so the field's
-   label keeps its style; the playground's sensitive `CodeBlock` sits on `warning-subtle` with a `warning-border` edge.
+8. **Typography.** The typography comes from `instrument.typography`. `typography.fontFamilyMono` and the `code` variant
+   set code, and a module augmentation types them. `variantMapping` maps `code` to `<code>`, and `label`, `field`,
+   `value` and `readout` to `<span>`. Every code value is set in the `code` variant: `variant="code"` on a `Typography`,
+   `typography: 'code'` in `sx`, or on a field's input through `inputBaseClasses.input`, so the field's label keeps its
+   style. A secret shown once, the exported public key and the playground's `CodeBlock` stand on the field of a listing,
+   `code-surface` edged by `code-border`: a secret, and the playground's sensitive value, in `code-literal`, and a
+   document in `code-text`
+   ([NCodeGroup/brand ADR-1026](https://github.com/NCodeGroup/brand/blob/v0.25.0/docs/decisions/1026-only-a-drawing-of-memory-or-of-a-terminal-keeps-the-screen.md)).
 9. **Measures.** The radius is 6 and the spacing is 8. The theme holds the mode's 25 shadows, which are flat: none up to
    7, and from 8, under a menu, a sheet, a dialog or a tooltip, the one soft shadow, `overlay`. `theme.instrument` is
    `{ radius, space, size, focus }`.
@@ -78,17 +81,30 @@ by SHA-256, and `createAppTheme` builds each surface's theme from them.**
     a key is a hairline edge and a face whose fill steps when touched and when pressed, and it keeps its place (a
     contained key, a plain outlined key on the control face, a ghost key as the text variant), with no ripple; a
     disabled key is sunken and unlit; a well is its face on an edge of `border-strong`, `danger-mark` in error, and its
-    field's label stands above it in sentence case, never inside it; a card is a plate with the module's radius, and a
-    sheet takes no elevation overlay; an app bar stands on the page on a hairline foot; a dialog dims the page with the
-    scrim and is a sheet on a phone; a tooltip is an overlay, `text` on `surface-raised` edged by a hairline under the
-    one soft shadow; a table's head names its columns in sentence case at weight 600 in `text`, with no fill
-    ([NCodeGroup/brand ADR-1029](https://github.com/NCodeGroup/brand/blob/v0.25.0/docs/decisions/1029-an-applications-names-are-in-sentence-case-and-only-a-boundarys-kind-is-engraved.md));
-    an alert has a signal bar in its role's mark and its title in the role's text color, and a caution's bar is hazard
-    tape; a non-production tenant's banner is a hazard band, its text on the hazard color between two runs of tape
-    (`HazardBand`). The focus ring is 2 px of `focus`, 2 px off the part, and the brand as text is `primary-text`
-    (links, and text and outlined primary keys, with `primary-edge` as the outlined border); a key whose ink is
-    `primary-text` is tinted with `primary-subtle` when touched, because `deriveBrand` holds `primary-text` at 4.5 to 1
-    on it.
+    field's label stands above it in sentence case, never inside it; a check box and a radio are a face of `well` on an
+    edge of `border-strong`, a checked box `primary` on `primary-edge` with an `on-primary` tick and a chosen radio
+    ringed and dotted in `primary-text`, and a switch's track is a well, `primary` on `primary-edge` when it is on; a
+    card is a plate with the module's radius, and a sheet takes no elevation overlay; an app bar stands on the page on a
+    hairline foot; a dialog dims the page with the scrim and is a sheet on a phone; a tooltip is an overlay, `text` on
+    `surface-raised` edged by a hairline under the one soft shadow; a table's head names its columns in sentence case at
+    weight 600 in `text`, with no fill
+    ([NCodeGroup/brand ADR-1029](https://github.com/NCodeGroup/brand/blob/v0.25.0/docs/decisions/1029-an-applications-names-are-in-sentence-case-and-only-a-boundarys-kind-is-engraved.md)),
+    and a row of its body takes `surface-sunken` under the pointer; an alert has a signal bar in its role's mark and its
+    title in the role's text color, and a caution's bar is hazard tape; a non-production tenant's banner is a hazard
+    band, its text on the hazard color between two runs of tape (`HazardBand`). The focus ring is 2 px of `focus`, 2 px
+    off the part, and the brand as text is `primary-text` (links, and text and outlined primary keys, with
+    `primary-edge` as the outlined border); a key whose ink is `primary-text` is tinted with `primary-subtle` when
+    touched, because `deriveBrand` holds `primary-text` at 4.5 to 1 on it. The management console sets each page's data
+    on one sheet, `sheet` edged by a hairline `border` with the module's radius
+    ([NCodeGroup/brand ADR-1024](https://github.com/NCodeGroup/brand/blob/v0.25.0/docs/decisions/1024-the-consoles-workspace-is-one-sheet-between-the-boundarys-braces.md)).
+    A wait is a word that says what is awaited, in `text-secondary`, in a `role="status"` live region (`Waiting`), and
+    nothing loops. The current tab is `primary-text` at weight 600 over a 2-pixel line of `primary-text`; a latched
+    toggle key is `primary-text` on `primary-subtle` over a 2-pixel line along its foot; and a status (`Status`) is a
+    word at weight 500 beside the icon of its kind in the kind's mark color, in `text-secondary` when the state is off,
+    while a tag, such as a scope or the `System` mark, stays a chip
+    ([NCodeGroup/brand ADR-1023](https://github.com/NCodeGroup/brand/blob/v0.25.0/docs/decisions/1023-state-is-shown-by-color-and-weight-beside-a-word-a-line-or-an-icon.md)).
+    A boundary's badge, `ScopeBadge`, engraves the boundary's kind, Platform, Team or Tenant, in the `label` type role
+    before its name: the one engraved label an application has.
 13. **Storybook.** The toolbar has the globals `mode` and `tenant`.
 
 ### The brace, the watch and the fonts

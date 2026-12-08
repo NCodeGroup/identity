@@ -219,17 +219,19 @@ root, and the same for `brand/brand.lock.json`, so both name one release, then r
 opens a `brand-update` issue when one is due. The theme and its parts read only `instrument.json`, `brace.json` and
 `deriveBrand`; `brandRelease.test.ts` proves the copy derives every vector of the release. `createAppTheme` also draws
 Instrument's parts flat, in the calm style an application takes (keys on a hairline edge, wells with their field's label
-above them, plates, app bars on a hairline foot, dialogs that are sheets on a phone, tooltips as overlays, table heads
-in sentence case and alerts with a signal bar), and a page a tenant shows its user wraps its card in `TenantCard`, which
-draws the tenant's braces. A non-production tenant's banner is a `HazardBand`, its text between two runs of hazard tape.
-Set code in `typography.code` (`variant="code"`, or `typography: 'code'` in `sx`) and a color by its Instrument role
-under `palette.instrument`, never a font family or a color literal. Each app imports
-`@ncodegroup/identity-brand/fonts.css` once, first in `src/main.tsx`: the build emits the four font files into `assets/`
-and, through the preset's `emitFontLicenses()`, each typeface's license beside them, and the hosts serve them under the
-pages' `font-src 'self'`. The `End-to-end` check's `NCode.Identity.Frontend.EndToEnd.Tests` opens the login, setup and
-console pages, served by their hosts from these builds, in Chromium, Firefox and WebKit, and fails when a typeface does
-not load, a page reports a Content-Security-Policy violation or a host does not serve a typeface's license; a change
-under `frontend/` runs it. Storybook's toolbar switches the mode and a tenant's colors
+above them, check boxes, radios and switches on a well, plates, app bars on a hairline foot, dialogs that are sheets on
+a phone, tooltips as overlays, table heads in sentence case, body rows on a sunken ground under the pointer, tabs and
+toggle keys that mark their state by color, weight and a line, statuses as a word beside an icon and alerts with a
+signal bar), and a page a tenant shows its user wraps its card in `TenantCard`, which draws the tenant's braces. A
+non-production tenant's banner is a `HazardBand`, its text between two runs of hazard tape, and a wait is a `Waiting`
+word in a live region, never a spinner. Set code in `typography.code` (`variant="code"`, or `typography: 'code'` in
+`sx`) and a color by its Instrument role under `palette.instrument`, never a font family or a color literal. Each app
+imports `@ncodegroup/identity-brand/fonts.css` once, first in `src/main.tsx`: the build emits the four font files into
+`assets/` and, through the preset's `emitFontLicenses()`, each typeface's license beside them, and the hosts serve them
+under the pages' `font-src 'self'`. The `End-to-end` check's `NCode.Identity.Frontend.EndToEnd.Tests` opens the login,
+setup and console pages, served by their hosts from these builds, in Chromium, Firefox and WebKit, and fails when a
+typeface does not load, a page reports a Content-Security-Policy violation or a host does not serve a typeface's
+license; a change under `frontend/` runs it. Storybook's toolbar switches the mode and a tenant's colors
 ([ADR-1516](../docs/decisions/1516-the-frontends-are-themed-with-ncode-brands-instrument-design-system-taken-from-a-vendored-release.md)).
 
 ## Runtime configuration
