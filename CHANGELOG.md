@@ -260,8 +260,8 @@ Until the first stable release, the [Unreleased] section describes the product a
   `Polly.RateLimiting` to a consumer: a project that uses one of them, such as `AddStandardResilienceHandler`,
   references that package itself ([#471](https://github.com/NCodeGroup/identity/issues/471),
   [ADR-1385](docs/decisions/1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)).
-- **Project template v0.181.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
-  project-template v0.181.0. They include the template's pre-release posture, which `- pre-release: untracked` in
+- **Project template v0.191.0.** The repository's plan-and-execute workflow, agent instructions and checks come from
+  project-template v0.191.0. They include the template's pre-release posture, which `- pre-release: untracked` in
   `AGENTS.md`'s Landing section selects, as project-template ADR-0015 records: until the first stable release every text
   describes the family as it is, each plan keeps the catalog, `## [Unreleased]` and the entry files in `changelog.d/`,
   under `### Added` and `### Security`, writing the entries it adds to a file of its own so plans that run at the same
@@ -369,16 +369,30 @@ Until the first stable release, the [Unreleased] section describes the product a
   manager of the Node.js packages a project installs, as the frontend's are (project-template ADR-0202); and the web
   frontend stack, TypeScript, React and MUI built with Vite and tested with Vitest for an application, Astro Starlight
   for a documentation site and a look vendored from an NCodeGroup/brand release, which `/plan-feature` and
-  `/decompose-issue` name (project-template ADR-0095). The `markdown` stage of `build/dod.ps1` runs
-  `.template/check-markdown.mjs`, as CI's `Markdown checks` job does. The template's `file_header_template` is the
-  two-line SPDX header [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md)
-  enforces, and `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's
-  own: the `project_owned_files` answer names them, so template updates leave them alone
+  `/decompose-issue` name (project-template ADR-0095). They also include each workflow stage on the model its work calls
+  for, planning and re-planning on Opus and every other stage, coordinating included, on Sonnet, each in a subagent or
+  agent that names its model, among them the Copilot Runner agent and the `planning-stage` and `workflow-stage` agents
+  (project-template ADR-0097); `/run-issues`, `/run-issues-all-in`, `/run-feedback` and `/ship-plan` watching each pull
+  request they open or wait on until it merges or closes, fixing what holds it back in order, a conflict, a failing
+  check, review feedback and code scanning alerts on its changes, and `/run-issues` and `/run-epic` running
+  `parallel:<n>` entries at once, two by default (project-template ADR-0098); a follow-up only a person can do, marked
+  `— person` in a plan and filed with the `needs-person` label, which `/run-issues` and `/run-epic` leave to the
+  maintainer, and `/run-epic` workers that attach the repositories their story names (project-template ADR-0099); every
+  file the repository's own generator writes counting as its source for a protected-path check (project-template
+  ADR-0096); a pnpm project's lock file committed from its first install (project-template ADR-0203);
+  `.template/Get-PlanState.ps1` printing `rerender`, `unshipped-api` and `releasing`; a planner applying every step in a
+  scratch copy and running each Done-when there before it posts the plan; and a plan's changelog entry file named with
+  the day the plan is written. The `markdown` stage of `build/dod.ps1` runs `.template/check-markdown.mjs`, as CI's
+  `Markdown checks` job does. The template's `file_header_template` is the two-line SPDX header
+  [ADR-1309](docs/decisions/1309-c-files-carry-a-two-line-spdx-header-that-the-build-checks.md) enforces, and
+  `build/dod.ps1`, `.vscode/settings.json` and `.github/workflows/helm-chart.yml` are this repository's own: the
+  `project_owned_files` answer names them, so template updates leave them alone
   ([#516](https://github.com/NCodeGroup/identity/issues/516), [#536](https://github.com/NCodeGroup/identity/issues/536),
   [#542](https://github.com/NCodeGroup/identity/issues/542), [#855](https://github.com/NCodeGroup/identity/issues/855),
   [#899](https://github.com/NCodeGroup/identity/issues/899), [#900](https://github.com/NCodeGroup/identity/issues/900),
   [#973](https://github.com/NCodeGroup/identity/issues/973), [#978](https://github.com/NCodeGroup/identity/issues/978),
-  [#979](https://github.com/NCodeGroup/identity/issues/979)).
+  [#979](https://github.com/NCodeGroup/identity/issues/979),
+  [#1084](https://github.com/NCodeGroup/identity/issues/1084)).
 
 - **The reference host, its local-dev orchestrator and the shipped library carry distinct names.**
   `NCode.Identity.OpenId.Host` is the deployable reference host, with its companions
