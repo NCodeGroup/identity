@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -11,6 +10,7 @@ import Typography from '@mui/material/Typography';
 import {
   DataStateBoundary,
   LoadMoreButton,
+  Status,
   TeamTable,
   TenantTable,
   UnavailableCellsAlert,
@@ -115,11 +115,9 @@ function CellHome({ onNavigate }: HomePageProps) {
                   {tenant.teamId}
                 </TableCell>
                 <TableCell>
-                  <Chip
-                    size="small"
-                    color={tenant.isDisabled ? 'default' : 'success'}
-                    label={tenant.isDisabled ? 'Disabled' : 'Active'}
-                  />
+                  <Status kind={tenant.isDisabled ? 'off' : 'success'}>
+                    {tenant.isDisabled ? 'Disabled' : 'Active'}
+                  </Status>
                 </TableCell>
               </TableRow>
             ))}

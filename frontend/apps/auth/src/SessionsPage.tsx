@@ -3,10 +3,10 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { Status } from '@ncodegroup/identity-ui';
 import {
   ACCOUNT_PATH,
   ANTIFORGERY_FIELD,
@@ -131,12 +131,9 @@ export function SessionsPage({
                         <strong>{session.userAgent ?? text.unknownDevice}</strong>
                       </Typography>
                       {session.isCurrent ? (
-                        <Chip
-                          label={text.thisDevice}
-                          color="success"
-                          size="small"
-                          data-testid="session-current"
-                        />
+                        <Status kind="success" testId="session-current">
+                          {text.thisDevice}
+                        </Status>
                       ) : (
                         <Stack
                           component="form"
