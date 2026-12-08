@@ -367,9 +367,10 @@ command, such as `/orchestrate-plan` or `/run-issues`, starts on Sonnet and hand
   The squash merge takes its subject from the pull request title, which `/ship-plan` takes from the plan's title, so a
   plan's title is a conventional commit subject, such as `# Plan: build: update project-template to v0.23.0`.
   `/continue-plan` shows where every open plan stands and the command to run next. `/run-issues #<number> …` takes
-  issues, or groups of up to three, from plan to a draft pull request, landing them in queue order while it plans the
-  next one, and answers your review threads, top-level comments and review summaries; the `main` ruleset requires pull
-  requests, so it runs here.
+  issues, or groups of up to three, from plan to a draft pull request, two at a time unless `parallel:<n>` names another
+  count, each in a worktree of its own, opens their pull requests in queue order, and watches each one until it merges
+  or closes, fixing a conflict, a failing check or review feedback that holds it back and answering your review threads,
+  top-level comments and review summaries; the `main` ruleset requires pull requests, so it runs here.
 - **Finishing a plan:** once the merge queue has merged the plan's pull request, run `/finish-plan` (from the plan's
   session, or `/finish-plan <name>` from the main checkout). A landing command that turned on auto-merge runs it itself.
   It deletes `PLAN.md`, fast-forwards `main`, deletes the plan's branch and removes its worktree. The merge queue
