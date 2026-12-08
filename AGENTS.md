@@ -297,18 +297,22 @@ requests close an issue here with `Closes NCodeGroup/identity#<number>`
 Multi-step changes run as **plan-and-execute**
 ([ADR-1170](docs/decisions/1170-agent-work-is-planned-on-claude-opus-and-executed-step-by-step-on-claude-sonnet.md)):
 Claude Opus plans into a root `PLAN.md`, Claude Sonnet 5.5 executes it one verified step at a time, and any step that
-needs a decision comes back to Opus to be re-planned — in VS Code, Copilot CLI or Claude Code.
+needs a decision comes back to Opus to be re-planned — in VS Code, Copilot CLI or Claude Code. Every other stage, from
+orchestrating and reviewing to landing, finishing and answering feedback, runs on Claude Sonnet 5.5, so a coordinating
+command, such as `/orchestrate-plan` or `/run-issues`, starts on Sonnet and hands each re-plan to a subagent on Opus
+([project-template ADR-0097](docs/decisions/project-template/0097-planning-runs-on-opus-and-every-other-stage-on-sonnet.md)).
 
 - **VS Code** (session target Local): pick the **Copilot Planner** agent **and Claude Opus 5.5 in the model picker** —
   in a Local session, choosing an agent from the picker keeps the selected model (an agent file's `model` applies to it
   only as a subagent, and each handoff button selects its own). Review `PLAN.md`, then either **Run all steps with
-  subagents** (the Copilot Orchestrator on Opus delegates each step to a Copilot Implementer subagent on Claude Sonnet
-  5.5, runs the step's check, and re-plans escalations itself — its agent file grants the subagent tool, so nothing
-  needs enabling) or step through with **Execute next step** and **Re-plan with the planner**. Finish with **Review the
-  work** (Sonnet) and execute the fix steps it queues. The planning prompts — `/plan-feature`, `/plan-bugfix`,
-  `/plan-refactor`, `/plan-tests`, `/plan-migration`, `/plan-performance`, `/plan-security`, `/plan-docs`, and
-  `/handoff-plan` after planning in conversation — select Opus themselves but run in the built-in Agent, which has no
-  handoff buttons: continue by picking **Copilot Orchestrator** with Opus and asking it to execute `PLAN.md`.
+  subagents** (the Copilot Orchestrator on Claude Sonnet 5.5 delegates each step to a Copilot Implementer subagent on
+  Claude Sonnet 5.5, runs the step's check, and hands each escalation to a Copilot Planner subagent on Opus to re-plan;
+  its agent file grants the subagent tool, so nothing needs enabling) or step through with **Execute next step** and
+  **Re-plan with the planner**. Finish with **Review the work** (Sonnet) and execute the fix steps it queues. The
+  planning prompts — `/plan-feature`, `/plan-bugfix`, `/plan-refactor`, `/plan-tests`, `/plan-migration`,
+  `/plan-performance`, `/plan-security`, `/plan-docs`, and `/handoff-plan` after planning in conversation — select Opus
+  themselves but run in the built-in Agent, which has no handoff buttons: continue by picking **Copilot Orchestrator**
+  with Claude Sonnet 5.5 and asking it to execute `PLAN.md`.
 - **Copilot CLI:** start on Opus — `copilot --model claude-opus-5.5 --reasoning-effort high` — then `/plan-feature …`,
   `/orchestrate-plan` (delegates each step to the `plan-executor` agent on `claude-sonnet-5.5`), and
   `/review-plan-diff`.
