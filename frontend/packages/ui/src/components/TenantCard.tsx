@@ -22,8 +22,8 @@ export type TenantCardProps = {
 };
 
 /**
- * The card of a page a tenant shows its user, such as sign-in, consent or an authorization error: a raised plate
- * between two braces in the tenant's scope ink, `brace-lg` and `brace-md` on a phone (NCode Brand's
+ * The card of a page a tenant shows its user, such as sign-in, consent or an authorization error: a flat plate between
+ * two braces in the tenant's scope ink, `brace-lg` and `brace-md` on a phone (NCode Brand's
  * guidelines/04-shape-and-depth.md).
  */
 export function TenantCard({ maxWidth, children }: TenantCardProps) {
@@ -65,7 +65,7 @@ export function TenantCard({ maxWidth, children }: TenantCardProps) {
       >
         <Brace size="md" />
       </Box>
-      <Card elevation={4} sx={{ width: '100%' }}>
+      <Card elevation={0} sx={{ width: '100%' }}>
         {children}
       </Card>
     </Box>

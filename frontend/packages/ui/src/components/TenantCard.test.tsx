@@ -7,7 +7,7 @@ import { createAppTheme } from '../theme/createAppTheme.js';
 import { TenantCard } from './TenantCard.js';
 
 describe('TenantCard', () => {
-  it('shows its children on a raised card', () => {
+  it('shows its children on a flat plate', () => {
     render(
       <ThemeProvider theme={createAppTheme()}>
         <TenantCard maxWidth={400}>Sign in</TenantCard>
@@ -16,7 +16,7 @@ describe('TenantCard', () => {
 
     const card = screen.getByText('Sign in');
     expect(card).toBeInTheDocument();
-    expect(card).toHaveClass('MuiPaper-elevation4');
+    expect(card).toHaveClass('MuiPaper-elevation0');
   });
 
   it('draws a brace of each size on both sides', () => {
