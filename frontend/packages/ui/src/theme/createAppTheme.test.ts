@@ -599,6 +599,22 @@ describe('createAppTheme', () => {
     });
   });
 
+  it('latches a toggle key on primary-subtle in primary-text over a 2-pixel line', () => {
+    const colors = instrument.palette.light.instrument;
+    const key = overrides(createAppTheme({ mode: 'light' }).components?.MuiToggleButton);
+
+    expect(key).toMatchObject({
+      color: colors.text,
+      backgroundColor: colors.control,
+      borderColor: colors['border-strong'],
+      '&.Mui-selected, &.Mui-selected:hover': {
+        color: colors['primary-text'],
+        backgroundColor: colors['primary-subtle'],
+        boxShadow: `inset 0 -2px 0 ${colors['primary-text']}`,
+      },
+    });
+  });
+
   it.each([
     ['success', 'success'],
     ['info', 'info'],

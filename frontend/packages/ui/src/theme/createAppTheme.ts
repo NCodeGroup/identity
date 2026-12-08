@@ -12,6 +12,7 @@ import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import { switchClasses } from '@mui/material/Switch';
 import { tableBodyClasses } from '@mui/material/TableBody';
 import { tabClasses } from '@mui/material/Tab';
+import { toggleButtonClasses } from '@mui/material/ToggleButton';
 import { deriveBrand, type DerivedColors } from '@ncodegroup/identity-brand/derive';
 import instrument from '@ncodegroup/identity-brand/instrument.json';
 import type { BrandingConfig } from '@ncodegroup/identity-config';
@@ -400,6 +401,22 @@ function componentsOf(
           borderRadius: radius.control,
           '&:hover': { backgroundColor: colors['ghost-hover'] },
           '&:active': { backgroundColor: colors['ghost-pressed'] },
+        },
+      },
+    },
+    // A toggle key is a key on the control face; latched, it is primary-text on primary-subtle over a line at its foot.
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          color: colors.text,
+          backgroundColor: colors.control,
+          borderColor: colors['border-strong'],
+          '&:hover': { backgroundColor: colors['control-hover'] },
+          [`&.${toggleButtonClasses.selected}, &.${toggleButtonClasses.selected}:hover`]: {
+            color: colors['primary-text'],
+            backgroundColor: colors['primary-subtle'],
+            boxShadow: `inset 0 -${String(BORDER_BOLD)}px 0 ${colors['primary-text']}`,
+          },
         },
       },
     },
