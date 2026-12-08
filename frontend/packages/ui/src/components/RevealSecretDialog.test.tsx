@@ -34,6 +34,21 @@ describe('RevealSecretDialog', () => {
     });
   });
 
+  it('shows the material in the literal ink on the field of a listing', () => {
+    const colors = createAppTheme().palette.instrument;
+    render(
+      <AppThemeProvider>
+        <RevealSecretDialog open secretId="s-1" secretMaterial="material-123" onClose={vi.fn()} />
+      </AppThemeProvider>,
+    );
+
+    expect(screen.getByTestId('reveal-secret-material').parentElement).toHaveStyle({
+      backgroundColor: colors['code-surface'],
+      borderTopColor: colors['code-border'],
+      color: colors['code-literal'],
+    });
+  });
+
   it('copies the material and confirms it in the copy tooltip', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });

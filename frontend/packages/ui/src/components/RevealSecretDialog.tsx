@@ -62,7 +62,10 @@ export function RevealSecretDialog({
                   gap: 1,
                   p: 1,
                   borderRadius: 1,
-                  bgcolor: 'action.hover',
+                  bgcolor: 'instrument.code-surface',
+                  border: '1px solid',
+                  borderColor: 'instrument.code-border',
+                  color: 'instrument.code-literal',
                   typography: 'code',
                   wordBreak: 'break-all',
                 }}
