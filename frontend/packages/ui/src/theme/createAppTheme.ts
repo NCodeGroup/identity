@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { createElement, type CSSProperties } from 'react';
 import {
   createTheme,
   type CSSProperties as MuiCSSProperties,
@@ -9,9 +9,19 @@ import {
 import { alertClasses } from '@mui/material/Alert';
 import { alertTitleClasses } from '@mui/material/AlertTitle';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
+import { switchClasses } from '@mui/material/Switch';
 import { deriveBrand, type DerivedColors } from '@ncodegroup/identity-brand/derive';
 import instrument from '@ncodegroup/identity-brand/instrument.json';
 import type { BrandingConfig } from '@ncodegroup/identity-config';
+import {
+  CONTROL_FACE,
+  CONTROL_MARK,
+  CheckboxCheckedIcon,
+  CheckboxIcon,
+  CheckboxIndeterminateIcon,
+  RadioCheckedIcon,
+  RadioIcon,
+} from './controlIcons.js';
 
 /** A theme's color mode. */
 export type ColorMode = 'light' | 'dark';
@@ -296,6 +306,84 @@ function componentsOf(
           '&.Mui-disabled': { backgroundColor: colors['surface-sunken'] },
           [`&.Mui-disabled .${outlinedInputClasses.notchedOutline}`]: {
             borderColor: colors.border,
+          },
+        },
+      },
+    },
+    // A check box and a radio are a face of well on an edge of border-strong; a checked box is primary on primary-edge
+    // with an on-primary tick, and a chosen radio rings and dots its face in primary-text.
+    MuiCheckbox: {
+      defaultProps: {
+        icon: createElement(CheckboxIcon),
+        checkedIcon: createElement(CheckboxCheckedIcon),
+        indeterminateIcon: createElement(CheckboxIndeterminateIcon),
+      },
+      styleOverrides: {
+        root: {
+          [`& .${CONTROL_FACE}`]: { fill: colors.well, stroke: colors['border-strong'] },
+          [`& .${CONTROL_MARK}`]: {
+            fill: 'none',
+            stroke: colors['on-primary'],
+            strokeWidth: 2,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+          },
+          [`&.Mui-checked .${CONTROL_FACE}, &.MuiCheckbox-indeterminate .${CONTROL_FACE}`]: {
+            fill: colors.primary,
+            stroke: colors['primary-edge'],
+          },
+          [`&.Mui-disabled .${CONTROL_FACE}`]: {
+            fill: colors['surface-sunken'],
+            stroke: colors.border,
+          },
+          [`&.Mui-disabled .${CONTROL_MARK}`]: { stroke: colors['text-disabled'] },
+        },
+      },
+    },
+    MuiRadio: {
+      defaultProps: {
+        icon: createElement(RadioIcon),
+        checkedIcon: createElement(RadioCheckedIcon),
+      },
+      styleOverrides: {
+        root: {
+          [`& .${CONTROL_FACE}`]: { fill: colors.well, stroke: colors['border-strong'] },
+          [`&.Mui-checked .${CONTROL_FACE}`]: { stroke: colors['primary-text'], strokeWidth: 2 },
+          [`& .${CONTROL_MARK}`]: { fill: colors['primary-text'] },
+          [`&.Mui-disabled .${CONTROL_FACE}`]: {
+            fill: colors['surface-sunken'],
+            stroke: colors.border,
+          },
+          [`&.Mui-disabled .${CONTROL_MARK}`]: { fill: colors['text-disabled'] },
+        },
+      },
+    },
+    // A switch's track is a well on an edge of border-strong, and primary on primary-edge when the switch is on.
+    MuiSwitch: {
+      styleOverrides: {
+        track: {
+          opacity: 1,
+          boxSizing: 'border-box',
+          backgroundColor: colors.well,
+          border: `1px solid ${colors['border-strong']}`,
+        },
+        thumb: { boxShadow: 'none', backgroundColor: colors['border-strong'] },
+        switchBase: {
+          [`&.${switchClasses.checked} + .${switchClasses.track}`]: {
+            opacity: 1,
+            backgroundColor: colors.primary,
+            borderColor: colors['primary-edge'],
+          },
+          [`&.${switchClasses.checked} .${switchClasses.thumb}`]: {
+            backgroundColor: colors['on-primary'],
+          },
+          [`&.${switchClasses.disabled} + .${switchClasses.track}`]: {
+            opacity: 1,
+            backgroundColor: colors['surface-sunken'],
+            borderColor: colors.border,
+          },
+          [`&.${switchClasses.disabled} .${switchClasses.thumb}`]: {
+            backgroundColor: colors['text-disabled'],
           },
         },
       },

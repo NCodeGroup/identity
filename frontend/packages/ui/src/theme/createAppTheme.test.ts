@@ -1,9 +1,17 @@
+import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { createTheme, type Theme } from '@mui/material/styles';
 import { deriveBrand } from '@ncodegroup/identity-brand/derive';
 import instrument from '@ncodegroup/identity-brand/instrument.json';
 import vectors from '@ncodegroup/identity-brand/derive.vectors.json';
 import { createAppTheme } from './createAppTheme.js';
+import {
+  CheckboxCheckedIcon,
+  CheckboxIcon,
+  CheckboxIndeterminateIcon,
+  RadioCheckedIcon,
+  RadioIcon,
+} from './controlIcons.js';
 
 const MODES = ['light', 'dark'] as const;
 
@@ -420,6 +428,58 @@ describe('createAppTheme', () => {
       '&.Mui-disabled': { backgroundColor: colors['surface-sunken'] },
     });
     expect(well).not.toHaveProperty('boxShadow');
+  });
+
+  it('draws a check box as a well face on a border-strong edge, primary when checked', () => {
+    const colors = instrument.palette.light.instrument;
+    const { components } = createAppTheme({ mode: 'light' });
+    const props = components?.MuiCheckbox?.defaultProps as Record<string, ReactElement | undefined>;
+
+    expect(props.icon?.type).toBe(CheckboxIcon);
+    expect(props.checkedIcon?.type).toBe(CheckboxCheckedIcon);
+    expect(props.indeterminateIcon?.type).toBe(CheckboxIndeterminateIcon);
+    expect(overrides(components?.MuiCheckbox)).toMatchObject({
+      '& .NcControl-face': { fill: colors.well, stroke: colors['border-strong'] },
+      '& .NcControl-mark': { stroke: colors['on-primary'] },
+      '&.Mui-checked .NcControl-face, &.MuiCheckbox-indeterminate .NcControl-face': {
+        fill: colors.primary,
+        stroke: colors['primary-edge'],
+      },
+    });
+  });
+
+  it('rings and dots a chosen radio in primary-text on a well face', () => {
+    const colors = instrument.palette.light.instrument;
+    const { components } = createAppTheme({ mode: 'light' });
+    const props = components?.MuiRadio?.defaultProps as Record<string, ReactElement | undefined>;
+
+    expect(props.icon?.type).toBe(RadioIcon);
+    expect(props.checkedIcon?.type).toBe(RadioCheckedIcon);
+    expect(overrides(components?.MuiRadio)).toMatchObject({
+      '& .NcControl-face': { fill: colors.well, stroke: colors['border-strong'] },
+      '&.Mui-checked .NcControl-face': { stroke: colors['primary-text'], strokeWidth: 2 },
+      '& .NcControl-mark': { fill: colors['primary-text'] },
+    });
+  });
+
+  it('draws a switch track as a well, primary on primary-edge when it is on', () => {
+    const colors = instrument.palette.light.instrument;
+    const styles = createAppTheme({ mode: 'light' }).components?.MuiSwitch
+      ?.styleOverrides as Record<string, unknown>;
+
+    expect(styles.track).toMatchObject({
+      opacity: 1,
+      backgroundColor: colors.well,
+      border: `1px solid ${colors['border-strong']}`,
+    });
+    expect(styles.switchBase).toMatchObject({
+      '&.Mui-checked + .MuiSwitch-track': {
+        opacity: 1,
+        backgroundColor: colors.primary,
+        borderColor: colors['primary-edge'],
+      },
+      '&.Mui-checked .MuiSwitch-thumb': { backgroundColor: colors['on-primary'] },
+    });
   });
 
   it('squares the icon key to the control radius', () => {
