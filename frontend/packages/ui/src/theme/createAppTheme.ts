@@ -11,6 +11,7 @@ import { alertTitleClasses } from '@mui/material/AlertTitle';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import { switchClasses } from '@mui/material/Switch';
 import { tableBodyClasses } from '@mui/material/TableBody';
+import { tabClasses } from '@mui/material/Tab';
 import { deriveBrand, type DerivedColors } from '@ncodegroup/identity-brand/derive';
 import instrument from '@ncodegroup/identity-brand/instrument.json';
 import type { BrandingConfig } from '@ncodegroup/identity-config';
@@ -162,6 +163,10 @@ const HAZARD_BAR = 9;
 
 // The gap between an alert's bar and its text, in pixels.
 const BAR_GAP = 13;
+
+// The width of a bold line, a current tab's and a latched key's, in pixels: NCode Brand's border-bold, which
+// mui/instrument.json does not carry.
+const BORDER_BOLD = 2;
 
 const MEASURES: InstrumentMeasures = {
   radius: instrument.radius,
@@ -395,6 +400,20 @@ function componentsOf(
           borderRadius: radius.control,
           '&:hover': { backgroundColor: colors['ghost-hover'] },
           '&:active': { backgroundColor: colors['ghost-pressed'] },
+        },
+      },
+    },
+    // The current entry of a selector, a tab, is primary-text at weight 600 over a line of primary-text, with no fill.
+    MuiTabs: {
+      styleOverrides: {
+        indicator: { height: BORDER_BOLD, backgroundColor: colors['primary-text'] },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          color: colors['text-secondary'],
+          [`&.${tabClasses.selected}`]: { color: colors['primary-text'], fontWeight: 600 },
         },
       },
     },

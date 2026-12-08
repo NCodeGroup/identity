@@ -587,6 +587,18 @@ describe('createAppTheme', () => {
     });
   });
 
+  it('marks the current tab in primary-text at weight 600 over a 2-pixel line', () => {
+    const colors = instrument.palette.light.instrument;
+    const { components } = createAppTheme({ mode: 'light' });
+    const tabs = components?.MuiTabs?.styleOverrides as Record<string, unknown>;
+
+    expect(tabs.indicator).toEqual({ height: 2, backgroundColor: colors['primary-text'] });
+    expect(overrides(components?.MuiTab)).toEqual({
+      color: colors['text-secondary'],
+      '&.Mui-selected': { color: colors['primary-text'], fontWeight: 600 },
+    });
+  });
+
   it.each([
     ['success', 'success'],
     ['info', 'info'],
