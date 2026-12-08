@@ -1,6 +1,6 @@
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
+import { Waiting } from './Waiting.js';
 
 export type BootstrapScreenProps = {
   /** Why the runtime configuration could not be loaded; absent while it is still loading. */
@@ -28,7 +28,7 @@ export function BootstrapScreen({ error }: BootstrapScreenProps) {
         minHeight: '100vh',
       }}
     >
-      <CircularProgress aria-label="Loading configuration" />
+      <Waiting>Loading configuration</Waiting>
     </Box>
   );
 }

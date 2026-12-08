@@ -89,9 +89,7 @@ describe('BootstrapGate', () => {
 
       const { store } = renderGate(load);
 
-      expect(
-        screen.getByRole('progressbar', { name: 'Loading configuration' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('Loading configuration');
       expect(screen.queryByTestId('theme-probe')).not.toBeInTheDocument();
       expect(load).toHaveBeenCalledOnce();
       expect(load.mock.calls[0]![0]).toBeInstanceOf(AbortSignal);
@@ -99,7 +97,7 @@ describe('BootstrapGate', () => {
       pending.resolve(runtime);
 
       expect(await screen.findByTestId('theme-probe')).toHaveTextContent('app');
-      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
       expect(store.getState().config.runtime).toBe(runtime);
       expect(load).toHaveBeenCalledOnce();
     });
@@ -110,7 +108,7 @@ describe('BootstrapGate', () => {
       renderGate(load, createAppStore({ config: { runtime } }));
 
       expect(screen.getByTestId('theme-probe')).toBeInTheDocument();
-      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
       expect(load).not.toHaveBeenCalled();
     });
   });
@@ -146,7 +144,7 @@ describe('BootstrapGate', () => {
         'Configuration error: The bootstrap document is invalid.',
       );
       expect(screen.queryByTestId('theme-probe')).not.toBeInTheDocument();
-      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
     it.each([
@@ -167,7 +165,7 @@ describe('BootstrapGate', () => {
       const retry = deferred<RuntimeConfig>();
       rerenderWith(() => retry.promise);
 
-      expect(screen.getByRole('progressbar')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toBeInTheDocument();
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
       retry.resolve(runtime);
@@ -217,7 +215,7 @@ describe('BootstrapGate', () => {
       await act(() =>
         expect(load.mock.results[0]!.value).rejects.toThrow('The operation was aborted.'),
       );
-      expect(screen.getByRole('progressbar')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toBeInTheDocument();
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
       second.resolve(runtime);
@@ -228,7 +226,7 @@ describe('BootstrapGate', () => {
     it('abandons the load in flight without an error when the config reaches the store another way', async () => {
       const load = vi.fn<RuntimeConfigLoader>(abortableLoad());
       const { store } = renderGate(load);
-      expect(screen.getByRole('progressbar')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toBeInTheDocument();
 
       act(() => {
         store.dispatch(runtimeConfigLoaded(runtime));
