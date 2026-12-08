@@ -2,7 +2,6 @@ import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -13,6 +12,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DownloadIcon from '@mui/icons-material/Download';
+import { Waiting } from './Waiting.js';
 
 /** The public key material to export, in both JWK and PEM representations (mirror of `PublicKeyResource`). */
 export type PublicKeyMaterial = {
@@ -80,9 +80,7 @@ export function ExportPublicKeyDialog({
           </Typography>
 
           {isLoading && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
-              <CircularProgress size={24} data-testid="export-public-key-loading" />
-            </Box>
+            <Waiting testId="export-public-key-loading">Loading the public key</Waiting>
           )}
 
           {error && (
@@ -135,7 +133,7 @@ type KeySectionProps = {
   readonly onDownload: () => void;
 };
 
-/** A labelled block of key material in the theme's code style, with copy and download affordances. */
+/** A labelled block of key material, a quiet listing in the theme's code style, with copy and download affordances. */
 function KeySection({ label, testPrefix, value, copied, onCopy, onDownload }: KeySectionProps) {
   return (
     <Box>
@@ -171,7 +169,10 @@ function KeySection({ label, testPrefix, value, copied, onCopy, onDownload }: Ke
           m: 0,
           p: 1,
           borderRadius: 1,
-          bgcolor: 'action.hover',
+          bgcolor: 'instrument.code-surface',
+          border: '1px solid',
+          borderColor: 'instrument.code-border',
+          color: 'instrument.code-text',
           typography: 'code',
           whiteSpace: 'pre-wrap',
           wordBreak: 'break-all',

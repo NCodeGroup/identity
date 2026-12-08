@@ -61,6 +61,30 @@ describe('ExportPublicKeyDialog', () => {
     expect(screen.getByTestId('export-public-key-pem-value')).toHaveStyle(expected);
   });
 
+  it('shows the key material as a quiet listing', () => {
+    const colors = createAppTheme().palette.instrument;
+    render(
+      <AppThemeProvider>
+        <ExportPublicKeyDialog
+          open
+          secretId="s-1"
+          publicKey={publicKey}
+          isLoading={false}
+          error={undefined}
+          onClose={vi.fn()}
+        />
+      </AppThemeProvider>,
+    );
+
+    const expected = {
+      backgroundColor: colors['code-surface'],
+      borderTopColor: colors['code-border'],
+      color: colors['code-text'],
+    };
+    expect(screen.getByTestId('export-public-key-jwk-value')).toHaveStyle(expected);
+    expect(screen.getByTestId('export-public-key-pem-value')).toHaveStyle(expected);
+  });
+
   it.each([
     ['jwk', jwkText],
     ['pem', publicKey.pem],
@@ -115,7 +139,8 @@ describe('ExportPublicKeyDialog', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(screen.getByTestId('export-public-key-loading')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the public key');
+    expect(screen.getByRole('status')).toHaveAttribute('data-testid', 'export-public-key-loading');
     expect(screen.queryByTestId('export-public-key-jwk-value')).not.toBeInTheDocument();
     expect(screen.queryByTestId('export-public-key-pem-value')).not.toBeInTheDocument();
   });
