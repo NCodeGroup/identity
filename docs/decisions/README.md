@@ -390,3 +390,4 @@ The records are grouped by area; within an area they are in number order.
 | ADR | Title | Status |
 | --- | --- | --- |
 | [1547](./1547-the-documentation-sites-sections-are-start-guides-concepts-deploy-packages-and-reference-in-that-order.md) | The documentation site's sections are Start, Guides, Concepts, Deploy, Packages and Reference, in that order | Accepted |
+| [1548](./1548-the-documentation-site-is-served-at-identity-ncode-io.md) | The documentation site is served at identity.ncode.io | Accepted |
