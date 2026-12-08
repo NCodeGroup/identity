@@ -14,6 +14,7 @@ export { ScopeBadge, type ScopeBadgeProps, type ScopeKind } from './components/S
 export { DataStateBoundary, type DataStateBoundaryProps } from './components/DataStateBoundary.js';
 export { LoadMoreButton, type LoadMoreButtonProps } from './components/LoadMoreButton.js';
 export { Waiting, type WaitingProps } from './components/Waiting.js';
+export { Status, type StatusKind, type StatusProps } from './components/Status.js';
 export {
   UnavailableCellsAlert,
   type UnavailableCellsAlertProps,
