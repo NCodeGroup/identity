@@ -153,7 +153,7 @@ The interface typeface of the frontends, `frontend/packages/brand/vendor/fonts/i
 and `instrument-sans-latin-ext-wdth-normal.woff2`, with its italic, `instrument-sans-latin-wdth-italic.woff2` and
 `instrument-sans-latin-ext-wdth-italic.woff2`, which every app's build ships in `assets/`, is Instrument Sans
 (<https://github.com/Instrument/instrument-sans>), from `@fontsource-variable/instrument-sans` 5.3.0 as NCode Brand
-0.13.0 (<https://github.com/NCodeGroup/brand>) ships it. NCode Brand's stylesheet that declares it, `css/fonts.css`, is
+0.25.0 (<https://github.com/NCodeGroup/brand>) ships it. NCode Brand's stylesheet that declares it, `css/fonts.css`, is
 under the Apache License 2.0, as this repository is.
 
 ```text
@@ -169,7 +169,7 @@ The full license is `frontend/packages/brand/vendor/fonts/OFL-Instrument-Sans.tx
 
 The code typeface of the frontends, `frontend/packages/brand/vendor/fonts/martian-mono-latin-wdth-normal.woff2` and
 `martian-mono-latin-ext-wdth-normal.woff2`, which every app's build ships in `assets/`, is Martian Mono
-(<https://github.com/evilmartians/mono>), from `@fontsource-variable/martian-mono` 5.3.0 as NCode Brand 0.13.0
+(<https://github.com/evilmartians/mono>), from `@fontsource-variable/martian-mono` 5.3.0 as NCode Brand 0.25.0
 (<https://github.com/NCodeGroup/brand>) ships it.
 
 ```text

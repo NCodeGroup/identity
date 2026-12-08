@@ -1,29 +1,29 @@
 {
-  "version": "0.13.0",
+  "version": "0.25.0",
   "files": {
     "vendor/mui/instrument.json": {
       "source": "mui/instrument.json",
-      "sha256": "129f03c1689b786fb786dcc34d0c0dfce5ac083ccc92e7107ede0356af1e95d1"
+      "sha256": "734f8bac2eb69f0654d3f9b4deaf414fdaf8518177edd98d295136a5eb3be333"
     },
     "vendor/tokens/derive.mjs": {
       "source": "tokens/derive.mjs",
-      "sha256": "a91a0c2c92b097dba143e06fe2ceeca1fdb999a4698de9d80c8d24df7d70b045"
+      "sha256": "6f8087a90c40dc06117fdd00ea63bec3f6071fa8a49d021c740c157f96b82648"
     },
     "vendor/tokens/derive.d.mts": {
       "source": "tokens/derive.d.mts",
-      "sha256": "07103f530809703870efef11e1fad90b034d7c7777de9b0cfc79b04add500875"
+      "sha256": "e6910e8d6033716761a7f0b7587e718db0f605b71048613a4ebe304ee83786d4"
     },
     "vendor/tokens/derive.vectors.json": {
       "source": "tokens/derive.vectors.json",
-      "sha256": "3df4a4c9adefcae4e82e84e7a97f32a28477e31670a81cddf391829e47b80f02"
+      "sha256": "d639dad1d362d82207d67d5a5e68de5c051622893c344628227e2ec96fbe2133"
     },
     "vendor/brace/brace.json": {
       "source": "brace/brace.json",
-      "sha256": "8b105cf659a4884d841eefa7f727627bac3e795bf43b39f838b3be4b182b347b"
+      "sha256": "de3bb31dfc562ced2ff2a3ffb46c3659ea44432507cc1007b711cefdfe823ca7"
     },
     "vendor/css/fonts.css": {
       "source": "css/fonts.css",
-      "sha256": "2529253cea1d5611fc70ed6ab29716da8ef8add917dbba1804bada2499a634c6"
+      "sha256": "c80b4bca76c11b35836b9e4a943620d17f71d01354fa6bd4f5b881ca3a05dfba"
     },
     "vendor/fonts/instrument-sans-latin-wdth-normal.woff2": {
       "source": "fonts/instrument-sans-latin-wdth-normal.woff2",
