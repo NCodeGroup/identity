@@ -114,11 +114,7 @@ describe('createAppTheme', () => {
         dark: d['primary-hover'],
         contrastText: d['on-primary'],
       });
-      expect(theme.palette.secondary).toMatchObject(
-        mode === 'light'
-          ? { main: d.screen, dark: d['screen-raised'], contrastText: d['on-screen'] }
-          : { main: d['screen-lit'], dark: d['on-screen-secondary'], contrastText: d.screen },
-      );
+      expect(theme.palette.secondary).toMatchObject(instrument.palette[mode].secondary);
       expect(theme.palette.instrument).toMatchObject(d);
       expect(theme.palette.error).toMatchObject(instrument.palette[mode].error);
     });
@@ -130,6 +126,17 @@ describe('createAppTheme', () => {
     expect(theme.palette.mode).toBe('light');
     expect(theme.palette.primary.main).toBe(instrument.palette.light.primary.main);
     expect(theme.palette.secondary.main).toBe(instrument.palette.light.secondary.main);
+  });
+
+  it.each(MODES)("takes the %s neutral text as secondary, whatever the tenant's colors", (mode) => {
+    const colors = instrument.palette[mode].instrument;
+    const theme = createAppTheme({ ...TEAL, mode });
+
+    expect(theme.palette.secondary).toMatchObject({
+      main: colors.text,
+      dark: colors['text-secondary'],
+      contrastText: colors.page,
+    });
   });
 
   it('sets every typography variant in its Instrument type role', () => {
@@ -195,7 +202,7 @@ describe('createAppTheme', () => {
     const { duration, easing } = createAppTheme().transitions;
 
     expect(duration).toMatchObject({
-      shortest: 70,
+      shortest: 120,
       shorter: 120,
       short: 120,
       standard: 200,
@@ -259,7 +266,7 @@ describe('createAppTheme', () => {
           style: {
             color: '#006D65',
             '&:hover': { backgroundColor: subtle },
-            '&:active': { transform: 'translateY(2px)', backgroundColor: subtle },
+            '&:active': { backgroundColor: subtle },
           },
         },
         {
@@ -267,11 +274,7 @@ describe('createAppTheme', () => {
           style: {
             color: '#006D65',
             borderColor: '#07534D',
-            '&:active': {
-              transform: 'translateY(2px)',
-              backgroundColor: subtle,
-              boxShadow: 'none',
-            },
+            '&:active': { backgroundColor: subtle },
           },
         },
       ]),
@@ -319,20 +322,33 @@ describe('createAppTheme', () => {
     },
   );
 
-  it('raises a contained key on its lip and presses it down', () => {
+  it('edges a contained primary key with a hairline and steps its face when pressed', () => {
     const { light } = deriveBrand('#0F766E', '#7C2D12');
     const variants = buttonVariants(createAppTheme(TEAL));
     const primary = variants.find(
       (v) => v.props.variant === 'contained' && v.props.color === 'primary',
     );
 
-    expect(primary?.style).toMatchObject({
-      boxShadow: `inset 0 0 0 1px #07534D, 0 2px 0 ${light['primary-lip']}`,
+    expect(primary?.style).toEqual({
+      boxShadow: 'inset 0 0 0 1px #07534D',
+      '&:hover': { boxShadow: 'inset 0 0 0 1px #07534D' },
+      '&.Mui-focusVisible': { boxShadow: 'inset 0 0 0 1px #07534D' },
       '&:active': {
-        transform: 'translateY(2px)',
+        boxShadow: 'inset 0 0 0 1px #07534D',
         backgroundColor: light['primary-pressed'],
       },
     });
+  });
+
+  it('keeps every key in its place when it is pressed', () => {
+    const { components } = createAppTheme(TEAL);
+    const drawn = JSON.stringify([
+      overrides(components?.MuiButton),
+      overrides(components?.MuiIconButton),
+    ]);
+
+    expect(drawn).not.toContain('transform');
+    expect(drawn).not.toContain('translate');
   });
 
   it('draws a plain key on the control face', () => {
@@ -385,25 +401,25 @@ describe('createAppTheme', () => {
     });
   });
 
-  it("times a key's travel with Instrument's press and quick durations", () => {
+  it("steps a key's face and edge with Instrument's quick duration", () => {
     const root = overrides(createAppTheme().components?.MuiButton) as { transition: string };
 
-    expect(root.transition).toContain('transform 70ms');
-    expect(root.transition).toContain('background-color 120ms');
+    expect(root.transition).toBe(
+      `background-color 120ms ${instrument.transitions.easing.out}, border-color 120ms ${instrument.transitions.easing.out}`,
+    );
   });
 
-  it('cuts a well into the surface', () => {
-    const { shade, well } = instrument.palette.light.instrument;
+  it('draws a well flat on its edge, and edges it in danger-mark in error', () => {
+    const colors = instrument.palette.light.instrument;
+    const well = overrides(createAppTheme({ mode: 'light' }).components?.MuiOutlinedInput);
 
-    expect(overrides(createAppTheme({ mode: 'light' }).components?.MuiOutlinedInput)).toMatchObject(
-      {
-        backgroundColor: well,
-        boxShadow: `inset 0 2px 0 ${shade}`,
-        '& .MuiOutlinedInput-notchedOutline': {
-          borderColor: instrument.palette.light.instrument['border-strong'],
-        },
-      },
-    );
+    expect(well).toMatchObject({
+      backgroundColor: colors.well,
+      '& .MuiOutlinedInput-notchedOutline': { borderColor: colors['border-strong'] },
+      '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: colors['danger-mark'] },
+      '&.Mui-disabled': { backgroundColor: colors['surface-sunken'] },
+    });
+    expect(well).not.toHaveProperty('boxShadow');
   });
 
   it('squares the icon key to the control radius', () => {
@@ -457,19 +473,22 @@ describe('createAppTheme', () => {
     expect(dialog.container).toEqual({ [phone]: { alignItems: 'flex-end' } });
   });
 
-  it('draws a tooltip as a small screen', () => {
-    const { light } = deriveBrand('#0F766E', '#7C2D12');
-    const tooltip = createAppTheme(TEAL).components?.MuiTooltip?.styleOverrides as Record<
-      string,
-      unknown
-    >;
+  it.each(MODES)('draws a tooltip as an overlay in the %s theme', (mode) => {
+    const colors = instrument.palette[mode].instrument;
+    const tooltip = createAppTheme({ ...TEAL, mode }).components?.MuiTooltip
+      ?.styleOverrides as Record<string, unknown>;
 
-    expect(tooltip.tooltip).toMatchObject({
-      backgroundColor: light.screen,
-      color: light['on-screen'],
+    expect(tooltip.tooltip).toEqual({
+      backgroundColor: colors['surface-raised'],
+      color: colors.text,
+      border: `1px solid ${colors.border}`,
       borderRadius: 4,
+      boxShadow: instrument.shadows[mode][24],
     });
-    expect(tooltip.arrow).toEqual({ color: light.screen });
+    expect(tooltip.arrow).toEqual({
+      color: colors['surface-raised'],
+      '&::before': { border: `1px solid ${colors.border}` },
+    });
   });
 
   it("engraves a table's head on a sunken ground", () => {

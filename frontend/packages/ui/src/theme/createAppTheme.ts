@@ -172,19 +172,8 @@ function paletteOf(
       dark: derived['primary-hover'],
       contrastText: derived['on-primary'],
     },
-    // The colors a tenant's secondary drives, chosen for how Material UI paints them (guidelines/12-applying.md).
-    secondary:
-      mode === 'light'
-        ? {
-            main: derived.screen,
-            dark: derived['screen-raised'],
-            contrastText: derived['on-screen'],
-          }
-        : {
-            main: derived['screen-lit'],
-            dark: derived['on-screen-secondary'],
-            contrastText: derived.screen,
-          },
+    // The neutral text, the same in both modes, which no tenant's color drives (guidelines/12-applying.md).
+    secondary: base.secondary,
     error: base.error,
     warning: base.warning,
     info: base.info,
@@ -202,7 +191,7 @@ function transitionsOf(reducedMotion: boolean): ThemeOptions['transitions'] {
   const still = reducedMotion ? 0 : undefined;
   return {
     duration: {
-      shortest: still ?? duration.press,
+      shortest: still ?? duration.quick,
       shorter: still ?? duration.quick,
       short: still ?? duration.quick,
       standard: still ?? duration.move,
@@ -216,25 +205,27 @@ function transitionsOf(reducedMotion: boolean): ThemeOptions['transitions'] {
 }
 
 /**
- * A raised key's shadows: its edge as an inset ring, so the key keeps its size, and its lip below it, travel deep.
+ * A key's hairline edge, drawn as an inset ring so the key keeps its size, at rest, touched, focused and pressed.
  */
-function key(edge: string, lip: string, travel: string): MuiCSSProperties {
-  const rest = `inset 0 0 0 1px ${edge}, 0 ${String(instrument.size.travel)}px 0 ${lip}`;
+function edged(edge: string): MuiCSSProperties {
+  const ring = `inset 0 0 0 1px ${edge}`;
   return {
-    boxShadow: rest,
-    '&:hover': { boxShadow: rest },
-    '&.Mui-focusVisible': { boxShadow: rest },
-    '&:active': { transform: travel, boxShadow: `inset 0 0 0 1px ${edge}` },
+    boxShadow: ring,
+    '&:hover': { boxShadow: ring },
+    '&.Mui-focusVisible': { boxShadow: ring },
+    '&:active': { boxShadow: ring },
   };
 }
 
 function componentsOf(
+  mode: ColorMode,
   colors: InstrumentColors,
   reducedMotion: boolean,
 ): ThemeOptions['components'] {
-  const { radius, size } = instrument;
+  const { radius } = instrument;
   const { duration, easing } = instrument.transitions;
-  const travel = `translateY(${String(size.travel)}px)`;
+  // The one soft shadow, under a menu, a sheet, a dialog or a tooltip: the mode's highest elevation.
+  const overlay = instrument.shadows[mode][24] ?? 'none';
   const ring = {
     outline: `${String(instrument.focus.width)}px solid ${colors.focus}`,
     outlineOffset: `${String(instrument.focus.offset)}px`,
@@ -292,15 +283,17 @@ function componentsOf(
             borderColor: colors.focus,
             borderWidth: instrument.focus.width,
           },
-          // A well is cut in: a shade under its top edge, and an edge of border-strong, 3 to 1 against every surface.
+          // A well is flat: its face on an edge of border-strong, 3 to 1 against every surface, danger-mark in error.
           backgroundColor: colors.well,
-          boxShadow: `inset 0 ${String(size.travel)}px 0 ${colors.shade}`,
           [`& .${outlinedInputClasses.notchedOutline}`]: { borderColor: colors['border-strong'] },
           // The label stands above the well, so its outline cuts no notch for it, whatever notched says.
           [`& .${outlinedInputClasses.notchedOutline} legend`]: { maxWidth: '0.01px' },
           [`&:hover:not(.Mui-disabled):not(.Mui-focused):not(.Mui-error) .${outlinedInputClasses.notchedOutline}`]:
             { borderColor: colors['text-secondary'] },
-          '&.Mui-disabled': { backgroundColor: colors['surface-sunken'], boxShadow: 'none' },
+          [`&.Mui-error .${outlinedInputClasses.notchedOutline}`]: {
+            borderColor: colors['danger-mark'],
+          },
+          '&.Mui-disabled': { backgroundColor: colors['surface-sunken'] },
           [`&.Mui-disabled .${outlinedInputClasses.notchedOutline}`]: {
             borderColor: colors.border,
           },
@@ -312,7 +305,7 @@ function componentsOf(
         root: {
           borderRadius: radius.control,
           '&:hover': { backgroundColor: colors['ghost-hover'] },
-          '&:active': { transform: travel, backgroundColor: colors['ghost-pressed'] },
+          '&:active': { backgroundColor: colors['ghost-pressed'] },
         },
       },
     },
@@ -329,26 +322,24 @@ function componentsOf(
       styleOverrides: {
         root: {
           borderRadius: radius.control,
-          transition: `transform ${String(duration.press)}ms ${easing.out}, box-shadow ${String(duration.press)}ms ${easing.out}, background-color ${String(duration.quick)}ms ${easing.out}`,
-          '&:active': { transform: travel },
-          '&.Mui-disabled': { boxShadow: 'none', transform: 'none' },
-          // A key stands on a lip and travels down when pressed; a ghost key, the text variant, has no face until it is
-          // touched.
+          transition: `background-color ${String(duration.quick)}ms ${easing.out}, border-color ${String(duration.quick)}ms ${easing.out}`,
+          '&.Mui-disabled': { boxShadow: 'none' },
+          // A key is a hairline edge and a face whose fill steps when touched and when pressed, and it keeps its place;
+          // a ghost key, the text variant, has no face until it is touched.
           variants: [
             // A disabled key is sunken and unlit, on a hairline edge.
             {
               props: { variant: 'contained' },
               style: {
-                ...key(colors['border-strong'], colors.lip, travel),
+                ...edged(colors['border-strong']),
                 '&.Mui-disabled': { boxShadow: `inset 0 0 0 1px ${colors.border}` },
               },
             },
             {
               props: { variant: 'contained', color: 'primary' },
               style: {
-                ...key(colors['primary-edge'], colors['primary-lip'], travel),
+                ...edged(colors['primary-edge']),
                 '&:active': {
-                  transform: travel,
                   boxShadow: `inset 0 0 0 1px ${colors['primary-edge']}`,
                   backgroundColor: colors['primary-pressed'],
                 },
@@ -357,9 +348,8 @@ function componentsOf(
             {
               props: { variant: 'contained', color: 'error' },
               style: {
-                ...key(colors['danger-hover'], colors['danger-lip'], travel),
+                ...edged(colors['danger-hover']),
                 '&:active': {
-                  transform: travel,
                   boxShadow: `inset 0 0 0 1px ${colors['danger-hover']}`,
                   backgroundColor: colors['danger-hover'],
                 },
@@ -370,13 +360,8 @@ function componentsOf(
               style: {
                 backgroundColor: colors.control,
                 borderColor: colors['border-strong'],
-                boxShadow: `inset 0 1px 0 ${colors.glint}, 0 ${String(size.travel)}px 0 ${colors.lip}`,
                 '&:hover': { backgroundColor: colors['control-hover'] },
-                '&:active': {
-                  transform: travel,
-                  backgroundColor: colors['control-pressed'],
-                  boxShadow: 'none',
-                },
+                '&:active': { backgroundColor: colors['control-pressed'] },
                 '&.Mui-disabled': {
                   backgroundColor: colors['surface-sunken'],
                   borderColor: colors.border,
@@ -387,7 +372,7 @@ function componentsOf(
               props: { variant: 'text' },
               style: {
                 '&:hover': { backgroundColor: colors['ghost-hover'] },
-                '&:active': { transform: travel, backgroundColor: colors['ghost-pressed'] },
+                '&:active': { backgroundColor: colors['ghost-pressed'] },
               },
             },
             // A key whose ink is primary-text is tinted with primary-subtle when touched: deriveBrand holds
@@ -397,7 +382,7 @@ function componentsOf(
               style: {
                 color: colors['primary-text'],
                 '&:hover': { backgroundColor: colors['primary-subtle'] },
-                '&:active': { transform: travel, backgroundColor: colors['primary-subtle'] },
+                '&:active': { backgroundColor: colors['primary-subtle'] },
               },
             },
             {
@@ -405,11 +390,7 @@ function componentsOf(
               style: {
                 color: colors['primary-text'],
                 borderColor: colors['primary-edge'],
-                '&:active': {
-                  transform: travel,
-                  backgroundColor: colors['primary-subtle'],
-                  boxShadow: 'none',
-                },
+                '&:active': { backgroundColor: colors['primary-subtle'] },
               },
             },
           ],
@@ -446,16 +427,20 @@ function componentsOf(
         container: { [PHONE]: { alignItems: 'flex-end' } },
       },
     },
-    // A tooltip is a small screen.
+    // A tooltip is an overlay: text on the raised surface, edged by a hairline, under the one soft shadow.
     MuiTooltip: {
       styleOverrides: {
         tooltip: {
-          backgroundColor: colors.screen,
-          color: colors['on-screen'],
+          backgroundColor: colors['surface-raised'],
+          color: colors.text,
+          border: `1px solid ${colors.border}`,
           borderRadius: radius.plate,
-          boxShadow: `0 1px 0 ${colors.lip}, 0 10px 24px -8px ${colors.shadow}`,
+          boxShadow: overlay,
         },
-        arrow: { color: colors.screen },
+        arrow: {
+          color: colors['surface-raised'],
+          '&::before': { border: `1px solid ${colors.border}` },
+        },
       },
     },
     MuiTableCell: {
@@ -542,7 +527,7 @@ export function createAppTheme(branding?: BrandingConfig, options: AppThemeOptio
     shadows: instrument.shadows[mode] as Shadows,
     breakpoints: BREAKPOINTS,
     transitions: transitionsOf(options.reducedMotion === true),
-    components: componentsOf(colors, options.reducedMotion === true),
+    components: componentsOf(mode, colors, options.reducedMotion === true),
     instrument: MEASURES,
   });
 }
