@@ -1,9 +1,9 @@
-import Chip from '@mui/material/Chip';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import { Status } from './Status.js';
 
 /** The minimal master key shape this presentational table needs (decoupled from the API contract). */
 export type EncryptionKeyRow = {
@@ -51,12 +51,12 @@ export function EncryptionKeyTable({ keys }: EncryptionKeyTableProps) {
             <TableRow key={key.keyId} data-testid={`encryption-key-row-${key.keyId}`}>
               <TableCell>{key.version}</TableCell>
               <TableCell>
-                <Chip
-                  size="small"
-                  label={isActive ? 'active' : 'retired'}
-                  color={isActive ? 'success' : 'default'}
-                  data-testid={`encryption-key-state-${key.keyId}`}
-                />
+                <Status
+                  kind={isActive ? 'success' : 'off'}
+                  testId={`encryption-key-state-${key.keyId}`}
+                >
+                  {isActive ? 'active' : 'retired'}
+                </Status>
               </TableCell>
               <TableCell>{new Date(key.createdWhen).toLocaleString()}</TableCell>
               <TableCell>
