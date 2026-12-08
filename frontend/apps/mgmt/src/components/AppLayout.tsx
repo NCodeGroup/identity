@@ -47,7 +47,7 @@ export function AppLayout({
 }: AppLayoutProps) {
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-      <AppBar position="static" color="default" elevation={1}>
+      <AppBar position="static" color="default">
         <Toolbar sx={{ gap: 2 }}>
           {onHome && (
             <Button size="small" startIcon={<HomeIcon />} onClick={onHome} data-testid="go-home">
