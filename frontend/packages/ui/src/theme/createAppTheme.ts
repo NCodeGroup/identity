@@ -397,6 +397,17 @@ function componentsOf(
         },
       },
     },
+    // An app bar stands on the page, its foot a hairline, with no shadow.
+    MuiAppBar: {
+      defaultProps: { elevation: 0 },
+      styleOverrides: {
+        root: {
+          backgroundColor: colors.page,
+          color: colors.text,
+          borderBottom: `1px solid ${colors.border}`,
+        },
+      },
+    },
     // Instrument draws depth with edges, never a gradient, so a dark sheet takes no elevation overlay.
     MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
     MuiCard: {
@@ -446,11 +457,10 @@ function componentsOf(
     MuiTableCell: {
       styleOverrides: {
         root: { borderBottomColor: colors.border },
-        // A table's head is engraved on a sunken ground.
+        // A table's head names its columns in sentence case, at weight 600 in text, with no fill.
         head: {
-          ...style(instrument.typography.variants.label),
-          color: colors['text-secondary'],
-          backgroundColor: colors['surface-sunken'],
+          ...style(instrument.typography.variants.field),
+          color: colors.text,
         },
       },
     },

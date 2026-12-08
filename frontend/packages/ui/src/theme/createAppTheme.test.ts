@@ -440,6 +440,18 @@ describe('createAppTheme', () => {
     expect(overrides(components?.MuiPaper)).toEqual({ backgroundImage: 'none' });
   });
 
+  it.each(MODES)('stands an app bar on the %s page on a hairline foot, with no shadow', (mode) => {
+    const { page, text, border } = instrument.palette[mode].instrument;
+    const { components } = createAppTheme({ mode });
+
+    expect(components?.MuiAppBar?.defaultProps).toEqual({ elevation: 0 });
+    expect(overrides(components?.MuiAppBar)).toEqual({
+      backgroundColor: page,
+      color: text,
+      borderBottom: `1px solid ${border}`,
+    });
+  });
+
   it('rounds a card to the module radius on a hairline edge', () => {
     expect(overrides(createAppTheme({ mode: 'light' }).components?.MuiCard)).toEqual({
       borderRadius: 14,
@@ -491,18 +503,20 @@ describe('createAppTheme', () => {
     });
   });
 
-  it("engraves a table's head on a sunken ground", () => {
-    const { label } = instrument.typography.variants;
+  it("names a table's columns in sentence case at weight 600, with no fill", () => {
+    const { field } = instrument.typography.variants;
     const cell = createAppTheme({ mode: 'light' }).components?.MuiTableCell?.styleOverrides as {
       head: Record<string, unknown>;
     };
 
     expect(cell.head).toMatchObject({
-      textTransform: label.textTransform,
-      letterSpacing: label.letterSpacing,
-      backgroundColor: instrument.palette.light.instrument['surface-sunken'],
+      fontSize: field.fontSize,
+      fontWeight: 600,
+      fontStretch: field.fontStretch,
+      color: instrument.palette.light.instrument.text,
     });
-    expect(cell.head.textTransform).toBe('uppercase');
+    expect(cell.head).not.toHaveProperty('textTransform');
+    expect(cell.head).not.toHaveProperty('backgroundColor');
   });
 
   it.each([
