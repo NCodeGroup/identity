@@ -3,15 +3,18 @@
 - **Status:** Accepted
 - **Date:** 2026-10-20
 - **Deciders:** NCode Group
-- **Refines:** [project-template ADR-0003](project-template/0003-agent-work-is-planned-on-a-frontier-model-and-executed-on-a-cheaper-one.md)
+- **Refines:** [project-template ADR-0003](project-template/0003-agent-work-is-planned-on-a-frontier-model-and-executed-on-a-cheaper-one.md), [project-template ADR-0097](project-template/0097-planning-runs-on-opus-and-every-other-stage-on-sonnet.md)
 
 ## Context
 
 [project-template ADR-0003](project-template/0003-agent-work-is-planned-on-a-frontier-model-and-executed-on-a-cheaper-one.md)
 has a frontier model plan, re-plan and orchestrate, and a cheaper model execute one verified step at a time, sending any
-step that needs a decision back to the frontier model. Its `PLAN.md` contract, its escalation, verification and review
-rules, and its ownership of the workflow files by the template all hold here. This record fixes what the template
-leaves to the project: the family's models, tools and runtime adapters.
+step that needs a decision back to the frontier model.
+[project-template ADR-0097](project-template/0097-planning-runs-on-opus-and-every-other-stage-on-sonnet.md) names the
+models of the stages: planning and re-planning run on Opus, and every other stage, orchestrating included, on Sonnet,
+each in a subagent or agent that names its model. ADR-0003's `PLAN.md` contract, its escalation, verification and review
+rules, and its ownership of the workflow files by the template all hold here, with ADR-0097's models. This record fixes
+what the template leaves to the project: the family's models, tools and runtime adapters.
 
 The same split serves [`NCodeGroup/identity-platform`](https://github.com/NCodeGroup/identity-platform), whose
 decisions are recorded in this repository.
@@ -28,16 +31,17 @@ Three forces shape the choices:
 
 ## Decision
 
-**Claude Opus 5.5 plans, re-plans, orchestrates and analyzes; Claude Sonnet 5.5 executes one verified step at a time
-and reviews; a step that needs thinking goes back to Opus.** Every model is a GitHub Copilot built-in, so every
+**Claude Opus 5.5 plans, re-plans and analyzes; Claude Sonnet 5.5 orchestrates, executes one verified step at a time,
+reviews and lands; a step that needs thinking goes back to Opus.** Every model is a GitHub Copilot built-in, so every
 contributor has the whole loop:
 
-| Role                                | Agents and prompts                                                                              | Model             |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
-| Plan, re-plan, orchestrate, analyze | Copilot Planner, Copilot Orchestrator, `/plan-*`, `/handoff-plan`, `/replan-step`, `/analyze-*` | Claude Opus 5.5   |
-| Execute                             | Copilot Implementer, `/execute-step`, the `plan-executor` agent                                 | Claude Sonnet 5.5 |
-| Review                              | Copilot Reviewer, `/review-plan-diff`, `/review-code`                                           | Claude Sonnet 5.5 |
-| Execute a mechanical step           | The planner's **Execute next step (fast model)** handoff                                        | Claude Haiku 5.5  |
+| Role                      | Agents and prompts                                                                                      | Model             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------- |
+| Plan, re-plan, analyze    | Copilot Planner, `/plan-*`, `/handoff-plan`, `/replan-step`, `/analyze-*`                               | Claude Opus 5.5   |
+| Orchestrate and land      | Copilot Orchestrator, `/orchestrate-plan`, `/ship-plan`, `/finish-plan`, `/run-issues`, `/run-feedback` | Claude Sonnet 5.5 |
+| Execute                   | Copilot Implementer, `/execute-step`, the `plan-executor` agent                                         | Claude Sonnet 5.5 |
+| Review                    | Copilot Reviewer, `/review-plan-diff`, `/review-code`                                                   | Claude Sonnet 5.5 |
+| Execute a mechanical step | The planner's **Execute next step (fast model)** handoff                                                | Claude Haiku 5.5  |
 
 ### Models and runtimes
 
