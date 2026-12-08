@@ -78,11 +78,11 @@ describe('App', () => {
     vi.mocked(takeSetupFragment).mockReturnValue({});
   });
 
-  it('shows progress while it loads the status', async () => {
+  it('says that it is loading the status', async () => {
     vi.mocked(getStatus).mockResolvedValue(READY);
     renderApp();
 
-    expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the setup status');
     await screen.findByLabelText(/^Setup token/);
   });
 
