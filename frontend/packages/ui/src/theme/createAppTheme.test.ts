@@ -440,7 +440,7 @@ describe('createAppTheme', () => {
     expect(props.indeterminateIcon?.type).toBe(CheckboxIndeterminateIcon);
     expect(overrides(components?.MuiCheckbox)).toMatchObject({
       '& .NcControl-face': { fill: colors.well, stroke: colors['border-strong'] },
-      '& .NcControl-mark': { stroke: colors['on-primary'] },
+      '& .NcControl-mark': { stroke: colors['on-primary'], strokeWidth: 2 },
       '&.Mui-checked .NcControl-face, &.MuiCheckbox-indeterminate .NcControl-face': {
         fill: colors.primary,
         stroke: colors['primary-edge'],

@@ -165,9 +165,17 @@ const HAZARD_BAR = 9;
 // The gap between an alert's bar and its text, in pixels.
 const BAR_GAP = 13;
 
-// The width of a bold line, a current tab's and a latched key's, in pixels: NCode Brand's border-bold, which
-// mui/instrument.json does not carry.
+// The width of a bold line, a current tab's, a latched key's and a chosen radio's ring, in pixels: NCode Brand's
+// border-bold, which mui/instrument.json does not carry until NCode Brand exports it
+// (https://github.com/NCodeGroup/brand/issues/97).
 const BORDER_BOLD = 2;
+
+// The width of a check box's tick and bar, in pixels, as NCode Brand's base.css draws a checked box's tick.
+const TICK = 2;
+
+// The weight of a selector's current entry: NCode Brand's weight-semibold, which mui/instrument.json carries only
+// inside its type roles.
+const SEMIBOLD = 600;
 
 const MEASURES: InstrumentMeasures = {
   radius: instrument.radius,
@@ -331,7 +339,7 @@ function componentsOf(
           [`& .${CONTROL_MARK}`]: {
             fill: 'none',
             stroke: colors['on-primary'],
-            strokeWidth: 2,
+            strokeWidth: TICK,
             strokeLinecap: 'round',
             strokeLinejoin: 'round',
           },
@@ -355,7 +363,10 @@ function componentsOf(
       styleOverrides: {
         root: {
           [`& .${CONTROL_FACE}`]: { fill: colors.well, stroke: colors['border-strong'] },
-          [`&.Mui-checked .${CONTROL_FACE}`]: { stroke: colors['primary-text'], strokeWidth: 2 },
+          [`&.Mui-checked .${CONTROL_FACE}`]: {
+            stroke: colors['primary-text'],
+            strokeWidth: BORDER_BOLD,
+          },
           [`& .${CONTROL_MARK}`]: { fill: colors['primary-text'] },
           [`&.Mui-disabled .${CONTROL_FACE}`]: {
             fill: colors['surface-sunken'],
@@ -430,7 +441,7 @@ function componentsOf(
       styleOverrides: {
         root: {
           color: colors['text-secondary'],
-          [`&.${tabClasses.selected}`]: { color: colors['primary-text'], fontWeight: 600 },
+          [`&.${tabClasses.selected}`]: { color: colors['primary-text'], fontWeight: SEMIBOLD },
         },
       },
     },
