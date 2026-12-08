@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { Status, type StatusKind } from '@ncodegroup/identity-ui';
 
 /** The lifecycle state of a single step in the flow walkthrough. */
 export type StepStatus = 'idle' | 'active' | 'done' | 'error';
@@ -25,17 +25,17 @@ const STATUS_LABEL: Record<StepStatus, string> = {
   error: 'Error',
 };
 
-const STATUS_COLOR: Record<StepStatus, 'default' | 'primary' | 'success' | 'error'> = {
-  idle: 'default',
-  active: 'primary',
+const STATUS_KIND: Record<StepStatus, StatusKind> = {
+  idle: 'off',
+  active: 'info',
   done: 'success',
-  error: 'error',
+  error: 'danger',
 };
 
 /**
- * Stateless card for one step of the authorization-code + PKCE walkthrough: a numbered header, a status chip, an
- * optional description, and arbitrary content (inputs, artifacts, actions) supplied by the container. Prop-driven so
- * it renders in isolation.
+ * Stateless card for one step of the authorization-code + PKCE walkthrough: a numbered header, a status word, an
+ * optional description, and arbitrary content (inputs, artifacts, actions) supplied by the container. Prop-driven so it
+ * renders in isolation.
  */
 export function StepCard({ index, title, status, description, children }: StepCardProps) {
   return (
@@ -46,16 +46,13 @@ export function StepCard({ index, title, status, description, children }: StepCa
           spacing={1.5}
           sx={{ alignItems: 'center', mb: description ? 0.5 : 1 }}
         >
-          <Chip size="small" label={index} color={STATUS_COLOR[status]} />
+          <Typography component="span" sx={{ fontWeight: 600, color: 'text.secondary' }}>
+            {index}
+          </Typography>
           <Typography variant="h6" component="h2" sx={{ flexGrow: 1 }}>
             {title}
           </Typography>
-          <Chip
-            size="small"
-            variant="outlined"
-            color={STATUS_COLOR[status]}
-            label={STATUS_LABEL[status]}
-          />
+          <Status kind={STATUS_KIND[status]}>{STATUS_LABEL[status]}</Status>
         </Stack>
         {description ? (
           <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>{description}</Typography>
