@@ -1,11 +1,11 @@
 import { lazy, Suspense, useMemo } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { useAppSelector } from '@ncodegroup/identity-store';
+import { Waiting } from '@ncodegroup/identity-ui';
 import { createFlowDeps } from './flow.js';
 
 // The surface's container is its own chunk, so the shell renders before it loads (ADR-1151).
@@ -45,7 +45,7 @@ export function App() {
           walks the authorization-code + PKCE flow end to end, surfacing every artifact along the
           way.
         </Typography>
-        <Suspense fallback={<CircularProgress aria-label="Loading" />}>
+        <Suspense fallback={<Waiting>Loading the flow explorer</Waiting>}>
           <FlowExplorer runtime={runtime} deps={deps} />
         </Suspense>
       </Container>
