@@ -99,7 +99,7 @@ describe('ConsoleClientStep', () => {
     ).toBeChecked();
     expect(screen.getByLabelText(/^Client ID/)).toHaveValue('hinted-console');
     expect(screen.getByLabelText(/^Console URL/)).toHaveValue('https://console.example.test');
-    expect(screen.getByRole('progressbar', { name: 'Fetching the key set' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Fetching the key set');
 
     expect(
       await screen.findByText('Fetched from https://console.example.test/bff/jwks'),
@@ -107,7 +107,7 @@ describe('ConsoleClientStep', () => {
     expect(screen.getByLabelText(/^Public JWK Set/)).toHaveValue(
       JSON.stringify(PUBLIC_JWKS, null, 2),
     );
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(loadKeySet).toHaveBeenCalledExactlyOnceWith(
       'https://console.example.test',
       expect.any(AbortSignal),
@@ -188,7 +188,7 @@ describe('ConsoleClientStep', () => {
     renderStep(undefined, { baseUrl: 'https://console.example.test' });
 
     await waitFor(() => {
-      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByLabelText(/^Public JWK Set/)).toHaveValue('');
