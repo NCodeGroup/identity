@@ -10,6 +10,7 @@ import { alertClasses } from '@mui/material/Alert';
 import { alertTitleClasses } from '@mui/material/AlertTitle';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import { switchClasses } from '@mui/material/Switch';
+import { tableBodyClasses } from '@mui/material/TableBody';
 import { deriveBrand, type DerivedColors } from '@ncodegroup/identity-brand/derive';
 import instrument from '@ncodegroup/identity-brand/instrument.json';
 import type { BrandingConfig } from '@ncodegroup/identity-config';
@@ -539,6 +540,14 @@ function componentsOf(
         arrow: {
           color: colors['surface-raised'],
           '&::before': { border: `1px solid ${colors.border}` },
+        },
+      },
+    },
+    // A row of a table's body takes the sunken ground under the pointer.
+    MuiTableRow: {
+      styleOverrides: {
+        root: {
+          [`.${tableBodyClasses.root} &:hover`]: { backgroundColor: colors['surface-sunken'] },
         },
       },
     },

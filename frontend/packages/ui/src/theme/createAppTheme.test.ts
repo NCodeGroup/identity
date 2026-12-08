@@ -579,6 +579,14 @@ describe('createAppTheme', () => {
     expect(cell.head).not.toHaveProperty('backgroundColor');
   });
 
+  it('grounds a body row under the pointer on surface-sunken', () => {
+    expect(overrides(createAppTheme({ mode: 'light' }).components?.MuiTableRow)).toEqual({
+      '.MuiTableBody-root &:hover': {
+        backgroundColor: instrument.palette.light.instrument['surface-sunken'],
+      },
+    });
+  });
+
   it.each([
     ['success', 'success'],
     ['info', 'info'],
