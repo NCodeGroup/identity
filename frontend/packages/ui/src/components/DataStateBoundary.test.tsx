@@ -14,11 +14,22 @@ describe('DataStateBoundary', () => {
     expect(screen.queryByTestId('data-empty')).not.toBeInTheDocument();
   });
 
-  it('shows a progress indicator instead of the children while loading', () => {
+  it('says that it is loading instead of the children while loading', () => {
     render(<DataStateBoundary isLoading>{content}</DataStateBoundary>);
 
-    expect(screen.getByTestId('data-loading')).toContainElement(screen.getByRole('progressbar'));
+    expect(screen.getByTestId('data-loading')).toContainElement(screen.getByRole('status'));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading');
     expect(screen.queryByTestId('content')).not.toBeInTheDocument();
+  });
+
+  it('names what it waits for', () => {
+    render(
+      <DataStateBoundary isLoading loadingMessage="Loading clients">
+        {content}
+      </DataStateBoundary>,
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading clients');
   });
 
   it('prefers the loading state over an error and an empty state', () => {

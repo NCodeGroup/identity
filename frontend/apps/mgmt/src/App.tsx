@@ -1,8 +1,8 @@
 import { Fragment, lazy, Suspense, useEffect } from 'react';
-import CircularProgress from '@mui/material/CircularProgress';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { useAppSelector, useGetTeamQuery, useGetTenantQuery } from '@ncodegroup/identity-store';
+import { Waiting } from '@ncodegroup/identity-ui';
 import { AppLayout } from './components/AppLayout.js';
 import { permittedRoute, teamExit, tenantExit } from './access.js';
 import { useCallerAccess } from './useCallerAccess.js';
@@ -76,7 +76,7 @@ const TenantDetailPage = lazy(() =>
   import('./containers/TenantDetailPage.js').then((m) => ({ default: m.TenantDetailPage })),
 );
 
-const surfaceFallback = <CircularProgress aria-label="Loading" data-testid="surface-loading" />;
+const surfaceFallback = <Waiting testId="surface-loading">Loading the page</Waiting>;
 
 /**
  * Stateful shell. The address bar owns the navigation state (ADR-1255): the route is the caller's home or names the

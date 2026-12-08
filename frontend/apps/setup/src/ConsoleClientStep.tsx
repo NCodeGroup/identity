@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
-import CircularProgress from '@mui/material/CircularProgress';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { Waiting } from '@ncodegroup/identity-ui';
 import type { RootAccount } from './RootAccountStep.js';
 import type { ConsoleHint } from './consoleHint.js';
 import {
@@ -277,7 +277,7 @@ export function ConsoleClientStep({
               >
                 Fetch from the console
               </Button>
-              {fetching ? <CircularProgress size={24} aria-label="Fetching the key set" /> : null}
+              {fetching ? <Waiting>Fetching the key set</Waiting> : null}
             </Stack>
           ) : null}
           {fetchWarning ? <Alert severity="warning">{fetchWarning}</Alert> : null}

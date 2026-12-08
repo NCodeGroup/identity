@@ -4,9 +4,9 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { Waiting } from '@ncodegroup/identity-ui';
 import { ConsoleClientStep } from './ConsoleClientStep.js';
 import { DonePage } from './DonePage.js';
 import { RootAccountStep, type RootAccount } from './RootAccountStep.js';
@@ -72,7 +72,7 @@ export function App() {
       case 'loading':
         return (
           <Stack sx={{ alignItems: 'center' }}>
-            <CircularProgress aria-label="Loading" />
+            <Waiting>Loading the setup status</Waiting>
           </Stack>
         );
       case 'notFound':

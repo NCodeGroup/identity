@@ -1,9 +1,9 @@
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { Status } from './Status.js';
 
 /** The minimal root key shape this presentational card needs (decoupled from the API contract). */
 export type EncryptionRootKeyRow = {
@@ -47,7 +47,7 @@ export type EncryptionRootKeyCardProps = {
 const stateLabel = (state: string): 'active' | 'removing' | 'unavailable' =>
   state === 'active' || state === 'removing' ? state : 'unavailable';
 
-const stateColor = { active: 'success', removing: 'warning', unavailable: 'error' } as const;
+const stateKind = { active: 'success', removing: 'warning', unavailable: 'danger' } as const;
 
 const formatWhen = (when: string | null | undefined): string =>
   when ? new Date(when).toLocaleString() : '—';
@@ -132,12 +132,9 @@ export function EncryptionRootKeyCard({
                   <Typography variant="body2" color="text.secondary" sx={{ minWidth: 120 }}>
                     State
                   </Typography>
-                  <Chip
-                    size="small"
-                    label={state}
-                    color={stateColor[state]}
-                    data-testid="root-key-state"
-                  />
+                  <Status kind={stateKind[state]} testId="root-key-state">
+                    {state}
+                  </Status>
                 </Stack>
               )}
               {rootKey.createdWhen && (

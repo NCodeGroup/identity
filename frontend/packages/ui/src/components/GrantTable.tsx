@@ -1,4 +1,3 @@
-import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
@@ -8,6 +7,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import BlockIcon from '@mui/icons-material/Block';
+import { Status, type StatusKind } from './Status.js';
 
 /** The minimal grant shape this presentational table needs (decoupled from the API contract). */
 export type GrantRow = {
@@ -31,17 +31,17 @@ export type GrantTableProps = {
   readonly onRevoke?: (grantId: string) => void;
 };
 
-type GrantStatus = { readonly label: string; readonly color: 'success' | 'default' | 'warning' };
+type GrantStatus = { readonly label: string; readonly kind: StatusKind };
 
 /** Derives the display status of a grant from its lifecycle timestamps (revoked wins over expired/active). */
 function grantStatus(grant: GrantRow, now: number): GrantStatus {
   if (grant.revokedWhen) {
-    return { label: 'Revoked', color: 'default' };
+    return { label: 'Revoked', kind: 'off' };
   }
   if (grant.expiresWhen && Date.parse(grant.expiresWhen) <= now) {
-    return { label: 'Expired', color: 'warning' };
+    return { label: 'Expired', kind: 'warning' };
   }
-  return { label: 'Active', color: 'success' };
+  return { label: 'Active', kind: 'success' };
 }
 
 /** Formats an ISO-8601 instant for display, falling back to the raw value if it is unparseable. */
@@ -80,7 +80,7 @@ export function GrantTable({ grants, now, onRevoke }: GrantTableProps) {
               <TableCell>{grant.subjectId ?? '—'}</TableCell>
               <TableCell>{formatInstant(grant.createdWhen)}</TableCell>
               <TableCell>
-                <Chip size="small" color={status.color} label={status.label} />
+                <Status kind={status.kind}>{status.label}</Status>
               </TableCell>
               {showActions && (
                 <TableCell align="right">

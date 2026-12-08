@@ -1,4 +1,3 @@
-import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
@@ -9,6 +8,7 @@ import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { Status } from './Status.js';
 
 /** The minimal team shape this presentational table needs (decoupled from the API contract). */
 export type TeamRow = {
@@ -63,11 +63,9 @@ export function TeamTable({ teams, showParent, onSelect, onEdit, onDelete }: Tea
               </TableCell>
             )}
             <TableCell>
-              <Chip
-                size="small"
-                color={team.isDisabled ? 'default' : 'success'}
-                label={team.isDisabled ? 'Disabled' : 'Active'}
-              />
+              <Status kind={team.isDisabled ? 'off' : 'success'}>
+                {team.isDisabled ? 'Disabled' : 'Active'}
+              </Status>
             </TableCell>
             {showActions && (
               <TableCell align="right">

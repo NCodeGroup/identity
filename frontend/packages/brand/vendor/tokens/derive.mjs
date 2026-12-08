@@ -1,5 +1,5 @@
 /*
- * The tenant derivation of NCode Brand 0.13.0: a tenant's primary and secondary color -> every color they touch,
+ * The tenant derivation of NCode Brand 0.25.0: a tenant's primary and secondary color -> every color they touch,
  * light and dark, with each pairing held at its contrast floor. It computes what tokens/tokens.css derives in CSS,
  * then moves a color whose pairing is below its floor (4.5 to 1 for text, 3 to 1 for a part) until it reaches it.
  * For NCode Blue and the proof colors it changes nothing, so it agrees with tokens.css.
@@ -389,7 +389,6 @@ const DATA = {
     "primary-hover",
     "primary-pressed",
     "primary-edge",
-    "primary-lip",
     "primary-text",
     "primary-subtle",
     "primary-subtle-border",
@@ -402,6 +401,14 @@ const DATA = {
     "on-screen-secondary",
     "on-screen-muted",
     "screen-hot",
+    "code-surface",
+    "code-border",
+    "code-text",
+    "code-name",
+    "code-comment",
+    "code-keyword",
+    "code-literal",
+    "code-mark",
     "scope-tenant",
     "scope-team",
     "scope-platform"
@@ -409,7 +416,9 @@ const DATA = {
   "ramps": {
     "stone.0": "#FFFFFF",
     "amber.300": "#FAC13B",
-    "stone.925": "#171714"
+    "stone.100": "#F0F0ED",
+    "stone.925": "#171714",
+    "stone.975": "#0A0A08"
   },
   "themes": {
     "light": {
@@ -448,13 +457,6 @@ const DATA = {
           "l": "min(l * 0.78, 0.55)",
           "c": "c * 0.78",
           "h": "h"
-        },
-        "primary-lip": {
-          "mix": [
-            "{color.primary}",
-            "#000000"
-          ],
-          "share": 40
         },
         "primary-text": {
           "from": "{brand}",
@@ -515,6 +517,14 @@ const DATA = {
           "h": "h + 4"
         },
         "screen-hot": "{amber.300}",
+        "code-surface": "{stone.100}",
+        "code-border": "{color.border}",
+        "code-text": "{color.text-secondary}",
+        "code-name": "{color.text}",
+        "code-comment": "{color.text-muted}",
+        "code-keyword": "{color.primary-text}",
+        "code-literal": "{color.warning-text}",
+        "code-mark": "{color.primary-subtle}",
         "scope-tenant": {
           "from": "{brand-secondary}",
           "l": "min(l, 0.48)",
@@ -531,6 +541,7 @@ const DATA = {
         "surface-raised": "#FFFFFF",
         "surface-sunken": "#F0F0ED",
         "well": "#FFFFFF",
+        "sheet": "#FFFFFF",
         "control": "#FFFFFF",
         "control-hover": "#F0F0ED",
         "control-pressed": "#D9D9D4",
@@ -538,7 +549,6 @@ const DATA = {
         "ghost-pressed": "rgb(23 23 20 / 0.15)",
         "border": "#D9D9D4",
         "border-strong": "#797972",
-        "lamp-unlit": "#BEBEB8",
         "text": "#171714",
         "text-secondary": "#4B4B45",
         "text-muted": "#5E5E58",
@@ -563,7 +573,6 @@ const DATA = {
         "danger-subtle": "#FFF2F0",
         "danger-border": "#FF958D",
         "danger-hover": "#9C1B18",
-        "danger-lip": "#711612",
         "info": "#0033CC",
         "on-info": "#FFFFFF",
         "info-mark": "#0033CC",
@@ -573,10 +582,6 @@ const DATA = {
         "hazard": "#F4AD1D",
         "on-hazard": "#171714",
         "logo": "#0033CC",
-        "lip": "#BEBEB8",
-        "shade": "rgb(23 23 20 / 0.08)",
-        "screen-shade": "rgb(0 0 0 / 0.3)",
-        "glint": "#FFFFFF",
         "shadow": "rgb(23 23 20 / 0.2)",
         "scrim": "rgb(23 23 20 / 0.5)"
       }
@@ -616,13 +621,6 @@ const DATA = {
             "#000000"
           ],
           "share": 10
-        },
-        "primary-lip": {
-          "mix": [
-            "{color.primary}",
-            "#000000"
-          ],
-          "share": 48
         },
         "primary-text": "{color.primary}",
         "primary-subtle": {
@@ -678,6 +676,14 @@ const DATA = {
           "h": "h + 4"
         },
         "screen-hot": "{amber.300}",
+        "code-surface": "{stone.975}",
+        "code-border": "{color.border}",
+        "code-text": "{color.text-secondary}",
+        "code-name": "{color.text}",
+        "code-comment": "{color.text-muted}",
+        "code-keyword": "{color.primary-text}",
+        "code-literal": "{color.warning-text}",
+        "code-mark": "{color.primary-subtle}",
         "scope-tenant": "{color.screen-lit}",
         "scope-team": "{color.text}",
         "scope-platform": "{color.hazard}"
@@ -689,6 +695,7 @@ const DATA = {
         "surface-raised": "#282824",
         "surface-sunken": "#11110F",
         "well": "#0A0A08",
+        "sheet": "#171714",
         "control": "#282824",
         "control-hover": "#343430",
         "control-pressed": "#11110F",
@@ -696,7 +703,6 @@ const DATA = {
         "ghost-pressed": "rgb(240 240 237 / 0.18)",
         "border": "#343430",
         "border-strong": "#797972",
-        "lamp-unlit": "#4B4B45",
         "text": "#F0F0ED",
         "text-secondary": "#BEBEB8",
         "text-muted": "#93938C",
@@ -721,7 +727,6 @@ const DATA = {
         "danger-subtle": "#31100D",
         "danger-border": "#711612",
         "danger-hover": "#FFADA6",
-        "danger-lip": "#9C1B18",
         "info": "#809FFF",
         "on-info": "#071339",
         "info-mark": "#809FFF",
@@ -731,10 +736,6 @@ const DATA = {
         "hazard": "#F4AD1D",
         "on-hazard": "#171714",
         "logo": "#809FFF",
-        "lip": "#000000",
-        "shade": "rgb(0 0 0 / 0.55)",
-        "screen-shade": "rgb(0 0 0 / 0.3)",
-        "glint": "rgb(255 255 255 / 0.06)",
         "shadow": "rgb(0 0 0 / 0.7)",
         "scrim": "rgb(0 0 0 / 0.68)"
       }
@@ -787,7 +788,21 @@ const DATA = {
           "fg": [
             "primary-text"
           ],
+          "bg": "sheet",
+          "floor": 4.5
+        },
+        {
+          "fg": [
+            "primary-text"
+          ],
           "bg": "primary-subtle",
+          "floor": 4.5
+        },
+        {
+          "fg": [
+            "code-keyword"
+          ],
+          "bg": "code-surface",
           "floor": 4.5
         }
       ]
@@ -838,7 +853,21 @@ const DATA = {
           "fg": [
             "primary"
           ],
+          "bg": "sheet",
+          "floor": 4.5
+        },
+        {
+          "fg": [
+            "primary"
+          ],
           "bg": "primary-subtle",
+          "floor": 4.5
+        },
+        {
+          "fg": [
+            "code-keyword"
+          ],
+          "bg": "code-surface",
           "floor": 4.5
         }
       ]
@@ -1001,6 +1030,20 @@ const DATA = {
           ],
           "bg": "primary-subtle",
           "floor": 4.5
+        },
+        {
+          "fg": [
+            "code-comment"
+          ],
+          "bg": "code-mark",
+          "floor": 4.5
+        },
+        {
+          "fg": [
+            "code-literal"
+          ],
+          "bg": "code-mark",
+          "floor": 4.5
         }
       ]
     },
@@ -1023,6 +1066,20 @@ const DATA = {
             "text-secondary"
           ],
           "bg": "primary-subtle",
+          "floor": 4.5
+        },
+        {
+          "fg": [
+            "code-comment"
+          ],
+          "bg": "code-mark",
+          "floor": 4.5
+        },
+        {
+          "fg": [
+            "code-literal"
+          ],
+          "bg": "code-mark",
           "floor": 4.5
         }
       ]
@@ -1177,7 +1234,6 @@ const DATA = {
     "primary-hover": "--nc-color-primary-hover",
     "primary-pressed": "--nc-color-primary-pressed",
     "primary-edge": "--nc-color-primary-edge",
-    "primary-lip": "--nc-color-primary-lip",
     "primary-text": "--nc-color-primary-text",
     "primary-subtle": "--nc-color-primary-subtle",
     "primary-subtle-border": "--nc-color-primary-subtle-border",
@@ -1190,6 +1246,14 @@ const DATA = {
     "on-screen-secondary": "--nc-color-on-screen-secondary",
     "on-screen-muted": "--nc-color-on-screen-muted",
     "screen-hot": "--nc-color-screen-hot",
+    "code-surface": "--nc-color-code-surface",
+    "code-border": "--nc-color-code-border",
+    "code-text": "--nc-color-code-text",
+    "code-name": "--nc-color-code-name",
+    "code-comment": "--nc-color-code-comment",
+    "code-keyword": "--nc-color-code-keyword",
+    "code-literal": "--nc-color-code-literal",
+    "code-mark": "--nc-color-code-mark",
     "scope-tenant": "--nc-color-scope-tenant",
     "scope-team": "--nc-color-scope-team",
     "scope-platform": "--nc-color-scope-platform",
@@ -1200,7 +1264,7 @@ const DATA = {
 const derive = createDerive(DATA);
 
 /** The NCode Brand release this module came from. */
-export const version = "0.13.0";
+export const version = "0.25.0";
 export const deriveBrand = derive.deriveBrand;
 export const customProperties = derive.customProperties;
 export const derivedColors = derive.derivedColors;

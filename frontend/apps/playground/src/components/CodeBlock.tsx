@@ -6,14 +6,15 @@ export type CodeBlockProps = {
   readonly label?: string;
   /** The text to display in the code style (a URL, token, or JSON document). */
   readonly value: string;
-  /** Marks the content as sensitive so it renders on Instrument's warning wash. */
+  /** Marks the content as a secret, such as a token, so it is set in the listing's literal ink. */
   readonly sensitive?: boolean;
 };
 
 /**
- * Stateless block in the theme's code style for a URL, token, or JSON document; a sensitive value takes Instrument's
- * warning wash. Wraps long values and preserves whitespace so the artifact is legible without truncation. Prop-driven
- * so it renders in isolation.
+ * Stateless block in the theme's code style for a URL, token, or JSON document, on the field of a listing:
+ * `code-surface` edged by `code-border`. A sensitive value is set in `code-literal`, as a secret shown once is, and any
+ * other in `code-text` (ADR-1516). Wraps long values and preserves whitespace so the artifact is legible without
+ * truncation. Prop-driven so it renders in isolation.
  */
 export function CodeBlock({ label, value, sensitive = false }: CodeBlockProps) {
   return (
@@ -34,9 +35,10 @@ export function CodeBlock({ label, value, sensitive = false }: CodeBlockProps) {
           whiteSpace: 'pre-wrap',
           wordBreak: 'break-all',
           overflowX: 'auto',
-          bgcolor: sensitive ? 'instrument.warning-subtle' : 'action.hover',
+          bgcolor: 'instrument.code-surface',
           border: '1px solid',
-          borderColor: sensitive ? 'instrument.warning-border' : 'divider',
+          borderColor: 'instrument.code-border',
+          color: sensitive ? 'instrument.code-literal' : 'instrument.code-text',
         }}
       >
         {value}

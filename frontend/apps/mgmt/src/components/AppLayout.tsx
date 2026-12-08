@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import HomeIcon from '@mui/icons-material/Home';
 import LogoutIcon from '@mui/icons-material/Logout';
-import { ScopeBadge, type ScopeKind } from '@ncodegroup/identity-ui';
+import { ScopeBadge, Sheet, type ScopeKind } from '@ncodegroup/identity-ui';
 
 export type AppLayoutProps = {
   readonly title: string;
@@ -29,10 +29,10 @@ export type AppLayoutProps = {
 };
 
 /**
- * Stateless console chrome. The security boundary (platform, team or tenant) is rendered prominently in the
- * header via {@link ScopeBadge} when a scope is active; the Home control is only shown when a home handler is
- * provided, the back control only when the active scope has an enclosing scope to return to, and the subject +
- * sign-out control only when a session is active. Holds no state.
+ * Stateless console chrome. The security boundary (platform, team or tenant) is rendered prominently in the header via
+ * {@link ScopeBadge} when a scope is active; the Home control is only shown when a home handler is provided, the back
+ * control only when the active scope has an enclosing scope to return to, and the subject + sign-out control only when
+ * a session is active. The page's data stands on one {@link Sheet} (ADR-1516). Holds no state.
  */
 export function AppLayout({
   title,
@@ -47,7 +47,7 @@ export function AppLayout({
 }: AppLayoutProps) {
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-      <AppBar position="static" color="default" elevation={1}>
+      <AppBar position="static" color="default">
         <Toolbar sx={{ gap: 2 }}>
           {onHome && (
             <Button size="small" startIcon={<HomeIcon />} onClick={onHome} data-testid="go-home">
@@ -92,7 +92,7 @@ export function AppLayout({
         </Toolbar>
       </AppBar>
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        {children}
+        <Sheet testId="console-sheet">{children}</Sheet>
       </Container>
     </Box>
   );

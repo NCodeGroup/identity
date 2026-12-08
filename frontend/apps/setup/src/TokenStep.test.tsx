@@ -76,13 +76,13 @@ describe('TokenStep', () => {
 
     expect(onContinue).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: /Continue/ })).toBeDisabled();
-    expect(screen.getByRole('progressbar', { name: 'Checking the token' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Checking the token');
 
     resolve(undefined);
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
     });
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('shows the message of a rejected token and stays on the step', async () => {

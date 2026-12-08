@@ -1,11 +1,11 @@
 import { lazy, Suspense } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { useAppSelector } from '@ncodegroup/identity-store';
+import { Waiting } from '@ncodegroup/identity-ui';
 
 // The surface's container is its own chunk, so the shell renders before it loads (ADR-1151).
 const ConformanceDashboard = lazy(() =>
@@ -27,7 +27,7 @@ export function App() {
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-      <AppBar position="static" color="default" elevation={1}>
+      <AppBar position="static" color="default">
         <Toolbar>
           <Typography variant="h6" component="h1" sx={{ flexGrow: 1 }}>
             {productName} · Conformance
@@ -44,7 +44,7 @@ export function App() {
           reports Basic/Config OP readiness, and measures coverage of the full published
           OAuth/OIDC/CIBA/FAPI spec surface to surface gaps and regressions.
         </Typography>
-        <Suspense fallback={<CircularProgress aria-label="Loading" />}>
+        <Suspense fallback={<Waiting>Loading the dashboard</Waiting>}>
           <ConformanceDashboard runtime={runtime} />
         </Suspense>
       </Container>

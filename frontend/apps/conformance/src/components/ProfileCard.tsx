@@ -24,7 +24,7 @@ export function ProfileCard({ profile }: ProfileCardProps) {
           <Typography variant="h6" component="h3" sx={{ flexGrow: 1 }}>
             {profile.name}
           </Typography>
-          <SeverityChip severity={profile.status} size="medium" />
+          <SeverityChip severity={profile.status} />
         </Stack>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {STATUS_HINT[profile.status]}

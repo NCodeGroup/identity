@@ -10,6 +10,7 @@ import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
+import { Status } from './Status.js';
 
 /** The minimal secret shape this presentational table needs (decoupled from the API contract). */
 export type SecretRow = {
@@ -178,12 +179,12 @@ export function SecretTable({
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                   <span>{formatInstant(secret.expiresWhen)}</span>
                   {state !== 'active' && (
-                    <Chip
-                      size="small"
-                      color={state === 'expired' ? 'warning' : 'default'}
-                      label={stateLabels[state]}
-                      data-testid={`secret-state-${secret.secretId}`}
-                    />
+                    <Status
+                      kind={state === 'expired' ? 'warning' : 'off'}
+                      testId={`secret-state-${secret.secretId}`}
+                    >
+                      {stateLabels[state]}
+                    </Status>
                   )}
                 </Stack>
               </TableCell>

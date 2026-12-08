@@ -37,26 +37,34 @@ Until the first stable release, the [Unreleased] section describes the product a
 - **Every frontend is themed with NCode Brand's Instrument design system (`frontend`).** `@ncodegroup/identity-brand`
   (`frontend/packages/brand`) vendors NCode Brand's `mui/instrument.json`, its brace data (`brace/brace.json`), its
   tenant color derivation (`tokens/derive.mjs`, with its types and test vectors) and its two typefaces, Instrument Sans,
-  roman and italic, and Martian Mono, with their SIL Open Font License texts, from NCode Brand 0.13.0, the release
+  roman and italic, and Martian Mono, with their SIL Open Font License texts, from NCode Brand 0.25.0, the release
   `brand/` takes, pinned by SHA-256 in `frontend/packages/brand/brand.lock.json` and held by `pnpm run check:brand`, the
   frontend job and the `brand kit` stage of `./build/dod.ps1`, and every bundle loads them as a `brand` chunk of their
   own. Every app loads the typefaces from its own `assets/`, which its host serves under the page's `font-src 'self'`,
   sets code in Martian Mono through `typography.code`, and ships each typeface's license beside the fonts
   (`emitFontLicenses()` in `@ncodegroup/identity-vite-config`). `createAppTheme` in `@ncodegroup/identity-ui` builds the
-  Material UI theme from the Instrument data: every color role of both themes under `palette.instrument`, each
-  typography variant in its Instrument type role with the code style as `typography.code` and its family as
-  `typography.fontFamilyMono`, a 6-pixel radius, the 8-pixel spacing unit, four depths, Instrument's durations, easings
-  and breakpoints, keys that stand on a lip and travel down when pressed, without a ripple, and sink unlit when
-  disabled, wells cut into the surface with their field's label above them, cards as plates, dialogs that are sheets on
-  a phone, tooltips as small screens, engraved table heads, alerts with a signal bar, a title in their role's color and
-  hazard tape on a caution, and a focus ring of the `focus` color, 2 pixels wide and 2 pixels off the control. A
-  branding without a color mode follows the reader's system setting, a reader who asks for reduced motion sees no
-  animation or transition, and Storybook's toolbar shows every story in both modes and in a tenant's colors. The
-  sign-in, consent and authorization error cards stand between two braces in the tenant's scope color (`TenantCard`). A
-  non-production tenant's banner is a hazard band, its text on the hazard color between two runs of tape (`HazardBand`).
-  The weekly `brand-watch` workflow keeps one `brand-update` issue open while NCodeGroup/brand has a release at least
-  three days old that the locks do not pin ([#861](https://github.com/NCodeGroup/identity/issues/861),
+  Material UI theme from the Instrument data, in the calm style an application takes: every color role of both themes
+  under `palette.instrument`, each typography variant in its Instrument type role with the code style as
+  `typography.code` and its family as `typography.fontFamilyMono`, the neutral text as Material UI's secondary color, a
+  6-pixel radius, the 8-pixel spacing unit, flat depths with one soft shadow under a menu, a sheet, a dialog or a
+  tooltip, Instrument's durations, easings and breakpoints, keys drawn flat, a hairline edge on a face whose fill steps
+  when touched and when pressed, without a ripple, that sink unlit when disabled, flat wells with their field's label
+  above them, check boxes, radios and switches on a well face with a `border-strong` edge, cards as plates, app bars on
+  the page on a hairline foot, dialogs that are sheets on a phone, tooltips as overlays, table heads in sentence case,
+  body rows on a sunken ground under the pointer, the current tab and a latched toggle key marked by color, weight and a
+  line, statuses as a word beside their kind's icon, alerts with a signal bar, a title in their role's color and hazard
+  tape on a caution, and a focus ring of the `focus` color, 2 pixels wide and 2 pixels off the control. The management
+  console sets each page's data on one sheet, a wait is a word in a live region that says what is awaited (`Waiting`),
+  never a spinner, a secret shown once, the exported public key and the playground's artifacts stand on the field of a
+  listing, and a boundary's badge engraves its kind, Platform, Team or Tenant, before its name. A branding without a
+  color mode follows the reader's system setting, a reader who asks for reduced motion sees no animation or transition,
+  and Storybook's toolbar shows every story in both modes and in a tenant's colors. The sign-in, consent and
+  authorization error cards stand between two braces in the tenant's scope color (`TenantCard`). A non-production
+  tenant's banner is a hazard band, its text on the hazard color between two runs of tape (`HazardBand`). The weekly
+  `brand-watch` workflow keeps one `brand-update` issue open while NCodeGroup/brand has a release at least three days
+  old that the locks do not pin ([#861](https://github.com/NCodeGroup/identity/issues/861),
   [#862](https://github.com/NCodeGroup/identity/issues/862), [#939](https://github.com/NCodeGroup/identity/issues/939),
+  [#1086](https://github.com/NCodeGroup/identity/issues/1086),
   [ADR-1516](docs/decisions/1516-the-frontends-are-themed-with-ncode-brands-instrument-design-system-taken-from-a-vendored-release.md)).
 
 - **A setup wizard at `/setup` creates an instance's first administrator.** Setup runs once per platform, on the

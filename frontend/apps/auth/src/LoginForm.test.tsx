@@ -48,7 +48,7 @@ describe('LoginForm', () => {
   it("draws the sign-in card between the tenant's braces", () => {
     const { container } = renderForm({ returnUrl: '/', antiforgeryToken: 'the-token' });
 
-    expect(loginForm().closest('.MuiCard-root')).toHaveClass('MuiPaper-elevation4');
+    expect(loginForm().closest('.MuiCard-root')).toHaveClass('MuiPaper-elevation0');
     expect(container.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(4);
   });
 

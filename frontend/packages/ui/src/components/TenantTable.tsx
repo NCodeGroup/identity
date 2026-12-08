@@ -10,6 +10,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { Status } from './Status.js';
 
 /** A tenant's effective environment. Production is told by `isProduction`, never by the open `type` name. */
 export type TenantEnvironmentRow = {
@@ -122,11 +123,9 @@ export function TenantTable({
               <TenantEnvironmentChip testId={rowTestId(tenant)} environment={tenant.environment} />
             </TableCell>
             <TableCell>
-              <Chip
-                size="small"
-                color={tenant.isDisabled ? 'default' : 'success'}
-                label={tenant.isDisabled ? 'Disabled' : 'Active'}
-              />
+              <Status kind={tenant.isDisabled ? 'off' : 'success'}>
+                {tenant.isDisabled ? 'Disabled' : 'Active'}
+              </Status>
             </TableCell>
             {showActions && (
               <TableCell align="right">

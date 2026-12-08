@@ -16,14 +16,15 @@ describe('LoadMoreButton', () => {
     fireEvent.click(screen.getByTestId('load-more'));
 
     expect(onLoadMore).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('is disabled and shows progress while loading', () => {
+  it('is disabled and says so while loading', () => {
     const onLoadMore = vi.fn();
     render(<LoadMoreButton hasMore isLoading onLoadMore={onLoadMore} />);
 
     expect(screen.getByTestId('load-more')).toBeDisabled();
-    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading more');
     fireEvent.click(screen.getByTestId('load-more'));
     expect(onLoadMore).not.toHaveBeenCalled();
   });

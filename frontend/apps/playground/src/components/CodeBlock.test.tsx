@@ -27,17 +27,22 @@ describe('CodeBlock', () => {
     expect(block.parentElement?.children).toHaveLength(1);
   });
 
-  it('tints a sensitive value with the warning wash and border', () => {
+  it('sets a sensitive value in the literal ink on the field of a listing', () => {
     const { getByTestId } = renderBlock(<CodeBlock value="refresh-token" sensitive />);
     expect(getByTestId('code-block')).toHaveStyle({
-      backgroundColor: theme.palette.instrument['warning-subtle'],
-      borderTopColor: theme.palette.instrument['warning-border'],
+      backgroundColor: theme.palette.instrument['code-surface'],
+      borderTopColor: theme.palette.instrument['code-border'],
+      color: theme.palette.instrument['code-literal'],
     });
   });
 
-  it('renders a non-sensitive value with the neutral divider border', () => {
+  it('sets any other value as a quiet listing', () => {
     const { getByTestId } = renderBlock(<CodeBlock value="https://op.test" />);
-    expect(getByTestId('code-block')).toHaveStyle({ borderTopColor: theme.palette.divider });
+    expect(getByTestId('code-block')).toHaveStyle({
+      backgroundColor: theme.palette.instrument['code-surface'],
+      borderTopColor: theme.palette.instrument['code-border'],
+      color: theme.palette.instrument['code-text'],
+    });
   });
 
   it('sets the value in the code font', () => {

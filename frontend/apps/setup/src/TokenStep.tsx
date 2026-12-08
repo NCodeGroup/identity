@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { Waiting } from '@ncodegroup/identity-ui';
 import type { SetupTokenSource } from './setupApi.js';
 
 export type TokenStepProps = {
@@ -80,13 +80,11 @@ export function TokenStep({ tokenSource, initialToken, errorMessage, onContinue 
         type="submit"
         variant="contained"
         disabled={submitting || token.trim() === ''}
-        startIcon={
-          submitting ? <CircularProgress size={16} aria-label="Checking the token" /> : undefined
-        }
         fullWidth
       >
         Continue
       </Button>
+      {submitting ? <Waiting>Checking the token</Waiting> : null}
     </Stack>
   );
 }

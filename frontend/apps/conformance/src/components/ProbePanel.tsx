@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
@@ -15,6 +14,7 @@ import {
   type ProbeRunOptions,
   type RawDiscovery,
 } from '@ncodegroup/identity-conformance-core';
+import { Status, type StatusKind } from '@ncodegroup/identity-ui';
 
 export type ProbePanelProps = {
   readonly raw: RawDiscovery;
@@ -30,13 +30,10 @@ export type ProbePanelProps = {
   readonly probeFetch?: ProbeFetch;
 };
 
-const OUTCOME_META: Record<
-  ProbeOutcome,
-  { label: string; color: 'success' | 'error' | 'default' }
-> = {
-  verified: { label: 'Verified', color: 'success' },
-  failed: { label: 'Failed', color: 'error' },
-  skipped: { label: 'Skipped', color: 'default' },
+const OUTCOME_META: Record<ProbeOutcome, { label: string; kind: StatusKind }> = {
+  verified: { label: 'Verified', kind: 'success' },
+  failed: { label: 'Failed', kind: 'danger' },
+  skipped: { label: 'Skipped', kind: 'off' },
 };
 
 const browserFetch: ProbeFetch = (url, init) => {
@@ -107,9 +104,9 @@ export function ProbePanel({
             data-testid="probe-summary"
             sx={{ alignItems: 'center', flexWrap: 'wrap' }}
           >
-            <Chip size="small" color="success" label={`Verified ${report.totals.verified}`} />
-            <Chip size="small" color="error" label={`Failed ${report.totals.failed}`} />
-            <Chip size="small" label={`Skipped ${report.totals.skipped}`} />
+            <Status kind="success">{`Verified ${report.totals.verified}`}</Status>
+            <Status kind="danger">{`Failed ${report.totals.failed}`}</Status>
+            <Status kind="off">{`Skipped ${report.totals.skipped}`}</Status>
           </Stack>
           <List disablePadding data-testid="probe-results">
             {report.results.map((result) => (
@@ -122,12 +119,12 @@ export function ProbePanel({
                       useFlexGap
                       sx={{ alignItems: 'center', flexWrap: 'wrap' }}
                     >
-                      <Chip
-                        size="small"
-                        color={OUTCOME_META[result.outcome].color}
-                        label={OUTCOME_META[result.outcome].label}
-                        data-testid={`probe-${result.outcome}`}
-                      />
+                      <Status
+                        kind={OUTCOME_META[result.outcome].kind}
+                        testId={`probe-${result.outcome}`}
+                      >
+                        {OUTCOME_META[result.outcome].label}
+                      </Status>
                       <Typography component="span" sx={{ fontWeight: 600 }}>
                         {result.feature}
                       </Typography>
