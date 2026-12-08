@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
@@ -10,7 +9,7 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { DataStateBoundary } from '@ncodegroup/identity-ui';
+import { DataStateBoundary, Status } from '@ncodegroup/identity-ui';
 import type { OpenIdRuntimeConfig } from '@ncodegroup/identity-config';
 import {
   auditDiscovery,
@@ -123,11 +122,11 @@ export function ConformanceDashboard({
           >
             <Tab label="Overview" data-testid="tab-overview" />
             <Tab
-              label={<TabLabel text="Security audit" count={counts.fail} color="error" />}
+              label={<TabLabel text="Security audit" count={counts.fail} kind="danger" />}
               data-testid="tab-audit"
             />
             <Tab
-              label={<TabLabel text="Coverage" count={coverage.totals.missing} color="default" />}
+              label={<TabLabel text="Coverage" count={coverage.totals.missing} kind="off" />}
               data-testid="tab-coverage"
             />
             <Tab label="Probes" data-testid="tab-probes" />
@@ -142,11 +141,11 @@ export function ConformanceDashboard({
                 data-testid="summary"
                 sx={{ alignItems: 'center' }}
               >
-                <SeverityChip severity="fail" size="medium" />
+                <SeverityChip severity="fail" />
                 <Typography sx={{ mr: 2 }}>{counts.fail}</Typography>
-                <SeverityChip severity="warn" size="medium" />
+                <SeverityChip severity="warn" />
                 <Typography sx={{ mr: 2 }}>{counts.warn}</Typography>
-                <SeverityChip severity="pass" size="medium" />
+                <SeverityChip severity="pass" />
                 <Typography>{counts.pass}</Typography>
               </Stack>
 
@@ -281,20 +280,20 @@ export function ConformanceDashboard({
   );
 }
 
-/** A tab label with an optional count badge (shown only when the count is non-zero). */
+/** A tab label with an optional count, a status shown only when the count is non-zero. */
 function TabLabel({
   text,
   count,
-  color,
+  kind,
 }: {
   readonly text: string;
   readonly count: number;
-  readonly color: 'error' | 'default';
+  readonly kind: 'danger' | 'off';
 }) {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
       <span>{text}</span>
-      {count > 0 ? <Chip size="small" color={color} label={count} /> : null}
+      {count > 0 ? <Status kind={kind}>{count}</Status> : null}
     </Stack>
   );
 }
