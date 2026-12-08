@@ -50,9 +50,10 @@ contributor has the whole loop:
   (`chat.planAgent.defaultModel`) and the built-in **Start Implementation** handoff to Sonnet
   (`github.copilot.chat.implementAgent.model`), so the built-in flow follows the same split.
 - **The workflow runs in three tools.** In VS Code and in Copilot CLI, a planning session starts on Opus
-  (`copilot --model claude-opus-5.5`). In every tool, each plan has its own git worktree under `.claude/worktrees/`.
-  In Claude Code, `CLAUDE.md` imports `AGENTS.md`, and `.claude/rules/` points Claude Code at the scoped instruction
-  files by path, because it ignores `applyTo`.
+  (`copilot --model claude-opus-5.5`), and a coordinating session, such as one that runs `/orchestrate-plan`, on Sonnet.
+  In every tool, each plan has its own git worktree under `.claude/worktrees/`. In Claude Code, `CLAUDE.md` imports
+  `AGENTS.md`, and `.claude/rules/` points Claude Code at the scoped instruction files by path, because it ignores
+  `applyTo`.
 - **A session that cannot delegate to the Sonnet executor selects Sonnet and runs `/execute-step` directly.** It
   returns to the planner for verification or re-planning. A session's model error is never a reason to hand-edit a
   generated agent.
@@ -79,7 +80,7 @@ workflow, not competing definitions awaiting a migration. The adapter boundary i
 
 - **Local** loads `.prompt.md` files and honors their prompt-specific `agent`, `model` and `tools` selections.
 - **Copilot** sessions in VS Code and Copilot CLI load `SKILL.md`, not prompt files. A skill runs on the session's
-  model, so Opus is selected for planning and orchestration and Sonnet for review. Execution uses the delegated
+  model, so Opus is selected for planning and Sonnet for orchestration and review. Execution uses the delegated
   executor, or the model selected before invoking `/execute-step` directly.
 - **Prompt input placeholders** become the request supplied after the skill command, and relative Markdown links gain
   one directory level in skills. The descriptions and the ordered workflow bodies otherwise stay identical.
@@ -122,8 +123,8 @@ exist. User-profile migration entries are outside this contract and take individ
   IDs such as `claude-opus-5.5`.
 - Each workflow command appears twice in VS Code's slash menu, as a prompt file and as a skill. The customization gate
   prevents drift, so no contributor has to migrate away from either runtime.
-- A skill runs on the session's model, so the person starting a session selects Opus before planning or orchestrating
-  and Sonnet before reviewing.
+- A skill runs on the session's model, so the person starting a session selects Opus before planning and Sonnet before
+  orchestrating or reviewing.
 - A step that needs a decision always returns to Opus, so the cheaper model never settles a design.
 
 ## References
@@ -136,4 +137,5 @@ exist. User-profile migration entries are outside this contract and take individ
 - [`AGENTS.md` — Plan-and-execute workflow](../../AGENTS.md#plan-and-execute-workflow)
 - [project-template ADR-0001](project-template/0001-conventions-and-lessons-live-in-the-repository.md) — conventions and lessons live in the repository
 - [project-template ADR-0018](project-template/0018-agent-attribution-is-avoided-not-enforced.md) — agent attribution is avoided, not enforced
+- [project-template ADR-0097](project-template/0097-planning-runs-on-opus-and-every-other-stage-on-sonnet.md) — planning runs on Opus and every other stage on Sonnet
 - [ADR-1302](1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md) — trunk-based development on `main` and its release lines
