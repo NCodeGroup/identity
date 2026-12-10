@@ -5,21 +5,26 @@ using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
 using NCode.Jose.Json;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
-using NCode.Secrets.KeyMaterial;
 using NCode.Secrets.Keys;
 using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Client.Keys;
 
 /// <summary>
-/// Imports the public signature verification keys of a provider's JSON Web Key Set through the registered secret key
-/// types. A set that carries private or symmetric key material is refused as a whole, because a provider must publish
-/// public keys only; a key that is merely not usable for verification is skipped.
+/// Imports the public signature verification keys of a provider's JSON Web Key Set through the registered JSON Web Key
+/// projections and secret key types. A set that carries private or symmetric key material is refused as a whole,
+/// because a provider must publish public keys only; a key that is merely not usable for verification is skipped.
 /// </summary>
-internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog)
+internal class ProviderKeySetImporter(
+    ISecretKeyTypeCatalog secretKeyTypeCatalog,
+    IJsonWebKeyProjectionCatalog jsonWebKeyProjectionCatalog
+)
 {
     private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
+    private IJsonWebKeyProjectionCatalog JsonWebKeyProjectionCatalog { get; } =
+        jsonWebKeyProjectionCatalog;
 
     /// <summary>
     /// Imports the verification keys of the specified JSON Web Key Set.
@@ -54,7 +59,7 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
 
             // See NCodeGroup/Jose ADR-1584: https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md
             if (
-                SecretKeyTypeCatalog.ContainsPrivateKeyMaterial(element)
+                JsonWebKeyProjectionCatalog.ContainsPrivateKeyMaterial(element)
                 || string.Equals(kty, JsonWebKeyTypes.Oct, StringComparison.Ordinal)
             )
             {
@@ -63,7 +68,13 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
             }
 
             // See NCodeGroup/Jose ADR-1585: https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md
-            if (!SecretKeyTypeCatalog.TryCreateJsonWebKey(element, out var jwk, out var descriptor))
+            if (
+                !JsonWebKeyProjectionCatalog.TryCreateJsonWebKey(
+                    element,
+                    out var jwk,
+                    out var projection
+                )
+            )
                 continue;
 
             if (
@@ -79,20 +90,17 @@ internal class ProviderKeySetImporter(ISecretKeyTypeCatalog secretKeyTypeCatalog
                 continue;
 
             if (
-                descriptor is null
+                projection is null
+                || !SecretKeyTypeCatalog.TryGet(projection.KeyType, out var descriptor)
                 || !descriptor.IsAsymmetric
-                || !descriptor.PublicKeyImportFormats.Contains(SecretKeyImportFormats.Jwk)
             )
                 continue;
 
             SecretKey secretKey;
             try
             {
-                var importParameters = new SecretKeyImportParameters
-                {
-                    Format = SecretKeyImportFormats.Jwk,
-                    KeyMaterial = element.GetRawText(),
-                };
+                // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
+                var importParameters = projection.ReadPublicKey(element);
                 var keyMetadata = new KeyMetadata
                 {
                     KeyId = jwk.KeyId,

@@ -4,8 +4,8 @@
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
 using NCode.Jose.DPoP;
+using NCode.Jose.JsonWebKeys;
 using NCode.Secrets.Keys;
-using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Client.ProofOfPossession;
 
@@ -19,7 +19,7 @@ internal class DPoPKeyResolver(
     IClientKeyRingProvider keyRingProvider,
     IAlgorithmCollectionProvider algorithmCollectionProvider,
     ICredentialSelector credentialSelector,
-    ISecretKeyTypeCatalog secretKeyTypeCatalog,
+    IJsonWebKeyProjectionCatalog jsonWebKeyProjectionCatalog,
     IDPoPProofService proofService,
     DPoPNonceCache nonceCache
 )
@@ -40,7 +40,8 @@ internal class DPoPKeyResolver(
     private IAlgorithmCollectionProvider AlgorithmCollectionProvider { get; } =
         algorithmCollectionProvider;
     private ICredentialSelector CredentialSelector { get; } = credentialSelector;
-    private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
+    private IJsonWebKeyProjectionCatalog JsonWebKeyProjectionCatalog { get; } =
+        jsonWebKeyProjectionCatalog;
     private IDPoPProofService ProofService { get; } = proofService;
     private DPoPNonceCache NonceCache { get; } = nonceCache;
 
@@ -134,9 +135,9 @@ internal class DPoPKeyResolver(
     }
 
     private string? ComputeThumbprint(SecretKey key) =>
-        SecretKeyTypeCatalog.TryGet(key.KeyType, out var descriptor)
-        && descriptor.ExportPublicKey(key) is { } exported
-            ? exported.Jwk.ComputeThumbprint()
+        JsonWebKeyProjectionCatalog.TryGet(key.KeyType, out var projection)
+        && projection.ExportPublicKey(key) is { } jwk
+            ? jwk.ComputeThumbprint()
             : null;
 
     private static List<string> BuildPreferredAlgorithms(List<string> supported)

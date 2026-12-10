@@ -10,6 +10,8 @@ using Moq;
 using NCode.Identity.OpenId.Client.Http;
 using NCode.Identity.OpenId.Client.Keys;
 using NCode.Identity.OpenId.Client.Options;
+using NCode.Jose;
+using NCode.Jose.JsonWebKeys;
 using NCode.Secrets;
 using NCode.Secrets.Collections;
 using NCode.Secrets.KeyTypes;
@@ -40,7 +42,7 @@ public class DefaultProviderKeySetResolverTests : BaseTests, IAsyncLifetime
     {
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLogging();
-        serviceCollection.AddSecretsLibrary();
+        serviceCollection.AddSecretsLibrary().AddJoseLibrary();
         return serviceCollection.BuildServiceProvider();
     }
 
@@ -80,7 +82,10 @@ public class DefaultProviderKeySetResolverTests : BaseTests, IAsyncLifetime
             options,
             new ProviderHttpClient(MockHttpClientFactory.Object, options),
             MockMetadataResolver.Object,
-            new ProviderKeySetImporter(ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>()),
+            new ProviderKeySetImporter(
+                ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+                ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>()
+            ),
             ServiceProvider.GetRequiredService<ISecretKeyCollectionFactory>()
         );
     }

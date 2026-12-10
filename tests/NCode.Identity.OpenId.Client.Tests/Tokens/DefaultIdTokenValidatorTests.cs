@@ -13,6 +13,7 @@ using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
 using NCode.Jose.EdDsa;
+using NCode.Jose.EdDsa.Keys;
 using NCode.Jwt;
 using NCode.Jwt.Encoding;
 using NCode.Jwt.Validation;
@@ -70,7 +71,7 @@ public class DefaultIdTokenValidatorTests : BaseTests, IAsyncLifetime
     private SecretKey CreateOkpKey(string keyId, string curve, int keySizeBits)
     {
         var catalog = ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>();
-        Assert.True(catalog.TryGetByJwkKeyType("OKP", out var descriptor));
+        Assert.True(catalog.TryGet(OkpSecretKey.TypeName, out var descriptor));
         using var keyMaterial = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
         IBufferWriter<byte> keyMaterialWriter = keyMaterial;
         var generated = descriptor.GenerateKeyMaterial(
