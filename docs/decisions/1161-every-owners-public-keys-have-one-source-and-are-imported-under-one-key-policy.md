@@ -59,9 +59,9 @@ key enters.**
 5. **One policy, behind a public seam.** `IClientKeyImporter`, public in `NCode.Identity.OpenId.Authentication.Abstractions`
    with `TryImportRegisteredKeySet`, `TryImportPublishedKeySet` and `TryImportKey`, applies one policy:
    - `kty` names a registered key type that imports public material;
-   - no private member is present, as the key type catalog's `ContainsPrivateKeyMaterial` judges it: a standard
-     private name (`d`, `p`, `q`, `dp`, `dq`, `qi`, `oth`, `k` or `priv`) or a private member the key's registered
-     type declares, and, for a key whose `kty` is missing or names no registered type, a private member any
+   - no private member is present, as the JSON Web Key projection catalog's `ContainsPrivateKeyMaterial` judges it: a
+     standard private name (`d`, `p`, `q`, `dp`, `dq`, `qi`, `oth`, `k` or `priv`) or a private member the key's
+     registered type declares, and, for a key whose `kty` is missing or names no registered type, a private member any
      registered type declares
      ([NCodeGroup/Jose ADR-1584](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md));
    - `kid`, `use` and `alg` are strings, and `use` is `sig` or `enc`;
@@ -73,9 +73,9 @@ key enters.**
    the server cannot use is `invalid_client_metadata`. A published set may also serve other parties, so, as RFC 7517 §5
    directs, a key of an unknown type or algorithm, without a `kid`, malformed or self-contradictory is ignored; the
    set is refused whole for private or symmetric material, or for two usable keys with one `kid`.
-7. **The vocabularies stay open.** `ISecretKeyTypeDescriptor.JwkKeyType` states the `kty` of each key type, and the key
-   type catalog's `TryCreateJsonWebKey` builds each key under the rules of the key type its `kty` names and reports that
-   key type's descriptor, or none for a `kty` no key type registers
+7. **The vocabularies stay open.** `IJsonWebKeyProjection.JwkKeyType` states the `kty` of each key type, and the JSON
+   Web Key projection catalog's `TryCreateJsonWebKey` builds each key under the rules of the key type its `kty` names
+   and reports that key type's projection, or none for a `kty` no key type registers
    ([NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md));
    the catalog refuses two key types that claim one `kty`. Every importer takes a key's type from that builder and looks
    up none itself, so `OKP`, `AKP` and any registered key type are accepted at every entry point, and a key the builder

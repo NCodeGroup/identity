@@ -116,8 +116,8 @@ secret keeps the instants its creator gave it.
 - [`PersistedSecret`](../../src/NCode.Identity.Secrets.Persistence.Abstractions/DataContracts/PersistedSecret.cs),
   [`SecretLifecycle`](../../src/NCode.Identity.Secrets.Persistence.Abstractions/SecretLifecycle.cs),
   [`SecretLifecycleStates`](../../src/NCode.Identity.Secrets.Persistence.Abstractions/SecretLifecycleStates.cs)
-- [`KeyMetadata`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/Keys/KeyMetadata.cs),
-  [`KeyMetadataExtensions`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/Keys/KeyMetadataExtensions.cs)
+- [`KeyMetadata`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.Abstractions/Keys/KeyMetadata.cs),
+  [`KeyMetadataExtensions`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.Abstractions/Keys/KeyMetadataExtensions.cs)
 - [`DefaultCredentialSelector`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose/Credentials/DefaultCredentialSelector.cs),
   [`DefaultJwtValidator`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jwt/Validation/DefaultJwtValidator.cs),
   [`DefaultJwksEndpointHandler`](../../src/NCode.Identity.OpenId.Authentication/Endpoints/Jwks/DefaultJwksEndpointHandler.cs)

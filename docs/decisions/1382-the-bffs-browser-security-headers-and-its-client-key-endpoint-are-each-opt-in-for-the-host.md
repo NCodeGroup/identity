@@ -82,7 +82,7 @@ client-authentication key ring and nothing else.** Both are configured per front
    The response allows no credentials and no other header.
 9. **The key set is built with the `NCode.Jwk` model library**
    ([NCodeGroup/Jose ADR-1119](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md)),
-   which `NCode.Jose.Secrets.Abstractions` exposes through `ExportedPublicKey.Jwk`. It is a model, not an
+   which `NCode.Jose.Abstractions` exposes through `IJsonWebKeyProjection.ExportPublicKey`. It is a model, not an
    implementation, so the BFF references no implementation package.
 
 ## Options considered

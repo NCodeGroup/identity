@@ -1140,16 +1140,19 @@ invariants, and the Law of Demeter. The family adds:
   `jwks_uri`), and never use a key's `kid` as its secret identifier: a `kid` is the owner's name for the key
   (`PersistedSecret.KeyId`), while a secret identifier is globally unique. See
   [ADR-1161](../../docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md).
-- 👁 **Read every JSON Web Key through the key type catalog.** Screen a key's JSON object with the catalog's
-  `ContainsPrivateKeyMaterial` before building it, then build it and match its key type with `TryCreateJsonWebKey`,
-  which applies the rules of the key type its `kty` names and reports that key type's descriptor, or `null` for a `kty`
-  no key type registers. Never keep a list of private member names, look a key type up yourself or `switch` over `kty`
-  values: the screen judges a key whose `kty` is missing or names no registered key type against every registered key
-  type's private members, so it fails closed. `IClientKeyImporter`, the protocol client's import of a provider's JSON
-  Web Key Set and `IPublicJwksReader` read keys this way. See
+- 👁 **Read and write every JSON Web Key through NCode.Jose's JSON Web Key projections.** Screen a key's JSON object
+  with `IJsonWebKeyProjectionCatalog.ContainsPrivateKeyMaterial` before building it, then build it and match its key
+  type with `TryCreateJsonWebKey`, which applies the rules of the key type its `kty` names and reports that key type's
+  `IJsonWebKeyProjection`, or `null` for a `kty` no key type registers; the projection's `ReadPublicKey` reads it into
+  the material the key type's descriptor imports, and its `ExportPublicKey` writes a key's public JWK. Never keep a list
+  of private member names, look a key type up yourself or `switch` over `kty` values: the screen judges a key whose
+  `kty` is missing or names no registered key type against every registered key type's private members, so it fails
+  closed. `IClientKeyImporter`, the protocol client's import of a provider's JSON Web Key Set and `IPublicJwksReader`
+  read keys this way, and every JWKS endpoint writes them this way. See
   [ADR-1161](../../docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
   [NCodeGroup/Jose ADR-1584](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md),
-  [NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md).
+  [NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md),
+  [NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md).
 - 👁 **Read a client's certificate only through `IClientCertificateResolver`.** It is the one place that knows where the
   deployment's certificate comes from: the connection under direct TLS, and behind a proxy only the trusted forwarded
   header, decoded by the `IClientCertificateHeaderDecoder` registered for the configured format. Never read
@@ -1427,7 +1430,7 @@ IBufferWriter<byte>, allows ref struct` (as in `SymmetricSecretKey.ExportPrivate
     | `2000`–`2999`   | `NCode.Identity.OpenId.Authentication`              |
     | `3000`–`3999`   | `NCode.Identity.OpenId.Management`                  |
     | `5000`–`5999`   | `NCode.Identity.OpenId.Persistence.EntityFramework` |
-    | `6000`–`6999`   | `NCode.Jose.Secrets`                                |
+    | `6000`–`6999`   | `NCode.Secrets`                                     |
     | `7000`–`7999`   | `NCode.Identity.Secrets.Persistence`                |
     | `8000`–`8999`   | `NCode.Jose`                                        |
     | `9000`–`9999`   | `NCode.Jwt`                                         |

@@ -86,7 +86,7 @@ size
   [NCodeGroup/Jose ADR-1389](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md),
   [NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md)
 - `AlgorithmKeyType.GetCurves`, `AlgorithmCollectionExtensions.TryResolveKeyGeneration` and `ValidateKeySize` in
-  `NCode.Jose.Abstractions`; `IEccCurveCatalog.GetByCurveSizeBits` in `NCode.Jose.Secrets.Abstractions`;
-  `EccSecretKeyTypeDescriptor` and `AkpSecretKeyTypeDescriptor` in `NCode.Jose.Secrets`; `OkpSecretKeyTypeDescriptor` in
+  `NCode.Jose.Abstractions`; `IEccCurveCatalog.GetByCurveSizeBits` in `NCode.Secrets.Abstractions`;
+  `EccSecretKeyTypeDescriptor` and `AkpSecretKeyTypeDescriptor` in `NCode.Secrets`; `OkpSecretKeyTypeDescriptor` in
   `NCode.Jose.EdDsa`; `DefaultTenantKeyPolicy` in `NCode.Identity.OpenId.Core`; `DefaultSecretValidator` in
   `NCode.Identity.OpenId.Management`

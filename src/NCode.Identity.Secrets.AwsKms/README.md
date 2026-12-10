@@ -15,7 +15,7 @@ to `AwsKmsRemoteKeyProviderOptions`. The identity server's `AddConfiguration` re
 ## Related Packages
 
 - `NCode.Identity.Secrets.Persistence` holds the key hierarchy whose root key this package wraps.
-- `NCode.Jose.Secrets.AwsKms` is the remote key provider and the service's client this package builds on.
+- `NCode.Secrets.AwsKms` is the remote key provider and the service's client this package builds on.
 - `NCode.Identity.Secrets.AzureKeyVault` and `NCode.Identity.Secrets.GoogleCloudKms` are the adapters of the other key
   management services.
 

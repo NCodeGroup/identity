@@ -1,6 +1,6 @@
 # NCode.Identity.Secrets.Abstractions
 
-The contracts of NCode.Identity's secrets management, over the key model of `NCode.Jose.Secrets.Abstractions`: key
+The contracts of NCode.Identity's secrets management, over the key model of `NCode.Secrets.Abstractions`: key
 wrapping under a root key (`IKeyWrapper`, `IReferencedKeyWrapper`, `WrappedKey`, `WrappedKeyCiphertext`,
 `ReferencedKey`, `KeyAccess`, `KeyWrapperNames` and `KeyAccessClientCache<TClient>`), the one-way client-secret
 verifiers (`SecretVerifier`, `ISecretVerifierScheme`, `ISecretVerifierSchemeCatalog`, `ISecretVerificationGate`,
@@ -13,7 +13,7 @@ wrapper and the verifier schemes, and each key management service adapter regist
 
 ## Related Packages
 
-- `NCode.Jose.Secrets.Abstractions` holds the key model these contracts build on.
+- `NCode.Secrets.Abstractions` holds the key model these contracts build on.
 - `NCode.Identity.Secrets.Persistence` implements them and stores secrets under a key hierarchy.
 - `NCode.Identity.Secrets.AwsKms`, `NCode.Identity.Secrets.AzureKeyVault` and `NCode.Identity.Secrets.GoogleCloudKms`
   wrap the root key in a key management service.

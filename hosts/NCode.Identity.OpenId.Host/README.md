@@ -92,7 +92,7 @@ reset the database with it.
 
 A tenant's signing and encryption keys can be held in a key management service that signs every token and unwraps every
 content key sent to the tenant, so the private key never leaves it. Each service has a remote-key provider package
-(`NCode.Jose.Secrets.<Vendor>`) and a key-wrapper package (`NCode.Identity.Secrets.<Vendor>`). The server's
+(`NCode.Secrets.<Vendor>`) and a key-wrapper package (`NCode.Identity.Secrets.<Vendor>`). The server's
 `AddConfiguration` registers each provider whose configuration section exists, validated when the host starts, and every
 key wrapper. A tenant selects a registered provider through the tenant setting
 `OpenId:Platform:Settings:tenant_key_provider` (`aws-kms`, `azure-key-vault` or `google-cloud-kms`). A provider

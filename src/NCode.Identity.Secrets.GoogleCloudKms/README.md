@@ -17,7 +17,7 @@ registers it.
 ## Related Packages
 
 - `NCode.Identity.Secrets.Persistence` holds the key hierarchy whose root key this package wraps.
-- `NCode.Jose.Secrets.GoogleCloudKms` is the remote key provider and the service's client this package builds on.
+- `NCode.Secrets.GoogleCloudKms` is the remote key provider and the service's client this package builds on.
 - `NCode.Identity.Secrets.AwsKms` and `NCode.Identity.Secrets.AzureKeyVault` are the adapters of the other key
   management services.
 

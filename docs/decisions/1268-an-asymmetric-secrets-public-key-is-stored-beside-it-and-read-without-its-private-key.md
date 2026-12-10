@@ -25,8 +25,9 @@ The forces in tension:
   ([ADR-1235](1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md)),
   so a read of public data would load the owner's master keys, possibly reach the key management service, and hold
   private key material in memory.
-- The server already has one source of truth for turning a key into a public JWK: the key type's descriptor
-  ([NCodeGroup/Jose ADR-1560](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md)).
+- The server already has one source of truth for turning a key into a public JWK: the key type's JSON Web Key
+  projection
+  ([NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md)).
   A second serializer would drift from it in curve names and member encoding.
 
 ## Decision
@@ -63,7 +64,7 @@ sub-resource of the secret that answers both JWK and PEM.**
 `GET .../secrets/{secretId}/public-key` on tenants, clients and resource servers answers a `PublicKeyResource`:
 
 - `SecretId` and `SecretType`;
-- `Jwk`, a `JsonElement` of public members only, from the descriptor's `ExportPublicKey`, the same seam as the JWKS, so
+- `Jwk`, a `JsonElement` of public members only, from the projection's `ExportPublicKey`, the same seam as the JWKS, so
   the two cannot drift;
 - `Pem`, the SubjectPublicKeyInfo in PEM form.
 
@@ -91,7 +92,7 @@ creation keeps its protector only to generate the client secret.
 - **JWK only.** It forces an operator or an `openssl` user to convert to PEM. Rejected.
 - **PEM only.** It drops the JWK that lines a management read up with the JWKS document and that a programmatic consumer
   expects. Rejected.
-- **A bespoke JWK serializer in the management layer.** It duplicates the descriptor's export and drifts from the JWKS
+- **A bespoke JWK serializer in the management layer.** It duplicates the projection's export and drifts from the JWKS
   endpoint. Rejected.
 - **Raw DER or certificate output.** JWK and PEM cover both audiences. Rejected.
 - **Store the SPKI beside the secret and read it through the descriptor seam, with JWK and PEM from a sub-resource.**
@@ -103,7 +104,7 @@ creation keeps its protector only to generate the client secret.
   The private-material invariant and the one-time symmetric reveal of
   [ADR-1050](1050-a-secret-is-generated-by-the-server-revealed-once-and-never-cached.md) hold.
 - An operator reads any asymmetric secret's public key as JWK for tooling and PEM for copy-paste.
-- The management JWK and the JWKS endpoint share the descriptor's export, so a new asymmetric key type lights up both
+- The management JWK and the JWKS endpoint share the projection's export, so a new asymmetric key type lights up both
   surfaces.
 - A symmetric secret is never unprotected to learn it has no public key, and reports `404`, the honest answer.
 - `PublicKeyResource` is public surface of `NCode.Identity.OpenId.Management.Abstractions`
