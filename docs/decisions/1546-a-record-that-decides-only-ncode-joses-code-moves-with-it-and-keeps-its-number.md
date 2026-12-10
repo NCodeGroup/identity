@@ -84,7 +84,7 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
      (decisions 1 and 3 go; 2, 4 and 5 stay).
 4. **Records the move rewrites.**
    [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) and
-   [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md) decide how
+   [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-and-ncode-secrets-products-releases-through-directory-packages-props.md) decide how
    the product lives in this repository; the move rewrites ADR-1544 to say that NCode.Identity references the product
    only as packages from nuget.org, and ADR-1545 to say that NCode.Identity takes the product's releases through
    [`Directory.Packages.props`](../../Directory.Packages.props).
@@ -139,7 +139,7 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
   — a record the product holds under another number
 - [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) — the product's
   boundary
-- [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md) — the
+- [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-and-ncode-secrets-products-releases-through-directory-packages-props.md) — the
   product's version
 - [`docs/decisions/README.md`](README.md) — the citation of another repository's record
 - [`build/adr-index.ps1`](../../build/adr-index.ps1) — the citation check

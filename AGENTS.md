@@ -63,7 +63,7 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   dependency that [NCodeGroup/Jose](https://github.com/NCodeGroup/Jose) publishes to nuget.org;
   `Directory.Packages.props` pins its packages at one release and no project here holds its code
   ([ADR-1544](docs/decisions/1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md),
-  [ADR-1545](docs/decisions/1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md));
+  [ADR-1545](docs/decisions/1545-ncode-identity-takes-the-ncode-jose-and-ncode-secrets-products-releases-through-directory-packages-props.md));
   tenants', clients' and BFFs' keys can stay in a key management service through its providers
   ([ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
   [ADR-1478](docs/decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
