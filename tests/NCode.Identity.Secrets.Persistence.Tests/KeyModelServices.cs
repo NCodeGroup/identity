@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Microsoft.Extensions.DependencyInjection;
+using NCode.Jose;
 using NCode.Secrets;
 using NCode.Secrets.RemoteKeys;
 
@@ -18,7 +19,7 @@ internal static class KeyModelServices
     )
     {
         var serviceCollection = new ServiceCollection();
-        serviceCollection.AddSecretsLibrary();
+        serviceCollection.AddSecretsLibrary().AddJoseLibrary();
 
         foreach (var source in sources ?? [])
             serviceCollection.AddSingleton<IRemoteKeyDescriptorSource>(source);

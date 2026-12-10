@@ -13,6 +13,7 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
+using NCode.Jose.JsonWebKeys;
 using NCode.Secrets;
 using NCode.Secrets.AwsKms;
 using NCode.Secrets.AwsKms.Facades;
@@ -81,10 +82,11 @@ public class DefaultRegistrationTests : BaseTests
         );
         var serviceCollection = AddAwsKms(configuration, clientFactory.Object);
 
-        // The persistence library's services need a store factory, a JOSE serializer and an algorithm provider to be
-        // constructed; this test never uses them.
+        // The persistence library's services need a store factory, a JOSE serializer, a JSON Web Key projection catalog
+        // and an algorithm provider to be constructed; this test never uses them.
         serviceCollection.AddSingleton(CreateStrictMock<IStoreManagerFactory>().Object);
         serviceCollection.AddSingleton(CreateStrictMock<IJoseSerializer>().Object);
+        serviceCollection.AddSingleton(CreateStrictMock<IJsonWebKeyProjectionCatalog>().Object);
         serviceCollection.AddSingleton(CreateStrictMock<IAlgorithmCollectionProvider>().Object);
         serviceCollection
             .AddOptions<SecretProtectionOptions>()

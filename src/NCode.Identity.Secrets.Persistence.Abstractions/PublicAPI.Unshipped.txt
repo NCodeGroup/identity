@@ -306,6 +306,8 @@ NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.ActivatesWhen.get -> S
 NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.ActivatesWhen.init -> void
 NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.RetiresWhen.get -> System.DateTimeOffset?
 NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.RetiresWhen.init -> void
+NCode.Identity.Secrets.Persistence.SecretImportFormats
+const NCode.Identity.Secrets.Persistence.SecretImportFormats.Jwk = "jwk" -> string!
 NCode.Identity.Secrets.Persistence.SecretLifecycle
 NCode.Identity.Secrets.Persistence.SecretLifecycleStates
 const NCode.Identity.Secrets.Persistence.SecretLifecycleStates.Active = "active" -> string!
