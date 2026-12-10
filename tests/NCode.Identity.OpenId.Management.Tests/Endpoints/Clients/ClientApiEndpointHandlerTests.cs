@@ -40,6 +40,7 @@ using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
+using NCode.Jose.JsonWebKeys;
 using NCode.Secrets;
 using NCode.Secrets.KeyMaterial;
 using NCode.Secrets.KeyTypes;
@@ -192,6 +193,7 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
         var secretValidator = new DefaultSecretValidator(
             ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>(),
             ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             ServiceProvider.GetRequiredService<ISecretSerializer>(),
             ServiceProvider.GetRequiredService<IRemoteKeyDescriptorCatalog>()
         );

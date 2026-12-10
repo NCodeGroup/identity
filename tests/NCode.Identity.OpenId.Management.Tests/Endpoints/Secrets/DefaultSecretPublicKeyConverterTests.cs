@@ -6,6 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
+using NCode.Jose;
+using NCode.Jose.JsonWebKeys;
 using NCode.Secrets;
 using NCode.Secrets.KeyMaterial;
 using NCode.Secrets.Keys;
@@ -33,14 +35,15 @@ public sealed class DefaultSecretPublicKeyConverterTests : IAsyncLifetime
         // the server registers; only the serializer is mocked.
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLogging();
-        serviceCollection.AddSecretsLibrary();
+        serviceCollection.AddSecretsLibrary().AddJoseLibrary();
         ServiceProvider = serviceCollection.BuildServiceProvider();
 
         SecretKeyFactory = ServiceProvider.GetRequiredService<ISecretKeyFactory>();
 
         Converter = new DefaultSecretPublicKeyConverter(
             MockSecretSerializer.Object,
-            ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>()
+            ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>()
         );
     }
 

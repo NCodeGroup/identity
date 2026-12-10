@@ -7,10 +7,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using NCode.Buffers;
 using NCode.Identity.SharedState;
+using NCode.Jose;
+using NCode.Jose.JsonWebKeys;
 using NCode.Secrets;
 using NCode.Secrets.KeyMaterial;
 using NCode.Secrets.Keys;
-using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Management.Transfers;
 
@@ -33,12 +34,12 @@ public sealed class DefaultTenantTransferKeyServiceTests : IAsyncLifetime
         // The real key factory and key-type catalog make and export the keys; only the value set is mocked.
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLogging();
-        serviceCollection.AddSecretsLibrary();
+        serviceCollection.AddSecretsLibrary().AddJoseLibrary();
         ServiceProvider = serviceCollection.BuildServiceProvider();
 
         Service = new DefaultTenantTransferKeyService(
             ServiceProvider.GetRequiredService<ISecretKeyFactory>(),
-            ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             new EphemeralDataProtectionProvider(),
             MockExpiringValueSet.Object,
             Time
