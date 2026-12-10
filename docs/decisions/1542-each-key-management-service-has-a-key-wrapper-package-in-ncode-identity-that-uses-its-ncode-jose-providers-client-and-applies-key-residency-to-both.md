@@ -82,7 +82,7 @@ to both.**
   — the package naming rule
 - [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
   — the product's package names
-- [ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-jose-key-model-and-no-package-of-the-product-references-it.md)
+- [ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-secrets-key-model-and-neither-product-references-it.md)
   — secrets management over the key model
 - [ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md) —
   the registration builder

@@ -112,7 +112,7 @@ a key-wrapper package named for the service, `NCode.Identity.Secrets.<Vendor>`.*
   persistence to use a contract that has nothing to do with persisted-secret data. Rejected.
 - **A new package for the contract.** Three small types that need only the BCL and `NCode.Buffers` do not justify a
   package, and `NCode.Identity.Secrets.Abstractions` already holds secrets management's contracts over the key model
-  ([ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-jose-key-model-and-no-package-of-the-product-references-it.md)).
+  ([ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-secrets-key-model-and-neither-product-references-it.md)).
   Rejected.
 - **JOSE's `KeyManagementAlgorithm` as the contract.** It is synchronous over local key material with formats fixed by
   RFC 7518, whereas a wrapper is asynchronous, reaches a key it does not hold and returns storable text. Rejected.
