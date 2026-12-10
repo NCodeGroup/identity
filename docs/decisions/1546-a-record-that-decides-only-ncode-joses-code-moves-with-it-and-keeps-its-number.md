@@ -78,7 +78,7 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
      its calls need, go; 1, 2 and 4 to 8, the sweep, stay);
    - [ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-secrets-key-model-and-neither-product-references-it.md)
      (decisions 1 and 2 go; 3 to 5 stay);
-   - [ADR-1542](1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md)
+   - [ADR-1542](1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-secrets-providers-client-and-applies-key-residency-to-both.md)
      (decisions 1, 2 and 5 go; 3 and 4 stay);
    - [ADR-1543](1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md)
      (decisions 1 and 3 go; 2, 4 and 5 stay).

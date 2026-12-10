@@ -96,7 +96,7 @@ sequenceDiagram
   [NCodeGroup/Jose ADR-1565](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1565-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md).
 - One package per service in the product that holds both roles, each role with its own copy of the service's client, and
   the client in a package of its own:
-  [ADR-1542, Options considered](../decisions/1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md#options-considered).
+  [ADR-1542, Options considered](../decisions/1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-secrets-providers-client-and-applies-key-residency-to-both.md#options-considered).
   The providers in packages outside the product:
   [NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md).
   A retry layer of the family's over the SDK's:

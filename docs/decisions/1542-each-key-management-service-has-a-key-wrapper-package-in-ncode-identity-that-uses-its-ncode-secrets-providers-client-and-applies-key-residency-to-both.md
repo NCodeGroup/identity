@@ -1,4 +1,4 @@
-# 1542. Each key management service has a key-wrapper package in NCode.Identity that uses its NCode.Jose provider's client and applies key residency to both
+# 1542. Each key management service has a key-wrapper package in NCode.Identity that uses its NCode.Secrets provider's client and applies key residency to both
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
@@ -14,10 +14,10 @@ holds its key wrapper (`AwsKmsKeyWrapper`, …), which implements secrets manage
 is registered by `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`. The same service holds
 tenants', protocol clients' and BFFs' remote keys
 ([ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
-[ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)) through the NCode.Jose
-product's remote-key provider package for that service, `NCode.Jose.Secrets.<Vendor>`, whose client factory
+[ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)) through the
+NCode.Secrets product's remote-key provider package for that service, `NCode.Secrets.<Vendor>`, whose client factory
 (`IAwsKmsClientFactory`, …) and key identifier parsers (`AwsKmsKeyArn`, …) are its public seam
-([NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)).
+([NCodeGroup/Secrets ADR-1569](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)).
 
 The key wrapper also reaches an owner's key through an assumed identity: `KeyAccess` and `KeyAccessClientCache` are
 secrets management's ([ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)).
@@ -33,8 +33,8 @@ No assembly reaches another's internals
 ## Decision
 
 **Each key management service has a key-wrapper package in NCode.Identity, which keeps the adapter's name, references
-the service's NCode.Jose remote-key provider package for the service's client and applies the deployment's key residency
-to both.**
+the service's NCode.Secrets remote-key provider package for the service's client and applies the deployment's key
+residency to both.**
 
 1. **Key-wrapper packages.** `NCode.Identity.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` keep their names
    and hold the key wrapper, its options and `Add<Vendor>KeyWrapper()` on `IServiceBuilder<SecretPersistenceLibrary>`.
@@ -50,13 +50,13 @@ to both.**
 
 ## Options considered
 
-- **One adapter package per service in the product, key wrapper included.** Rejected: the key wrapper implements secrets
-  management's `IKeyWrapper`, which stays in NCode.Identity, so the product would reference NCode.Identity.
+- **One adapter package per service in NCode.Secrets, key wrapper included.** Rejected: the key wrapper implements
+  secrets management's `IKeyWrapper`, which stays in NCode.Identity, so NCode.Secrets would reference NCode.Identity.
 - **Each role with its own copy of the client.** Rejected: two copies of the service's client, call settings and
   identifier rules drift.
 - **The client in a third package per service.** Rejected: a package per service for one seam, which the provider
   already owns.
-- **A key-wrapper package per service in NCode.Identity, over the product's provider package (chosen).**
+- **A key-wrapper package per service in NCode.Identity, over NCode.Secrets' provider package (chosen).**
 
 ## Consequences
 
@@ -72,7 +72,7 @@ to both.**
   key wrapper contract and the adapter packages
 - [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) — keys held in a key
   management service
-- [NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)
+- [NCodeGroup/Secrets ADR-1569](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)
   — the remote-key provider packages
 - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md) — the
   destruction job
@@ -80,16 +80,16 @@ to both.**
   and a BFF's keys held in a key management service
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
   — the package naming rule
-- [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
-  — the product's package names
+- [NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md)
+  — the key model and its providers are NCode.Secrets
 - [ADR-1539](1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-secrets-key-model-and-neither-product-references-it.md)
   — secrets management over the key model
 - [ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md) —
   the registration builder
 - [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md) — no cross-assembly
   internals
-- [`DefaultRegistration`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.AwsKms/DefaultRegistration.cs) — the remote-key
-  provider's registration
+- [`DefaultRegistration`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.AwsKms/DefaultRegistration.cs)
+  — the remote-key provider's registration
 - [`DefaultRegistration`](../../src/NCode.Identity.Secrets.AwsKms/DefaultRegistration.cs) — the key wrapper's
   registration
 - [`IAwsKmsKeyAccessClientFactory`](../../src/NCode.Identity.Secrets.AwsKms/Facades/IAwsKmsKeyAccessClientFactory.cs)
@@ -100,3 +100,4 @@ to both.**
   — the key residency post-configuration
 - [#1015](https://github.com/NCodeGroup/identity/issues/1015) (builds this decision)
 - [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)
+- [#1106](https://github.com/NCodeGroup/identity/issues/1106) (the provider packages from NCode.Secrets)
