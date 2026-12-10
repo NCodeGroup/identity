@@ -96,14 +96,14 @@ internal sealed class DefaultPublicJwksReader(
             return false;
         }
 
-        // See NCodeGroup/Jose ADR-1584: https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md
+        // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
         if (JsonWebKeyProjectionCatalog.ContainsPrivateKeyMaterial(element))
         {
             error = PrivateKeyMaterialError;
             return false;
         }
 
-        // See NCodeGroup/Jose ADR-1585: https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md
+        // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
         if (
             !JsonWebKeyProjectionCatalog.TryCreateJsonWebKey(
                 element,

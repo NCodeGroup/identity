@@ -180,8 +180,8 @@ public static class DefaultRegistration
             serviceCollection.TryAddSingleton<ISecretValidator, DefaultSecretValidator>();
 
             // Shared by the tenant/client public-key read endpoints (ADR-1268). Delegates to each key's
-            // ISecretKeyTypeDescriptor (the single extensibility seam) for the JWK/PEM representation.
-            // See NCodeGroup/Jose ADR-1560: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md
+            // ISecretKeyTypeDescriptor for the PEM and to its IJsonWebKeyProjection for the JWK.
+            // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
             serviceCollection.TryAddSingleton<
                 ISecretPublicKeyConverter,
                 DefaultSecretPublicKeyConverter
