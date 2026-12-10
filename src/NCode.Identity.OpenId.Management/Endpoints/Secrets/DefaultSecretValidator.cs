@@ -6,6 +6,7 @@ using NCode.Identity.OpenId.Management.Contracts.Secrets;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Jose.Algorithms;
+using NCode.Jose.JsonWebKeys;
 using NCode.Secrets;
 using NCode.Secrets.KeyMaterial;
 using NCode.Secrets.KeyTypes;
@@ -32,6 +33,7 @@ namespace NCode.Identity.OpenId.Management.Endpoints.Secrets;
 internal sealed class DefaultSecretValidator(
     IAlgorithmCollectionProvider algorithmCollectionProvider,
     ISecretKeyTypeCatalog secretKeyTypeCatalog,
+    IJsonWebKeyProjectionCatalog jsonWebKeyProjectionCatalog,
     ISecretSerializer secretSerializer,
     IRemoteKeyDescriptorCatalog remoteKeyDescriptorCatalog
 ) : ISecretValidator
@@ -77,6 +79,9 @@ internal sealed class DefaultSecretValidator(
         algorithmCollectionProvider;
 
     private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
+
+    private IJsonWebKeyProjectionCatalog JsonWebKeyProjectionCatalog { get; } =
+        jsonWebKeyProjectionCatalog;
 
     private ISecretSerializer SecretSerializer { get; } = secretSerializer;
 
@@ -419,7 +424,7 @@ internal sealed class DefaultSecretValidator(
     )
     {
         // Each key type declares the formats it parses, so a key type another package registers brings its own
-        // (ADR-1150).
+        // (ADR-1150). A key type with a registered JSON Web Key projection imports `jwk` too.
         if (
             !SecretKeyTypeCatalog.TryGet(secretType, out var descriptor)
             || descriptor.PublicKeyImportFormats.Count == 0
@@ -430,9 +435,16 @@ internal sealed class DefaultSecretValidator(
             );
         }
 
-        if (!descriptor.PublicKeyImportFormats.Contains(format))
+        IReadOnlyCollection<string> importFormats = JsonWebKeyProjectionCatalog.TryGet(
+            secretType,
+            out _
+        )
+            ? [SecretImportFormats.Jwk, .. descriptor.PublicKeyImportFormats]
+            : descriptor.PublicKeyImportFormats;
+
+        if (!importFormats.Contains(format))
         {
-            var formats = descriptor.PublicKeyImportFormats.Select(f => $"'{f}'");
+            var formats = importFormats.Select(f => $"'{f}'");
             var expectedFormats = string.Join(", ", formats);
             return Error(
                 $"The import format '{format}' is not supported for the secret type '{secretType}'; expected "

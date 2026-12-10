@@ -31,7 +31,6 @@ using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
 using NCode.Secrets;
-using NCode.Secrets.KeyMaterial;
 using NCode.Secrets.Keys;
 using NCode.Secrets.KeyTypes;
 
@@ -481,7 +480,7 @@ internal class TenantTransferApiEndpointHandler(
         {
             SecretId = RecipientSecretId,
             SecretType = SecretTypes.Ecc,
-            Format = SecretKeyImportFormats.Jwk,
+            Format = SecretImportFormats.Jwk,
             KeyMaterial = request.Jwk.GetRawText(),
             Use = RecipientUse,
             Algorithm = RecipientAlgorithm,
