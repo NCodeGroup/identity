@@ -21,7 +21,7 @@ public class BffBlazorClientPackageDependencyTests : BaseTests
             var name = reference.Name ?? string.Empty;
             if (
                 !name.StartsWith("NCode.Identity.", StringComparison.Ordinal)
-                && !IsNCodeJosePackage(name)
+                && !IsNCodeProductPackage(name)
             )
                 continue;
 
@@ -50,10 +50,12 @@ public class BffBlazorClientPackageDependencyTests : BaseTests
 
     #endregion
 
-    // The NCode.Jose product's packages, which the family references as any consumer does (ADR-1544).
+    // The NCode.Jose and NCode.Secrets products' packages, which the family references as any consumer does
+    // (ADR-1544, ADR-1545).
     // See NCodeGroup/Jose ADR-1538: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md
-    private static bool IsNCodeJosePackage(string name) =>
+    private static bool IsNCodeProductPackage(string name) =>
         name.StartsWith("NCode.Jose", StringComparison.Ordinal)
+        || name.StartsWith("NCode.Secrets", StringComparison.Ordinal)
         || name.StartsWith("NCode.Jwk", StringComparison.Ordinal)
         || name.StartsWith("NCode.Jwt", StringComparison.Ordinal)
         || name.StartsWith("NCode.Cose", StringComparison.Ordinal)
