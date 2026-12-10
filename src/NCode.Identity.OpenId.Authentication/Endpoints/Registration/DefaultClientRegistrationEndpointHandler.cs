@@ -32,6 +32,7 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
 using NCode.Jose.Json;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
 using NCode.Secrets.KeyTypes;
 
@@ -50,6 +51,7 @@ internal class DefaultClientRegistrationEndpointHandler(
     ISecretSerializer secretSerializer,
     ISecretProtectorProvider secretProtectorProvider,
     ISecretKeyTypeCatalog secretKeyTypeCatalog,
+    IJsonWebKeyProjectionCatalog jsonWebKeyProjectionCatalog,
     IStoreManagerFactory storeManagerFactory,
     IPersistedGrantService persistedGrantService,
     IInitialAccessTokenValidator initialAccessTokenValidator,
@@ -79,6 +81,8 @@ internal class DefaultClientRegistrationEndpointHandler(
     private ISecretSerializer SecretSerializer { get; } = secretSerializer;
     private ISecretProtectorProvider SecretProtectorProvider { get; } = secretProtectorProvider;
     private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
+    private IJsonWebKeyProjectionCatalog JsonWebKeyProjectionCatalog { get; } =
+        jsonWebKeyProjectionCatalog;
     private IStoreManagerFactory StoreManagerFactory { get; } = storeManagerFactory;
     private IPersistedGrantService PersistedGrantService { get; } = persistedGrantService;
     private IInitialAccessTokenValidator InitialAccessTokenValidator { get; } =
@@ -1961,15 +1965,16 @@ internal class DefaultClientRegistrationEndpointHandler(
                 !SecretKeyTypeCatalog.TryGet(secret.SecretType, out var descriptor)
                 || !descriptor.SupportsPublicKeyExport
                 || !secret.HasPublicKey()
+                || !JsonWebKeyProjectionCatalog.TryGet(secret.SecretType, out var projection)
             )
             {
                 continue;
             }
 
             var secretKey = SecretSerializer.DeserializePublicSecret(secret);
-            var exported = descriptor.ExportPublicKey(secretKey);
-            if (exported is not null)
-                keys.Add(exported.Jwk);
+            var jwk = projection.ExportPublicKey(secretKey);
+            if (jwk is not null)
+                keys.Add(jwk);
         }
 
         if (keys.Count == 0)
