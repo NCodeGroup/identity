@@ -67,8 +67,8 @@ client-authentication key ring and nothing else.** Both are configured per front
    default is `false`, so a BFF that authenticates with a client secret or a TLS certificate, or that registers its
    keys by value, exposes no key endpoint. When it is enabled, the validator requires `ClientAuthentication:KeyRing`.
 7. **It publishes only the public keys of the client-authentication key ring.**
-   - Each key is exported through its descriptor's `ExportPublicKey`, which yields only the public parameters. A
-     symmetric key has no public half and is left out.
+   - Each key is exported through its key type's JSON Web Key projection's `ExportPublicKey`, which yields only the
+     public parameters. A symmetric key has no public half and is left out.
    - The ring's decryption keys are published with its signing keys, so the OP can encrypt ID tokens and UserInfo
      responses to the BFF.
    - The DPoP key ring is never published.
