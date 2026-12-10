@@ -10,11 +10,12 @@ using NCode.Buffers;
 using NCode.Identity.Bff.Endpoints;
 using NCode.Identity.Bff.Tests.Frontends;
 using NCode.Identity.OpenId.Client;
+using NCode.Jose;
+using NCode.Jose.JsonWebKeys;
 using NCode.Secrets;
 using NCode.Secrets.Collections;
 using NCode.Secrets.KeyMaterial;
 using NCode.Secrets.Keys;
-using NCode.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Identity.Bff.Tests.Endpoints;
@@ -37,7 +38,7 @@ public sealed class BffJwksHandlerTests : BaseTests
     {
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLogging();
-        serviceCollection.AddSecretsLibrary();
+        serviceCollection.AddSecretsLibrary().AddJoseLibrary();
         ServiceProvider = serviceCollection.BuildServiceProvider();
 
         var factory = ServiceProvider.GetRequiredService<ISecretKeyFactory>();
@@ -74,7 +75,7 @@ public sealed class BffJwksHandlerTests : BaseTests
     private BffJwksHandler CreateHandler(IClientKeyRingProvider keyRingProvider, string? keyRing) =>
         new(
             keyRingProvider,
-            ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             BffTestFrontends.CreateCatalog(x =>
             {
                 x.Jwks.Enabled = true;

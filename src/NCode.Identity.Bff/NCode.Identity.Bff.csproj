@@ -18,6 +18,7 @@
         <ProjectReference Include="..\NCode.Identity.SharedState.Abstractions\NCode.Identity.SharedState.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.Events.Abstractions\NCode.Identity.Events.Abstractions.csproj" />
         <ProjectReference Include="..\NCode.Identity.Time\NCode.Identity.Time.csproj" />
+        <PackageReference Include="NCode.Jose.Abstractions" />
         <PackageReference Include="NCode.Jose.Time" />
     </ItemGroup>
 
