@@ -3,7 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Secrets.KeyMaterial;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Secrets;
 

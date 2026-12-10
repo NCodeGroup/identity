@@ -6,9 +6,9 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
 using NCode.Identity.OpenId.Client.Keys;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
+using NCode.Secrets;
+using NCode.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.Keys;

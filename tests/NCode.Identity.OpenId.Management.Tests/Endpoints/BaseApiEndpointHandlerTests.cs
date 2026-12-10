@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets;
+using NCode.Secrets;
 
 namespace NCode.Identity.OpenId.Management.Endpoints;
 

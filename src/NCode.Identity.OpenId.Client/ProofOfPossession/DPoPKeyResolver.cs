@@ -4,8 +4,8 @@
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
 using NCode.Jose.DPoP;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Secrets.Keys;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Client.ProofOfPossession;
 

@@ -10,8 +10,8 @@ using NCode.Identity.OpenId.Authentication.Auditing;
 using NCode.Identity.OpenId.Authentication.ClientCertificates;
 using NCode.Identity.OpenId.ClientCertificates;
 using NCode.Identity.OpenId.Settings;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Authentication.Clients.Handlers;
 

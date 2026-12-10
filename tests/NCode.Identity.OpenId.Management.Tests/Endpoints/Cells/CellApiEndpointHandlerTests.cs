@@ -125,7 +125,7 @@ public sealed class CellApiEndpointHandlerTests : IDisposable
 
     private void SetupJwks(bool valid)
     {
-        IReadOnlyList<NCode.Jose.Secrets.Keys.SecretKey>? keys = null;
+        IReadOnlyList<NCode.Secrets.Keys.SecretKey>? keys = null;
         string? error = valid ? null : "The key set is not valid.";
         MockPublicJwksReader
             .Setup(x => x.TryRead(It.IsAny<JsonElement>(), out keys, out error))

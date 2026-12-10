@@ -96,7 +96,7 @@ NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.PrincipalId.
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.PrincipalId.init -> void
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.ResourceServerId.get -> string?
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.ResourceServerId.init -> void
-NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Secrets.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>!
+NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Secrets.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Secrets.Keys.SecretKey!>!
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Secrets.init -> void
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Settings.get -> NCode.Identity.Settings.IReadOnlySettingCollection!
 NCode.Identity.OpenId.Authentication.Clients.OpenIdClientDefinition.Settings.init -> void
@@ -212,7 +212,7 @@ abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.ConfidentialC
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.IsConfidential.get -> bool
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.PropertyBag.get -> NCode.PropertyBag.IPropertyBag!
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.RedirectUris.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
-abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.SecretKeys.get -> NCode.Jose.Secrets.Collections.ISecretKeyCollection!
+abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.SecretKeys.get -> NCode.Secrets.Collections.ISecretKeyCollection!
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdClient.Settings.get -> NCode.Identity.Settings.IReadOnlySettingCollection!
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdConfidentialClient.AuthenticationMethod.get -> string!
 abstract NCode.Identity.OpenId.Authentication.Clients.OpenIdConfidentialClient.Confirmation.get -> System.Text.Json.JsonElement?
@@ -331,7 +331,7 @@ NCode.Identity.OpenId.Authentication.Clients.IClientCoherenceValidator
 NCode.Identity.OpenId.Authentication.Clients.IClientCoherenceValidator.ReadsChangedSetting(NCode.Identity.Settings.IReadOnlySettingCollection! previousSettings, NCode.Identity.Settings.IReadOnlySettingCollection! currentSettings) -> bool
 NCode.Identity.OpenId.Authentication.Clients.IClientCoherenceValidator.Validate(NCode.Identity.Settings.IReadOnlySettingCollection! tenantSettings, System.Text.Json.JsonElement clientSettings) -> System.Collections.Generic.IReadOnlyList<NCode.Identity.OpenId.Authentication.Clients.ClientCoherenceViolation>!
 NCode.Identity.OpenId.Authentication.Clients.IClientKeyResolver
-NCode.Identity.OpenId.Authentication.Clients.IClientKeyResolver.ResolveSecretKeysAsync(NCode.Identity.OpenId.Authentication.Clients.OpenIdClient! openIdClient, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jose.Secrets.Collections.ISecretKeyCollection!>
+NCode.Identity.OpenId.Authentication.Clients.IClientKeyResolver.ResolveSecretKeysAsync(NCode.Identity.OpenId.Authentication.Clients.OpenIdClient! openIdClient, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Secrets.Collections.ISecretKeyCollection!>
 NCode.Identity.OpenId.Authentication.Clients.IOpenIdClientFactory
 NCode.Identity.OpenId.Authentication.Clients.IOpenIdClientFactory.CreateConfidentialClientAsync(NCode.Identity.OpenId.Contexts.OpenIdContext! openIdContext, NCode.Identity.OpenId.Authentication.Clients.OpenIdClient! publicClient, string! method, string? credentialId, System.Text.Json.JsonElement? confirmation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.Authentication.Clients.OpenIdConfidentialClient!>
 NCode.Identity.OpenId.Authentication.Clients.IOpenIdClientResolver
@@ -1032,7 +1032,7 @@ NCode.Identity.OpenId.Authentication.Endpoints.Token.TokenExchange.SubjectTokenV
 NCode.Identity.OpenId.Authentication.Endpoints.Token.TokenExchange.SubjectTokenValidationResult.TokenTypeIdentifier.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.AccessTokenValidationOptions() -> void
-NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.AdditionalDecryptionKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>!
+NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.AdditionalDecryptionKeys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Secrets.Keys.SecretKey!>!
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.AdditionalDecryptionKeys.init -> void
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.RequiredAudiences.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 NCode.Identity.OpenId.Authentication.Tokens.AccessTokenValidationOptions.RequiredAudiences.init -> void
@@ -1252,7 +1252,7 @@ NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.Iden
 NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.ResolvedResourceServer() -> void
 NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.ResourceServerId.get -> string!
 NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.ResourceServerId.init -> void
-NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.SecretsProvider.get -> NCode.Jose.Secrets.Collections.ISecretKeyCollectionProvider!
+NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.SecretsProvider.get -> NCode.Secrets.Collections.ISecretKeyCollectionProvider!
 NCode.Identity.OpenId.Authentication.ResourceServers.ResolvedResourceServer.SecretsProvider.init -> void
 NCode.Identity.OpenId.Authentication.ResourceServers.ResourceServerCredentialResolution
 NCode.Identity.OpenId.Authentication.ResourceServers.ResourceServerCredentialResolution.Audiences.get -> System.Collections.Generic.IReadOnlyList<string!>!

@@ -3,7 +3,7 @@
 
 using NCode.Identity.OpenId.Client.KeyRings;
 using NCode.Identity.OpenId.Client.Options;
-using NCode.Jose.Secrets.Collections;
+using NCode.Secrets.Collections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.KeyRings;

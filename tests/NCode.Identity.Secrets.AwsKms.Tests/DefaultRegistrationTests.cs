@@ -13,10 +13,10 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.AwsKms;
-using NCode.Jose.Secrets.AwsKms.Facades;
-using NCode.Jose.Secrets.AwsKms.Options;
+using NCode.Secrets;
+using NCode.Secrets.AwsKms;
+using NCode.Secrets.AwsKms.Facades;
+using NCode.Secrets.AwsKms.Options;
 using Xunit;
 
 namespace NCode.Identity.Secrets.AwsKms.Tests;

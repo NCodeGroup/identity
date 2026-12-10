@@ -5,9 +5,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NCode.Identity.OpenId.Client.Options;
 using NCode.Identity.Registration;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Collections;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Client.KeyRings;
 

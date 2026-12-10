@@ -23,7 +23,7 @@ public sealed class AlgorithmCapabilityResource
 
     /// <summary>
     /// Gets the key use the algorithm implies (<c>sig</c> for signature algorithms, <c>enc</c> for key-management
-    /// algorithms). See <see cref="NCode.Jose.Secrets.SecretKeyUses"/>.
+    /// algorithms). See <see cref="NCode.Secrets.SecretKeyUses"/>.
     /// </summary>
     public required string Use { get; init; }
 

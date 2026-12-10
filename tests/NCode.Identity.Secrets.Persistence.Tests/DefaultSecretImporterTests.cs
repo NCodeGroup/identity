@@ -5,9 +5,9 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Secrets;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.Secrets.Persistence;
 

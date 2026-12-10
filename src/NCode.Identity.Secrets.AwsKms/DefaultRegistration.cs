@@ -10,9 +10,9 @@ using NCode.Identity.Secrets.AwsKms.Facades;
 using NCode.Identity.Secrets.AwsKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence;
-using NCode.Jose.Secrets.AwsKms.Facades;
-using NCode.Jose.Secrets.AwsKms.Options;
 using NCode.Registration;
+using NCode.Secrets.AwsKms.Facades;
+using NCode.Secrets.AwsKms.Options;
 
 namespace NCode.Identity.Secrets.AwsKms;
 
@@ -34,7 +34,7 @@ public static class DefaultRegistration
         /// strictly. The provider stays inert until the <c>SecretProtection:RootKeyProvider</c> setting selects
         /// <c>aws-kms</c>, and no client is created before the first key is wrapped or unwrapped. Credentials come from
         /// the default credential chain of the AWS SDK, never from configuration. It also limits the remote key
-        /// provider of <c>NCode.Jose.Secrets.AwsKms</c> to the key residency.
+        /// provider of <c>NCode.Secrets.AwsKms</c> to the key residency.
         /// </summary>
         /// <param name="configuration">The <see cref="IConfiguration"/> holding the <c>SecretProtection:RootKeyProviders:AwsKms</c> section.</param>
         /// <returns>The same <see cref="IServiceBuilder{T}"/> so that calls can be chained.</returns>

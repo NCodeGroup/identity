@@ -3,8 +3,8 @@
 
 using NCode.Identity.OpenId.Management.Contracts.Capabilities;
 using NCode.Identity.OpenId.Management.Endpoints.Secrets;
-using NCode.Jose.Secrets.RemoteKeys;
 using NCode.Mediator;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Capabilities;
 

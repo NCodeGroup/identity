@@ -22,12 +22,12 @@ using NCode.Identity.Settings;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
 using NCode.Jwt.Encoding;
 using NCode.Mediator;
+using NCode.Secrets;
+using NCode.Secrets.Collections;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Tokens;

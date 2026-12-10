@@ -7,9 +7,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.Registration.AspNetCore;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
+using NCode.Secrets.Keys;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Jwks;
 

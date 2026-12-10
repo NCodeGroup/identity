@@ -8,7 +8,7 @@ using NCode.Identity.Secrets.AwsKms.Options;
 using NCode.Identity.Server;
 using NCode.Identity.SharedState.Valkey;
 using NCode.Identity.SharedState.Valkey.Options;
-using NCode.Jose.Secrets.GoogleCloudKms.Options;
+using NCode.Secrets.GoogleCloudKms.Options;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests;

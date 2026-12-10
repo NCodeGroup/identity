@@ -19,7 +19,7 @@ using NCode.Identity.Registration.AspNetCore;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Tenants;
 

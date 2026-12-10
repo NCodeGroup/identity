@@ -32,8 +32,8 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
 using NCode.Jose.Json;
-using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Registration;
 

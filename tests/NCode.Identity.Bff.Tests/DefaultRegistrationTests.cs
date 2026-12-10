@@ -24,9 +24,9 @@ using NCode.Identity.Events;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.SharedState;
 using NCode.Jose;
-using NCode.Jose.Secrets;
 using NCode.Jwt;
 using NCode.Registration;
+using NCode.Secrets;
 using Xunit;
 using Yarp.ReverseProxy.Forwarder;
 

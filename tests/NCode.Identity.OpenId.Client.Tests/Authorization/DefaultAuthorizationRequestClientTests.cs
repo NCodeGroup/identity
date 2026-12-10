@@ -10,7 +10,7 @@ using NCode.Identity.OpenId.Client.MutualTls;
 using NCode.Identity.OpenId.Client.Options;
 using NCode.Identity.OpenId.Client.Tests.ProofOfPossession;
 using NCode.Identity.OpenId.Client.Tokens;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.Authorization;

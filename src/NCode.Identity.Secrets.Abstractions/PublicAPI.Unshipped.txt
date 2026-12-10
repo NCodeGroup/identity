@@ -40,7 +40,7 @@ const NCode.Identity.Secrets.KeyWrapping.KeyWrapperNames.AzureKeyVault = "azure-
 const NCode.Identity.Secrets.KeyWrapping.KeyWrapperNames.Ephemeral = "ephemeral" -> string!
 const NCode.Identity.Secrets.KeyWrapping.KeyWrapperNames.GoogleCloudKms = "google-cloud-kms" -> string!
 const NCode.Identity.Secrets.KeyWrapping.KeyWrapperNames.Local = "local" -> string!
-abstract NCode.Identity.Secrets.Verifiers.SecretVerifier.Metadata.get -> NCode.Jose.Secrets.Keys.KeyMetadata
+abstract NCode.Identity.Secrets.Verifiers.SecretVerifier.Metadata.get -> NCode.Secrets.Keys.KeyMetadata
 abstract NCode.Identity.Secrets.Verifiers.SecretVerifier.Scheme.get -> string!
 abstract NCode.Identity.Secrets.Verifiers.SecretVerifier.HasWorkFactor.get -> bool
 abstract NCode.Identity.Secrets.Verifiers.SecretVerifier.VerifyAsync(System.ReadOnlyMemory<byte> secret, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.Secrets.Verifiers.SecretVerificationResult>
@@ -55,7 +55,7 @@ override NCode.Identity.Secrets.Verifiers.SecretVerifier.ToString() -> string!
 virtual NCode.Identity.Secrets.Verifiers.SecretVerifier.Dispose(bool disposing) -> void
 NCode.Identity.Secrets.Verifiers.ISecretVerifierScheme
 NCode.Identity.Secrets.Verifiers.ISecretVerifierScheme.Name.get -> string!
-NCode.Identity.Secrets.Verifiers.ISecretVerifierScheme.TryReadParameters(NCode.Jose.Secrets.Keys.KeyMetadata metadata, System.ReadOnlySpan<byte> parameters, out NCode.Identity.Secrets.Verifiers.SecretVerifier? verifier) -> bool
+NCode.Identity.Secrets.Verifiers.ISecretVerifierScheme.TryReadParameters(NCode.Secrets.Keys.KeyMetadata metadata, System.ReadOnlySpan<byte> parameters, out NCode.Identity.Secrets.Verifiers.SecretVerifier? verifier) -> bool
 NCode.Identity.Secrets.Verifiers.ISecretVerifierScheme.WriteParameters(System.ReadOnlySpan<byte> secret, System.Buffers.IBufferWriter<byte>! destination) -> void
 NCode.Identity.Secrets.Verifiers.ISecretVerifierSchemeCatalog
 NCode.Identity.Secrets.Verifiers.ISecretVerifierSchemeCatalog.Schemes.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Identity.Secrets.Verifiers.ISecretVerifierScheme!>!

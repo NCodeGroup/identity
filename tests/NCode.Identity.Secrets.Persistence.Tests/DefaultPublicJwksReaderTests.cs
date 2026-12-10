@@ -6,10 +6,10 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Buffers;
 using NCode.Identity.Secrets.Persistence.Verifiers;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
 using NCode.Jwk;
+using NCode.Secrets.Keys;
+using NCode.Secrets.KeyTypes;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.Persistence;
 

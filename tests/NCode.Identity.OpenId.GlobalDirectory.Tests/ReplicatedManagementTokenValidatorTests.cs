@@ -11,9 +11,9 @@ using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory.ControlPlane;
 using NCode.Identity.SharedState;
 using NCode.Jose.DPoP;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.Keys;
 using NCode.Jwk;
+using NCode.Secrets.Collections;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.Tests;

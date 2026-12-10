@@ -12,10 +12,10 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Json;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
+using NCode.Secrets;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 

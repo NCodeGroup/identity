@@ -3,7 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Transfers;
 

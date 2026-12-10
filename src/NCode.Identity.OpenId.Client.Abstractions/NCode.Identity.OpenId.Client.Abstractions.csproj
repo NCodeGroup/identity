@@ -16,7 +16,7 @@
         <PackageReference Include="NCode.Jose.Abstractions" />
         <PackageReference Include="NCode.Jwt.Abstractions" />
         <ProjectReference Include="..\NCode.Identity.OpenId.Protocol.Abstractions\NCode.Identity.OpenId.Protocol.Abstractions.csproj" />
-        <PackageReference Include="NCode.Jose.Secrets.Abstractions" />
+        <PackageReference Include="NCode.Secrets.Abstractions" />
         <PackageReference Include="NCode.Jose.Json" />
     </ItemGroup>
 </Project>

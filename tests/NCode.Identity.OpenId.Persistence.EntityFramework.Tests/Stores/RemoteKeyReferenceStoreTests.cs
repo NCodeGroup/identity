@@ -7,7 +7,7 @@ using NCode.Identity.OpenId.Persistence.DataContracts;
 using NCode.Identity.Persistence;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Jose.Secrets;
+using NCode.Secrets;
 
 namespace NCode.Identity.OpenId.Persistence.EntityFramework.Stores;
 

@@ -342,7 +342,7 @@ public sealed class ResourceServerStoreTests : IDisposable
             ActivatesWhen = DateTimeOffset.UtcNow,
             RetiresWhen = DateTimeOffset.UtcNow.AddYears(1),
             SecretType = "rsa",
-            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.Pkcs8,
+            SecretEncoding = NCode.Secrets.SecretEncodings.Pkcs8,
             KeySizeBits = 2048,
             EncodedValue = "encoded",
         }.Build();

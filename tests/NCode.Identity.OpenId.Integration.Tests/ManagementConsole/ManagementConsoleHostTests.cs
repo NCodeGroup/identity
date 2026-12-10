@@ -6,7 +6,7 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.Bff;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.ManagementConsole;

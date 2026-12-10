@@ -23,8 +23,8 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Settings;
 using NCode.Identity.SharedState;
-using NCode.Jose.Secrets;
 using NCode.Mediator;
+using NCode.Secrets;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tenants.Keys;

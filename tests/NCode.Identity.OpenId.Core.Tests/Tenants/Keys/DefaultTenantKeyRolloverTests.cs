@@ -10,7 +10,7 @@ using NCode.Identity.OpenId.Tenants.Keys;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
-using NCode.Jose.Secrets;
+using NCode.Secrets;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tenants.Keys;

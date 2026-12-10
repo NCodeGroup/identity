@@ -10,9 +10,9 @@ using NCode.Buffers;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets;
+using NCode.Secrets.KeyTypes;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Secrets;
 

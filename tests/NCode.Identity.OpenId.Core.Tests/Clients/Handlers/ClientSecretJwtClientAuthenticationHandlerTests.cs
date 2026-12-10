@@ -8,8 +8,8 @@ using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Clients.Handlers;
 using NCode.Identity.OpenId.Settings;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets.Keys;
 using NCode.Jwt.Validation;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients.Handlers;

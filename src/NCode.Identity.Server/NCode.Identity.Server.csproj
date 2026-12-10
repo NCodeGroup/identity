@@ -23,7 +23,7 @@
         <ProjectReference Include="..\NCode.Identity.Secrets.AzureKeyVault\NCode.Identity.Secrets.AzureKeyVault.csproj" />
         <ProjectReference Include="..\NCode.Identity.Secrets.GoogleCloudKms\NCode.Identity.Secrets.GoogleCloudKms.csproj" />
         <ProjectReference Include="..\NCode.Identity.Secrets.Persistence\NCode.Identity.Secrets.Persistence.csproj" />
-        <PackageReference Include="NCode.Jose.Secrets" />
+        <PackageReference Include="NCode.Secrets" />
         <ProjectReference Include="..\NCode.Identity.SharedState\NCode.Identity.SharedState.csproj" />
         <ProjectReference Include="..\NCode.Identity.Settings\NCode.Identity.Settings.csproj" />
         <ProjectReference Include="..\NCode.Identity.Claims\NCode.Identity.Claims.csproj" />

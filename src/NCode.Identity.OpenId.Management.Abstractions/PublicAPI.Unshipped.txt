@@ -1059,7 +1059,7 @@ NCode.Identity.OpenId.Management.Endpoints.Secrets.ISecretValidator.ValidateCrea
 NCode.Identity.OpenId.Management.Endpoints.Secrets.ISecretValidator.ValidateCreateRemote(NCode.Identity.OpenId.Management.Contracts.Secrets.CreateRemoteSecretRequest! request, System.DateTimeOffset createdWhen) -> NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation!
 NCode.Identity.OpenId.Management.Endpoints.Secrets.ISecretValidator.ValidateImport(NCode.Identity.OpenId.Management.Contracts.Secrets.ImportSecretRequest! request, System.DateTimeOffset createdWhen) -> NCode.Identity.OpenId.Management.ManagementError?
 NCode.Identity.OpenId.Management.Endpoints.Secrets.ISecretValidator.ValidateImportRemote(NCode.Identity.OpenId.Management.Contracts.Secrets.ImportRemoteSecretRequest! request, System.DateTimeOffset createdWhen) -> NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation!
-NCode.Identity.OpenId.Management.Endpoints.Secrets.ISecretValidator.ValidateRemoteKey(NCode.Jose.Secrets.RemoteKeys.RemoteKeyAlgorithmSelector selector) -> NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation!
+NCode.Identity.OpenId.Management.Endpoints.Secrets.ISecretValidator.ValidateRemoteKey(NCode.Secrets.RemoteKeys.RemoteKeyAlgorithmSelector selector) -> NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation!
 NCode.Identity.OpenId.Management.Contracts.Secrets.ImportRemoteSecretRequest
 NCode.Identity.OpenId.Management.Contracts.Secrets.ImportRemoteSecretRequest.ActivatesWhen.get -> System.DateTimeOffset?
 NCode.Identity.OpenId.Management.Contracts.Secrets.ImportRemoteSecretRequest.ActivatesWhen.init -> void
@@ -1260,10 +1260,10 @@ NCode.Identity.OpenId.Management.Contracts.Capabilities.AlgorithmCurveCapability
 NCode.Identity.OpenId.Management.Contracts.Capabilities.AlgorithmCurveCapabilityResource.CurveSizeBits.init -> void
 NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation
 NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation.Error.get -> NCode.Identity.OpenId.Management.ManagementError?
-NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation.GenerationParameters.get -> NCode.Jose.Secrets.KeyMaterial.SecretKeyGenerationParameters?
+NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation.GenerationParameters.get -> NCode.Secrets.KeyMaterial.SecretKeyGenerationParameters?
 NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation.IsValid.get -> bool
 static NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation.Invalid(NCode.Identity.OpenId.Management.ManagementError! error) -> NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation!
-static NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation.Valid(NCode.Jose.Secrets.KeyMaterial.SecretKeyGenerationParameters! generationParameters) -> NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation!
+static NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation.Valid(NCode.Secrets.KeyMaterial.SecretKeyGenerationParameters! generationParameters) -> NCode.Identity.OpenId.Management.Endpoints.Secrets.SecretCreateValidation!
 NCode.Identity.OpenId.Management.Auditing.IManagementAuditRecorder.RecordPlatformChangedAsync(Microsoft.AspNetCore.Http.HttpContext! httpContext, string! changeType, System.Text.Json.JsonElement? resourceValues) -> System.Threading.Tasks.ValueTask
 NCode.Identity.OpenId.Management.Contracts.Teams.TeamResource
 NCode.Identity.OpenId.Management.Contracts.Teams.TeamResource.TeamId.get -> string!
@@ -1546,9 +1546,9 @@ NCode.Identity.OpenId.Management.Transfers.ITenantTransferContributor.Order.get 
 NCode.Identity.OpenId.Management.Transfers.ITenantTransferContributor.RemoveAsync(string! tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 NCode.Identity.OpenId.Management.Transfers.ITenantTransferKeyService
 NCode.Identity.OpenId.Management.Transfers.ITenantTransferKeyService.CreateAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.Management.Transfers.TenantTransferKey!>
-NCode.Identity.OpenId.Management.Transfers.ITenantTransferKeyService.TakeAsync(string! keyId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jose.Secrets.Keys.SecretKey?>
+NCode.Identity.OpenId.Management.Transfers.ITenantTransferKeyService.TakeAsync(string! keyId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Secrets.Keys.SecretKey?>
 NCode.Identity.OpenId.Management.Transfers.TenantTransferImportResult
-NCode.Identity.OpenId.Management.Transfers.TenantTransferImportResult.RemoteKeys.get -> System.Collections.Generic.IReadOnlyList<NCode.Jose.Secrets.RemoteKeys.RemoteKeyReference>!
+NCode.Identity.OpenId.Management.Transfers.TenantTransferImportResult.RemoteKeys.get -> System.Collections.Generic.IReadOnlyList<NCode.Secrets.RemoteKeys.RemoteKeyReference>!
 NCode.Identity.OpenId.Management.Transfers.TenantTransferImportResult.RemoteKeys.init -> void
 NCode.Identity.OpenId.Management.Transfers.TenantTransferImportResult.TenantTransferImportResult() -> void
 NCode.Identity.OpenId.Management.Transfers.TenantTransferKey

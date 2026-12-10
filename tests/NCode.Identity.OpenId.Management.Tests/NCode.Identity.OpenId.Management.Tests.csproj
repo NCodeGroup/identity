@@ -31,7 +31,7 @@
     <ItemGroup>
         <PackageReference Include="NCode.Jose" />
         <ProjectReference Include="..\..\src\NCode.Identity.OpenId.Management\NCode.Identity.OpenId.Management.csproj" />
-        <PackageReference Include="NCode.Jose.Secrets" />
+        <PackageReference Include="NCode.Secrets" />
         <ProjectReference Include="..\..\src\NCode.Identity.Secrets.Persistence\NCode.Identity.Secrets.Persistence.csproj" />
         <ProjectReference Include="..\NCode.Identity.OpenId.Management.TestSupport\NCode.Identity.OpenId.Management.TestSupport.csproj" />
         <ProjectReference Include="..\NCode.Identity.OpenId.Persistence.TestSupport\NCode.Identity.OpenId.Persistence.TestSupport.csproj" />

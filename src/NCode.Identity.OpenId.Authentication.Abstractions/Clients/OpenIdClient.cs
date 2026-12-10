@@ -5,8 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 using NCode.Identity.Secrets.Verifiers;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets.Collections;
 using NCode.PropertyBag;
+using NCode.Secrets.Collections;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 

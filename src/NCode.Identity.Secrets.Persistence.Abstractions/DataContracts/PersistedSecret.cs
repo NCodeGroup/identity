@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 using NCode.Identity.Persistence;
-using NCode.Jose.Secrets;
+using NCode.Secrets;
 
 namespace NCode.Identity.Secrets.Persistence.DataContracts;
 

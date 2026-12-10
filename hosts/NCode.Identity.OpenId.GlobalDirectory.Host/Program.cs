@@ -10,11 +10,11 @@ using NCode.Identity.OpenId.GlobalDirectory.Server;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.SharedState;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.AwsKms;
-using NCode.Jose.Secrets.AzureKeyVault;
-using NCode.Jose.Secrets.GoogleCloudKms;
 using NCode.Jwt;
+using NCode.Secrets;
+using NCode.Secrets.AwsKms;
+using NCode.Secrets.AzureKeyVault;
+using NCode.Secrets.GoogleCloudKms;
 
 // COMPOSITION-ONLY HOST: this file is a flat list of turnkey Add*/Use*/Map* calls. Reusable startup logic does NOT
 // belong here — put it in the owning package as an extension. See csharp-production.instructions.md §4. The 'migrate'

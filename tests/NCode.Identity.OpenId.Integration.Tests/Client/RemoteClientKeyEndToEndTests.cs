@@ -7,13 +7,13 @@ using NCode.Buffers;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
 using NCode.Jwk;
 using NCode.Jwt;
+using NCode.Secrets;
+using NCode.Secrets.Collections;
+using NCode.Secrets.Keys;
+using NCode.Secrets.KeyTypes;
+using NCode.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Client;

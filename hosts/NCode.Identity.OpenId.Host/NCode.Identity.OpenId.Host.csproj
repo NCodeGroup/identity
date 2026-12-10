@@ -22,9 +22,9 @@
         <ProjectReference Include="..\..\src\NCode.Identity.SharedState.Valkey\NCode.Identity.SharedState.Valkey.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.Mail.AmazonSes\NCode.Identity.Mail.AmazonSes.csproj" />
         <ProjectReference Include="..\..\src\NCode.Identity.Mail.Smtp\NCode.Identity.Mail.Smtp.csproj" />
-        <PackageReference Include="NCode.Jose.Secrets.AwsKms" />
-        <PackageReference Include="NCode.Jose.Secrets.AzureKeyVault" />
-        <PackageReference Include="NCode.Jose.Secrets.GoogleCloudKms" />
+        <PackageReference Include="NCode.Secrets.AwsKms" />
+        <PackageReference Include="NCode.Secrets.AzureKeyVault" />
+        <PackageReference Include="NCode.Secrets.GoogleCloudKms" />
     </ItemGroup>
 
     <ItemGroup>

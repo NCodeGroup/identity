@@ -14,10 +14,10 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.EdDsa;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
+using NCode.Secrets;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients;

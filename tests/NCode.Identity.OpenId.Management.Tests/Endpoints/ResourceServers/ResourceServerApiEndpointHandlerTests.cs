@@ -32,7 +32,7 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
 using NCode.Jose.Json;
-using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Secrets.KeyMaterial;
 using SystemTextJsonPatch;
 using SystemTextJsonPatch.Operations;
 
@@ -1472,7 +1472,7 @@ public sealed class ResourceServerApiEndpointHandlerTests : IDisposable
             ActivatesWhen = DateTimeOffset.UtcNow,
             RetiresWhen = DateTimeOffset.UtcNow.AddYears(1),
             SecretType = "rsa",
-            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.Pkcs8,
+            SecretEncoding = NCode.Secrets.SecretEncodings.Pkcs8,
             KeySizeBits = 2048,
             EncodedValue = "encoded",
         }.Build();

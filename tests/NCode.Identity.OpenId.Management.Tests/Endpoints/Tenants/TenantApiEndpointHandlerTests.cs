@@ -42,8 +42,8 @@ using NCode.Identity.Secrets.Persistence.Auditing;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets.KeyMaterial;
 using NCode.Mediator;
+using NCode.Secrets.KeyMaterial;
 using SystemTextJsonPatch;
 using SystemTextJsonPatch.Operations;
 

@@ -14,11 +14,11 @@ using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Server.Logging;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
 using NCode.Jwt;
 using NCode.Registration;
+using NCode.Secrets;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.Server.Recovery;
 

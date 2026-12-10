@@ -4,8 +4,8 @@
 using NCode.Identity.OpenId.Management.Contracts.Secrets;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Secrets;
 

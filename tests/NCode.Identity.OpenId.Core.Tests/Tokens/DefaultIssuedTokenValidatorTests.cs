@@ -11,9 +11,9 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Settings;
 using NCode.Jose;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.Keys;
 using NCode.Jwt.Validation;
+using NCode.Secrets.Collections;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Tokens;

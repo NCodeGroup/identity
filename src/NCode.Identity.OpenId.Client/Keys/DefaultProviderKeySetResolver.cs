@@ -9,7 +9,7 @@ using NCode.Identity.OpenId.Client.Caching;
 using NCode.Identity.OpenId.Client.Http;
 using NCode.Identity.OpenId.Client.Logging;
 using NCode.Identity.OpenId.Client.Options;
-using NCode.Jose.Secrets.Collections;
+using NCode.Secrets.Collections;
 
 namespace NCode.Identity.OpenId.Client.Keys;
 

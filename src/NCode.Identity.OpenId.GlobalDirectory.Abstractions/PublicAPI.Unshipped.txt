@@ -319,7 +319,7 @@ NCode.Identity.OpenId.GlobalDirectory.ReplicatedAuthority.TeamRoles.init -> void
 NCode.Identity.OpenId.GlobalDirectory.ReplicatedManagementKeys
 NCode.Identity.OpenId.GlobalDirectory.ReplicatedManagementKeys.HasKeys.get -> bool
 NCode.Identity.OpenId.GlobalDirectory.ReplicatedManagementKeys.HasKeys.init -> void
-NCode.Identity.OpenId.GlobalDirectory.ReplicatedManagementKeys.Keys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Jose.Secrets.Keys.SecretKey!>!
+NCode.Identity.OpenId.GlobalDirectory.ReplicatedManagementKeys.Keys.get -> System.Collections.Generic.IReadOnlyCollection<NCode.Secrets.Keys.SecretKey!>!
 NCode.Identity.OpenId.GlobalDirectory.ReplicatedManagementKeys.Keys.init -> void
 NCode.Identity.OpenId.GlobalDirectory.ReplicatedManagementKeys.RevokedKeyIds.get -> System.Collections.Generic.IReadOnlySet<string!>!
 NCode.Identity.OpenId.GlobalDirectory.ReplicatedManagementKeys.RevokedKeyIds.init -> void

@@ -5,7 +5,7 @@ using System.Text.Json;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Json;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Client.Tokens;
 

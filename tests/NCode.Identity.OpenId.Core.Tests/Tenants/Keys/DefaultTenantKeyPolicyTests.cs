@@ -20,11 +20,11 @@ using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.EdDsa;
 using NCode.Jose.EdDsa.Keys;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
 using NCode.LiveCollections;
+using NCode.Secrets;
+using NCode.Secrets.Keys;
+using NCode.Secrets.KeyTypes;
+using NCode.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tenants.Keys;

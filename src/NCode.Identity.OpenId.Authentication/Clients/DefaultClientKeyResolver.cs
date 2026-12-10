@@ -11,8 +11,8 @@ using NCode.Identity.OpenId.Authentication.OutboundHttp;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Jose.Json;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Collections;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 

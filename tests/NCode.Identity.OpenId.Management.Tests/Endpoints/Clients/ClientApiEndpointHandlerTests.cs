@@ -40,10 +40,10 @@ using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.KeyTypes;
+using NCode.Secrets.RemoteKeys;
 using SystemTextJsonPatch;
 using SystemTextJsonPatch.Operations;
 
@@ -728,7 +728,7 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
             Use = "sig",
             Algorithm = "RS256",
             SecretType = SecretTypes.Rsa,
-            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.Spki,
+            SecretEncoding = NCode.Secrets.SecretEncodings.Spki,
             KeySizeBits = 2048,
             EncodedValue = RsaSubjectPublicKeyInfo,
         }.Build();
@@ -4521,7 +4521,7 @@ public sealed class ClientApiEndpointHandlerTests : IAsyncLifetime
             ActivatesWhen = stored.CreatedWhen,
             RetiresWhen = stored.ExpiresWhen,
             SecretType = stored.SecretType,
-            SecretEncoding = NCode.Jose.Secrets.SecretEncodings.Verifier,
+            SecretEncoding = NCode.Secrets.SecretEncodings.Verifier,
             KeySizeBits = stored.KeySizeBits,
             EncodedValue = stored.EncodedValue,
         }.Build();

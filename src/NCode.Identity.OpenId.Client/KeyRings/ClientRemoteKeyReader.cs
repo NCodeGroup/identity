@@ -3,8 +3,8 @@
 
 using NCode.Identity.OpenId.Client.Options;
 using NCode.Jose;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets.Keys;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Client.KeyRings;
 

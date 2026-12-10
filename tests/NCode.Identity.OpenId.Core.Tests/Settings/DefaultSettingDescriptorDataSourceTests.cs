@@ -7,8 +7,8 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Settings;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets;
 using NCode.LiveCollections;
+using NCode.Secrets;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Settings;

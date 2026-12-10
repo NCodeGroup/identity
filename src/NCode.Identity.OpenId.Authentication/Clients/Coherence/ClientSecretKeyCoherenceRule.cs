@@ -3,7 +3,7 @@
 
 using NCode.Identity.OpenId.Settings;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Authentication.Clients.Coherence;
 

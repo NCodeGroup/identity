@@ -3,8 +3,8 @@
 
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets.Collections;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Client.Options;
 

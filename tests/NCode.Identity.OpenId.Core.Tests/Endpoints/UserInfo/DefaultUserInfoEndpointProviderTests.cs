@@ -25,9 +25,9 @@ using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Settings;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
-using NCode.Jose.Secrets.Keys;
 using NCode.Jwt.Encoding;
 using NCode.Mediator;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Endpoints.UserInfo;

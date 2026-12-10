@@ -10,7 +10,7 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Protection;
-using NCode.Jose.Secrets.Collections;
+using NCode.Secrets.Collections;
 
 namespace NCode.Identity.OpenId.Authentication.ResourceServers;
 

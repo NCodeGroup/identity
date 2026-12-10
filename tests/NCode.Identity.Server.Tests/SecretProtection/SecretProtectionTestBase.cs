@@ -12,8 +12,8 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Secrets.Verifiers;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.Server.Tests;

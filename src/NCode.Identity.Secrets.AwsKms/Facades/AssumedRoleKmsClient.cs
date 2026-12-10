@@ -6,7 +6,7 @@ using Amazon.KeyManagementService;
 using Amazon.Runtime;
 using Amazon.Runtime.Credentials;
 using NCode.Identity.Secrets.KeyWrapping;
-using NCode.Jose.Secrets.AwsKms.Facades;
+using NCode.Secrets.AwsKms.Facades;
 
 namespace NCode.Identity.Secrets.AwsKms.Facades;
 

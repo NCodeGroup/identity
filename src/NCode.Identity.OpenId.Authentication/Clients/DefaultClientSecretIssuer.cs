@@ -7,7 +7,7 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
-using NCode.Jose.Secrets;
+using NCode.Secrets;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 

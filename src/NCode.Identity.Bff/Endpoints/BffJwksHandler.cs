@@ -6,8 +6,8 @@ using NCode.Buffers;
 using NCode.Identity.AspNetCore;
 using NCode.Identity.Bff.Frontends;
 using NCode.Identity.OpenId.Client;
-using NCode.Jose.Secrets.KeyTypes;
 using NCode.Jwk;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.Bff.Endpoints;
 
