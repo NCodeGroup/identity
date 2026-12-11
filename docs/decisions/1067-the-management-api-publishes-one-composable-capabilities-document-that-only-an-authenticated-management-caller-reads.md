@@ -26,7 +26,7 @@ The forces:
   before they hold a token, because they need it to find the token endpoint. No client needs the capabilities document
   before it holds a management access token.
 
-NCode.Jose decides that key types are registered descriptors in one catalog
+NCode.Secrets decides that key types are registered descriptors in one catalog
 ([NCodeGroup/Secrets ADR-1560](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md));
 the capabilities document reads that catalog.
 

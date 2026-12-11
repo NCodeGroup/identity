@@ -26,8 +26,8 @@ parameters of a key type a package contributes, which an algorithm's `IsKeyCompa
 asymmetric secret holds its public half
 ([ADR-1268](1268-an-asymmetric-secrets-public-key-is-stored-beside-it-and-read-without-its-private-key.md)).
 
-NCode.Jose decides that a key is generated on one named curve and that only a symmetric key is checked by its type and
-size
+NCode.Secrets decides that a key is generated on one named curve and that only a symmetric key is checked by its type
+and size
 ([NCodeGroup/Secrets ADR-1561](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md)).
 
 ## Decision

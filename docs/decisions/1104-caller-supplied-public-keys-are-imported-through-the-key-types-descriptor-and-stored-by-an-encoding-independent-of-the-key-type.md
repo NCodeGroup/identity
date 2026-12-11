@@ -23,8 +23,8 @@ key is. The stored container says how the bytes decode: a PKCS#8 private key, an
 certificate. One discriminator cannot express both, and a certificate is a container of an `rsa` or `ecc` key, not a
 key type of its own.
 
-NCode.Jose decides that a key type is one registered descriptor in one catalog and that stored key material is decoded
-by its encoding
+NCode.Secrets decides that a key type is one registered descriptor in one catalog and that stored key material is
+decoded by its encoding
 ([NCodeGroup/Secrets ADR-1560](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md)).
 
 ## Decision
