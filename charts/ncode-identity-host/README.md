@@ -822,7 +822,7 @@ three.
 
 **Binding keys without creating any.** An enabled provider without its location binds keys a KMS already holds and
 creates none
-([NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)):
+([NCodeGroup/Secrets ADR-1568](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)):
 the management API binds a key by its identifier and the server reads, signs with and decrypts with it;
 `tenant_key_provider` cannot name the provider, the management API refuses to create a key in it, the sweep skips it,
 and the release names no key-creating location; the server never destroys a key it binds.
