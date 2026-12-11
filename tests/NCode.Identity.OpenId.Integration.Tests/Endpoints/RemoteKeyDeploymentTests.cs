@@ -15,7 +15,7 @@ namespace NCode.Identity.OpenId.Integration.Tests.Endpoints;
 /// with the deployment and listed under it.
 /// </summary>
 // See ADR-1478.
-// See NCodeGroup/Jose ADR-1577: https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md
+// See NCodeGroup/Secrets ADR-1577: https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md
 public class RemoteKeyDeploymentTests
 {
     private const string JwksPath = "/oauth2/jwks";
