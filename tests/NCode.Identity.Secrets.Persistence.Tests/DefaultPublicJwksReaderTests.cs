@@ -4,6 +4,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using NCode.Buffers;
 using NCode.Identity.Secrets.Persistence.Verifiers;
 using NCode.Jose.JsonWebKeys;
@@ -208,6 +209,48 @@ public class DefaultPublicJwksReaderTests : BaseTests
         Assert.False(result);
         Assert.Null(keys);
         Assert.Contains("private or symmetric", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryRead_WhenAKeyMemberIsNotBase64Url_RefusesTheSetAsInvalid()
+    {
+        var malformed = """{"kty":"RSA","kid":"rsa-1","n":"not base64url!","e":"AQAB"}""";
+
+        var result = Reader.TryRead(Set(malformed), out var keys, out var error);
+
+        Assert.False(result);
+        Assert.Null(keys);
+        Assert.StartsWith("The key 'rsa-1' is invalid: ", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(typeof(FormatException))]
+    [InlineData(typeof(JsonException))]
+    public void TryRead_WhenTheProjectionCannotReadTheKey_RefusesTheSetAsInvalid(Type exceptionType)
+    {
+        var exception = (Exception)
+            Activator.CreateInstance(exceptionType, "The key is malformed.")!;
+        var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        mockProjection.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        mockProjection
+            .Setup(x => x.ReadPublicKey(It.IsAny<JsonElement>()))
+            .Throws(exception)
+            .Verifiable();
+        IJsonWebKeyProjection? projection = mockProjection.Object;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("XKP", out projection))
+            .Returns(true)
+            .Verifiable();
+        var reader = CreateReader(mockCatalog.Object);
+        var jwks = JsonElement.Parse("""{"keys":[{"kty":"XKP","kid":"x-1","pub":"AAAA"}]}""");
+
+        var result = reader.TryRead(jwks, out var keys, out var error);
+
+        Assert.False(result);
+        Assert.Null(keys);
+        Assert.Equal("The key 'x-1' is invalid: The key is malformed.", error);
     }
 
     [Fact]

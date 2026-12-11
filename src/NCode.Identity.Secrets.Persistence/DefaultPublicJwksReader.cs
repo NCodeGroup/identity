@@ -159,7 +159,13 @@ internal sealed class DefaultPublicJwksReader(
             key = SecretSerializer.DeserializePublicSecret(persisted);
         }
         catch (Exception exception)
-            when (exception is ArgumentException or NotSupportedException or CryptographicException)
+            when (exception
+                    is ArgumentException
+                        or FormatException
+                        or JsonException
+                        or NotSupportedException
+                        or CryptographicException
+            )
         {
             error = $"The key '{kid}' is invalid: {exception.Message}";
             return false;

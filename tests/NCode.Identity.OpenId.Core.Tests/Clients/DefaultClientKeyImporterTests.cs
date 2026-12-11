@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Moq;
 using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Authentication.Clients;
@@ -936,6 +937,56 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
 
         Assert.False(imported);
         Assert.Contains("not a JSON Web Key", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{"kty":"EC","kid":"ec-1","crv":"P-256","x":"AAAA","y":"AAAA"}""", "EC")]
+    [InlineData("""{"kty":"XYZ","kid":"x-1"}""", "XYZ")]
+    public void TryImportKey_WhenTheJwkKtyNamesAnotherKeyType_ReturnsError(string json, string kty)
+    {
+        var request = CreateImportRequest(SecretImportFormats.Jwk, json);
+
+        var imported = Importer.TryImportKey(request, out _, out var error);
+
+        Assert.False(imported);
+        Assert.Equal(
+            $"The JSON Web Key's 'kty' value '{kty}' does not name a '{SecretTypes.Rsa}' key.",
+            error
+        );
+    }
+
+    [Theory]
+    [InlineData(typeof(FormatException))]
+    [InlineData(typeof(JsonException))]
+    public void TryImportKey_WhenTheProjectionCannotReadTheKey_ReturnsError(Type exceptionType)
+    {
+        var exception = (Exception)
+            Activator.CreateInstance(exceptionType, "The key is malformed.")!;
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        mockProjection.Setup(x => x.KeyType).Returns(SecretTypes.Rsa).Verifiable();
+        mockProjection.Setup(x => x.JwkKeyType).Returns(JsonWebKeyTypeDescriptors.Rsa).Verifiable();
+        mockProjection
+            .Setup(x => x.ReadPublicKey(It.IsAny<JsonElement>()))
+            .Throws(exception)
+            .Verifiable();
+        IJsonWebKeyProjection? projection = mockProjection.Object;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("RSA", out projection))
+            .Returns(true)
+            .Verifiable();
+        mockCatalog
+            .Setup(x => x.TryGet(SecretTypes.Rsa, out projection))
+            .Returns(true)
+            .Verifiable();
+        var importer = CreateImporter(mockCatalog.Object);
+        var jwk = RsaKey("client-kid");
+        var request = CreateImportRequest(SecretImportFormats.Jwk, jwk.ToJsonString());
+
+        var imported = importer.TryImportKey(request, out _, out var error);
+
+        Assert.False(imported);
+        Assert.Equal("The key is invalid: The key is malformed.", error);
     }
 
     [Theory]
