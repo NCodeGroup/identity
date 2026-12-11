@@ -122,8 +122,9 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
 ## Consequences
 
 - The story that moves the product moves and splits these records, rewrites ADR-1502, ADR-1544 and ADR-1545, and writes
-  every citation here of a moved record as `NCodeGroup/Jose ADR-NNNN` with its link, which
-  [`build/adr-index.ps1`](../../build/adr-index.ps1) reads as another repository's.
+  every citation here of a moved record as `NCodeGroup/Jose ADR-NNNN`, or `NCodeGroup/Secrets ADR-NNNN` for a record
+  NCode.Secrets holds, with its link, which [`build/adr-index.ps1`](../../build/adr-index.ps1) reads as another
+  repository's.
 - Smell: a moved record that cites an NCode.Identity record, a number taken twice here, one decision stated in both
   repositories, or a record here whose decision a record of the product holds whole.
 
