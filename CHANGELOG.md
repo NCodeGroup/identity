@@ -5007,9 +5007,13 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **Dependencies are pinned to releases without known advisories.** Every `Microsoft.AspNetCore.*`,
   `Microsoft.EntityFrameworkCore.*`, `Microsoft.Extensions.*`, `System.Text.Json`, and
-  `System.Security.Cryptography.Xml` pin (and the `dotnet-ef` tool) is on the .NET 10.0.14 servicing band, which brings
-  `System.Security.Cryptography.Pkcs` 10.0.14 transitively, clear of GHSA-2fmv-rv2c-59x7 and GHSA-846f-f764-76mx
-  (`Pkcs`) and GHSA-7hqp-7c5m-4vq6, GHSA-c399-9853-6jmj, and GHSA-r955-8q5j-3h83 (`Xml`).
+  `System.Security.Cryptography.Xml` pin is on the .NET 10.0.16 servicing band, and the `dotnet-ef` tool on 10.0.14; the
+  band brings `System.Security.Cryptography.Pkcs` and `Microsoft.Extensions.Validation` 10.0.16 transitively, and a
+  transitive pin holds `Microsoft.Bcl.Cryptography`, which `Microsoft.IdentityModel.Tokens` brings, at 10.0.16, clear of
+  GHSA-2fmv-rv2c-59x7 and GHSA-846f-f764-76mx (`Pkcs`), GHSA-7hqp-7c5m-4vq6, GHSA-c399-9853-6jmj, and
+  GHSA-r955-8q5j-3h83 (`Xml`), GHSA-47j5-f64q-w7xc (`Microsoft.AspNetCore.Identity.EntityFrameworkCore`),
+  GHSA-rqwp-67g9-2w53 (`Microsoft.Extensions.Validation`), and GHSA-jhxf-6qff-p2jg (`System.Text.Json` and
+  `Microsoft.Bcl.Cryptography`) ([#1106](https://github.com/NCodeGroup/identity/issues/1106)).
 
 - **Frontend dependencies must be three days old before anyone installs them.** pnpm refuses a version published less
   than three days ago (`minimumReleaseAge`), so a compromised release is usually caught and pulled before it reaches the
@@ -5040,10 +5044,11 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **Every Microsoft.Extensions, ASP.NET Core and EF Core package is on the target framework's release band.** The family
   resolves them, the Npgsql EF Core provider and the .NET release's System packages at major version 10, one patch,
-  10.0.15, so a host runs them from one release beside the ASP.NET Core 10 shared framework and its servicing. The build
+  10.0.16, so a host runs them from one release beside the ASP.NET Core 10 shared framework and its servicing. The build
   refuses a project that resolves one at another major, naming each package, and exempts none, so a dependency release
   that lifts one is not taken; Dependabot proposes no major update of them, because the band moves with the target
   framework ([#895](https://github.com/NCodeGroup/identity/issues/895),
+  [#1106](https://github.com/NCodeGroup/identity/issues/1106),
   [ADR-1519](docs/decisions/1519-every-microsoft-extensions-aspnet-core-and-ef-core-package-is-on-the-target-frameworks-release-band.md)).
 
 - **Algorithm settings name only what the server can safely honor.** The server neither compresses what it encrypts nor
