@@ -27,8 +27,8 @@ namespace NCode.Identity.OpenId.Management.Endpoints.Secrets;
 /// supports (including any custom algorithms an integrator registers): the same <see cref="KeyedAlgorithm"/>
 /// metadata the crypto runtime uses to validate a key is what gates its creation here.
 /// </remarks>
-// See NCodeGroup/Jose ADR-1560: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md
-// See NCodeGroup/Jose ADR-1568: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md
+// See NCodeGroup/Secrets ADR-1560: https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md
+// See NCodeGroup/Secrets ADR-1568: https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md
 // See ADR-1476.
 internal sealed class DefaultSecretValidator(
     IAlgorithmCollectionProvider algorithmCollectionProvider,
@@ -288,7 +288,7 @@ internal sealed class DefaultSecretValidator(
         // key sizes and the curve the key is generated on: two curves can share a key size, so the key is generated on
         // the requested curve or on the one curve the algorithm accepts that has the requested size, never on whichever
         // curve the key type picks for the size.
-        // See NCodeGroup/Jose ADR-1561: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md
+        // See NCodeGroup/Secrets ADR-1561: https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md
         var parameters = new SecretKeyGenerationParameters
         {
             KeySizeBits = keySizeBits,

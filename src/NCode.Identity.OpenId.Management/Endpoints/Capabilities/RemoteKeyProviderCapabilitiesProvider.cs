@@ -15,7 +15,7 @@ namespace NCode.Identity.OpenId.Management.Endpoints.Capabilities;
 /// accepts, so clients can discover which key management services can hold a tenant's signing and encryption keys and
 /// the algorithms they hold them for.
 /// </summary>
-// See NCodeGroup/Jose ADR-1568: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md
+// See NCodeGroup/Secrets ADR-1568: https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md
 // See ADR-1476.
 internal sealed class RemoteKeyProviderCapabilitiesProvider(
     IRemoteKeyDescriptorCatalog remoteKeyDescriptorCatalog,
