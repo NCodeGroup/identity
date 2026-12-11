@@ -1134,7 +1134,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
   [#1074](https://github.com/NCodeGroup/identity/issues/1074),
   [#1106](https://github.com/NCodeGroup/identity/issues/1106),
-  [NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md)).
+  [NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md)).
 
 - **A client secret is stored as a one-way verifier or as the UTF-8 bytes of the string it reveals, and a cryptographic
   key as raw bytes.** A symmetric `PersistedSecret` serves three purposes with three storage shapes: a shared secret an
@@ -5506,7 +5506,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
   [#1064](https://github.com/NCodeGroup/identity/issues/1064),
   [#1106](https://github.com/NCodeGroup/identity/issues/1106),
-  [NCodeGroup/Jose ADR-1584](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md)).
+  [NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md)).
 
 - **`tls_client_auth` validates the presented certificate's chain in the server and fails closed.** Matching a
   registered subject is not enough, and the server never trusts a TLS terminator to have validated the chain, so a
