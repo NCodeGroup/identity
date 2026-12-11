@@ -63,7 +63,7 @@ key enters.**
      standard private name (`d`, `p`, `q`, `dp`, `dq`, `qi`, `oth`, `k` or `priv`) or a private member the key's
      registered type declares, and, for a key whose `kty` is missing or names no registered type, a private member any
      registered type declares
-     ([NCodeGroup/Jose ADR-1584](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md));
+     ([NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md));
    - `kid`, `use` and `alg` are strings, and `use` is `sig` or `enc`;
    - `key_ops` holds distinct operations of one use, agreeing with `use` (RFC 7517 §4.3);
    - `alg` is a registered algorithm of the key's use that accepts its type and size
@@ -76,7 +76,7 @@ key enters.**
 7. **The vocabularies stay open.** `IJsonWebKeyProjection.JwkKeyType` states the `kty` of each key type, and the JSON
    Web Key projection catalog's `TryCreateJsonWebKey` builds each key under the rules of the key type its `kty` names
    and reports that key type's projection, or none for a `kty` no key type registers
-   ([NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md));
+   ([NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md));
    the catalog refuses two key types that claim one `kty`. Every importer takes a key's type from that builder and looks
    up none itself, so `OKP`, `AKP` and any registered key type are accepted at every entry point, and a key the builder
    reports no key type for is unsupported.

@@ -95,8 +95,8 @@ creation keeps its protector only to generate the client secret.
 - **A bespoke JWK serializer in the management layer.** It duplicates the projection's export and drifts from the JWKS
   endpoint. Rejected.
 - **Raw DER or certificate output.** JWK and PEM cover both audiences. Rejected.
-- **Store the SPKI beside the secret and read it through the descriptor seam, with JWK and PEM from a sub-resource.**
-  Chosen.
+- **Store the SPKI beside the secret and read it through the key type's descriptor for the PEM and its JSON Web Key
+  projection for the JWK, from a sub-resource.** Chosen.
 
 ## Consequences
 
