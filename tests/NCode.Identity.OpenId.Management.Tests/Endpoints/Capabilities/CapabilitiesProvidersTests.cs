@@ -11,11 +11,11 @@ using NCode.Identity.OpenId.Management.Contracts.Capabilities;
 using NCode.Identity.OpenId.Management.Endpoints.Secrets;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
+using NCode.Secrets.KeyTypes;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Capabilities;
 

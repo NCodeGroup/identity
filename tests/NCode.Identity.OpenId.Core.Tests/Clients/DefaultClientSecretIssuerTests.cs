@@ -12,7 +12,7 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets;
+using NCode.Secrets;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients;

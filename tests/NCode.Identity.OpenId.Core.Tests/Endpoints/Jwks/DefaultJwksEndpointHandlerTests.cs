@@ -13,12 +13,12 @@ using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.OpenId.Environments;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
+using NCode.Secrets;
+using NCode.Secrets.Collections;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Endpoints.Jwks;
@@ -31,14 +31,14 @@ public sealed class DefaultJwksEndpointHandlerTests : BaseTests, IAsyncLifetime
 
     public DefaultJwksEndpointHandlerTests()
     {
-        // The real key-type catalog exports each key's public JWK, so the test proves the keys as published.
+        // The real projections export each key's public JWK, so the test proves the keys as published.
         var serviceCollection = new ServiceCollection();
         var secrets = serviceCollection.AddSecretsLibrary();
         secrets.AddJoseLibrary();
         ServiceProvider = serviceCollection.BuildServiceProvider();
 
         Handler = new DefaultJwksEndpointHandler(
-            ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             new FakeTimeProvider(Now)
         );
     }

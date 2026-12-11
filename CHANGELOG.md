@@ -1001,7 +1001,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   API's validation and its capabilities read the descriptors as well. The Helm chart registers each provider that
   `secretProtection.remoteKeyProviders.<vendor>.enabled` turns on, renders its region, vault URI or key ring only when
   it is set, so a release binds keys a KMS already holds without creating any, refuses a location on a provider that is
-  not enabled, and mounts the vendor's workload identity. The providers live in `NCode.Jose.Secrets.AwsKms`,
+  not enabled, and mounts the vendor's workload identity. The providers live in `NCode.Secrets.AwsKms`,
   `.AzureKeyVault` and `.GoogleCloudKms`, and each service's key wrapper builds on its provider package
   ([#165](https://github.com/NCodeGroup/identity/issues/165), [#648](https://github.com/NCodeGroup/identity/issues/648),
   [#649](https://github.com/NCodeGroup/identity/issues/649), [#650](https://github.com/NCodeGroup/identity/issues/650),
@@ -1011,6 +1011,7 @@ Until the first stable release, the [Unreleased] section describes the product a
   [#691](https://github.com/NCodeGroup/identity/issues/691), [#721](https://github.com/NCodeGroup/identity/issues/721),
   [#725](https://github.com/NCodeGroup/identity/issues/725),
   [#1015](https://github.com/NCodeGroup/identity/issues/1015),
+  [#1106](https://github.com/NCodeGroup/identity/issues/1106),
   [ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
   [ADR-1260](docs/decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md),
   [ADR-1474](docs/decisions/1474-ncode-identity-names-each-remote-keys-group-under-its-own-prefix-and-each-host-registers-the-providers-its-role-needs.md),
@@ -1088,11 +1089,12 @@ Until the first stable release, the [Unreleased] section describes the product a
   ([ADR-1268](docs/decisions/1268-an-asymmetric-secrets-public-key-is-stored-beside-it-and-read-without-its-private-key.md),
   [#176](https://github.com/NCodeGroup/identity/issues/176), [#327](https://github.com/NCodeGroup/identity/issues/327)).
 
-- **A key type the NCode.Jose key type catalog registers works end to end in the server.** The secrets persistence
-  generator, importer and serializer, the JSON Web Key Set endpoint and the management public-key read go through
-  `ISecretKeyTypeCatalog` with no per-type `switch`, so a key type an application registers is generated, imported,
-  stored and published as a built-in one is
-  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md)).
+- **A key type the NCode.Secrets key type catalog registers works end to end in the server.** The secrets persistence
+  generator, importer and serializer go through `ISecretKeyTypeCatalog`, and the JSON Web Key Set endpoint and the
+  management public-key read through it and NCode.Jose's `IJsonWebKeyProjectionCatalog`, with no per-type `switch`, so
+  a key type an application registers is generated, imported, stored and published as a built-in one is
+  ([ADR-1104](docs/decisions/1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
+  [#1106](https://github.com/NCodeGroup/identity/issues/1106)).
 
 - **A host that composes only the key, JOSE, JWT and protocol-client libraries starts without a Data Protection key
   ring.** The NCode.Jose product's secrets, JOSE and JWT libraries and the protocol client register no host Data
@@ -1125,13 +1127,14 @@ Until the first stable release, the [Unreleased] section describes the product a
   the set: a registered key keeps the `kid` it was registered with and a registered key without one is named by its
   RFC 7638 thumbprint, and a published key without one is ignored. The `kid` is stored in `KeyId` of `PersistedSecret`,
   `SecretKeyImportRequest` and `SecretEntity` (a nullable column; a key without one is selected by its secret
-  identifier). A key is built and its type matched by its JSON Web Key `kty` through the key type catalog's
-  `TryCreateJsonWebKey`, under the rules `ISecretKeyTypeDescriptor.JwkKeyType` states, so a client may register `OKP`
-  (EdDSA) and `AKP` (ML-DSA) keys as well as RSA and EC, and the key-to-algorithm rule is
+  identifier). A key is built and its type matched by its JSON Web Key `kty` through NCode.Jose's JSON Web Key
+  projection catalog's `TryCreateJsonWebKey`, under the rules `IJsonWebKeyProjection.JwkKeyType` states, so a client
+  may register `OKP` (EdDSA) and `AKP` (ML-DSA) keys as well as RSA and EC, and the key-to-algorithm rule is
   `IAlgorithmCollection.ValidateKeyAlgorithm` (`KeyAlgorithmDeclaration`)
   ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
   [#1074](https://github.com/NCodeGroup/identity/issues/1074),
-  [NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md)).
+  [#1106](https://github.com/NCodeGroup/identity/issues/1106),
+  [NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md)).
 
 - **A client secret is stored as a one-way verifier or as the UTF-8 bytes of the string it reveals, and a cryptographic
   key as raw bytes.** A symmetric `PersistedSecret` serves three purposes with three storage shapes: a shared secret an
@@ -5004,9 +5007,13 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **Dependencies are pinned to releases without known advisories.** Every `Microsoft.AspNetCore.*`,
   `Microsoft.EntityFrameworkCore.*`, `Microsoft.Extensions.*`, `System.Text.Json`, and
-  `System.Security.Cryptography.Xml` pin (and the `dotnet-ef` tool) is on the .NET 10.0.14 servicing band, which brings
-  `System.Security.Cryptography.Pkcs` 10.0.14 transitively, clear of GHSA-2fmv-rv2c-59x7 and GHSA-846f-f764-76mx
-  (`Pkcs`) and GHSA-7hqp-7c5m-4vq6, GHSA-c399-9853-6jmj, and GHSA-r955-8q5j-3h83 (`Xml`).
+  `System.Security.Cryptography.Xml` pin is on the .NET 10.0.16 servicing band, and the `dotnet-ef` tool on 10.0.14; the
+  band brings `System.Security.Cryptography.Pkcs` and `Microsoft.Extensions.Validation` 10.0.16 transitively, and a
+  transitive pin holds `Microsoft.Bcl.Cryptography`, which `Microsoft.IdentityModel.Tokens` brings, at 10.0.16, clear of
+  GHSA-2fmv-rv2c-59x7 and GHSA-846f-f764-76mx (`Pkcs`), GHSA-7hqp-7c5m-4vq6, GHSA-c399-9853-6jmj, and
+  GHSA-r955-8q5j-3h83 (`Xml`), GHSA-47j5-f64q-w7xc (`Microsoft.AspNetCore.Identity.EntityFrameworkCore`),
+  GHSA-rqwp-67g9-2w53 (`Microsoft.Extensions.Validation`), and GHSA-jhxf-6qff-p2jg (`System.Text.Json` and
+  `Microsoft.Bcl.Cryptography`) ([#1106](https://github.com/NCodeGroup/identity/issues/1106)).
 
 - **Frontend dependencies must be three days old before anyone installs them.** pnpm refuses a version published less
   than three days ago (`minimumReleaseAge`), so a compromised release is usually caught and pulled before it reaches the
@@ -5037,10 +5044,11 @@ Until the first stable release, the [Unreleased] section describes the product a
 
 - **Every Microsoft.Extensions, ASP.NET Core and EF Core package is on the target framework's release band.** The family
   resolves them, the Npgsql EF Core provider and the .NET release's System packages at major version 10, one patch,
-  10.0.15, so a host runs them from one release beside the ASP.NET Core 10 shared framework and its servicing. The build
+  10.0.16, so a host runs them from one release beside the ASP.NET Core 10 shared framework and its servicing. The build
   refuses a project that resolves one at another major, naming each package, and exempts none, so a dependency release
   that lifts one is not taken; Dependabot proposes no major update of them, because the band moves with the target
   framework ([#895](https://github.com/NCodeGroup/identity/issues/895),
+  [#1106](https://github.com/NCodeGroup/identity/issues/1106),
   [ADR-1519](docs/decisions/1519-every-microsoft-extensions-aspnet-core-and-ef-core-package-is-on-the-target-frameworks-release-band.md)).
 
 - **Algorithm settings name only what the server can safely honor.** The server neither compresses what it encrypts nor
@@ -5496,13 +5504,14 @@ Until the first stable release, the [Unreleased] section describes the product a
   `q`, `dp`, `dq`, `qi`, `oth`, `k`, `priv` or a private member its registered key type declares) is refused at
   registration, at the management import, and by every key-type descriptor, and a `jwks_uri` set that publishes one is
   refused as a whole, so no private or symmetric key material is stored in settings or echoed back. Client-key import
-  and the protocol client's import of a provider's JWKS screen each key with the key type catalog's
-  `ContainsPrivateKeyMaterial`, so a key whose `kty` is missing or names no registered type is refused when it carries
-  any registered key type's private member. A key's `use`, `key_ops`, and `alg` must agree with each other and with
-  the key at every entry point, including the management update of a client key's metadata
+  and the protocol client's import of a provider's JWKS screen each key with NCode.Jose's JSON Web Key projection
+  catalog's `ContainsPrivateKeyMaterial`, so a key whose `kty` is missing or names no registered type is refused when it
+  carries any registered key type's private member. A key's `use`, `key_ops`, and `alg` must agree with each other and
+  with the key at every entry point, including the management update of a client key's metadata
   ([ADR-1161](docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
   [#1064](https://github.com/NCodeGroup/identity/issues/1064),
-  [NCodeGroup/Jose ADR-1584](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md)).
+  [#1106](https://github.com/NCodeGroup/identity/issues/1106),
+  [NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md)).
 
 - **`tls_client_auth` validates the presented certificate's chain in the server and fails closed.** Matching a
   registered subject is not enough, and the server never trusts a TLS terminator to have validated the chain, so a

@@ -7,13 +7,13 @@ using NCode.Buffers;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
 using NCode.Jwt;
+using NCode.Secrets;
+using NCode.Secrets.Collections;
+using NCode.Secrets.Keys;
+using NCode.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Client;
@@ -100,12 +100,12 @@ public class RemoteClientKeyEndToEndTests
     {
         Assert.True(
             provider
-                .GetRequiredService<ISecretKeyTypeCatalog>()
-                .TryGet(key.KeyType, out var descriptor)
+                .GetRequiredService<IJsonWebKeyProjectionCatalog>()
+                .TryGet(key.KeyType, out var projection)
         );
-        var exported = descriptor.ExportPublicKey(key);
-        Assert.NotNull(exported);
-        return new JsonWebKeySet([exported.Jwk]).ToJsonString();
+        var jwk = projection.ExportPublicKey(key);
+        Assert.NotNull(jwk);
+        return new JsonWebKeySet([jwk]).ToJsonString();
     }
 
     // RFC 7638: the SHA-256 of the required members of the public key in lexicographic order.

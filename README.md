@@ -109,7 +109,8 @@ A project's top-level folder says whether it ships ([ADR-1501](docs/decisions/15
 | Area                 | Packages                                                                                                                           |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Foundation | `NCode.Identity.Json`, `NCode.Identity.Time`, `NCode.Identity.AspNetCore(.Abstractions)` |
-| NCode.Jose (dependency) | NCodeGroup/Jose's packages from nuget.org: `NCode.Jose(.Abstractions)`, `.Jose.EdDsa`, `.Jose.Secp256k1`, `NCode.Jwt(.Abstractions)`, `.Jwt.SdJwt`, `NCode.Jwk`, `NCode.Cose(.Abstractions)`, `NCode.Cwt(.Abstractions)`, `NCode.Jose.Secrets(.Abstractions)` and its providers, `NCode.Jose.Json`, `NCode.Jose.Time` |
+| NCode.Jose (dependency) | NCodeGroup/Jose's packages from nuget.org: `NCode.Jose(.Abstractions)`, `.Jose.EdDsa`, `.Jose.Secp256k1`, `NCode.Jwt(.Abstractions)`, `.Jwt.SdJwt`, `NCode.Jwk`, `NCode.Cose(.Abstractions)`, `NCode.Cwt(.Abstractions)`, `NCode.Jose.Json`, `NCode.Jose.Time` |
+| NCode.Secrets (dependency) | NCodeGroup/Secrets' packages from nuget.org: the key model `NCode.Secrets(.Abstractions)` and its providers `.Secrets.AwsKms`, `.AzureKeyVault`, `.GoogleCloudKms` |
 | Secrets              | `NCode.Identity.Secrets.Abstractions`, `.Secrets.Persistence(.Abstractions)`, KMS key wrappers `.Secrets.AwsKms`, `.AzureKeyVault`, `.GoogleCloudKms` |
 | Settings, claims, cryptography | `NCode.Identity.Settings(.Abstractions)`, `NCode.Identity.Claims(.Abstractions)`, `NCode.Identity.Cryptography(.Abstractions)` |
 | OpenID protocol      | `NCode.Identity.OpenId.Abstractions`, `.Core`, `.Messages.Abstractions`                                                            |

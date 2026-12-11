@@ -67,8 +67,8 @@ client-authentication key ring and nothing else.** Both are configured per front
    default is `false`, so a BFF that authenticates with a client secret or a TLS certificate, or that registers its
    keys by value, exposes no key endpoint. When it is enabled, the validator requires `ClientAuthentication:KeyRing`.
 7. **It publishes only the public keys of the client-authentication key ring.**
-   - Each key is exported through its descriptor's `ExportPublicKey`, which yields only the public parameters. A
-     symmetric key has no public half and is left out.
+   - Each key is exported through its key type's JSON Web Key projection's `ExportPublicKey`, which yields only the
+     public parameters. A symmetric key has no public half and is left out.
    - The ring's decryption keys are published with its signing keys, so the OP can encrypt ID tokens and UserInfo
      responses to the BFF.
    - The DPoP key ring is never published.
@@ -82,7 +82,7 @@ client-authentication key ring and nothing else.** Both are configured per front
    The response allows no credentials and no other header.
 9. **The key set is built with the `NCode.Jwk` model library**
    ([NCodeGroup/Jose ADR-1119](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1119-a-di-free-jwk-package-models-keys-sets-and-thumbprints-and-key-types-register-their-rules.md)),
-   which `NCode.Jose.Secrets.Abstractions` exposes through `ExportedPublicKey.Jwk`. It is a model, not an
+   which `NCode.Jose.Abstractions` exposes through `IJsonWebKeyProjection.ExportPublicKey`. It is a model, not an
    implementation, so the BFF references no implementation package.
 
 ## Options considered

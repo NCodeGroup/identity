@@ -8,8 +8,8 @@ using NCode.Identity.AspNetCore;
 using NCode.Identity.OpenId.Teams;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets.Collections;
 using NCode.PropertyBag;
+using NCode.Secrets.Collections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tenants;

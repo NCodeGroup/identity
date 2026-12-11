@@ -3,15 +3,14 @@
 
 using Microsoft.Extensions.Options;
 using NCode.Identity.Secrets.Options;
-using NCode.Jose.Secrets.GoogleCloudKms.Options;
+using NCode.Secrets.GoogleCloudKms.Options;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms.Options;
 
 /// <summary>
 /// Limits the Google Cloud Key Management Service key wrapper and the remote key provider of
-/// <c>NCode.Jose.Secrets.GoogleCloudKms</c> to the Cloud KMS locations that
-/// <see cref="KeyResidencyOptions.CloudRegions"/> names, by replacing
-/// <see cref="GoogleCloudKmsKeyWrapperOptions.AllowedLocations"/> and
+/// <c>NCode.Secrets.GoogleCloudKms</c> to the Cloud KMS locations that <see cref="KeyResidencyOptions.CloudRegions"/>
+/// names, by replacing <see cref="GoogleCloudKmsKeyWrapperOptions.AllowedLocations"/> and
 /// <see cref="GoogleCloudKmsRemoteKeyProviderOptions.AllowedLocations"/> with them. When it names no location, each
 /// list stays as configured.
 /// </summary>

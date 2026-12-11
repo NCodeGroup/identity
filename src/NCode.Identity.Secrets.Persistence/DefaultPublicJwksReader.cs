@@ -4,21 +4,21 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.Secrets.Persistence;
 
 /// <summary>
 /// Provides the default implementation of <see cref="IPublicJwksReader"/>. Each key is screened for private or
-/// symmetric material by the key type catalog's <c>ContainsPrivateKeyMaterial</c>, built by its
-/// <c>TryCreateJsonWebKey</c> under the rules of the registered <see cref="ISecretKeyTypeDescriptor"/> its <c>kty</c>
-/// names, imported as public material and deserialized as a verification-only secret key.
+/// symmetric material by the projection catalog's <c>ContainsPrivateKeyMaterial</c>, built by its
+/// <c>TryCreateJsonWebKey</c> under the rules of the registered <see cref="IJsonWebKeyProjection"/> its <c>kty</c>
+/// names, read by that projection into public material, imported as public material and deserialized as a
+/// verification-only secret key.
 /// </summary>
 internal sealed class DefaultPublicJwksReader(
-    ISecretKeyTypeCatalog secretKeyTypeCatalog,
+    IJsonWebKeyProjectionCatalog jsonWebKeyProjectionCatalog,
     ISecretImporter secretImporter,
     ISecretSerializer secretSerializer,
     TimeProvider timeProvider
@@ -38,7 +38,8 @@ internal sealed class DefaultPublicJwksReader(
     private const string PrivateKeyMaterialError =
         "A key in the JSON Web Key Set carries private or symmetric key material.";
 
-    private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
+    private IJsonWebKeyProjectionCatalog JsonWebKeyProjectionCatalog { get; } =
+        jsonWebKeyProjectionCatalog;
     private ISecretImporter SecretImporter { get; } = secretImporter;
     private ISecretSerializer SecretSerializer { get; } = secretSerializer;
     private TimeProvider TimeProvider { get; } = timeProvider;
@@ -95,15 +96,20 @@ internal sealed class DefaultPublicJwksReader(
             return false;
         }
 
-        // See NCodeGroup/Jose ADR-1584: https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md
-        if (SecretKeyTypeCatalog.ContainsPrivateKeyMaterial(element))
+        // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
+        if (JsonWebKeyProjectionCatalog.ContainsPrivateKeyMaterial(element))
         {
             error = PrivateKeyMaterialError;
             return false;
         }
 
-        // See NCodeGroup/Jose ADR-1585: https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md
-        if (!SecretKeyTypeCatalog.TryCreateJsonWebKey(element, out var jwk, out var descriptor))
+        if (
+            !JsonWebKeyProjectionCatalog.TryCreateJsonWebKey(
+                element,
+                out var jwk,
+                out var projection
+            )
+        )
         {
             error = KeyTypeMemberError;
             return false;
@@ -125,32 +131,39 @@ internal sealed class DefaultPublicJwksReader(
             return false;
         }
 
-        if (descriptor is null)
+        if (projection is null)
         {
             error = $"The key type '{jwk.KeyType}' is not supported.";
             return false;
         }
 
-        var request = new SecretKeyImportRequest
-        {
-            SecretId = kid,
-            KeyId = kid,
-            SecretType = descriptor.KeyType,
-            Format = SecretKeyImportFormats.Jwk,
-            KeyMaterial = element.GetRawText(),
-            Use = GetString(element, JsonWebKeyParameterNames.PublicKeyUse),
-            Algorithm = GetString(element, JsonWebKeyParameterNames.Algorithm),
-            CreatedWhen = createdWhen,
-            ExpiresWhen = DateTimeOffset.MaxValue,
-        };
-
         try
         {
+            var importParameters = projection.ReadPublicKey(element);
+            var request = new SecretKeyImportRequest
+            {
+                SecretId = kid,
+                KeyId = kid,
+                SecretType = projection.KeyType,
+                Format = importParameters.Format,
+                KeyMaterial = importParameters.KeyMaterial,
+                Use = GetString(element, JsonWebKeyParameterNames.PublicKeyUse),
+                Algorithm = GetString(element, JsonWebKeyParameterNames.Algorithm),
+                CreatedWhen = createdWhen,
+                ExpiresWhen = DateTimeOffset.MaxValue,
+            };
+
             var persisted = SecretImporter.ImportSecret(request);
             key = SecretSerializer.DeserializePublicSecret(persisted);
         }
         catch (Exception exception)
-            when (exception is ArgumentException or NotSupportedException or CryptographicException)
+            when (exception
+                    is ArgumentException
+                        or FormatException
+                        or JsonException
+                        or NotSupportedException
+                        or CryptographicException
+            )
         {
             error = $"The key '{kid}' is invalid: {exception.Message}";
             return false;

@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Clients;
 

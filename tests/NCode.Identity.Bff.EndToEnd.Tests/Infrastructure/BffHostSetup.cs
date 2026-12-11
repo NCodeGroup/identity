@@ -8,9 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 using NCode.Identity.OpenId;
 using NCode.Identity.OpenId.Client;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Collections;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.Bff.EndToEnd.Tests.Infrastructure;
 

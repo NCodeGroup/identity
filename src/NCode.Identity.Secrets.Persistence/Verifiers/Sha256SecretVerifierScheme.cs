@@ -5,7 +5,7 @@ using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using NCode.Identity.Secrets.Verifiers;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.Secrets.Persistence.Verifiers;
 

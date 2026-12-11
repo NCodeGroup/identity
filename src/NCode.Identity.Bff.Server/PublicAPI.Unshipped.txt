@@ -10,5 +10,5 @@ NCode.Identity.Bff.Server.IIdentityBffBuilder.EventsLibraryBuilder.get -> NCode.
 NCode.Identity.Bff.Server.IIdentityBffBuilder.JoseLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Jose.JoseLibrary>!
 NCode.Identity.Bff.Server.IIdentityBffBuilder.JwtLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Jwt.JwtLibrary>!
 NCode.Identity.Bff.Server.IIdentityBffBuilder.OpenIdClientLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.OpenId.Client.OpenIdClientLibrary>!
-NCode.Identity.Bff.Server.IIdentityBffBuilder.SecretsLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Jose.Secrets.SecretsLibrary>!
+NCode.Identity.Bff.Server.IIdentityBffBuilder.SecretsLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Secrets.SecretsLibrary>!
 NCode.Identity.Bff.Server.IIdentityBffBuilder.SharedStateLibraryBuilder.get -> NCode.Registration.IServiceBuilder<NCode.Identity.SharedState.SharedStateLibrary>!

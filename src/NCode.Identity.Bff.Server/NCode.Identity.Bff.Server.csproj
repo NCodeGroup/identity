@@ -17,7 +17,7 @@
         <PackageReference Include="NCode.Jose" />
         <PackageReference Include="NCode.Jwt" />
         <ProjectReference Include="..\NCode.Identity.OpenId.Client\NCode.Identity.OpenId.Client.csproj" />
-        <PackageReference Include="NCode.Jose.Secrets" />
+        <PackageReference Include="NCode.Secrets" />
         <ProjectReference Include="..\NCode.Identity.SharedState\NCode.Identity.SharedState.csproj" />
     </ItemGroup>
 

@@ -14,11 +14,11 @@ using NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.SharedState;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
 using NCode.Jwt;
+using NCode.Secrets;
+using NCode.Secrets.Collections;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Client;

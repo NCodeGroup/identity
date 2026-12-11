@@ -5,9 +5,9 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
 using NCode.Buffers;
 using NCode.Identity.SharedState;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Management.Transfers;
 
@@ -19,7 +19,7 @@ namespace NCode.Identity.OpenId.Management.Transfers;
 // See ADR-1514.
 internal sealed class DefaultTenantTransferKeyService(
     ISecretKeyFactory secretKeyFactory,
-    ISecretKeyTypeCatalog secretKeyTypeCatalog,
+    IJsonWebKeyProjectionCatalog jsonWebKeyProjectionCatalog,
     IDataProtectionProvider dataProtectionProvider,
     IExpiringValueSet expiringValueSet,
     TimeProvider timeProvider
@@ -68,7 +68,8 @@ internal sealed class DefaultTenantTransferKeyService(
     }
 
     private ISecretKeyFactory SecretKeyFactory { get; } = secretKeyFactory;
-    private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
+    private IJsonWebKeyProjectionCatalog JsonWebKeyProjectionCatalog { get; } =
+        jsonWebKeyProjectionCatalog;
     private IDataProtector Protector { get; } =
         dataProtectionProvider.CreateProtector(ProtectorPurpose);
     private IExpiringValueSet ExpiringValueSet { get; } = expiringValueSet;
@@ -86,8 +87,8 @@ internal sealed class DefaultTenantTransferKeyService(
             var secretKey = SecretKeyFactory.CreateEccPkcs8(metadata, pkcs8);
 
             if (
-                !SecretKeyTypeCatalog.TryGet(secretKey.KeyType, out var descriptor)
-                || descriptor.ExportPublicKey(secretKey) is not { } exported
+                !JsonWebKeyProjectionCatalog.TryGet(secretKey.KeyType, out var projection)
+                || projection.ExportPublicKey(secretKey) is not { } jwk
             )
             {
                 throw new InvalidOperationException(
@@ -109,7 +110,7 @@ internal sealed class DefaultTenantTransferKeyService(
                 throw new InvalidOperationException("A transfer key with the same kid exists.");
             }
 
-            return new TenantTransferKey { KeyId = keyId, Jwk = exported.Jwk.AsElement() };
+            return new TenantTransferKey { KeyId = keyId, Jwk = jwk.AsElement() };
         }
         finally
         {

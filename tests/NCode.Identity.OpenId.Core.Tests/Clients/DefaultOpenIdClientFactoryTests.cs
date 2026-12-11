@@ -5,8 +5,8 @@ using Moq;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets.Collections;
 using NCode.PropertyBag;
+using NCode.Secrets.Collections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients;

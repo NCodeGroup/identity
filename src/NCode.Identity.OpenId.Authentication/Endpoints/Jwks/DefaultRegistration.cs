@@ -17,10 +17,10 @@ internal static class DefaultRegistration
         /// </summary>
         public void AddJwksEndpoint()
         {
-            // The endpoint publishes each key via its ISecretKeyTypeDescriptor (the single extensibility seam),
-            // resolved from the ISecretKeyTypeCatalog registered by AddSecretsLibrary. Applications add support for
-            // additional secret key types by registering a descriptor — no JWKS-specific wiring.
-            // See NCodeGroup/Jose ADR-1560: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md
+            // The endpoint publishes each key through its key type's IJsonWebKeyProjection (NCode.Jose's JSON Web Key
+            // seam), resolved from the IJsonWebKeyProjectionCatalog that AddJoseLibrary registers. A key type an
+            // application registers with a projection is published with no JWKS-specific wiring.
+            // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
             builder.AddEndpoint<DefaultJwksEndpointHandler>();
         }
     }

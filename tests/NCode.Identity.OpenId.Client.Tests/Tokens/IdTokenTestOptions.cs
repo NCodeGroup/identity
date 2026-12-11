@@ -3,7 +3,7 @@
 
 using NCode.Jose;
 using NCode.Jose.Credentials;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Client.Tests.Tokens;
 

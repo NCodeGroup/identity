@@ -20,7 +20,7 @@ using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Settings;
 using NCode.Jose;
-using NCode.Jose.Secrets.Collections;
+using NCode.Secrets.Collections;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Endpoints.Introspection;

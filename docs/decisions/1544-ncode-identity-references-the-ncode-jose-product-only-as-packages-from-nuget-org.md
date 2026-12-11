@@ -6,9 +6,8 @@
 
 ## Context
 
-NCode.Jose, the JOSE, JWT, JWK, COSE and CWT packages, the key model, its remote-key providers and the foundations
-`NCode.Jose.Json` and `NCode.Jose.Time`, is a product of its own in NCodeGroup/Jose, which holds its code, decisions and
-issues, publishes its packages to nuget.org
+NCode.Jose, the JOSE, JWT, JWK, COSE and CWT packages and the foundations `NCode.Jose.Json` and `NCode.Jose.Time`, is a
+product of its own in NCodeGroup/Jose, which holds its code, decisions and issues, publishes its packages to nuget.org
 ([NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md))
 and holds them to their own package boundary
 ([NCodeGroup/Jose ADR-1549](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1549-the-product-carries-identitys-banned-api-lists-four-analyzer-rules-and-allowed-package-check-as-copies-of-its-own.md)).
@@ -44,7 +43,7 @@ of its code.**
   — the product's package boundary
 - [ADR-1502](1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md) —
   where a product's code and decisions live
-- [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md) — the
+- [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-and-ncode-secrets-products-releases-through-directory-packages-props.md) — the
   product's releases
 - [`Directory.Packages.props`](../../Directory.Packages.props) — the pins
 - [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)

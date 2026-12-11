@@ -3,8 +3,8 @@
 
 using NCode.Identity.OpenId.Tenants.Keys;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Core.Tenants.Keys;
 

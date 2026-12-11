@@ -4,7 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 using NCode.Identity.Secrets.Persistence.DataContracts;
-using NCode.Jose.Secrets.KeyMaterial;
+using NCode.Secrets.KeyMaterial;
 
 namespace NCode.Identity.Secrets.Persistence;
 
@@ -37,7 +37,8 @@ public sealed class SecretKeyImportRequest
 
     /// <summary>
     /// Gets the name of the encoding of the supplied <see cref="KeyMaterial"/>, such as a
-    /// <see cref="SecretKeyImportFormats"/> name. It must be one of the formats the secret type imports.
+    /// <see cref="SecretKeyImportFormats"/> name, or <see cref="SecretImportFormats.Jwk"/> for an importer that reads
+    /// JSON Web Keys, such as <c>IClientKeyImporter</c>. It must be one of the formats the secret type imports.
     /// </summary>
     public required string Format { get; init; }
 

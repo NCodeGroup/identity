@@ -19,9 +19,9 @@ using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.RemoteKeys;
 using NCode.Mediator;
+using NCode.Secrets;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints;
 

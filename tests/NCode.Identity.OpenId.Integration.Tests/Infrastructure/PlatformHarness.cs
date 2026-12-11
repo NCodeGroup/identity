@@ -35,11 +35,11 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Server.InstanceSetup;
 using NCode.Identity.Server.Recovery;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
 using NCode.Jwt;
+using NCode.Secrets;
+using NCode.Secrets.Collections;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 

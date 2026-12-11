@@ -13,7 +13,7 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.Secrets.Persistence.Protection;
 

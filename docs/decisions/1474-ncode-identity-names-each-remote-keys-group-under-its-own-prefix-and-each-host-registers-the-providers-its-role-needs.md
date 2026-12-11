@@ -7,8 +7,8 @@
 ## Context
 
 [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) holds a tenant's keys
-in a key management service through the NCode.Jose product's remote key providers, whose contract leaves two choices to
-the host
+in a key management service through the NCode.Secrets product's remote key providers, whose contract leaves two
+choices to the host
 ([NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)).
 These forces shape them:
 
@@ -16,7 +16,7 @@ These forces shape them:
   caller computes, the stable key whose versions are one owner's successive keys for one algorithm and key specification
   ([NCodeGroup/Jose ADR-1574](https://github.com/NCodeGroup/Jose/blob/v0.4.0/docs/decisions/1574-a-remote-key-provider-names-the-keys-it-creates-under-a-prefix-the-host-configures.md)).
   Two deployments, or two owners, that share a service must never share a group.
-- **A hash does not belong in an abstractions type.** `NCode.Jose.Secrets.Abstractions` holds contracts and data.
+- **A hash does not belong in an abstractions type.** `NCode.Secrets.Abstractions` holds contracts and data.
 - **A configuration section is consent.** A registered provider reaches its service with the deployment's identity,
   which an operator grants by naming the service in configuration.
 - **Reading a key needs no configuration.** A provider does no I/O when it is constructed, and it reads, signs with and
@@ -63,4 +63,4 @@ its hosts decide which providers they register.**
 - [ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)
 - [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)
 - [NCodeGroup/Jose ADR-1574](https://github.com/NCodeGroup/Jose/blob/v0.4.0/docs/decisions/1574-a-remote-key-provider-names-the-keys-it-creates-under-a-prefix-the-host-configures.md)
-- `NCode.Jose.Secrets.AwsKms`, `NCode.Jose.Secrets.AzureKeyVault`, `NCode.Jose.Secrets.GoogleCloudKms` (the providers)
+- `NCode.Secrets.AwsKms`, `NCode.Secrets.AzureKeyVault`, `NCode.Secrets.GoogleCloudKms` (the providers)

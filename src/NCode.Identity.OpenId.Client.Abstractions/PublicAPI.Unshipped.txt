@@ -96,7 +96,7 @@ NCode.Identity.OpenId.Client.IClientAuthenticator.AuthenticateAsync(NCode.Identi
 NCode.Identity.OpenId.Client.IClientAuthenticator.MethodName.get -> string!
 NCode.Identity.OpenId.Client.IClientAuthenticator.UsesMutualTls.get -> bool
 NCode.Identity.OpenId.Client.IClientKeyRingProvider
-NCode.Identity.OpenId.Client.IClientKeyRingProvider.GetKeyRing(string! keyRing) -> NCode.Jose.Secrets.Collections.ISecretKeyCollection!
+NCode.Identity.OpenId.Client.IClientKeyRingProvider.GetKeyRing(string! keyRing) -> NCode.Secrets.Collections.ISecretKeyCollection!
 NCode.Identity.OpenId.Client.IDPoPProofFactory
 NCode.Identity.OpenId.Client.IDPoPProofFactory.CreateResourceProofAsync(NCode.Identity.OpenId.Client.ClientRegistration! registration, string! jwkThumbprint, System.Net.Http.HttpMethod! method, System.Uri! requestUri, string! accessToken, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
 NCode.Identity.OpenId.Client.IDPoPProofFactory.RecordNonce(System.Uri! requestUri, string! nonce) -> void
@@ -110,7 +110,7 @@ NCode.Identity.OpenId.Client.IssuerAccessTokenValidationRequest.Audience.init ->
 NCode.Identity.OpenId.Client.IssuerAccessTokenValidationRequest.Issuer.get -> string!
 NCode.Identity.OpenId.Client.IssuerAccessTokenValidationRequest.Issuer.init -> void
 NCode.Identity.OpenId.Client.IssuerAccessTokenValidationRequest.IssuerAccessTokenValidationRequest() -> void
-NCode.Identity.OpenId.Client.IssuerAccessTokenValidationRequest.SigningKeys.get -> NCode.Jose.Secrets.Collections.ISecretKeyCollection?
+NCode.Identity.OpenId.Client.IssuerAccessTokenValidationRequest.SigningKeys.get -> NCode.Secrets.Collections.ISecretKeyCollection?
 NCode.Identity.OpenId.Client.IssuerAccessTokenValidationRequest.SigningKeys.init -> void
 NCode.Identity.OpenId.Client.IssuerAccessTokenValidationRequest.Token.get -> string!
 NCode.Identity.OpenId.Client.IssuerAccessTokenValidationRequest.Token.init -> void
@@ -120,8 +120,8 @@ NCode.Identity.OpenId.Client.ILogoutTokenValidator
 NCode.Identity.OpenId.Client.ILogoutTokenValidator.ValidateAsync(NCode.Identity.OpenId.Client.ClientRegistration! registration, NCode.Identity.OpenId.Client.LogoutTokenValidationRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.Client.LogoutTokenValidationResult!>
 NCode.Identity.OpenId.Client.ILogoutTokenValidator.TryRecordHandledAsync(NCode.Identity.OpenId.Client.ClientRegistration! registration, NCode.Identity.OpenId.Client.LogoutTokenValidationResult! result, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
 NCode.Identity.OpenId.Client.IProviderKeySetResolver
-NCode.Identity.OpenId.Client.IProviderKeySetResolver.GetSigningKeysAsync(string! authority, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jose.Secrets.Collections.ISecretKeyCollection!>
-NCode.Identity.OpenId.Client.IProviderKeySetResolver.RefreshSigningKeysAsync(string! authority, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Jose.Secrets.Collections.ISecretKeyCollection!>
+NCode.Identity.OpenId.Client.IProviderKeySetResolver.GetSigningKeysAsync(string! authority, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Secrets.Collections.ISecretKeyCollection!>
+NCode.Identity.OpenId.Client.IProviderKeySetResolver.RefreshSigningKeysAsync(string! authority, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Secrets.Collections.ISecretKeyCollection!>
 NCode.Identity.OpenId.Client.IProviderMetadataResolver
 NCode.Identity.OpenId.Client.IProviderMetadataResolver.GetMetadataAsync(string! authority, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<NCode.Identity.OpenId.Client.OpenIdProviderMetadata!>
 NCode.Identity.OpenId.Client.IssuerAccessTokenResult

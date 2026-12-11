@@ -36,7 +36,7 @@
         <!-- The algorithm setting rules are evaluated against the real registered JOSE algorithms. -->
         <PackageReference Include="NCode.Jose" />
         <PackageReference Include="NCode.Jose.EdDsa" />
-        <PackageReference Include="NCode.Jose.Secrets" />
+        <PackageReference Include="NCode.Secrets" />
         <!-- The client-key importer is exercised over the real secret importer and serializer. -->
         <ProjectReference Include="..\..\src\NCode.Identity.Secrets.Persistence\NCode.Identity.Secrets.Persistence.csproj" />
         <ProjectReference Include="..\NCode.Identity.OpenId.Management.TestSupport\NCode.Identity.OpenId.Management.TestSupport.csproj" />

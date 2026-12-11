@@ -6,8 +6,8 @@ using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Collections;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Client.Tokens;
 

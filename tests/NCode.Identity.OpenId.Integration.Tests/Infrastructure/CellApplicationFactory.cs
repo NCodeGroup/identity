@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.OpenId.Settings;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 

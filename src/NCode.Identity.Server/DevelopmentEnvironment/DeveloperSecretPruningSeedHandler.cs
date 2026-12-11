@@ -7,9 +7,9 @@ using NCode.Identity.OpenId.Persistence.Stores;
 using NCode.Identity.OpenId.Tenants;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Protection;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Keys;
 using NCode.Mediator;
+using NCode.Secrets;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.Server.DevelopmentEnvironment;
 

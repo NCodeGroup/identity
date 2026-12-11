@@ -4,12 +4,14 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using NCode.Buffers;
 using NCode.Identity.Secrets.Persistence.Verifiers;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
+using NCode.Secrets.Keys;
+using NCode.Secrets.KeyTypes;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.Persistence;
 
@@ -30,7 +32,7 @@ public class DefaultPublicJwksReaderTests : BaseTests
         );
 
         Reader = new DefaultPublicJwksReader(
-            catalog,
+            Services.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             new DefaultSecretImporter(catalog),
             serializer,
             TimeProvider.System
@@ -45,7 +47,7 @@ public class DefaultPublicJwksReaderTests : BaseTests
         base.Dispose(disposing);
     }
 
-    private DefaultPublicJwksReader CreateReader(ISecretKeyTypeCatalog catalog)
+    private DefaultPublicJwksReader CreateReader(IJsonWebKeyProjectionCatalog catalog)
     {
         var mockImporter = CreateStrictMock<ISecretImporter>();
         var mockSerializer = CreateStrictMock<ISecretSerializer>();
@@ -159,12 +161,12 @@ public class DefaultPublicJwksReaderTests : BaseTests
     public void TryRead_WhenAContributedKeyCarriesItsPrivateMember_RefusesTheSetAsPrivateMaterial()
     {
         var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
-        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
-        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
-        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
-        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        mockProjection.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        IJsonWebKeyProjection? projection = mockProjection.Object;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
         mockCatalog
-            .Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor))
+            .Setup(x => x.TryGetByJwkKeyType("XKP", out projection))
             .Returns(true)
             .Verifiable();
         var reader = CreateReader(mockCatalog.Object);
@@ -189,16 +191,16 @@ public class DefaultPublicJwksReaderTests : BaseTests
     public void TryRead_WhenAnUnregisteredKeyCarriesARegisteredTypesPrivateMember_RefusesTheSetAsPrivateMaterial()
     {
         var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
-        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
-        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
-        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
-        ISecretKeyTypeDescriptor? unregistered = null;
-        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        mockProjection.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        IJsonWebKeyProjection[] projections = [mockProjection.Object];
+        IJsonWebKeyProjection? unregistered = null;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
         mockCatalog
             .Setup(x => x.TryGetByJwkKeyType("XYZ", out unregistered))
             .Returns(false)
             .Verifiable();
-        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
+        mockCatalog.Setup(x => x.Projections).Returns(projections).Verifiable();
         var reader = CreateReader(mockCatalog.Object);
         var jwks = JsonElement.Parse("""{"keys":[{"kty":"XYZ","kid":"x-1","sk":"AAAA"}]}""");
 
@@ -210,21 +212,37 @@ public class DefaultPublicJwksReaderTests : BaseTests
     }
 
     [Fact]
-    public void TryRead_WhenTheKeyTypeHasNoJsonWebKeyForm_RefusesTheSetAsUnsupported()
+    public void TryRead_WhenAKeyMemberIsNotBase64Url_RefusesTheSetAsInvalid()
     {
-        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
-        mockDescriptor
-            .Setup(x => x.JwkKeyType)
-            .Returns((JsonWebKeyTypeDescriptor?)null)
+        var malformed = """{"kty":"RSA","kid":"rsa-1","n":"not base64url!","e":"AQAB"}""";
+
+        var result = Reader.TryRead(Set(malformed), out var keys, out var error);
+
+        Assert.False(result);
+        Assert.Null(keys);
+        Assert.StartsWith("The key 'rsa-1' is invalid: ", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(typeof(FormatException))]
+    [InlineData(typeof(JsonException))]
+    public void TryRead_WhenTheProjectionCannotReadTheKey_RefusesTheSetAsInvalid(Type exceptionType)
+    {
+        var exception = (Exception)
+            Activator.CreateInstance(exceptionType, "The key is malformed.")!;
+        var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        mockProjection.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        mockProjection
+            .Setup(x => x.ReadPublicKey(It.IsAny<JsonElement>()))
+            .Throws(exception)
             .Verifiable();
-        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
-        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
-        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        IJsonWebKeyProjection? projection = mockProjection.Object;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
         mockCatalog
-            .Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor))
+            .Setup(x => x.TryGetByJwkKeyType("XKP", out projection))
             .Returns(true)
             .Verifiable();
-        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
         var reader = CreateReader(mockCatalog.Object);
         var jwks = JsonElement.Parse("""{"keys":[{"kty":"XKP","kid":"x-1","pub":"AAAA"}]}""");
 
@@ -232,7 +250,7 @@ public class DefaultPublicJwksReaderTests : BaseTests
 
         Assert.False(result);
         Assert.Null(keys);
-        Assert.Contains("'XKP' is not supported", error, StringComparison.Ordinal);
+        Assert.Equal("The key 'x-1' is invalid: The key is malformed.", error);
     }
 
     [Fact]

@@ -117,7 +117,7 @@ The records are grouped by area; within an area they are in number order.
 | [1515](./1515-doc-comments-fill-their-lines-to-120-columns-and-the-definition-of-done-checks-the-paragraphs-a-change-touches.md) | Doc comments fill their lines to 120 columns, and the Definition of Done checks the paragraphs a change touches | Accepted |
 | [1541](./1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md) | The registration builder is NCode.Registration, a standalone package in a repository of its own | Accepted |
 | [1544](./1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) | NCode.Identity references the NCode.Jose product only as packages from nuget.org | Accepted |
-| [1545](./1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md) | NCode.Identity takes the NCode.Jose product's releases through Directory.Packages.props | Accepted |
+| [1545](./1545-ncode-identity-takes-the-ncode-jose-and-ncode-secrets-products-releases-through-directory-packages-props.md) | NCode.Identity takes the NCode.Jose and NCode.Secrets products' releases through Directory.Packages.props | Accepted |
 | [1546](./1546-a-record-that-decides-only-ncode-joses-code-moves-with-it-and-keeps-its-number.md) | A record that decides only NCode.Jose's code moves with it and keeps its number | Accepted |
 
 ### Deployment and local development
@@ -306,8 +306,8 @@ The records are grouped by area; within an area they are in number order.
 | [1476](./1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md) | The management API creates a tenant's remote key and binds one only after proving it | Accepted |
 | [1478](./1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md) | A background job destroys the key management service keys that no stored secret names | Accepted |
 | [1479](./1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md) | A protocol client's and a BFF's keys can be held in a key management service | Accepted |
-| [1539](./1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-jose-key-model-and-no-package-of-the-product-references-it.md) | Secrets management is NCode.Identity.Secrets.Abstractions over the NCode.Jose key model, and no package of the product references it | Accepted |
-| [1542](./1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md) | Each key management service has a key-wrapper package in NCode.Identity that uses its NCode.Jose provider's client and applies key residency to both | Accepted |
+| [1539](./1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-secrets-key-model-and-neither-product-references-it.md) | Secrets management is NCode.Identity.Secrets.Abstractions over the NCode.Secrets key model, and neither product references it | Accepted |
+| [1542](./1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-secrets-providers-client-and-applies-key-residency-to-both.md) | Each key management service has a key-wrapper package in NCode.Identity that uses its NCode.Secrets provider's client and applies key residency to both | Accepted |
 
 ### JOSE, JWT, COSE and the protocol client
 

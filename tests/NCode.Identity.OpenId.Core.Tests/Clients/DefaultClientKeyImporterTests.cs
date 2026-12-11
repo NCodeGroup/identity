@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Moq;
 using NCode.Buffers;
 using NCode.Identity.Cryptography;
 using NCode.Identity.OpenId.Authentication.Clients;
@@ -14,10 +15,11 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.EdDsa;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
+using NCode.Secrets;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients;
@@ -47,6 +49,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
             ServiceProvider.GetRequiredService<ILogger<DefaultClientKeyImporter>>(),
             ServiceProvider.GetRequiredService<ICryptoService>(),
             ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             ServiceProvider.GetRequiredService<ISecretImporter>(),
             ServiceProvider.GetRequiredService<ISecretSerializer>(),
             ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>()
@@ -136,31 +139,32 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     ) =>
         Importer.TryImportPublishedKeySet(keySet, DateTimeOffset.UnixEpoch, out secrets, out error);
 
-    private DefaultClientKeyImporter CreateImporter(ISecretKeyTypeCatalog catalog) =>
+    private DefaultClientKeyImporter CreateImporter(IJsonWebKeyProjectionCatalog catalog) =>
         new(
             ServiceProvider.GetRequiredService<ILogger<DefaultClientKeyImporter>>(),
             ServiceProvider.GetRequiredService<ICryptoService>(),
+            ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
             catalog,
             ServiceProvider.GetRequiredService<ISecretImporter>(),
             ServiceProvider.GetRequiredService<ISecretSerializer>(),
             ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>()
         );
 
-    private ISecretKeyTypeCatalog CreateCatalogWithoutJsonWebKeyForm(string jwkKeyType)
+    private IJsonWebKeyProjectionCatalog CreateCatalogWithoutSecretKeyType(string jwkKeyType)
     {
-        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
-        mockDescriptor
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        // TryImportSetKey looks this KeyType up in the real ISecretKeyTypeCatalog, which registers no such key type.
+        mockProjection.Setup(x => x.KeyType).Returns("unregistered").Verifiable();
+        mockProjection
             .Setup(x => x.JwkKeyType)
-            .Returns((JsonWebKeyTypeDescriptor?)null)
+            .Returns(new JsonWebKeyTypeDescriptor(jwkKeyType, ["pub"], ["sk"]))
             .Verifiable();
-        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
-        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
-        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        IJsonWebKeyProjection? projection = mockProjection.Object;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
         mockCatalog
-            .Setup(x => x.TryGetByJwkKeyType(jwkKeyType, out descriptor))
+            .Setup(x => x.TryGetByJwkKeyType(jwkKeyType, out projection))
             .Returns(true)
             .Verifiable();
-        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
         return mockCatalog.Object;
     }
 
@@ -302,9 +306,9 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     }
 
     [Fact]
-    public void TryImportRegisteredKeySet_WhenTheKeyTypeHasNoJsonWebKeyForm_ReturnsError()
+    public void TryImportRegisteredKeySet_WhenTheProjectionNamesNoRegisteredKeyType_ReturnsError()
     {
-        var catalog = CreateCatalogWithoutJsonWebKeyForm("XKP");
+        var catalog = CreateCatalogWithoutSecretKeyType("XKP");
         var importer = CreateImporter(catalog);
         var keySet = KeySet(
             new JsonObject
@@ -580,6 +584,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
             serviceProvider.GetRequiredService<ILogger<DefaultClientKeyImporter>>(),
             serviceProvider.GetRequiredService<ICryptoService>(),
             serviceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            serviceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             serviceProvider.GetRequiredService<ISecretImporter>(),
             serviceProvider.GetRequiredService<ISecretSerializer>(),
             serviceProvider.GetRequiredService<IAlgorithmCollectionProvider>()
@@ -653,9 +658,9 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     }
 
     [Fact]
-    public void TryImportPublishedKeySet_WhenTheKeyTypeHasNoJsonWebKeyForm_IgnoresTheKey()
+    public void TryImportPublishedKeySet_WhenTheProjectionNamesNoRegisteredKeyType_IgnoresTheKey()
     {
-        var catalog = CreateCatalogWithoutJsonWebKeyForm("XKP");
+        var catalog = CreateCatalogWithoutSecretKeyType("XKP");
         var importer = CreateImporter(catalog);
         var keySet = KeySet(
             new JsonObject
@@ -697,12 +702,12 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     public void TryImportPublishedKeySet_WhenAContributedKeyCarriesItsPrivateMember_RefusesTheSet()
     {
         var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
-        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
-        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
-        ISecretKeyTypeDescriptor? descriptor = mockDescriptor.Object;
-        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        mockProjection.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        IJsonWebKeyProjection? projection = mockProjection.Object;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
         mockCatalog
-            .Setup(x => x.TryGetByJwkKeyType("XKP", out descriptor))
+            .Setup(x => x.TryGetByJwkKeyType("XKP", out projection))
             .Returns(true)
             .Verifiable();
         var importer = CreateImporter(mockCatalog.Object);
@@ -742,16 +747,16 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     public void TryImportPublishedKeySet_WhenAnUnregisteredKeyCarriesARegisteredTypesPrivateMember_RefusesTheSet()
     {
         var keyType = new JsonWebKeyTypeDescriptor("XKP", ["pub"], ["sk"]);
-        var mockDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
-        mockDescriptor.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
-        ISecretKeyTypeDescriptor[] descriptors = [mockDescriptor.Object];
-        ISecretKeyTypeDescriptor? unregistered = null;
-        var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        mockProjection.Setup(x => x.JwkKeyType).Returns(keyType).Verifiable();
+        IJsonWebKeyProjection[] projections = [mockProjection.Object];
+        IJsonWebKeyProjection? unregistered = null;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
         mockCatalog
             .Setup(x => x.TryGetByJwkKeyType("XYZ", out unregistered))
             .Returns(false)
             .Verifiable();
-        mockCatalog.Setup(x => x.Descriptors).Returns(descriptors).Verifiable();
+        mockCatalog.Setup(x => x.Projections).Returns(projections).Verifiable();
         var importer = CreateImporter(mockCatalog.Object);
         var keySet = KeySet(
             new JsonObject
@@ -819,7 +824,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     public void TryImportKey_WhenJwkDeclaresMetadata_KeepsIt()
     {
         var jwk = With(With(RsaKey("client-kid"), "use", "sig"), "alg", "PS256");
-        var request = CreateImportRequest(SecretKeyImportFormats.Jwk, jwk.ToJsonString());
+        var request = CreateImportRequest(SecretImportFormats.Jwk, jwk.ToJsonString());
 
         var imported = Importer.TryImportKey(request, out var secret, out var error);
 
@@ -836,7 +841,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     {
         var jwk = With(RsaKey("client-kid"), "alg", "RS256");
         var request = CreateImportRequest(
-            SecretKeyImportFormats.Jwk,
+            SecretImportFormats.Jwk,
             jwk.ToJsonString(),
             keyId: "client-kid",
             algorithm: "RS256"
@@ -860,7 +865,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     {
         var jwk = With(With(RsaKey("client-kid"), "use", "sig"), "alg", "RS256");
         var request = CreateImportRequest(
-            SecretKeyImportFormats.Jwk,
+            SecretImportFormats.Jwk,
             jwk.ToJsonString(),
             keyId,
             use,
@@ -878,7 +883,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     public void TryImportKey_WhenJwkCarriesPrivateMaterial_ReturnsError(string privateMember)
     {
         var jwk = With(RsaKey("client-kid"), privateMember, "AAAA");
-        var request = CreateImportRequest(SecretKeyImportFormats.Jwk, jwk.ToJsonString());
+        var request = CreateImportRequest(SecretImportFormats.Jwk, jwk.ToJsonString());
 
         var imported = Importer.TryImportKey(request, out _, out var error);
 
@@ -890,11 +895,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     public void TryImportKey_WhenJwkKeyOperationsContradictTheRequestedUse_ReturnsError()
     {
         var jwk = With(RsaKey("client-kid"), "key_ops", new JsonArray("verify"));
-        var request = CreateImportRequest(
-            SecretKeyImportFormats.Jwk,
-            jwk.ToJsonString(),
-            use: "enc"
-        );
+        var request = CreateImportRequest(SecretImportFormats.Jwk, jwk.ToJsonString(), use: "enc");
 
         var imported = Importer.TryImportKey(request, out _, out var error);
 
@@ -905,7 +906,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     [Fact]
     public void TryImportKey_WhenJwkWithoutKtyCarriesPrivateMaterial_ReturnsThePrivateMaterialError()
     {
-        var request = CreateImportRequest(SecretKeyImportFormats.Jwk, """{"d":"AAAA"}""");
+        var request = CreateImportRequest(SecretImportFormats.Jwk, """{"d":"AAAA"}""");
 
         var imported = Importer.TryImportKey(request, out _, out var error);
 
@@ -916,7 +917,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     [Fact]
     public void TryImportKey_WhenMaterialIsNotAJwk_ReturnsError()
     {
-        var request = CreateImportRequest(SecretKeyImportFormats.Jwk, "not json");
+        var request = CreateImportRequest(SecretImportFormats.Jwk, "not json");
 
         var imported = Importer.TryImportKey(request, out _, out var error);
 
@@ -931,12 +932,62 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     [InlineData("[]")]
     public void TryImportKey_WhenJwkHasNoKeyType_ReturnsError(string json)
     {
-        var request = CreateImportRequest(SecretKeyImportFormats.Jwk, json);
+        var request = CreateImportRequest(SecretImportFormats.Jwk, json);
 
         var imported = Importer.TryImportKey(request, out _, out var error);
 
         Assert.False(imported);
         Assert.Contains("not a JSON Web Key", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{"kty":"EC","kid":"ec-1","crv":"P-256","x":"AAAA","y":"AAAA"}""", "EC")]
+    [InlineData("""{"kty":"XYZ","kid":"x-1"}""", "XYZ")]
+    public void TryImportKey_WhenTheJwkKtyNamesAnotherKeyType_ReturnsError(string json, string kty)
+    {
+        var request = CreateImportRequest(SecretImportFormats.Jwk, json);
+
+        var imported = Importer.TryImportKey(request, out _, out var error);
+
+        Assert.False(imported);
+        Assert.Equal(
+            $"The JSON Web Key's 'kty' value '{kty}' does not name a '{SecretTypes.Rsa}' key.",
+            error
+        );
+    }
+
+    [Theory]
+    [InlineData(typeof(FormatException))]
+    [InlineData(typeof(JsonException))]
+    public void TryImportKey_WhenTheProjectionCannotReadTheKey_ReturnsError(Type exceptionType)
+    {
+        var exception = (Exception)
+            Activator.CreateInstance(exceptionType, "The key is malformed.")!;
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        mockProjection.Setup(x => x.KeyType).Returns(SecretTypes.Rsa).Verifiable();
+        mockProjection.Setup(x => x.JwkKeyType).Returns(JsonWebKeyTypeDescriptors.Rsa).Verifiable();
+        mockProjection
+            .Setup(x => x.ReadPublicKey(It.IsAny<JsonElement>()))
+            .Throws(exception)
+            .Verifiable();
+        IJsonWebKeyProjection? projection = mockProjection.Object;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
+        mockCatalog
+            .Setup(x => x.TryGetByJwkKeyType("RSA", out projection))
+            .Returns(true)
+            .Verifiable();
+        mockCatalog
+            .Setup(x => x.TryGet(SecretTypes.Rsa, out projection))
+            .Returns(true)
+            .Verifiable();
+        var importer = CreateImporter(mockCatalog.Object);
+        var jwk = RsaKey("client-kid");
+        var request = CreateImportRequest(SecretImportFormats.Jwk, jwk.ToJsonString());
+
+        var imported = importer.TryImportKey(request, out _, out var error);
+
+        Assert.False(imported);
+        Assert.Equal("The key is invalid: The key is malformed.", error);
     }
 
     [Theory]

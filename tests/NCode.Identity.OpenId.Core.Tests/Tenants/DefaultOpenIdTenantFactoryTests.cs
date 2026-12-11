@@ -22,11 +22,11 @@ using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.Keys;
 using NCode.LiveCollections;
 using NCode.LiveCollections.PeriodicPolling;
 using NCode.PropertyBag;
+using NCode.Secrets.Collections;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tenants;

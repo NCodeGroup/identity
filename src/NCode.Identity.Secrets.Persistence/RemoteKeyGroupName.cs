@@ -3,7 +3,7 @@
 
 using System.Security.Cryptography;
 using NCode.Buffers;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.Secrets.Persistence;
 

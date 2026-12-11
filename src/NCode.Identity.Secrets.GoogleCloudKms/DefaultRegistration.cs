@@ -10,9 +10,9 @@ using NCode.Identity.Secrets.GoogleCloudKms.Facades;
 using NCode.Identity.Secrets.GoogleCloudKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
 using NCode.Identity.Secrets.Persistence;
-using NCode.Jose.Secrets.GoogleCloudKms.Facades;
-using NCode.Jose.Secrets.GoogleCloudKms.Options;
 using NCode.Registration;
+using NCode.Secrets.GoogleCloudKms.Facades;
+using NCode.Secrets.GoogleCloudKms.Options;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms;
 
@@ -34,8 +34,8 @@ public static class DefaultRegistration
         /// <see cref="GoogleCloudKmsKeyWrapperOptions"/> strictly. The provider stays inert until the
         /// <c>SecretProtection:RootKeyProvider</c> setting selects <c>google-cloud-kms</c>, and no client is created
         /// before the first key is wrapped or unwrapped. Credentials come from Application Default Credentials, never
-        /// from configuration. It also limits the remote key provider of <c>NCode.Jose.Secrets.GoogleCloudKms</c> to
-        /// the key residency.
+        /// from configuration. It also limits the remote key provider of <c>NCode.Secrets.GoogleCloudKms</c> to the key
+        /// residency.
         /// </summary>
         /// <param name="configuration">The <see cref="IConfiguration"/> holding the <c>SecretProtection:RootKeyProviders:GoogleCloudKms</c> section.</param>
         /// <returns>The same <see cref="IServiceBuilder{T}"/> so that calls can be chained.</returns>

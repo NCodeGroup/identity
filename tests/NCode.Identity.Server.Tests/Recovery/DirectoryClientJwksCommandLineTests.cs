@@ -10,10 +10,11 @@ using NCode.Buffers;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.Server.Recovery;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
+using NCode.Jose;
+using NCode.Secrets;
+using NCode.Secrets.Collections;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.Server.Tests.Recovery;
@@ -39,7 +40,7 @@ public class DirectoryClientJwksCommandLineTests : BaseTests
     {
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLogging();
-        serviceCollection.AddSecretsLibrary();
+        serviceCollection.AddSecretsLibrary().AddJoseLibrary();
         if (keyRingProvider is not null)
             serviceCollection.AddSingleton(keyRingProvider);
         serviceCollection.AddSingleton(

@@ -3,7 +3,7 @@
 
 using JetBrains.Annotations;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets.Collections;
+using NCode.Secrets.Collections;
 
 namespace NCode.Identity.OpenId.Authentication.ResourceServers;
 

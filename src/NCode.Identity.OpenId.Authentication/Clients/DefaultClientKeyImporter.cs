@@ -12,25 +12,27 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Json;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
+using NCode.Secrets;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Authentication.Clients;
 
 /// <summary>
-/// Provides the default implementation of <see cref="IClientKeyImporter"/>. A key is built by the key type catalog's
-/// <c>TryCreateJsonWebKey</c> under the rules of the registered <see cref="ISecretKeyTypeDescriptor"/> its JSON Web Key
-/// <c>kty</c> names, its material is parsed by that descriptor (which refuses private material), and its declared
-/// <c>alg</c> is checked against the registered algorithms, so a key type or algorithm a package registers is accepted
-/// without changes here.
+/// Provides the default implementation of <see cref="IClientKeyImporter"/>. A key is built by the JSON Web Key
+/// projection catalog's <c>TryCreateJsonWebKey</c> under the rules of the registered
+/// <see cref="IJsonWebKeyProjection"/> its JSON Web Key <c>kty</c> names, its material is read by that projection into
+/// the format the key type's <see cref="ISecretKeyTypeDescriptor"/> imports (which refuses private material), and its
+/// declared <c>alg</c> is checked against the registered algorithms, so a key type or algorithm a package registers is
+/// accepted without changes here.
 /// </summary>
 // See ADR-1161.
 internal class DefaultClientKeyImporter(
     ILogger<DefaultClientKeyImporter> logger,
     ICryptoService cryptoService,
     ISecretKeyTypeCatalog secretKeyTypeCatalog,
+    IJsonWebKeyProjectionCatalog jsonWebKeyProjectionCatalog,
     ISecretImporter secretImporter,
     ISecretSerializer secretSerializer,
     IAlgorithmCollectionProvider algorithmCollectionProvider
@@ -59,6 +61,8 @@ internal class DefaultClientKeyImporter(
     private ILogger<DefaultClientKeyImporter> Logger { get; } = logger;
     private ICryptoService CryptoService { get; } = cryptoService;
     private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
+    private IJsonWebKeyProjectionCatalog JsonWebKeyProjectionCatalog { get; } =
+        jsonWebKeyProjectionCatalog;
     private ISecretImporter SecretImporter { get; } = secretImporter;
     private ISecretSerializer SecretSerializer { get; } = secretSerializer;
     private IAlgorithmCollectionProvider AlgorithmCollectionProvider { get; } =
@@ -83,7 +87,7 @@ internal class DefaultClientKeyImporter(
             if (TryFindPrivateKeyMaterial(element, out error))
                 return false;
 
-            if (!TryGetKey(element, out var key, out var descriptor))
+            if (!TryGetKey(element, out var key, out var projection))
             {
                 error = KeyTypeMemberError;
                 return false;
@@ -92,7 +96,7 @@ internal class DefaultClientKeyImporter(
             if (!TryNameKey(key, out var named, out error))
                 return false;
 
-            if (!TryImportSetKey(named, descriptor, createdWhen, out var secret, out error))
+            if (!TryImportSetKey(named, projection, createdWhen, out var secret, out error))
                 return false;
 
             if (!keyIds.Add(named.KeyId ?? string.Empty))
@@ -129,10 +133,10 @@ internal class DefaultClientKeyImporter(
                 return false;
 
             // RFC 7517 §5: a member that is not a key is ignored.
-            if (!TryGetKey(element, out var key, out var descriptor))
+            if (!TryGetKey(element, out var key, out var projection))
                 continue;
 
-            if (!TryImportSetKey(key, descriptor, createdWhen, out var secret, out var keyError))
+            if (!TryImportSetKey(key, projection, createdWhen, out var secret, out var keyError))
             {
                 Logger.ClientJwksKeyIgnored(key.KeyType, key.KeyId, keyError);
                 continue;
@@ -165,8 +169,15 @@ internal class DefaultClientKeyImporter(
             return false;
         }
 
-        if (request.Format != SecretKeyImportFormats.Jwk)
-            return TryImport(request, descriptor, operationsUse: null, out secret, out error);
+        if (request.Format != SecretImportFormats.Jwk)
+            return TryImport(
+                request,
+                descriptor,
+                projection: null,
+                operationsUse: null,
+                out secret,
+                out error
+            );
 
         if (!TryParseElement(request.KeyMaterial, out var element))
         {
@@ -177,9 +188,20 @@ internal class DefaultClientKeyImporter(
         if (TryFindPrivateKeyMaterial(element, out error))
             return false;
 
-        if (!TryGetKey(element, out var key, out _))
+        if (!TryGetKey(element, out var key, out var projection))
         {
             error = "The key material is not a JSON Web Key: a JSON object with a 'kty' member.";
+            return false;
+        }
+
+        // The projection the key's 'kty' names reads the key, so it must serve the requested secret type.
+        if (
+            projection is null
+            || !string.Equals(projection.KeyType, request.SecretType, StringComparison.Ordinal)
+        )
+        {
+            error =
+                $"The JSON Web Key's 'kty' value '{key.KeyType}' does not name a '{request.SecretType}' key.";
             return false;
         }
 
@@ -226,7 +248,7 @@ internal class DefaultClientKeyImporter(
             ExpiresWhen = request.ExpiresWhen,
         };
 
-        return TryImport(merged, descriptor, operationsUse, out secret, out error);
+        return TryImport(merged, descriptor, projection, operationsUse, out secret, out error);
     }
 
     private static bool TryGetKeys(
@@ -253,22 +275,26 @@ internal class DefaultClientKeyImporter(
 
     /// <summary>
     /// Builds a key of a JSON Web Key Set under the rules of the registered key type its <c>kty</c> names and reports
-    /// that key type's descriptor, or <c>null</c> for a <c>kty</c> no key type registers. A member that is not a JSON
+    /// that key type's projection, or <c>null</c> for a <c>kty</c> no key type registers. A member that is not a JSON
     /// object, or whose <c>kty</c> is missing, not a string or empty, is not a key. The caller screens the member for
     /// private material first.
     /// </summary>
-    // See NCodeGroup/Jose ADR-1585: https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md
+    // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
     private bool TryGetKey(
         JsonElement element,
         [NotNullWhen(true)] out JsonWebKey? key,
-        out ISecretKeyTypeDescriptor? descriptor
+        out IJsonWebKeyProjection? projection
     )
     {
         if (element.ValueKind == JsonValueKind.Object)
-            return SecretKeyTypeCatalog.TryCreateJsonWebKey(element, out key, out descriptor);
+            return JsonWebKeyProjectionCatalog.TryCreateJsonWebKey(
+                element,
+                out key,
+                out projection
+            );
 
         key = null;
-        descriptor = null;
+        projection = null;
         return false;
     }
 
@@ -352,7 +378,7 @@ internal class DefaultClientKeyImporter(
     /// Finds a private or secret member in the JSON Web Key before a <see cref="JsonWebKey"/> is built, because a
     /// <see cref="JsonWebKey"/> refuses one. An element that is not an object is not a key and has none to find.
     /// </summary>
-    // See NCodeGroup/Jose ADR-1584: https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md
+    // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
     private bool TryFindPrivateKeyMaterial(
         JsonElement element,
         [NotNullWhen(true)] out string? error
@@ -361,7 +387,7 @@ internal class DefaultClientKeyImporter(
         error = null;
         if (
             element.ValueKind != JsonValueKind.Object
-            || !SecretKeyTypeCatalog.ContainsPrivateKeyMaterial(element)
+            || !JsonWebKeyProjectionCatalog.ContainsPrivateKeyMaterial(element)
         )
         {
             return false;
@@ -376,11 +402,12 @@ internal class DefaultClientKeyImporter(
     /// <summary>
     /// Imports one key of a JSON Web Key Set: a key of a registered type that carries a <c>kid</c> and consistent
     /// metadata, identified by that <c>kid</c> under a newly generated secret identifier. The key is imported through
-    /// the descriptor the builder reported, and a key without one names an unregistered <c>kty</c> and is refused.
+    /// the projection the builder reported and the descriptor of its key type, and a key without both names an
+    /// unregistered <c>kty</c> and is refused.
     /// </summary>
     private bool TryImportSetKey(
         JsonWebKey key,
-        ISecretKeyTypeDescriptor? descriptor,
+        IJsonWebKeyProjection? projection,
         DateTimeOffset createdWhen,
         [NotNullWhen(true)] out PersistedSecret? secret,
         [NotNullWhen(false)] out string? error
@@ -388,7 +415,10 @@ internal class DefaultClientKeyImporter(
     {
         secret = null;
 
-        if (descriptor is null)
+        if (
+            projection is null
+            || !SecretKeyTypeCatalog.TryGet(projection.KeyType, out var descriptor)
+        )
         {
             error = $"The key type '{key.KeyType}' is not supported.";
             return false;
@@ -410,7 +440,7 @@ internal class DefaultClientKeyImporter(
             SecretId = CryptoService.GenerateResourceId(),
             KeyId = key.KeyId,
             SecretType = descriptor.KeyType,
-            Format = SecretKeyImportFormats.Jwk,
+            Format = SecretImportFormats.Jwk,
             KeyMaterial = key.ToJsonString(),
             Use = key.PublicKeyUse,
             Algorithm = key.Algorithm,
@@ -418,7 +448,7 @@ internal class DefaultClientKeyImporter(
             ExpiresWhen = DateTimeOffset.MaxValue,
         };
 
-        return TryImport(request, descriptor, operationsUse, out secret, out error);
+        return TryImport(request, descriptor, projection, operationsUse, out secret, out error);
     }
 
     /// <summary>
@@ -537,12 +567,14 @@ internal class DefaultClientKeyImporter(
     }
 
     /// <summary>
-    /// Imports a public key through its descriptor and checks that the algorithm it declares, if any, agrees
-    /// with its use and accepts the key's type and size.
+    /// Imports a public key through its descriptor and checks that the algorithm it declares, if any, agrees with its
+    /// use and accepts the key's type and size. A request in the <c>jwk</c> format is read by the projection its key's
+    /// <c>kty</c> names.
     /// </summary>
     private bool TryImport(
         SecretKeyImportRequest request,
         ISecretKeyTypeDescriptor descriptor,
+        IJsonWebKeyProjection? projection,
         string? operationsUse,
         [NotNullWhen(true)] out PersistedSecret? secret,
         [NotNullWhen(false)] out string? error
@@ -557,11 +589,14 @@ internal class DefaultClientKeyImporter(
             return false;
         }
 
-        if (!descriptor.PublicKeyImportFormats.Contains(request.Format))
+        var hasProjection = JsonWebKeyProjectionCatalog.TryGet(descriptor.KeyType, out _);
+        var importFormats = SecretImportFormats.GetPublicKeyImportFormats(
+            descriptor,
+            hasProjection
+        );
+        if (!importFormats.Contains(request.Format))
         {
-            var supportedFormats = descriptor.PublicKeyImportFormats.Select(format =>
-                $"'{format}'"
-            );
+            var supportedFormats = importFormats.Select(format => $"'{format}'");
             error =
                 $"The import format '{request.Format}' is not supported for a '{descriptor.KeyType}' key; expected "
                 + string.Join(", ", supportedFormats)
@@ -593,10 +628,17 @@ internal class DefaultClientKeyImporter(
         PersistedSecret imported;
         try
         {
-            imported = SecretImporter.ImportSecret(request);
+            var descriptorRequest = ToDescriptorFormat(request, projection);
+            imported = SecretImporter.ImportSecret(descriptorRequest);
         }
         catch (Exception exception)
-            when (exception is ArgumentException or NotSupportedException or CryptographicException)
+            when (exception
+                    is ArgumentException
+                        or FormatException
+                        or JsonException
+                        or NotSupportedException
+                        or CryptographicException
+            )
         {
             error = $"The key is invalid: {exception.Message}";
             return false;
@@ -634,6 +676,38 @@ internal class DefaultClientKeyImporter(
         secret = imported;
         error = null;
         return true;
+    }
+
+    /// <summary>
+    /// Converts a request whose key material is a JSON Web Key into the format its key type's descriptor imports, by
+    /// reading the key through the projection its <c>kty</c> names. A request in another format, or with no projection,
+    /// is returned as it is.
+    /// </summary>
+    // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
+    private static SecretKeyImportRequest ToDescriptorFormat(
+        SecretKeyImportRequest request,
+        IJsonWebKeyProjection? projection
+    )
+    {
+        if (request.Format != SecretImportFormats.Jwk || projection is null)
+            return request;
+
+        var element = JsonElement.Parse(request.KeyMaterial);
+        var parameters = projection.ReadPublicKey(element);
+        return new SecretKeyImportRequest
+        {
+            SecretId = request.SecretId,
+            KeyId = request.KeyId,
+            SecretType = request.SecretType,
+            Format = parameters.Format,
+            KeyMaterial = parameters.KeyMaterial,
+            Use = request.Use,
+            Algorithm = request.Algorithm,
+            CreatedWhen = request.CreatedWhen,
+            ActivatesWhen = request.ActivatesWhen,
+            RetiresWhen = request.RetiresWhen,
+            ExpiresWhen = request.ExpiresWhen,
+        };
     }
 
     private static string PrivateKeyMaterialError(string? keyId, string? keyType) =>

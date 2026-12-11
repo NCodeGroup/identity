@@ -42,8 +42,12 @@ is independent of the key type.**
 
 2. **`ISecretImporter` turns supplied public material into a `PersistedSecret`.** `ImportSecret(SecretKeyImportRequest)`
    sits beside `ISecretGenerator` and takes public material in a named format. It derives the family and `KeySizeBits`
-   and selects the `spki` or `x509` encoding. The descriptor parses the JWK members itself, so the Secrets slice has no
-   dependency on the OpenID JWK types.
+   and selects the `spki` or `x509` encoding. The descriptor parses PEM and certificate material. An importer that
+   reads a public JWK, the `jwk` format of `SecretImportFormats`, as `IClientKeyImporter` and `IPublicJwksReader` do,
+   reads it through its key type's JSON Web Key projection, which NCode.Jose holds, into the SubjectPublicKeyInfo or
+   certificate the descriptor imports
+   ([NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md)
+   decision 4).
 
 3. **Import accepts public material only.** A JWK with `d`, a private PEM, a certificate with a private key and
    symmetric material are refused. Private import is another threat model, and a symmetric secret leaves the server
@@ -84,12 +88,12 @@ is independent of the key type.**
 
 ## References
 
-- [`src/NCode.Jose.Secrets.Abstractions/KeyTypes/ISecretKeyTypeDescriptor.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/KeyTypes/ISecretKeyTypeDescriptor.cs)
+- [`src/NCode.Secrets.Abstractions/KeyTypes/ISecretKeyTypeDescriptor.cs`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.Abstractions/KeyTypes/ISecretKeyTypeDescriptor.cs)
   and
-  [`src/NCode.Jose.Secrets.Abstractions/KeyTypes/ISecretKeyTypeCatalog.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/KeyTypes/ISecretKeyTypeCatalog.cs)
-- [`src/NCode.Jose.Secrets.Abstractions/SecretEncodings.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/SecretEncodings.cs)
+  [`src/NCode.Secrets.Abstractions/KeyTypes/ISecretKeyTypeCatalog.cs`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.Abstractions/KeyTypes/ISecretKeyTypeCatalog.cs)
+- [`src/NCode.Secrets.Abstractions/SecretEncodings.cs`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.Abstractions/SecretEncodings.cs)
   and
-  [`src/NCode.Jose.Secrets.Abstractions/KeyMaterial/SecretKeyImportFormats.cs`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/KeyMaterial/SecretKeyImportFormats.cs)
+  [`src/NCode.Secrets.Abstractions/KeyMaterial/SecretKeyImportFormats.cs`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.Abstractions/KeyMaterial/SecretKeyImportFormats.cs)
 - `src/NCode.Identity.Secrets.Persistence.Abstractions/ISecretImporter.cs`
 - [ADR-1050](1050-a-secret-is-generated-by-the-server-revealed-once-and-never-cached.md),
   [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md),

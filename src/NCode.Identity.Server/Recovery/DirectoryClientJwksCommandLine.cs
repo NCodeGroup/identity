@@ -14,11 +14,11 @@ using NCode.Identity.OpenId.GlobalDirectory;
 using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Server.Logging;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
 using NCode.Jwt;
 using NCode.Registration;
+using NCode.Secrets;
 
 namespace NCode.Identity.Server.Recovery;
 
@@ -239,16 +239,17 @@ public sealed class DirectoryClientJwksCommandLine
             return 2;
         }
 
-        // Each key's descriptor exports its public JWK; a key with no public part, such as a shared secret, is omitted.
-        var catalog = services.GetRequiredService<ISecretKeyTypeCatalog>();
+        // Each key type's JSON Web Key projection exports its public JWK; a key with no public part, such as a shared
+        // secret, is omitted.
+        var catalog = services.GetRequiredService<IJsonWebKeyProjectionCatalog>();
         var keys = new List<JsonWebKey>();
         foreach (var secretKey in keyRingProvider.GetKeyRing(keyRingName))
         {
             if (
-                catalog.TryGet(secretKey.KeyType, out var descriptor)
-                && descriptor.ExportPublicKey(secretKey) is { } exported
+                catalog.TryGet(secretKey.KeyType, out var projection)
+                && projection.ExportPublicKey(secretKey) is { } jwk
             )
-                keys.Add(exported.Jwk);
+                keys.Add(jwk);
         }
 
         var json = new JsonWebKeySet(keys).ToJsonString();

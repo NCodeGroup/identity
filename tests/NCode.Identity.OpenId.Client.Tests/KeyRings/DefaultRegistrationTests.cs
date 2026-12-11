@@ -11,10 +11,10 @@ using NCode.Identity.OpenId.Client.KeyRings;
 using NCode.Identity.OpenId.Client.Options;
 using NCode.Identity.Registration;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.RemoteKeys;
 using NCode.Registration;
+using NCode.Secrets;
+using NCode.Secrets.Collections;
+using NCode.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.KeyRings;

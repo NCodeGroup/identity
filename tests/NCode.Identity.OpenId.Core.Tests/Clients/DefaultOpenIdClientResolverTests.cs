@@ -20,7 +20,7 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Secrets.Verifiers;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients;
@@ -103,7 +103,7 @@ public class DefaultOpenIdClientResolverTests : BaseTests
     private static PersistedSecret CreatePersistedSecret(
         string secretId,
         DateTimeOffset expiresWhen,
-        string secretEncoding = NCode.Jose.Secrets.SecretEncodings.SymmetricRaw
+        string secretEncoding = NCode.Secrets.SecretEncodings.SymmetricRaw
     ) =>
         new PersistedSecretBuilder
         {
@@ -355,12 +355,12 @@ public class DefaultOpenIdClientResolverTests : BaseTests
         var firstVerifier = CreatePersistedSecret(
             "verifier-1",
             Now.AddDays(1),
-            NCode.Jose.Secrets.SecretEncodings.Verifier
+            NCode.Secrets.SecretEncodings.Verifier
         );
         var secondVerifier = CreatePersistedSecret(
             "verifier-2",
             Now.AddDays(2),
-            NCode.Jose.Secrets.SecretEncodings.Verifier
+            NCode.Secrets.SecretEncodings.Verifier
         );
         SetupStoredClient(CreatePersistedClient(secrets: [firstVerifier, key, secondVerifier]));
         SecretVerifier[] verifiers = [CreateLooseMock<SecretVerifier>().Object];
@@ -382,12 +382,12 @@ public class DefaultOpenIdClientResolverTests : BaseTests
         var verifier = CreatePersistedSecret(
             "verifier",
             Now.AddDays(1),
-            NCode.Jose.Secrets.SecretEncodings.Verifier
+            NCode.Secrets.SecretEncodings.Verifier
         );
         var expiredVerifier = CreatePersistedSecret(
             "expired",
             Now,
-            NCode.Jose.Secrets.SecretEncodings.Verifier
+            NCode.Secrets.SecretEncodings.Verifier
         );
         SetupStoredClient(CreatePersistedClient(secrets: [expiredVerifier, verifier]));
         var expected = SetupClientCreation(expectedResourceServerId: null, [], ["verifier"], []);
@@ -406,7 +406,7 @@ public class DefaultOpenIdClientResolverTests : BaseTests
         var persistedVerifier = CreatePersistedSecret(
             "verifier",
             Now.AddDays(1),
-            NCode.Jose.Secrets.SecretEncodings.Verifier
+            NCode.Secrets.SecretEncodings.Verifier
         );
         SetupStoredClient(CreatePersistedClient(secrets: [persistedVerifier]));
         using var verifier = new DisposalRecordingSecretVerifier();

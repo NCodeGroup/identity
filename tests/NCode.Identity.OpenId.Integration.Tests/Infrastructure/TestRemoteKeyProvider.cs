@@ -5,9 +5,9 @@ using System.Buffers;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets;
+using NCode.Secrets.KeyTypes;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Infrastructure;
 

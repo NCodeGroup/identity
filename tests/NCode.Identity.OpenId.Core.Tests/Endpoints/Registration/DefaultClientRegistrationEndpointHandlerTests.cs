@@ -26,11 +26,11 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
+using NCode.Secrets;
+using NCode.Secrets.Keys;
+using NCode.Secrets.KeyTypes;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Endpoints.Registration;
@@ -59,7 +59,8 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
         IClientSecretIssuer? clientSecretIssuer = null,
         ICryptoService? cryptoService = null,
         ISecretProtectorProvider? secretProtectorProvider = null,
-        IPersistedGrantService? persistedGrantService = null
+        IPersistedGrantService? persistedGrantService = null,
+        IJsonWebKeyProjectionCatalog? jsonWebKeyProjectionCatalog = null
     ) =>
         new(
             TimeProvider.System,
@@ -70,6 +71,7 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
             secretSerializer,
             secretProtectorProvider ?? CreateStrictMock<ISecretProtectorProvider>().Object,
             secretKeyTypeCatalog,
+            jsonWebKeyProjectionCatalog ?? CreateStrictMock<IJsonWebKeyProjectionCatalog>().Object,
             CreateStrictMock<IStoreManagerFactory>().Object,
             persistedGrantService ?? CreateStrictMock<IPersistedGrantService>().Object,
             CreateStrictMock<IInitialAccessTokenValidator>().Object,
@@ -78,6 +80,20 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
             CreateStrictMock<ISettingSerializer>().Object,
             clientCoherenceValidator ?? CreateStrictMock<IClientCoherenceValidator>().Object
         );
+
+    private IJsonWebKeyProjectionCatalog CreateProjectionCatalog(
+        string secretType,
+        SecretKey secretKey,
+        JsonWebKey exportedJwk
+    )
+    {
+        var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        mockProjection.Setup(x => x.ExportPublicKey(secretKey)).Returns(exportedJwk).Verifiable();
+        IJsonWebKeyProjection? projection = mockProjection.Object;
+        var mockCatalog = CreateStrictMock<IJsonWebKeyProjectionCatalog>();
+        mockCatalog.Setup(x => x.TryGet(secretType, out projection)).Returns(true).Verifiable();
+        return mockCatalog.Object;
+    }
 
     private (IOpenIdErrorFactory factory, Func<string?> capturedCode) CreateErrorFactory()
     {
@@ -891,10 +907,6 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
 
         var mockRsaDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
         mockRsaDescriptor.Setup(x => x.SupportsPublicKeyExport).Returns(true).Verifiable();
-        mockRsaDescriptor
-            .Setup(x => x.ExportPublicKey(secretKey))
-            .Returns(new ExportedPublicKey { Jwk = exportedJwk, Pem = "pem" })
-            .Verifiable();
 
         var mockSymmetricDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
         mockSymmetricDescriptor.Setup(x => x.SupportsPublicKeyExport).Returns(false).Verifiable();
@@ -910,6 +922,7 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
             .Setup(x => x.TryGet(SecretTypes.Symmetric, out symmetricDescriptor))
             .Returns(true)
             .Verifiable();
+        var projectionCatalog = CreateProjectionCatalog(SecretTypes.Rsa, secretKey, exportedJwk);
 
         // The shared secret has no public key, so it is never deserialized.
         var mockSerializer = CreateStrictMock<ISecretSerializer>();
@@ -921,7 +934,8 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
         var handler = CreateHandler(
             CreateStrictMock<IClientScopeService>().Object,
             mockSerializer.Object,
-            mockCatalog.Object
+            mockCatalog.Object,
+            jsonWebKeyProjectionCatalog: projectionCatalog
         );
         var client = CreateClient(
             JsonSerializer.SerializeToElement(new Dictionary<string, object>()),
@@ -953,10 +967,6 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
 
         var mockRsaDescriptor = CreateStrictMock<ISecretKeyTypeDescriptor>();
         mockRsaDescriptor.Setup(x => x.SupportsPublicKeyExport).Returns(true).Verifiable();
-        mockRsaDescriptor
-            .Setup(x => x.ExportPublicKey(secretKey))
-            .Returns(new ExportedPublicKey { Jwk = exportedJwk, Pem = "pem" })
-            .Verifiable();
 
         ISecretKeyTypeDescriptor? rsaDescriptor = mockRsaDescriptor.Object;
         var mockCatalog = CreateStrictMock<ISecretKeyTypeCatalog>();
@@ -964,6 +974,7 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
             .Setup(x => x.TryGet(SecretTypes.Rsa, out rsaDescriptor))
             .Returns(true)
             .Verifiable();
+        var projectionCatalog = CreateProjectionCatalog(SecretTypes.Rsa, secretKey, exportedJwk);
 
         var mockSerializer = CreateStrictMock<ISecretSerializer>();
         mockSerializer
@@ -974,7 +985,8 @@ public class DefaultClientRegistrationEndpointHandlerTests : BaseTests
         var handler = CreateHandler(
             CreateStrictMock<IClientScopeService>().Object,
             mockSerializer.Object,
-            mockCatalog.Object
+            mockCatalog.Object,
+            jsonWebKeyProjectionCatalog: projectionCatalog
         );
         var client = CreateClient(
             JsonSerializer.SerializeToElement(new Dictionary<string, object>()),

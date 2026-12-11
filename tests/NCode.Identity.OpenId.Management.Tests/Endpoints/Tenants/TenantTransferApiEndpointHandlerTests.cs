@@ -25,9 +25,8 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Tenants;
 
@@ -251,7 +250,7 @@ public sealed class TenantTransferApiEndpointHandlerTests : IDisposable
                 x.TryImportKey(
                     It.Is<SecretKeyImportRequest>(request =>
                         request.SecretType == SecretTypes.Ecc
-                        && request.Format == SecretKeyImportFormats.Jwk
+                        && request.Format == SecretImportFormats.Jwk
                         && request.Use == SecretKeyUses.Encryption
                         && request.Algorithm == "ECDH-ES+A256KW"
                     ),

@@ -9,8 +9,8 @@ using NCode.Identity.Events;
 using NCode.Identity.OpenId.Client;
 using NCode.Identity.SharedState;
 using NCode.Jose;
-using NCode.Jose.Secrets;
 using NCode.Jwt;
+using NCode.Secrets;
 using Xunit;
 
 namespace NCode.Identity.Bff.Tests.Tokens;

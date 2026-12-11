@@ -58,13 +58,16 @@ compiles it, no gate runs it as tests, and a `.Tests` project of its own unit-te
   and its strict readers) and `NCode.Jose.Time` (`NumericDate` whole-second precision), which any package of either
   product may reference
   ([ADR-1543](docs/decisions/1543-ncode-identity-json-keeps-the-persisted-payload-serializer-and-ncode-identity-time-the-periods-over-ncode-jose-json-and-ncode-jose-time.md))
-- **NCode.Jose** — the JOSE, JWT, JWK, COSE and CWT packages, the key model `NCode.Jose.Secrets(.Abstractions)` and its
-  remote-key providers, and the foundations `NCode.Jose.Json` and `NCode.Jose.Time` are the NCode.Jose product, a
-  dependency that [NCodeGroup/Jose](https://github.com/NCodeGroup/Jose) publishes to nuget.org;
-  `Directory.Packages.props` pins its packages at one release and no project here holds its code
+- **NCode.Jose and NCode.Secrets** — the JOSE, JWT, JWK, COSE and CWT packages and the foundations `NCode.Jose.Json` and
+  `NCode.Jose.Time` are the NCode.Jose product, a dependency that [NCodeGroup/Jose](https://github.com/NCodeGroup/Jose)
+  publishes to nuget.org, and the key model `NCode.Secrets(.Abstractions)` and its remote-key providers are the
+  NCode.Secrets product, which [NCodeGroup/Secrets](https://github.com/NCodeGroup/Secrets) publishes and NCode.Jose
+  builds on; a key's JSON Web Key form is NCode.Jose's, behind `IJsonWebKeyProjectionCatalog` in
+  `NCode.Jose.JsonWebKeys`; `Directory.Packages.props` pins each product's packages at one release and no project here
+  holds their code
   ([ADR-1544](docs/decisions/1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md),
-  [ADR-1545](docs/decisions/1545-ncode-identity-takes-the-ncode-jose-products-releases-through-directory-packages-props.md));
-  tenants', clients' and BFFs' keys can stay in a key management service through its providers
+  [ADR-1545](docs/decisions/1545-ncode-identity-takes-the-ncode-jose-and-ncode-secrets-products-releases-through-directory-packages-props.md));
+  tenants', clients' and BFFs' keys can stay in a key management service through NCode.Secrets' providers
   ([ADR-1471](docs/decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md),
   [ADR-1478](docs/decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md),
   [ADR-1479](docs/decisions/1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md))

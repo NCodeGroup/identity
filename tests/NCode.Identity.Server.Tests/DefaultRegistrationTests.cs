@@ -22,9 +22,9 @@ using NCode.Identity.Persistence.Stores;
 using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Identity.Settings;
 using NCode.Identity.SharedState;
-using NCode.Jose.Secrets.RemoteKeys;
 using NCode.LiveCollections;
 using NCode.Mediator;
+using NCode.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.Server.Tests;

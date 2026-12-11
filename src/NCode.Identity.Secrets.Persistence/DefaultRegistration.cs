@@ -10,8 +10,8 @@ using NCode.Identity.Secrets.Persistence.Options;
 using NCode.Identity.Secrets.Persistence.Protection;
 using NCode.Identity.Secrets.Persistence.Verifiers;
 using NCode.Identity.Secrets.Verifiers;
-using NCode.Jose.Secrets;
 using NCode.Registration;
+using NCode.Secrets;
 
 namespace NCode.Identity.Secrets.Persistence;
 

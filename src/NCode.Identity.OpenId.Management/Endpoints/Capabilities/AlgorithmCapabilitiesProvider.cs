@@ -3,9 +3,9 @@
 
 using NCode.Identity.OpenId.Management.Contracts.Capabilities;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyTypes;
 using NCode.Mediator;
+using NCode.Secrets;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Capabilities;
 

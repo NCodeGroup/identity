@@ -5,7 +5,7 @@ using Google.Cloud.Kms.V1;
 using Moq;
 using NCode.Identity.Secrets.GoogleCloudKms.Facades;
 using NCode.Identity.Secrets.KeyWrapping;
-using NCode.Jose.Secrets.GoogleCloudKms.Facades;
+using NCode.Secrets.GoogleCloudKms.Facades;
 using Xunit;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms.Tests.Facades;

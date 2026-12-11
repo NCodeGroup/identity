@@ -11,11 +11,12 @@ using NCode.Identity.Secrets.Persistence;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Jose.JsonWebKeys;
+using NCode.Secrets;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
+using NCode.Secrets.KeyTypes;
+using NCode.Secrets.RemoteKeys;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Secrets;
 
@@ -62,6 +63,7 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
         Validator = new DefaultSecretValidator(
             ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>(),
             ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             ServiceProvider.GetRequiredService<ISecretSerializer>(),
             ServiceProvider.GetRequiredService<IRemoteKeyDescriptorCatalog>()
         );
@@ -70,6 +72,7 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
         RemoteValidator = new DefaultSecretValidator(
             ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>(),
             ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             ServiceProvider.GetRequiredService<ISecretSerializer>(),
             MockCatalog.Object
         );
@@ -163,7 +166,7 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
         var request = new ImportSecretRequest
         {
             SecretType = SecretTypes.Rsa,
-            Format = SecretKeyImportFormats.Jwk,
+            Format = SecretImportFormats.Jwk,
             KeyMaterial = "{}",
             ExpiresWhen = CreatedWhen.AddDays(99),
             ActivatesWhen = CreatedWhen.AddDays(3),
@@ -370,6 +373,7 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
         new(
             serviceProvider.GetRequiredService<IAlgorithmCollectionProvider>(),
             serviceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            serviceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             serviceProvider.GetRequiredService<ISecretSerializer>(),
             serviceProvider.GetRequiredService<IRemoteKeyDescriptorCatalog>()
         );
@@ -952,7 +956,7 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
         };
 
     [Theory]
-    [InlineData(SecretTypes.Rsa, SecretKeyImportFormats.Jwk)]
+    [InlineData(SecretTypes.Rsa, SecretImportFormats.Jwk)]
     [InlineData(SecretTypes.Rsa, SecretKeyImportFormats.Pem)]
     [InlineData(SecretTypes.Ecc, SecretKeyImportFormats.Certificate)]
     public void ValidateImport_WhenTheSecretTypeImportsTheFormat_ReturnsNull(
@@ -992,7 +996,7 @@ public sealed class DefaultSecretValidatorTests : IAsyncLifetime
     )
     {
         var error = Validator.ValidateImport(
-            CreateImportRequest(secretType, SecretKeyImportFormats.Jwk),
+            CreateImportRequest(secretType, SecretImportFormats.Jwk),
             CreatedWhen
         );
 

@@ -6,9 +6,9 @@ using NCode.Identity.Bff.Antiforgery;
 using NCode.Identity.Bff.Hardening;
 using NCode.Identity.ManagementConsole;
 using NCode.Identity.SharedState.Valkey;
-using NCode.Jose.Secrets.AwsKms;
-using NCode.Jose.Secrets.AzureKeyVault;
-using NCode.Jose.Secrets.GoogleCloudKms;
+using NCode.Secrets.AwsKms;
+using NCode.Secrets.AzureKeyVault;
+using NCode.Secrets.GoogleCloudKms;
 
 // COMPOSITION-ONLY HOST: this file is a flat list of turnkey Add*/Use*/Map* calls. Reusable or
 // developer-only startup logic does NOT belong here — put it in the owning package as an extension

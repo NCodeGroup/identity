@@ -5,7 +5,7 @@ using System.Text.Json;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Jose.Json;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Secrets.KeyTypes;
 
 namespace NCode.Identity.OpenId.Management.Endpoints.Clients;
 

@@ -7,9 +7,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using NCode.Identity.OpenId.Contexts;
 using NCode.Identity.Registration.AspNetCore;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Authentication.Endpoints.Jwks;
 
@@ -24,11 +24,12 @@ namespace NCode.Identity.OpenId.Authentication.Endpoints.Jwks;
 /// <seealso href="https://datatracker.ietf.org/doc/html/rfc7517">RFC 7517 - JSON Web Key (JWK)</seealso>
 // See ADR-1403.
 internal class DefaultJwksEndpointHandler(
-    ISecretKeyTypeCatalog secretKeyTypeCatalog,
+    IJsonWebKeyProjectionCatalog jsonWebKeyProjectionCatalog,
     TimeProvider timeProvider
 ) : IEndpointProvider
 {
-    private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
+    private IJsonWebKeyProjectionCatalog JsonWebKeyProjectionCatalog { get; } =
+        jsonWebKeyProjectionCatalog;
     private TimeProvider TimeProvider { get; } = timeProvider;
 
     /// <inheritdoc />
@@ -63,10 +64,10 @@ internal class DefaultJwksEndpointHandler(
         var openIdEnvironment = openIdContext.Environment;
         var secretKeys = openIdContext.Tenant.SecretsProvider.Collection;
 
-        // Each key's descriptor, the key type's one extension seam, produces its public JWK; keys with no
-        // exportable public material (for example symmetric keys) are omitted, and so is an expired key, which
-        // verifies nothing a relying party could still accept (ADR-1403).
-        // See NCodeGroup/Jose ADR-1560: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md
+        // Each key type's JSON Web Key projection produces its public JWK; keys with no exportable public material
+        // (for example symmetric keys) are omitted, and so is an expired key, which verifies nothing a relying party
+        // could still accept (ADR-1403).
+        // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
         var now = TimeProvider.GetUtcNow();
         var keys = new List<JsonWebKey>();
         foreach (var secretKey in secretKeys)
@@ -76,15 +77,15 @@ internal class DefaultJwksEndpointHandler(
                 continue;
             }
 
-            if (!SecretKeyTypeCatalog.TryGet(secretKey.KeyType, out var descriptor))
+            if (!JsonWebKeyProjectionCatalog.TryGet(secretKey.KeyType, out var projection))
             {
                 continue;
             }
 
-            var exported = descriptor.ExportPublicKey(secretKey);
-            if (exported is not null)
+            var jwk = projection.ExportPublicKey(secretKey);
+            if (jwk is not null)
             {
-                keys.Add(exported.Jwk);
+                keys.Add(jwk);
             }
         }
 

@@ -6,7 +6,7 @@ using NCode.Buffers;
 using NCode.Identity.AspNetCore;
 using NCode.Identity.Bff.Frontends;
 using NCode.Identity.OpenId.Client;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwk;
 
 namespace NCode.Identity.Bff.Endpoints;
@@ -19,14 +19,15 @@ namespace NCode.Identity.Bff.Endpoints;
 /// </summary>
 internal class BffJwksHandler(
     IClientKeyRingProvider keyRingProvider,
-    ISecretKeyTypeCatalog secretKeyTypeCatalog,
+    IJsonWebKeyProjectionCatalog jsonWebKeyProjectionCatalog,
     BffFrontendCatalog frontends
 )
 {
     private const string JsonContentType = "application/json; charset=utf-8";
 
     private IClientKeyRingProvider KeyRingProvider { get; } = keyRingProvider;
-    private ISecretKeyTypeCatalog SecretKeyTypeCatalog { get; } = secretKeyTypeCatalog;
+    private IJsonWebKeyProjectionCatalog JsonWebKeyProjectionCatalog { get; } =
+        jsonWebKeyProjectionCatalog;
     private BffFrontendCatalog Frontends { get; } = frontends;
 
     /// <summary>
@@ -49,15 +50,16 @@ internal class BffJwksHandler(
                 $"Bff:Frontends:{frontend.Name}:ClientAuthentication:KeyRing must be set to publish the BFF's keys."
             );
 
-        // Each key's descriptor exports its public JWK; a key with no public part, such as a shared secret, is omitted.
+        // Each key type's JSON Web Key projection exports its public JWK; a key with no public part, such as a shared
+        // secret, is omitted.
         var keys = new List<JsonWebKey>();
         foreach (var secretKey in KeyRingProvider.GetKeyRing(keyRing))
         {
             if (
-                SecretKeyTypeCatalog.TryGet(secretKey.KeyType, out var descriptor)
-                && descriptor.ExportPublicKey(secretKey) is { } exported
+                JsonWebKeyProjectionCatalog.TryGet(secretKey.KeyType, out var projection)
+                && projection.ExportPublicKey(secretKey) is { } jwk
             )
-                keys.Add(exported.Jwk);
+                keys.Add(jwk);
         }
 
         var json = new JsonWebKeySet(keys).ToJsonString();

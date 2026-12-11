@@ -9,7 +9,7 @@ using NCode.Buffers;
 using NCode.Identity.OpenId.Authentication.Clients;
 using NCode.Identity.OpenId.Authentication.Clients.Handlers;
 using NCode.Identity.Secrets.Verifiers;
-using NCode.Jose.Secrets.Keys;
+using NCode.Secrets.Keys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Clients.Handlers;

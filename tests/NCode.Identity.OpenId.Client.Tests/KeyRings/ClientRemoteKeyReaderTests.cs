@@ -7,9 +7,9 @@ using Moq;
 using NCode.Identity.OpenId.Client.KeyRings;
 using NCode.Identity.OpenId.Client.Options;
 using NCode.Jose;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.RemoteKeys;
+using NCode.Secrets;
+using NCode.Secrets.Keys;
+using NCode.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Client.Tests.KeyRings;

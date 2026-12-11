@@ -5,8 +5,8 @@ using Moq;
 using NCode.Identity.OpenId.Settings;
 using NCode.Identity.OpenId.Tenants.Keys;
 using NCode.Identity.Settings;
-using NCode.Jose.Secrets.RemoteKeys;
 using NCode.LiveCollections;
+using NCode.Secrets.RemoteKeys;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Core.Tests.Tenants.Keys;

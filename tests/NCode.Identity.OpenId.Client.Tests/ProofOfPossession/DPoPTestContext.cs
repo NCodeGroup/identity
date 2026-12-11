@@ -10,12 +10,12 @@ using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
 using NCode.Jose.DPoP;
-using NCode.Jose.Secrets;
-using NCode.Jose.Secrets.Collections;
-using NCode.Jose.Secrets.KeyMaterial;
-using NCode.Jose.Secrets.Keys;
-using NCode.Jose.Secrets.KeyTypes;
+using NCode.Jose.JsonWebKeys;
 using NCode.Jwt;
+using NCode.Secrets;
+using NCode.Secrets.Collections;
+using NCode.Secrets.KeyMaterial;
+using NCode.Secrets.Keys;
 
 namespace NCode.Identity.OpenId.Client.Tests.ProofOfPossession;
 
@@ -55,7 +55,7 @@ internal sealed class DPoPTestContext : IAsyncDisposable
             ),
             ServiceProvider.GetRequiredService<IAlgorithmCollectionProvider>(),
             ServiceProvider.GetRequiredService<ICredentialSelector>(),
-            ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            ServiceProvider.GetRequiredService<IJsonWebKeyProjectionCatalog>(),
             ProofService,
             NonceCache
         );
@@ -71,10 +71,9 @@ internal sealed class DPoPTestContext : IAsyncDisposable
 
     public string Thumbprint(SecretKey key) =>
         ServiceProvider
-            .GetRequiredService<ISecretKeyTypeCatalog>()
-            .TryGet(key.KeyType, out var descriptor)
-        && descriptor.ExportPublicKey(key) is { } exported
-            ? exported.Jwk.ComputeThumbprint()
+            .GetRequiredService<IJsonWebKeyProjectionCatalog>()
+            .TryGet(key.KeyType, out var projection) && projection.ExportPublicKey(key) is { } jwk
+            ? jwk.ComputeThumbprint()
             : throw new InvalidOperationException("The key cannot be exported.");
 
     public static JsonElement DecodeHeader(string jwt) => DecodeSegment(jwt, 0);

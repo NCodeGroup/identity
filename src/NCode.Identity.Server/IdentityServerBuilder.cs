@@ -20,9 +20,9 @@ using NCode.Identity.Server.OpenApi;
 using NCode.Identity.Settings;
 using NCode.Identity.SharedState;
 using NCode.Jose;
-using NCode.Jose.Secrets;
 using NCode.Jwt;
 using NCode.Registration;
+using NCode.Secrets;
 
 namespace NCode.Identity.Server;
 

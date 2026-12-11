@@ -16,7 +16,7 @@ using NCode.Identity.Secrets.Persistence.DataContracts;
 using NCode.Jose;
 using NCode.Jose.Algorithms;
 using NCode.Jose.Credentials;
-using NCode.Jose.Secrets;
+using NCode.Secrets;
 using Xunit;
 
 namespace NCode.Identity.OpenId.Integration.Tests.Endpoints;

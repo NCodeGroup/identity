@@ -6,7 +6,7 @@
 |                    |                                                                                                                                                                                                                                                                                                                       |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Status**         | Available: a tenant's signing and encryption keys, in AWS KMS, Azure Key Vault (and Managed HSM) and Google Cloud KMS, chosen per tenant; a background sweep of the keys no stored secret names                                                                                                                         |
-| **Packages**       | `NCode.Jose.Secrets.Abstractions` (the remote vocabulary), `NCode.Jose.Secrets` and `NCode.Identity.Secrets.Persistence` (the key, its storage and its destruction), `NCode.Jose.Abstractions` and `NCode.Jose` (the asynchronous signing and decryption seams), `NCode.Jose.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` (the providers), `NCode.Identity.OpenId.Core` (the setting, the rollover and the sweep) |
+| **Packages**       | `NCode.Secrets.Abstractions` (the remote vocabulary), `NCode.Secrets` and `NCode.Identity.Secrets.Persistence` (the key, its storage and its destruction), `NCode.Jose.Abstractions` and `NCode.Jose` (the asynchronous signing and decryption seams), `NCode.Secrets.AwsKms`, `.AzureKeyVault` and `.GoogleCloudKms` (the providers), `NCode.Identity.OpenId.Core` (the setting, the rollover and the sweep) |
 | **Key decisions**  | [ADR-1471](../decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md), [ADR-1472](../decisions/1472-every-ncode-identity-caller-awaits-signing-and-content-key-unwrapping-and-nothing-synchronous-signs.md), [ADR-1260](../decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md), [ADR-1474](../decisions/1474-ncode-identity-names-each-remote-keys-group-under-its-own-prefix-and-each-host-registers-the-providers-its-role-needs.md), [ADR-1476](../decisions/1476-the-management-api-creates-a-tenants-remote-key-and-binds-one-only-after-proving-it.md), [ADR-1478](../decisions/1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md), [ADR-1485](../decisions/1485-the-host-chart-enables-server-kms-vendors-and-holds-console-key-rings-under-the-consoles-identity.md), [ADR-1404](../decisions/1404-a-tenants-provisioned-keys-roll-over-ahead-of-retirement-and-expire-after-a-grace.md) |
 | **Operator guide** | The reference host's [Remote keys](../../hosts/NCode.Identity.OpenId.Host/README.md#remote-keys); the tenant setting `tenant_key_provider`; the configuration sections `SecretProtection:RemoteKeys` and `SecretProtection:RemoteKeyProviders`; the Helm chart's `secretProtection.remoteKeys` and `secretProtection.remoteKeyProviders` values, in its [Tenant keys in a key management service](../../charts/ncode-identity-host/README.md#tenant-keys-in-a-key-management-service) |
 
@@ -96,7 +96,7 @@ sequenceDiagram
   [NCodeGroup/Jose ADR-1565](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1565-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md).
 - One package per service in the product that holds both roles, each role with its own copy of the service's client, and
   the client in a package of its own:
-  [ADR-1542, Options considered](../decisions/1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-jose-providers-client-and-applies-key-residency-to-both.md#options-considered).
+  [ADR-1542, Options considered](../decisions/1542-each-key-management-service-has-a-key-wrapper-package-in-ncode-identity-that-uses-its-ncode-secrets-providers-client-and-applies-key-residency-to-both.md#options-considered).
   The providers in packages outside the product:
   [NCodeGroup/Jose ADR-1569](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md).
   A retry layer of the family's over the SDK's:
@@ -466,15 +466,15 @@ the ECDH shared secret of one message passes through the replica, never the key.
   [ADR-1404](../decisions/1404-a-tenants-provisioned-keys-roll-over-ahead-of-retirement-and-expire-after-a-grace.md),
   [ADR-1169](../decisions/1169-every-tenant-is-provisioned-with-a-persisted-key-for-each-configured-algorithm-it-uses.md),
   [ADR-1351](../decisions/1351-work-that-follows-a-committed-change-runs-on-its-own-bounded-token.md)
-- Code: [`RemoteKeys`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/RemoteKeys),
-  [`RemoteKeySigning`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets/RemoteKeys/RemoteKeySigning.cs),
-  [`IRemoteKeyResolver`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.Abstractions/RemoteKeys/IRemoteKeyResolver.cs),
+- Code: [`RemoteKeys`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.Abstractions/RemoteKeys),
+  [`RemoteKeySigning`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets/RemoteKeys/RemoteKeySigning.cs),
+  [`IRemoteKeyResolver`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.Abstractions/RemoteKeys/IRemoteKeyResolver.cs),
   [`IRemoteKeyProver`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Abstractions/IRemoteKeyProver.cs),
   [`SignatureAlgorithm`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Abstractions/Algorithms/SignatureAlgorithm.cs),
   [`DefaultRemoteSecretDestroyer`](../../src/NCode.Identity.Secrets.Persistence/DefaultRemoteSecretDestroyer.cs),
-  [`AwsKmsRemoteKeyProvider`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.AwsKms/AwsKmsRemoteKeyProvider.cs),
-  [`AzureKeyVaultRemoteKeyProvider`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.AzureKeyVault/AzureKeyVaultRemoteKeyProvider.cs),
-  [`GoogleCloudKmsRemoteKeyProvider`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Secrets.GoogleCloudKms/GoogleCloudKmsRemoteKeyProvider.cs),
+  [`AwsKmsRemoteKeyProvider`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.AwsKms/AwsKmsRemoteKeyProvider.cs),
+  [`AzureKeyVaultRemoteKeyProvider`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.AzureKeyVault/AzureKeyVaultRemoteKeyProvider.cs),
+  [`GoogleCloudKmsRemoteKeyProvider`](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/src/NCode.Secrets.GoogleCloudKms/GoogleCloudKmsRemoteKeyProvider.cs),
   [`DefaultTenantKeyPolicy`](../../src/NCode.Identity.OpenId.Core/Tenants/Keys/DefaultTenantKeyPolicy.cs),
   [`RemoteKeySweepService`](../../src/NCode.Identity.OpenId.Core/SecretProtection/RemoteKeySweepService.cs),
   [`RemoteKeySweepJobHandler`](../../src/NCode.Identity.OpenId.Core/SecretProtection/RemoteKeySweepJobHandler.cs)

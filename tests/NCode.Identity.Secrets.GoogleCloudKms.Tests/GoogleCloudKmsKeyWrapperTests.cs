@@ -11,7 +11,7 @@ using NCode.Buffers;
 using NCode.Identity.Secrets.GoogleCloudKms.Facades;
 using NCode.Identity.Secrets.GoogleCloudKms.Options;
 using NCode.Identity.Secrets.KeyWrapping;
-using NCode.Jose.Secrets.GoogleCloudKms;
+using NCode.Secrets.GoogleCloudKms;
 using Xunit;
 
 namespace NCode.Identity.Secrets.GoogleCloudKms.Tests;

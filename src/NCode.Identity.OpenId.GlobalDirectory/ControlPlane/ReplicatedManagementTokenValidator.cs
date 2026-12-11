@@ -10,8 +10,8 @@ using NCode.Identity.OpenId.Management.ControlPlane;
 using NCode.Identity.SharedState;
 using NCode.Jose;
 using NCode.Jose.DPoP;
-using NCode.Jose.Secrets.Collections;
 using NCode.Jwt;
+using NCode.Secrets.Collections;
 
 namespace NCode.Identity.OpenId.GlobalDirectory.ControlPlane;
 
