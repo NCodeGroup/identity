@@ -124,7 +124,7 @@ The outcome sets of one library-owned operation each also pass: `PasswordVerific
 - [ADR-1149](1149-settings-declare-the-scopes-they-apply-to-and-the-scopes-are-a-registered-cascade.md): the setting scopes, the case that motivated this rule.
 - [ADR-1112](1112-every-end-of-a-session-runs-one-termination-seam-once-revoking-the-grants-issued-under-it.md),
   [NCodeGroup/Secrets ADR-1560](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md)
-  and [ADR-1190](1190-hashing-names-the-framework-algorithm-and-binary-encodings-are-registered-strategies.md): the open vocabularies they
-  hold.
+  and [ADR-1190](1190-hashing-names-the-framework-algorithm-and-binary-encodings-are-registered-strategies.md): the open
+  vocabularies they hold.
 - RFC 7515, RFC 7516, RFC 7518, RFC 9052 and RFC 9101: the specifications behind the enums that pass.
 - Convention: [`csharp-production.instructions.md`](../../.github/instructions/csharp-production.instructions.md) §2.

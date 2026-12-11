@@ -7,8 +7,8 @@
 ## Context
 
 [ADR-1471](1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) holds a tenant's keys
-in a key management service through the NCode.Secrets product's remote key providers, whose contract leaves two
-choices to the host
+in a key management service through the NCode.Secrets product's remote key providers, whose contract leaves two choices
+to the host
 ([NCodeGroup/Secrets ADR-1568](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md)).
 These forces shape them:
 
