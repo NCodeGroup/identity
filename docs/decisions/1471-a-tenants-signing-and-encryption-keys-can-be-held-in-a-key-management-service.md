@@ -21,9 +21,9 @@ keys.
   the signature, the decryption and the load all verify what the service returns.
 
 NCode.Jose decides the remote key types, their kinds, the factory's checks and local verification
-([NCodeGroup/Jose ADR-1575](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1575-a-remote-key-is-an-rsa-or-ecc-key-that-holds-its-public-half-acts-only-as-its-rows-kind-and-has-every-result-checked-locally.md)),
+([NCodeGroup/Secrets ADR-1575](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1575-a-remote-key-is-an-rsa-or-ecc-key-that-holds-its-public-half-acts-only-as-its-rows-kind-and-has-every-result-checked-locally.md)),
 and each provider's rows, key usages, protection and permissions
-([NCodeGroup/Jose ADR-1576](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1576-each-remote-key-provider-creates-its-rows-keys-with-the-matching-usage-and-needs-only-the-permissions-of-its-calls.md)).
+([NCodeGroup/Secrets ADR-1576](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1576-each-remote-key-provider-creates-its-rows-keys-with-the-matching-usage-and-needs-only-the-permissions-of-its-calls.md)).
 
 ## Decision
 
@@ -32,7 +32,7 @@ provisioned key.**
 
 1. **Stored shape.** A remote `PersistedSecret` has `SecretType` `rsa` or `ecc`, encoding `remote`, `EncodedValue` the
    `RemoteKeyReference`
-   ([NCodeGroup/Jose ADR-1575](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1575-a-remote-key-is-an-rsa-or-ecc-key-that-holds-its-public-half-acts-only-as-its-rows-kind-and-has-every-result-checked-locally.md)),
+   ([NCodeGroup/Secrets ADR-1575](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1575-a-remote-key-is-an-rsa-or-ecc-key-that-holds-its-public-half-acts-only-as-its-rows-kind-and-has-every-result-checked-locally.md)),
    `PublicKey` the SPKI read from the service, `KeySizeBits`, a required `Algorithm` and its row's `Use`. It needs no
    master key, because integrity comes from local verification.
 2. **Fail-closed load.** The serializer reads a remote secret fail-closed: an unregistered provider, a missing public key
@@ -87,7 +87,7 @@ provisioned key.**
 
 - [NCodeGroup/Jose ADR-1565](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1565-signing-and-content-key-unwrapping-are-asynchronous-from-the-jose-algorithm-to-every-caller.md):
   the asynchronous seam.
-- [NCodeGroup/Jose ADR-1568](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md):
+- [NCodeGroup/Secrets ADR-1568](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md):
   the provider contract and its rows.
 - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md): the
   destroyer.
