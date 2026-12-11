@@ -45,7 +45,7 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
 
 # Visual Studio's container fast mode debugs against this stage (DockerfileFastModeStage defaults to "base"), which
 # needs a shell; the production image below is built FROM the chiseled variant instead.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble@sha256:446dbac5f41166b69462c29c109999b5bfc893993c4fe112cfe4a25e953272c5 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS base
 WORKDIR /app
 USER $APP_UID
 EXPOSE 8080
@@ -55,7 +55,7 @@ EXPOSE 8080
 # The image serves HTTPS only on 8443 (ASPNETCORE_URLS takes precedence over the base image's ASPNETCORE_HTTP_PORTS)
 # from the PEM certificate and key mounted at /etc/ncode-identity/tls; the host refuses to start without a usable
 # certificate unless LocalDevelopment:Enabled is set (ADR-1504).
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:34effe1dcde0312696c4d45bcb8782f8b3f8dbc7b05510e4c80b3d7ba23252b6 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:ec3eec864c197dc642d95cb0c5439cf4c8b8b2d12a1de3d93438580f3dace63e AS final
 # The image's name and license; the workflow that publishes the image adds its source, version and revision.
 LABEL org.opencontainers.image.title="ncode-identity-management-console" \
       org.opencontainers.image.licenses="Apache-2.0"

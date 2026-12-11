@@ -1,0 +1,20 @@
+# Temporary ignore for the Grype scans of the host images: the Container image check
+# (.github/workflows/container-image.yml) and the release's image scan (.github/workflows/publish-image.yml). Grype
+# reads this file from the checkout's root, where anchore/scan-action runs it.
+#
+# The pinned base image mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra carries libc6 2.39-0ubuntu8.12, which
+# CVE-2026-136270 affects. It is a local privilege escalation through a setuid or AT_SECURE program and the
+# OUTPUT_CHARSET environment variable, so it needs a local shell. The final stage is chiseled, with no shell and no
+# package manager, and runs as the non-root $APP_UID.
+#
+# Ubuntu fixes it in libc6 2.39-0ubuntu8.13 (USN-9730-1). Microsoft's images follow the Ubuntu base image:
+# https://github.com/dotnet/dotnet-docker/issues/7544
+# https://ubuntu.com/security/CVE-2026-136270
+#
+# TEMPORARY: delete this file once the base images the host Dockerfiles pin carry libc6 2.39-0ubuntu8.13 or later.
+# NCodeGroup/identity#1111 tracks it. The rule names one vulnerability in one package, so every other finding, and the
+# high severity cutoff, still fail the scan.
+ignore:
+  - vulnerability: CVE-2026-136270
+    package:
+      name: libc6
