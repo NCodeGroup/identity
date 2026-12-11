@@ -38,7 +38,6 @@
 
   <!-- Microsoft.Extensions / ASP.NET Core / EF Core and the .NET release's System packages: the net10 band, one patch, 10.0.16 (ADR-1519). -->
   <ItemGroup>
-    <!-- Cooldown exception (project-template ADR-0009 decision 3): the band's 10.0.16 release, published 2026-12-08, is the one NCode.Jose 0.9.0 names (ADR-1545 decision 2) and the first clear of GHSA-47j5-f64q-w7xc, GHSA-rqwp-67g9-2w53 and GHSA-jhxf-6qff-p2jg (Microsoft.AspNetCore.Identity.EntityFrameworkCore, Microsoft.Extensions.Validation, Microsoft.Bcl.Cryptography and System.Text.Json). -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.16" />
