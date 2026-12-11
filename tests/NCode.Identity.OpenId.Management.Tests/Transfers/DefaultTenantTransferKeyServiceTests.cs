@@ -31,7 +31,8 @@ public sealed class DefaultTenantTransferKeyServiceTests : IAsyncLifetime
         MockRepository = new MockRepository(MockBehavior.Strict);
         MockExpiringValueSet = MockRepository.Create<IExpiringValueSet>();
 
-        // The real key factory and key-type catalog make and export the keys; only the value set is mocked.
+        // The real key factory makes the keys and the real JSON Web Key projections export them; only the value set is
+        // mocked.
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLogging();
         serviceCollection.AddSecretsLibrary().AddJoseLibrary();

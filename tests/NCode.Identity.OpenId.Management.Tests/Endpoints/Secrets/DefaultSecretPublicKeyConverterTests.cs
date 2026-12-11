@@ -31,8 +31,9 @@ public sealed class DefaultSecretPublicKeyConverterTests : IAsyncLifetime
         MockRepository = new MockRepository(MockBehavior.Strict);
         MockSecretSerializer = MockRepository.Create<ISecretSerializer>();
 
-        // Resolve the real key factory and key-type catalog so the converter exports through the same descriptors
-        // the server registers; only the serializer is mocked.
+        // Resolve the real key factory, key type catalog and JSON Web Key projection catalog, so the converter
+        // exports the PEM through the descriptors and the JWK through the projections the server registers; only the
+        // serializer is mocked.
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLogging();
         serviceCollection.AddSecretsLibrary().AddJoseLibrary();
@@ -149,6 +150,33 @@ public sealed class DefaultSecretPublicKeyConverterTests : IAsyncLifetime
         );
 
         var resource = Converter.Convert(secret);
+
+        Assert.Null(resource);
+    }
+
+    // See ADR-1268.
+    [Fact]
+    public void Convert_KeyTypeWithoutJsonWebKeyProjection_ReturnsNullWithoutDeserializing()
+    {
+        IJsonWebKeyProjection? projection = null;
+        var mockProjectionCatalog = MockRepository.Create<IJsonWebKeyProjectionCatalog>();
+        mockProjectionCatalog
+            .Setup(x => x.TryGet(SecretTypes.Rsa, out projection))
+            .Returns(false)
+            .Verifiable();
+        var converter = new DefaultSecretPublicKeyConverter(
+            MockSecretSerializer.Object,
+            ServiceProvider.GetRequiredService<ISecretKeyTypeCatalog>(),
+            mockProjectionCatalog.Object
+        );
+        var secret = CreatePersistedSecret(
+            SecretTypes.Rsa,
+            SecretEncodings.Pkcs8,
+            2048,
+            publicKey: "spki"
+        );
+
+        var resource = converter.Convert(secret);
 
         Assert.Null(resource);
     }

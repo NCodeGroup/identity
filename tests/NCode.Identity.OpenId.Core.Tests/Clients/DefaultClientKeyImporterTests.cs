@@ -153,6 +153,7 @@ public sealed class DefaultClientKeyImporterTests : BaseTests, IAsyncLifetime
     private IJsonWebKeyProjectionCatalog CreateCatalogWithoutSecretKeyType(string jwkKeyType)
     {
         var mockProjection = CreateStrictMock<IJsonWebKeyProjection>();
+        // TryImportSetKey looks this KeyType up in the real ISecretKeyTypeCatalog, which registers no such key type.
         mockProjection.Setup(x => x.KeyType).Returns("unregistered").Verifiable();
         mockProjection
             .Setup(x => x.JwkKeyType)
