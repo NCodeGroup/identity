@@ -18,6 +18,8 @@ tenants', protocol clients' and BFFs' remote keys
 NCode.Secrets product's remote-key provider package for that service, `NCode.Secrets.<Vendor>`, whose client factory
 (`IAwsKmsClientFactory`, …) and key identifier parsers (`AwsKmsKeyArn`, …) are its public seam
 ([NCodeGroup/Secrets ADR-1569](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1569-each-key-management-service-has-a-remote-key-provider-package-whose-client-is-its-public-seam.md)).
+The key model and these provider packages are the NCode.Secrets product, which NCode.Jose builds on
+([NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md)).
 
 The key wrapper also reaches an owner's key through an assumed identity: `KeyAccess` and `KeyAccessClientCache` are
 secrets management's ([ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md)).

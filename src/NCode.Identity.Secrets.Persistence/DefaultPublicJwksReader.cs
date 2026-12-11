@@ -103,7 +103,6 @@ internal sealed class DefaultPublicJwksReader(
             return false;
         }
 
-        // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
         if (
             !JsonWebKeyProjectionCatalog.TryCreateJsonWebKey(
                 element,
@@ -140,7 +139,6 @@ internal sealed class DefaultPublicJwksReader(
 
         try
         {
-            // See NCodeGroup/Jose ADR-1592: https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md
             var importParameters = projection.ReadPublicKey(element);
             var request = new SecretKeyImportRequest
             {
