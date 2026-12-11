@@ -28,7 +28,7 @@ asymmetric secret holds its public half
 
 NCode.Jose decides that a key is generated on one named curve and that only a symmetric key is checked by its type and
 size
-([NCodeGroup/Jose ADR-1561](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md)).
+([NCodeGroup/Secrets ADR-1561](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md)).
 
 ## Decision
 
@@ -50,7 +50,7 @@ size
 4. **A stored asymmetric key is checked by its stored public half.** NCode.Identity checks a stored asymmetric key
    through its stored public half with `ValidateKeyAlgorithm` and the algorithm's `IsKeyCompatible`, never by its type
    and size, which `ValidateKeySize` checks only for a symmetric key
-   ([NCodeGroup/Jose ADR-1561](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md)
+   ([NCodeGroup/Secrets ADR-1561](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md)
    decision 5).
 
 ## Options considered
