@@ -46,7 +46,7 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
    [NCodeGroup/Jose ADR-1410](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md),
    [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
    and
-   [NCodeGroup/Jose ADR-1540](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md).
+   [NCodeGroup/Secrets ADR-1540](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md).
    A mention of an NCode.Identity use in them (OpenID, tenants, the management API, the protocol client) is an example,
    which the moved text drops, and a moved record cites only the product's records, never an NCode.Identity one.
 2. **A moved record keeps its number** and file name, and the number is never taken again here. The product's repository
