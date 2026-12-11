@@ -1150,8 +1150,6 @@ invariants, and the Law of Demeter. The family adds:
   closed. `IClientKeyImporter`, the protocol client's import of a provider's JSON Web Key Set and `IPublicJwksReader`
   read keys this way, and every JWKS endpoint writes them this way. See
   [ADR-1161](../../docs/decisions/1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
-  [NCodeGroup/Jose ADR-1584](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1584-the-key-type-catalog-screens-a-json-web-key-element-for-private-material-and-one-without-a-registered-kty-fails-closed.md),
-  [NCodeGroup/Jose ADR-1585](https://github.com/NCodeGroup/Jose/blob/v0.7.0/docs/decisions/1585-the-key-type-catalog-builds-a-json-web-key-under-its-registered-key-types-rules-and-reports-its-descriptor.md),
   [NCodeGroup/Jose ADR-1592](https://github.com/NCodeGroup/Jose/blob/v0.9.0/docs/decisions/1592-the-key-model-is-the-product-ncode-secrets-in-a-repository-of-its-own-and-a-keys-json-web-key-form-is-ncode-joses.md).
 - 👁 **Read a client's certificate only through `IClientCertificateResolver`.** It is the one place that knows where the
   deployment's certificate comes from: the connection under direct TLS, and behind a proxy only the trusted forwarded

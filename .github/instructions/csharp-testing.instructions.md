@@ -90,7 +90,8 @@ seams, facades, and `InternalsVisibleTo` wiring that make code mockable — live
   refused by the standard names, and the test passes with the type's own rule removed. Give the type a private
   member of its own (`sk` on a made-up `XKP` type), assert that the key read without its descriptor
   (`new JsonWebKey(element)`) reports no private material, and assert the refusal's error text, because a later
-  check, the descriptor's JWK import, refuses the same key with another message (`ContributedKeyTypeDPoPProofTests`).
+  check, the projection's JWK import (`IJsonWebKeyProjection.ReadPublicKey`), refuses the same key with another
+  message (`ContributedKeyTypeDPoPProofTests`).
 - 👁 **A fix that moves a refusal earlier is proven by a request the old code deferred** — template
   [What a Test Proves](csharp-tests.instructions.md#what-a-test-proves), such as an authorization request without
   `prompt=none`, which the old code answers with the login challenge (`302`).
