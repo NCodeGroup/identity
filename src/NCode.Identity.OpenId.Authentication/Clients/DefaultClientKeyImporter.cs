@@ -589,7 +589,11 @@ internal class DefaultClientKeyImporter(
             return false;
         }
 
-        var importFormats = GetImportFormats(descriptor);
+        var hasProjection = JsonWebKeyProjectionCatalog.TryGet(descriptor.KeyType, out _);
+        var importFormats = SecretImportFormats.GetPublicKeyImportFormats(
+            descriptor,
+            hasProjection
+        );
         if (!importFormats.Contains(request.Format))
         {
             var supportedFormats = importFormats.Select(format => $"'{format}'");
@@ -673,15 +677,6 @@ internal class DefaultClientKeyImporter(
         error = null;
         return true;
     }
-
-    /// <summary>
-    /// Gets the formats a key of the descriptor's type imports, which lead with <c>jwk</c> when a JSON Web Key
-    /// projection is registered for the type.
-    /// </summary>
-    private IReadOnlyCollection<string> GetImportFormats(ISecretKeyTypeDescriptor descriptor) =>
-        JsonWebKeyProjectionCatalog.TryGet(descriptor.KeyType, out _)
-            ? [SecretImportFormats.Jwk, .. descriptor.PublicKeyImportFormats]
-            : descriptor.PublicKeyImportFormats;
 
     /// <summary>
     /// Converts a request whose key material is a JSON Web Key into the format its key type's descriptor imports, by

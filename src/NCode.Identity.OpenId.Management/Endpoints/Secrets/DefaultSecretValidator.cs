@@ -435,12 +435,11 @@ internal sealed class DefaultSecretValidator(
             );
         }
 
-        IReadOnlyCollection<string> importFormats = JsonWebKeyProjectionCatalog.TryGet(
-            secretType,
-            out _
-        )
-            ? [SecretImportFormats.Jwk, .. descriptor.PublicKeyImportFormats]
-            : descriptor.PublicKeyImportFormats;
+        var hasProjection = JsonWebKeyProjectionCatalog.TryGet(secretType, out _);
+        var importFormats = SecretImportFormats.GetPublicKeyImportFormats(
+            descriptor,
+            hasProjection
+        );
 
         if (!importFormats.Contains(format))
         {

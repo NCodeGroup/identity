@@ -308,6 +308,7 @@ NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.RetiresWhen.get -> Sys
 NCode.Identity.Secrets.Persistence.SecretKeyImportRequest.RetiresWhen.init -> void
 NCode.Identity.Secrets.Persistence.SecretImportFormats
 const NCode.Identity.Secrets.Persistence.SecretImportFormats.Jwk = "jwk" -> string!
+static NCode.Identity.Secrets.Persistence.SecretImportFormats.GetPublicKeyImportFormats(NCode.Secrets.KeyTypes.ISecretKeyTypeDescriptor! descriptor, bool hasJsonWebKeyProjection) -> System.Collections.Generic.IReadOnlyCollection<string!>!
 NCode.Identity.Secrets.Persistence.SecretLifecycle
 NCode.Identity.Secrets.Persistence.SecretLifecycleStates
 const NCode.Identity.Secrets.Persistence.SecretLifecycleStates.Active = "active" -> string!
