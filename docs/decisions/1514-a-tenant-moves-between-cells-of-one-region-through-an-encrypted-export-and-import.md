@@ -32,7 +32,7 @@ Four facts shape how a tenant travels:
 - **The directory is the one place that says where a tenant lives.** The identifier is reserved platform-wide, so a move
   changes a placement, and neither deletes nor reissues anything.
 
-NCode.Jose decides what a provider's location check and retagging do
+NCode.Secrets decides what a provider's location check and retagging do
 ([NCodeGroup/Secrets ADR-1577](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)).
 
 ## Decision
