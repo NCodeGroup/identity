@@ -284,7 +284,7 @@ secretProtection:
   # googleCloudKms.workloadIdentityFederation). Its location (region, vaultUri, keyRing) is where it creates keys, which
   # the tenant setting tenant_key_provider then selects; without one it binds keys a service already holds and creates
   # none (ADR-1485).
-  # See NCodeGroup/Jose ADR-1568: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md
+  # See NCodeGroup/Secrets ADR-1568: https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1568-a-remote-key-provider-is-described-by-data-and-reads-signs-and-decrypts-by-key-identifier.md
   remoteKeyProviders:
     awsKms:
       # true registers the provider; a location set while it is false is refused.

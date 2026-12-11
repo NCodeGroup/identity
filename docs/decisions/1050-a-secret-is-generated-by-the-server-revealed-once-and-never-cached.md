@@ -70,11 +70,11 @@ replica reloads, under the API's `ETag` and `If-Match` model.
 
 ### The revealed material is held as a secret
 
-`GeneratedSecret.SecretMaterial` is a `Secret<char>` (`NCode.Buffers`), and a `GeneratedSecret` owns it: disposing
-the `GeneratedSecret` zeroes and releases the material. `ISecretGenerator` writes a generated key's base64url text,
-and a generated shared secret's URL-safe text, straight into that secret, so the server never holds the material as
-a `string`, as
-[NCodeGroup/Jose ADR-1572](https://github.com/NCodeGroup/Jose/blob/v0.6.0/docs/decisions/1572-a-generated-symmetric-key-is-revealed-once-as-base64url-text-in-a-secret-that-its-caller-disposes.md)
+`GeneratedSecret.SecretMaterial` is a `Secret<char>` (`NCode.Buffers`), and a `GeneratedSecret` owns it: disposing the
+`GeneratedSecret` zeroes and releases the material. `ISecretGenerator` writes a generated key's base64url text, and a
+generated shared secret's URL-safe text, straight into that secret, so the server never holds the material as a
+`string`, as
+[NCodeGroup/Secrets ADR-1572](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1572-a-generated-symmetric-key-is-revealed-once-as-base64url-text-in-a-secret-that-its-caller-disposes.md)
 does for the product's generated keys.
 
 - `CreatedSecretResource.SecretMaterial` and the registration response's `client_secret`

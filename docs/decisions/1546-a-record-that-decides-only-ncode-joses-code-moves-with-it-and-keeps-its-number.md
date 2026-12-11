@@ -43,12 +43,14 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
    [NCodeGroup/Jose ADR-1392](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1392-ecdsa-and-eddsa-algorithms-are-fully-specified-and-bound-to-their-curve-and-es256k-is-opt-in.md),
    [NCodeGroup/Jose ADR-1405](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1405-selective-disclosure-jwts-are-an-opt-in-package-that-issues-presents-and-verifies-over-the-jwt-validator.md),
    [NCodeGroup/Jose ADR-1409](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1409-cose-messages-are-an-opt-in-package-family-over-system-formats-cbor-and-the-familys-keys-and-algorithms.md),
-   [NCodeGroup/Jose ADR-1410](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md),
-   [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md)
+   [NCodeGroup/Jose ADR-1410](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1410-a-cwt-is-validated-fail-closed-and-its-claims-are-read-only-after-its-cose-layer-verifies.md)
    and
-   [NCodeGroup/Jose ADR-1540](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md).
-   A mention of an NCode.Identity use in them (OpenID, tenants, the management API, the protocol client) is an example,
-   which the moved text drops, and a moved record cites only the product's records, never an NCode.Identity one.
+   [NCodeGroup/Jose ADR-1538](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1538-the-jose-stack-is-the-ncode-jose-product-and-its-packages-are-named-for-the-specifications-they-implement.md).
+   [NCodeGroup/Secrets ADR-1540](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1540-a-secret-keys-private-material-stays-encrypted-in-memory-under-a-per-process-aes-gcm-key-behind-the-key-models-seam.md),
+   a record of the key model, moves to `NCodeGroup/Secrets`, which holds NCode.Secrets' decisions, and is cited as
+   `NCodeGroup/Secrets ADR-NNNN`. A mention of an NCode.Identity use in them (OpenID, tenants, the management API, the
+   protocol client) is an example, which the moved text drops, and a moved record cites only the product's records,
+   never an NCode.Identity one.
 2. **A moved record keeps its number** and file name, and the number is never taken again here. The product's repository
    numbers its other records above the highest number it holds, and a citation across repositories names its repository.
 3. **Records that split:**
@@ -120,8 +122,9 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
 ## Consequences
 
 - The story that moves the product moves and splits these records, rewrites ADR-1502, ADR-1544 and ADR-1545, and writes
-  every citation here of a moved record as `NCodeGroup/Jose ADR-NNNN` with its link, which
-  [`build/adr-index.ps1`](../../build/adr-index.ps1) reads as another repository's.
+  every citation here of a moved record as `NCodeGroup/Jose ADR-NNNN`, or `NCodeGroup/Secrets ADR-NNNN` for a record
+  NCode.Secrets holds, with its link, which [`build/adr-index.ps1`](../../build/adr-index.ps1) reads as another
+  repository's.
 - Smell: a moved record that cites an NCode.Identity record, a number taken twice here, one decision stated in both
   repositories, or a record here whose decision a record of the product holds whole.
 

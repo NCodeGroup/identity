@@ -743,7 +743,7 @@ public sealed class DefaultTenantKeyPolicyTests : BaseTests, IAsyncLifetime
     // P-256 and brainpoolP256r1 are both 256 bits, so the size selects neither, and the EC key type, which accepts the
     // size, reports it rather than yielding to the OKP key type, whose X25519 curve has it too.
     // See ADR-1398.
-    // See NCodeGroup/Jose ADR-1561: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md
+    // See NCodeGroup/Secrets ADR-1561: https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md
     [Theory]
     [InlineData(null)]
     [InlineData(SecretKeyTypes.Ecc)]
@@ -827,7 +827,7 @@ public sealed class DefaultTenantKeyPolicyTests : BaseTests, IAsyncLifetime
     }
 
     // A curve fixes the size of its keys, which the key type's descriptor checks.
-    // See NCodeGroup/Jose ADR-1561: https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md
+    // See NCodeGroup/Secrets ADR-1561: https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1561-a-key-is-generated-on-one-named-curve-and-only-a-symmetric-key-is-checked-by-its-type-and-size.md
     [Theory]
     [InlineData("P-256", 384)]
     [InlineData("brainpoolP256r1", 521)]

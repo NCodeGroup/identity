@@ -19,12 +19,12 @@ Such a key stays in the service, billed and usable by the deployment's identity
 Vault or a Google Cloud KMS key ring. A cell tags its keys with its name, and a tenant's rollover pass sees only the keys
 of its own secrets, so it never finds the keys of a deleted tenant.
 
-NCode.Jose decides how a provider lists, retags, locates and recoverably destroys keys
-([NCodeGroup/Jose ADR-1577](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)),
+NCode.Secrets decides how a provider lists, retags, locates and recoverably destroys keys
+([NCodeGroup/Secrets ADR-1577](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)),
 the permissions its calls need
-([NCodeGroup/Jose ADR-1576](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1576-each-remote-key-provider-creates-its-rows-keys-with-the-matching-usage-and-needs-only-the-permissions-of-its-calls.md)),
+([NCodeGroup/Secrets ADR-1576](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1576-each-remote-key-provider-creates-its-rows-keys-with-the-matching-usage-and-needs-only-the-permissions-of-its-calls.md)),
 and that a provider finds a host's keys by the tag or label prefix the host configures
-([NCodeGroup/Jose ADR-1574](https://github.com/NCodeGroup/Jose/blob/v0.4.0/docs/decisions/1574-a-remote-key-provider-names-the-keys-it-creates-under-a-prefix-the-host-configures.md)).
+([NCodeGroup/Secrets ADR-1574](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1574-a-remote-key-provider-names-the-keys-it-creates-under-a-prefix-the-host-configures.md)).
 NCode.Identity sets that prefix to `ncode-identity` for each provider it registers, so its keys carry tags such as
 `ncode-identity:deployment` and labels such as `ncode-identity-group`.
 

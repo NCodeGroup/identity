@@ -32,8 +32,8 @@ Four facts shape how a tenant travels:
 - **The directory is the one place that says where a tenant lives.** The identifier is reserved platform-wide, so a move
   changes a placement, and neither deletes nor reissues anything.
 
-NCode.Jose decides what a provider's location check and retagging do
-([NCodeGroup/Jose ADR-1577](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)).
+NCode.Secrets decides what a provider's location check and retagging do
+([NCodeGroup/Secrets ADR-1577](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)).
 
 ## Decision
 
@@ -79,10 +79,11 @@ tenant is created there instead.**
    carries one. The tenant's own root key passes the checks that `IOwnerRootKeyManager.SetAsync` applies, the owner's
    policies and an allowed key wrapper with a key reference and an access identity that fit it, the cell's cloud regions
    included, or `IMasterKeyTransfer` stores nothing and the import answers `422`. A remote key that lies outside the
-   location that its provider uses in the target cell (`IRemoteKeyProvider.IsInLocation`, [NCodeGroup/Jose ADR-1577](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)) answers `422` before any key
-   is retagged, because the target's sweep lists only that location. When any part before the move fails, the import
-   removes every section it imported and tags the remote keys back to the source cell before it answers. The tenant
-   stays disabled, and the audit record `tenant.imported` names the source cell.
+   location that its provider uses in the target cell (`IRemoteKeyProvider.IsInLocation`,
+   [NCodeGroup/Secrets ADR-1577](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md))
+   answers `422` before any key is retagged, because the target's sweep lists only that location. When any part before
+   the move fails, the import removes every section it imported and tags the remote keys back to the source cell before
+   it answers. The tenant stays disabled, and the audit record `tenant.imported` names the source cell.
 5. **Some records travel and others do not.** The package carries the tenant's configuration, its secrets, its local
    accounts and its master keys. Grants, consents, sessions, federated principals and identities are dropped, so each
    person signs in again, and the dropped rows hold only what a sign-in recreates. Audit and usage records stay in the
@@ -130,11 +131,12 @@ tenant is created there instead.**
      offers does, a prune that deletes offers logs how many as `MoveOffersPruned` (event 37004, Information), and a
      prune that fails logs `MoveOfferPruneFailed` (event 37003, Warning) and runs again an hour later. An offer that no
      import uses ends this way, so the directory holds no offer for much more than two hours.
-   - The remote keys the import found carry the target cell's tag through `IRemoteKeyProvider.RetagKeyAsync` ([NCodeGroup/Jose ADR-1577](https://github.com/NCodeGroup/Jose/blob/v0.5.1/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)), so the
-     target's sweep keeps them and the source's sweep, which lists only keys of its own name, never destroys them. The
-     cells of a region that move tenants between them share the location that their providers use, one AWS account and
-     region, one Key Vault or one Cloud KMS key ring, and each cell's identity may tag a key with the name of any cell
-     of the region, so the target retags a moved tenant's keys and tags them back when it undoes an import.
+   - The remote keys the import found carry the target cell's tag through `IRemoteKeyProvider.RetagKeyAsync`
+     ([NCodeGroup/Secrets ADR-1577](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1577-a-remote-key-provider-lists-only-its-configured-locations-keys-retags-a-key-by-its-identifier-and-destroys-keys-recoverably.md)),
+     so the target's sweep keeps them and the source's sweep, which lists only keys of its own name, never destroys
+     them. The cells of a region that move tenants between them share the location that their providers use, one AWS
+     account and region, one Key Vault or one Cloud KMS key ring, and each cell's identity may tag a key with the name
+     of any cell of the region, so the target retags a moved tenant's keys and tags them back when it undoes an import.
    - `POST api/tenants/{tenantId}/release-moved` runs at the source cell. It answers `409` for a tenant the deployment
      requires, which never leaves its cell, so a placement of the same identifier in another cell, such as the
      control-plane cell's root tenant `root` beside a cell's own `root` tenant that has no issuer, never removes the
