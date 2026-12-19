@@ -142,7 +142,5 @@ row the operator names and proving that the key signs or decrypts under the depl
   `IRemoteKeyResolver`, `IRemoteKeyProver` and `RemoteKeyRefusedException`.
 - [ADR-1424](1424-a-management-route-authorizes-at-the-node-it-names-before-it-reads-through-replaceable-validators.md):
   authorization before any read.
-- [#648](https://github.com/NCodeGroup/identity/issues/648),
-  [#687](https://github.com/NCodeGroup/identity/issues/687),
-  [#690](https://github.com/NCodeGroup/identity/issues/690),
-  [#691](https://github.com/NCodeGroup/identity/issues/691)
+- [#648](https://github.com/NCodeGroup/Identity/issues/648), [#687](https://github.com/NCodeGroup/Identity/issues/687),
+  [#690](https://github.com/NCodeGroup/Identity/issues/690), [#691](https://github.com/NCodeGroup/Identity/issues/691)

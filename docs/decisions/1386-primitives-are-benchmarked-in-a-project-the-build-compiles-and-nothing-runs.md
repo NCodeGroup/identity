@@ -11,7 +11,7 @@
 requires a benchmark to justify an optimization of a hot-path primitive, and
 [ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md)
 holds the buffer and hot-path rules the primitives follow. The field, scalar and group arithmetic of `NCode.Jose.EdDsa`
-is such a primitive ([#470](https://github.com/NCodeGroup/identity/issues/470)). Those types are `internal`, and the
+is such a primitive ([#470](https://github.com/NCodeGroup/Identity/issues/470)). Those types are `internal`, and the
 public `EdDsaSignatureAlgorithm` cannot isolate one operation such as a field multiplication, so a measurement needs a
 project that sees the internals without shipping them.
 
@@ -69,7 +69,7 @@ this record holds it for NCode.Identity's.
 - [ADR-1266](1266-binary-data-uses-bufferfactory-rentals-with-explicit-sensitivity-and-text-only-strict-encodings.md),
   [project-template ADR-0104](project-template/0104-no-cross-assembly-internalsvisibleto.md),
   [project-template ADR-0112](project-template/0112-binary-data-uses-spans-pooled-buffers-and-cleared-secrets.md)
-- Issue [#470](https://github.com/NCodeGroup/identity/issues/470)
+- Issue [#470](https://github.com/NCodeGroup/Identity/issues/470)
 - `benchmarks/Directory.Build.props`
 - [NCodeGroup/Jose ADR-1556](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1556-primitives-are-benchmarked-in-a-project-the-build-compiles-and-nothing-runs.md)
   — the product's benchmarks

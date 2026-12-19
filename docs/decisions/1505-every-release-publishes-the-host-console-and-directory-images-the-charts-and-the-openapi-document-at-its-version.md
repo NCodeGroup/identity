@@ -39,7 +39,7 @@ the host's OpenAPI document at the release's version, signed and attested.**
    `ghcr.io/ncodegroup/ncode-identity-directory` for `linux/amd64` and `linux/arm64`, each on a runner of its own
    architecture; run each Dockerfile's check, `Dockerfile.test.ps1`, and the Grype scan on each; push one index per
    image under the version tag; attest its provenance and an SPDX SBOM; sign the index and each platform's image with
-   cosign keyless under `https://github.com/NCodeGroup/identity/.github/workflows/publish-image.yml@refs/tags/<tag>`;
+   cosign keyless under `https://github.com/NCodeGroup/Identity/.github/workflows/publish-image.yml@refs/tags/<tag>`;
    and record every image in the release's `image.json`.
 3. **The charts and the document publish once every image is recorded.** The `helm_chart` answer names both charts, so
    `publish-image.yml` starts project-template's `.github/workflows/publish-chart.yml` on the tag once it records every
@@ -47,13 +47,13 @@ the host's OpenAPI document at the release's version, signed and attested.**
    release's version as its `version` and `appVersion`, pushes `oci://ghcr.io/ncodegroup/charts/ncode-identity-host` and
    `oci://ghcr.io/ncodegroup/charts/ncode-identity-directory`, never over a version GHCR holds, attests their
    provenance, signs each digest with cosign keyless under
-   `https://github.com/NCodeGroup/identity/.github/workflows/publish-chart.yml@refs/tags/<tag>`, and records them in the
+   `https://github.com/NCodeGroup/Identity/.github/workflows/publish-chart.yml@refs/tags/<tag>`, and records them in the
    release's `chart.json` (project-template ADR-0076). The `container_release_workflows` answer names
    `.github/workflows/publish-openapi.yml`, which `publish-image.yml` starts the same way, with the tag as its `tag`
    input. It publishes only a release whose tag names a commit `main` or a `release/v*` line holds
    (`build/release-tag.ps1`), and pushes `oci://ghcr.io/ncodegroup/openapi/ncode-identity-host` at the version, never
    over a version GHCR holds (`build/registry-tag-digest.ps1`). It signs the digest with cosign keyless under
-   `https://github.com/NCodeGroup/identity/.github/workflows/publish-openapi.yml@refs/tags/<tag>` and attests its
+   `https://github.com/NCodeGroup/Identity/.github/workflows/publish-openapi.yml@refs/tags/<tag>` and attests its
    provenance.
 4. **Every artifact is checked after it is pushed.** `publish-openapi.yml`'s verification job holds read permissions
    only (`contents` and `attestations`) and logs in to no registry, so a private or unreachable document package fails

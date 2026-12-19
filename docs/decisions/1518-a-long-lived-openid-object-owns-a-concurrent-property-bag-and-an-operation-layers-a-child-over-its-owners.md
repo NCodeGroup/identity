@@ -75,4 +75,4 @@ over its owner's bag.**
   `LayeredPropertyBag` and `CreateChild()`
 - [ADR-1036](1036-one-factory-materializes-every-openid-context-for-a-request-an-addressed-tenant-or-a-job.md): one
   factory materializes every OpenID context
-- [#896](https://github.com/NCodeGroup/identity/issues/896)
+- [#896](https://github.com/NCodeGroup/Identity/issues/896)

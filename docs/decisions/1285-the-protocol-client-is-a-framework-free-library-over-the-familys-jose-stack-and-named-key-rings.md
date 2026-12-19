@@ -17,7 +17,7 @@ helper, yet it would make every console app or worker that uses the client insta
 calls the client useful to any server-side client, and
 [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
 scopes the framework reference to the packages that genuinely need HTTP types (issue
-[#321](https://github.com/NCodeGroup/identity/issues/321)).
+[#321](https://github.com/NCodeGroup/Identity/issues/321)).
 
 ## Decision
 

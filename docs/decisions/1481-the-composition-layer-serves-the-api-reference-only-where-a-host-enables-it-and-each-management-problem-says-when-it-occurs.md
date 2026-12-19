@@ -189,5 +189,5 @@ the document when each problem occurs.
   the page's Content-Security-Policy.
 - [ADR-1370](1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md):
   posture decisions stay in `AddDeploymentSafety` and the `LocalDevelopment:Enabled` switch.
-- [#706](https://github.com/NCodeGroup/identity/issues/706)
-- [#779](https://github.com/NCodeGroup/identity/issues/779)
+- [#706](https://github.com/NCodeGroup/Identity/issues/706)
+- [#779](https://github.com/NCodeGroup/Identity/issues/779)

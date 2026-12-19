@@ -185,5 +185,4 @@ configuration seeds.**
 - [ADR-1520](1520-a-caller-is-authenticated-before-its-request-body-is-read.md): the caller gate that runs before
   binding.
 - RFC 6750 section 3.
-- [#715](https://github.com/NCodeGroup/identity/issues/715),
-  [#716](https://github.com/NCodeGroup/identity/issues/716)
+- [#715](https://github.com/NCodeGroup/Identity/issues/715), [#716](https://github.com/NCodeGroup/Identity/issues/716)

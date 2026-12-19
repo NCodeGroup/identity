@@ -91,7 +91,7 @@ publishes the image adds its source, version and revision.
   the major in `.node-version`. The .NET major moves with the target framework.
 - Dependabot's weekly `docker` entry covers the three Dockerfile directories with at most 5 pull requests, a 3-day
   cooldown, the groups `docker-base-images` and `docker-security`, and `version-update:semver-major` ignored. It runs
-  while [#36](https://github.com/NCodeGroup/identity/issues/36) pauses the other ecosystems, because a digest gets
+  while [#36](https://github.com/NCodeGroup/Identity/issues/36) pauses the other ecosystems, because a digest gets
   operating-system fixes only through it.
 
 ### Logs

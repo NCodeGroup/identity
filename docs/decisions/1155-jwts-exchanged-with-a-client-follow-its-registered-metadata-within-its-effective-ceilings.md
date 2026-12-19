@@ -65,7 +65,7 @@ never compresses.**
      `OpenIdPlatform.ConfiguredSettingsProvider` exposes.
    - The merge reads tenants and clients as untracked, secret-free projections and only when a setting the rule reads
      changed, so a change to an unrelated setting costs no client walk (issue
-     [#212](https://github.com/NCodeGroup/identity/issues/212)).
+     [#212](https://github.com/NCodeGroup/Identity/issues/212)).
    - Issuance checks again, because settings change after they are written, and fails with `server_error` rather than
      choose another algorithm. A change to the host's configured settings is not checked against clients; issuance is
      the backstop.
@@ -124,7 +124,7 @@ never compresses.**
 ## Options considered
 
 - **Stop advertising and retire the UserInfo algorithm settings** (the alternative issue
-  [#102](https://github.com/NCodeGroup/identity/issues/102) offered). Rejected: signed and encrypted UserInfo responses
+  [#102](https://github.com/NCodeGroup/Identity/issues/102) offered). Rejected: signed and encrypted UserInfo responses
   are part of OpenID Connect Core and of the Auth0-parity-plus surface
   ([ADR-1025](1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md));
   implementing them is the complete model.

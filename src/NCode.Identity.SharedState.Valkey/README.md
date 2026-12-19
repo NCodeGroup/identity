@@ -17,11 +17,11 @@ connection it registers nothing, and the adapters registered before it stay in f
 
 ## Documentation
 
-- [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
+- [NCode.Identity](https://github.com/NCodeGroup/Identity#readme), the family's overview: what it is, its packages and
   how they compose.
-- [ADR-1164](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1164-replicas-share-expiring-keys-values-and-indexes-through-ports-with-in-process-and-valkey-adapters.md):
+- [ADR-1164](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1164-replicas-share-expiring-keys-values-and-indexes-through-ports-with-in-process-and-valkey-adapters.md):
   replicas share expiring keys, values and indexes through ports with in-process and Valkey adapters.
-- [ADR-1510](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1510-the-host-chart-passes-a-valkey-servers-address-and-password-as-parts-and-the-adapter-assembles-the-connection.md):
+- [ADR-1510](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1510-the-host-chart-passes-a-valkey-servers-address-and-password-as-parts-and-the-adapter-assembles-the-connection.md):
   the host chart passes a Valkey server's address and password as parts, and the adapter assembles the connection.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
-  ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
+  ([ADR-1025](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).

@@ -683,6 +683,23 @@ try {
         "docs/guide.md(3): $markdownUnderFilled",
         "src/A/Widget.cs(3): $commentUnderFilled") @{ All = $true }
 
+    $metadata = Assert-Longer "- **Conflicts with:** [project-template ADR-0141](project-template/0141-a.md), tracked in $(New-Words 9)"
+    $repository = New-Repository 'markdown-record-header' @{
+        'docs/decisions/1001-a.md' = New-Text @('# 1001. A', '', '- **Status:** Accepted', '- **Conflicts with:** old', '', '## Context', '', '- **Rule:** old')
+        'docs/guide.md'            = New-Text @('- **Conflicts with:** old')
+    }
+    Write-FixtureFile (Join-Path $repository 'docs/decisions/1001-a.md') (New-Text @(
+            '# 1001. A', '', '- **Status:** Accepted', $metadata, '', '## Context', '',
+            '- **Rule:** A short first line.', '  A second line that continues it.'))
+    Write-FixtureFile (Join-Path $repository 'docs/guide.md') (New-Text @($metadata))
+    Assert-Problems 'a metadata line of a decision record header keeps its line, and only there' $repository @(
+        "docs/decisions/1001-a.md(8): $markdownUnderFilled",
+        "docs/guide.md(1): $markdownOverLong")
+    Assert-Problems '-Fix refills the body of a decision record and a guide' $repository @() @{ Fix = $true }
+    Assert-FileText '-Fix leaves the metadata lines of a decision record header as written' $repository 'docs/decisions/1001-a.md' (New-Text @(
+            '# 1001. A', '', '- **Status:** Accepted', $metadata, '', '## Context', '',
+            '- **Rule:** A short first line. A second line that continues it.'))
+
     Write-Host "$testCount doc-comment-fill checks passed."
 }
 finally {

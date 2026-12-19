@@ -93,4 +93,4 @@ The catalog is a strategy collection and the document is a mediator fan-out
 - [NCodeGroup/Jose ADR-1389](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1389-one-algorithm-name-serves-every-key-type-and-curve-it-declares-and-ecdh-es-agreements-are-registered.md): the algorithms section.
 - [ADR-1001](1001-behavior-is-a-service-a-strategy-collection-or-a-mediator-seam-chosen-by-one-ladder.md): strategy
   collection and mediator.
-- [#707](https://github.com/NCodeGroup/identity/issues/707)
+- [#707](https://github.com/NCodeGroup/Identity/issues/707)

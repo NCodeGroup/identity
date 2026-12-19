@@ -179,10 +179,9 @@ check rejects them.
   [ADR-1223](1223-a-session-that-ends-unused-is-terminated-once-in-the-background.md) and
   [ADR-1230](1230-an-end-user-changes-their-password-through-an-optional-seam-and-keeps-only-the-current-session.md) — the decisions this one
   builds on.
-- Issues [#63](https://github.com/NCodeGroup/identity/issues/63),
-  [#286](https://github.com/NCodeGroup/identity/issues/286),
-  [#287](https://github.com/NCodeGroup/identity/issues/287) and
-  [#288](https://github.com/NCodeGroup/identity/issues/288).
+- Issues [#63](https://github.com/NCodeGroup/Identity/issues/63),
+  [#286](https://github.com/NCodeGroup/Identity/issues/286), [#287](https://github.com/NCodeGroup/Identity/issues/287)
+  and [#288](https://github.com/NCodeGroup/Identity/issues/288).
 - Code: `NCode.Identity.OpenId.Authentication.Sessions.DefaultSessionService`,
   `NCode.Identity.OpenId.Authentication.Persistence.DefaultPersistedGrantService`,
   `NCode.Identity.OpenId.Authentication.Endpoints.EndSession.Handlers.DefaultEndSessionHandler`,

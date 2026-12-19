@@ -11,7 +11,7 @@ which `MapReverseProxy().AsBffRemoteApis()` adds
 ([ADR-1381](1381-the-bff-serves-client-and-exchanged-tokens-without-a-lease-and-forwards-remote-apis-through-yarp.md)).
 A route without that call fails closed: the token accessor serves a token only to an endpoint the BFF guards, so the
 transform throws and YARP answers `502`. The failure surfaces on every call to the route and never at start (issue
-[#522](https://github.com/NCodeGroup/identity/issues/522)).
+[#522](https://github.com/NCodeGroup/Identity/issues/522)).
 
 More facts make a start-time check worth having:
 
@@ -91,4 +91,4 @@ the request-time refusals stay the backstop.**
   [ADR-1442](1442-a-bff-serves-the-frontends-its-configuration-lists-each-selected-per-request-by-an-open-rule.md),
   [ADR-1435](1435-server-rendered-and-blazor-hosts-use-the-bff-session-through-pages-hubs-and-opt-in-packages.md)
 - `src/NCode.Identity.Bff/Hosting/BffEndpointStartupCheck.cs`
-- Issue [#522](https://github.com/NCodeGroup/identity/issues/522)
+- Issue [#522](https://github.com/NCodeGroup/Identity/issues/522)

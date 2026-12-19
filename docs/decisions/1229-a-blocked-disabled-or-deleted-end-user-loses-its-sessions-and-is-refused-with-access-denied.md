@@ -16,18 +16,18 @@ Four forces shape what happens when an end user is blocked, disabled or deleted:
   its role assignments ([ADR-1212](1212-deleting-a-client-resource-server-principal-or-tenant-removes-what-it-owns.md)).
   The sessions, refresh tokens and consents of the principal would remain, and disabling an account would keep all of
   them. A refresh token of a deleted or disabled account would be redeemed until it expired (issue
-  [#280](https://github.com/NCodeGroup/identity/issues/280)).
+  [#280](https://github.com/NCodeGroup/Identity/issues/280)).
 - A principal whose connections are all external has no state that an administrator can set (issue
-  [#284](https://github.com/NCodeGroup/identity/issues/284)). Auth0 blocks a user, not a connection.
+  [#284](https://github.com/NCodeGroup/Identity/issues/284)). Auth0 blocks a user, not a connection.
 - An administrator's password reset rotates the security stamp of the account, which nothing reads, so the sessions and
   refresh tokens of a compromised account would keep working. OWASP ASVS V3.3.3 asks that a password change or reset
   terminates the other active sessions, across the relying parties as well (issue
-  [#285](https://github.com/NCodeGroup/identity/issues/285)).
+  [#285](https://github.com/NCodeGroup/Identity/issues/285)).
 - A refusal handled only by the handlers of `ValidateSubjectAuthenticationCommand` leaves the interactive sign-in
   unprotected, so a blocked principal would get a session. The authorization request would challenge a refused subject
   again, which is a login loop for a host whose sign-in is another scheme. The self-service pages would serve a cookie
   whose session has ended, a disabled account would look like a wrong password, and a consent denial would leave the
-  client unanswered (issue [#289](https://github.com/NCodeGroup/identity/issues/289)).
+  client unanswered (issue [#289](https://github.com/NCodeGroup/Identity/issues/289)).
 
 ## Decision
 
@@ -165,10 +165,9 @@ includes, that the interactive sign-in sends before it creates a session, and wh
   removes what it owns.
 - [ADR-1225](1225-every-grant-that-issues-tokens-for-a-subject-validates-it.md) — every grant validates its subject.
 - [ADR-1351](1351-work-that-follows-a-committed-change-runs-on-its-own-bounded-token.md) — post-commit work.
-- Issues [#280](https://github.com/NCodeGroup/identity/issues/280),
-  [#284](https://github.com/NCodeGroup/identity/issues/284),
-  [#285](https://github.com/NCodeGroup/identity/issues/285) and
-  [#289](https://github.com/NCodeGroup/identity/issues/289).
+- Issues [#280](https://github.com/NCodeGroup/Identity/issues/280),
+  [#284](https://github.com/NCodeGroup/Identity/issues/284), [#285](https://github.com/NCodeGroup/Identity/issues/285)
+  and [#289](https://github.com/NCodeGroup/Identity/issues/289).
 - [RFC 6749 §4.1.2.1](https://www.rfc-editor.org/rfc/rfc6749#section-4.1.2.1) — the error response of the authorization
   request.
 - [OpenID Connect Core 1.0 §3.1.2.6](https://openid.net/specs/openid-connect-core-1_0.html#AuthError) — the error

@@ -19,8 +19,7 @@ for a short time (decision 5).
 Several forces shape the design:
 
 - A copy of the guard configuration per purpose drifts from the others, and a copy of the single-flight bookkeeping per
-  feature misses a fix made to another copy
-  ([#482](https://github.com/NCodeGroup/identity/issues/482)).
+  feature misses a fix made to another copy ([#482](https://github.com/NCodeGroup/Identity/issues/482)).
 - A call to a client-controlled URL is a server-side request forgery (SSRF) vector: a client that registers an internal
   URL could turn the server into a confused deputy that probes internal services or follows a redirect to an internal
   host.
@@ -173,8 +172,8 @@ against the injected `TimeProvider`.
   [ADR-1400](1400-client-certificate-revocation-is-checked-by-configured-sources-under-the-clients-revocation-mode.md),
   [ADR-1385](1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md),
   [ADR-1411](1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md)
-- Issues [#67](https://github.com/NCodeGroup/identity/issues/67) and
-  [#482](https://github.com/NCodeGroup/identity/issues/482)
+- Issues [#67](https://github.com/NCodeGroup/Identity/issues/67) and
+  [#482](https://github.com/NCodeGroup/Identity/issues/482)
 - `GuardedHttpClient.cs`, `GuardedResilienceHandler.cs`, `GuardedResiliencePipelines.cs`, `OutboundHttpOptions.cs`,
   `OutboundHttp/DefaultRegistration.cs`, `SingleFlight.cs`, `RevocationRetrievalCache.cs` and
   `DefaultClientKeyResolver.cs` in `NCode.Identity.OpenId.Authentication`

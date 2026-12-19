@@ -10,17 +10,18 @@ The refresh token of a public client has to be sender-constrained or rotated
 ([RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) §2.2.2 and §4.14.2, OAuth 2.1 §4.3.1). The refresh token of a
 confidential client is bound to its client authentication (RFC 6749 §6), so it needs neither.
 
-Rotation has a cost for the clients that do not need it. FAPI 2.0 §5.3.2.1-9 and its Note 1 forbid it for a
-confidential client whose tokens are sender-constrained: it adds no security there, and a client that loses the response
-of a rotation loses its session (issue [#268](https://github.com/NCodeGroup/identity/issues/268)).
+Rotation has a cost for the clients that do not need it. FAPI 2.0 §5.3.2.1-9 and its Note 1 forbid it for a confidential
+client whose tokens are sender-constrained: it adds no security there, and a client that loses the response of a
+rotation loses its session (issue [#268](https://github.com/NCodeGroup/Identity/issues/268)).
 
 Rotation also has to be atomic. A refresh presents a token and receives a successor, and a rotated token that is
-presented again is a reuse ([ADR-1217](1217-a-reused-refresh-token-revokes-its-family-unless-it-is-a-retry-within-an-opt-in-interval.md)). If the
+presented again is a reuse
+([ADR-1217](1217-a-reused-refresh-token-revokes-its-family-unless-it-is-a-retry-within-an-opt-in-interval.md)). If the
 presented grant is revoked by an operation that does nothing when the grant is already revoked, and the successor is
 stored in a later unit of work, two concurrent refreshes of one token can both receive tokens, so the reuse goes
 undetected (RFC 9700 §4.14.2), or the save of the loser fails and it receives `500`. A lineage revocation that answers a
 reuse can also run before the successor of the winner exists, which leaves that successor active (issue
-[#260](https://github.com/NCodeGroup/identity/issues/260)).
+[#260](https://github.com/NCodeGroup/Identity/issues/260)).
 
 ## Decision
 
@@ -119,8 +120,8 @@ client, and a rotation spends the presented token and stores its successor in on
   `RotateRefreshTokenAsync`, so every implementation of either interface implements them.
 - The Entity Framework InMemory provider checks no concurrency token, so the hermetic host cannot show the race; the
   unit tests cover it.
-- This implements issues [#268](https://github.com/NCodeGroup/identity/issues/268) and
-  [#260](https://github.com/NCodeGroup/identity/issues/260).
+- This implements issues [#268](https://github.com/NCodeGroup/Identity/issues/268) and
+  [#260](https://github.com/NCodeGroup/Identity/issues/260).
 
 ## References
 

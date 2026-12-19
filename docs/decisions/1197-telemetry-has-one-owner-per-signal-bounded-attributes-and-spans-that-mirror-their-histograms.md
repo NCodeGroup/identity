@@ -209,7 +209,7 @@ is a deliberate change that updates the catalog.
   `http.server.request.duration`, `aspnetcore.rate_limiting.requests` and `IHttpMetricsTagsFeature`
 - [.NET metrics instrumentation](https://learn.microsoft.com/dotnet/core/diagnostics/metrics-instrumentation):
   `IMeterFactory` and `MetricCollector<T>`
-- Issue [#119](https://github.com/NCodeGroup/identity/issues/119)
+- Issue [#119](https://github.com/NCodeGroup/Identity/issues/119)
 - [ADR-1047](1047-observation-is-a-fault-isolated-event-seam-that-audit-specializes-and-protocol-errors-reach-once.md): the event seam and its catalog
 - [ADR-1246](1246-rate-limits-are-registered-descriptors-counted-in-a-shared-expiring-counter-set.md): the rate limiter
 - [`docs/backend-for-frontend.md` §5.13](../backend-for-frontend.md#513-observability): the BFF's observability design

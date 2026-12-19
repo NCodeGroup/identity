@@ -18,7 +18,7 @@ request uses it would only be pruned, which leaves these gaps:
 - an `OpenIdContext` can be built only from an `HttpContext`, and the termination seam needs one, so no background work
   can run it;
 - a request and a pass that find one ended session would both terminate it, and its relying parties would be notified
-  twice (issue [#281](https://github.com/NCodeGroup/identity/issues/281)).
+  twice (issue [#281](https://github.com/NCodeGroup/Identity/issues/281)).
 
 ## Decision
 
@@ -123,7 +123,7 @@ interval, and the grant prune keeps a session until it is terminated.**
   are validated when the host starts.
 - [OpenID Connect Back-Channel Logout 1.0](https://openid.net/specs/openid-connect-backchannel-1_0.html) — the logout
   notification that a termination sends.
-- Issue [#281](https://github.com/NCodeGroup/identity/issues/281).
+- Issue [#281](https://github.com/NCodeGroup/Identity/issues/281).
 - Code: `NCode.Identity.OpenId.Authentication.Sessions.EndedSessionTerminationService`,
   `NCode.Identity.OpenId.Authentication.Sessions.EndedSessionTerminationOptions`,
   `NCode.Identity.OpenId.Authentication.Sessions.DefaultSessionService`,

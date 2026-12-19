@@ -6,12 +6,12 @@
 
 ## Context
 
-The FAPI security profiles (issue [#54](https://github.com/NCodeGroup/identity/issues/54)) require strong client
+The FAPI security profiles (issue [#54](https://github.com/NCodeGroup/Identity/issues/54)) require strong client
 authentication: `private_key_jwt` or mutual TLS. OpenID Connect Core §9 and
 [RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523) define the JWT-bearer family, where the client proves its
 identity by presenting a signed JWT `client_assertion` instead of a bare secret. The two methods differ only in the
-signing key: `private_key_jwt` is signed with the client's private key (asymmetric, FAPI-eligible);
-`client_secret_jwt` is an HMAC keyed by the client's shared secret (symmetric, not FAPI-eligible). Both carry
+signing key: `private_key_jwt` is signed with the client's private key (asymmetric, FAPI-eligible); `client_secret_jwt`
+is an HMAC keyed by the client's shared secret (symmetric, not FAPI-eligible). Both carry
 `client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer`.
 
 Client authentication is a strategy collection: each `IClientAuthenticationHandler` advertises one method through a
@@ -77,7 +77,7 @@ assertion's signing-key family, verified against the client's keys, and accepted
 ## Consequences
 
 - Confidential clients authenticate with asymmetric keys from a stored set or a `jwks_uri`, advancing the
-  strong-client-authentication leg of FAPI readiness ([#54](https://github.com/NCodeGroup/identity/issues/54)).
+  strong-client-authentication leg of FAPI readiness ([#54](https://github.com/NCodeGroup/Identity/issues/54)).
 - Both methods are advertised independently, and a deployment that registers only one advertises only that one.
 - The replay guard is correct on every replica because it lives in the shared-state port.
 - A smell: a handler that authenticates an assertion whose algorithm belongs to its sibling's family.
@@ -87,7 +87,7 @@ assertion's signing-key family, verified against the client's keys, and accepted
 ## References
 
 - [RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523); OpenID Connect Core §9; FAPI 2.0 §5.3.2.1; issue
-  [#54](https://github.com/NCodeGroup/identity/issues/54).
+  [#54](https://github.com/NCodeGroup/Identity/issues/54).
 - `ClientAssertionClientAuthenticationHandler`, `PrivateKeyJwtClientAuthenticationHandler`,
   `ClientSecretJwtClientAuthenticationHandler`, `IClientAssertionReplayCache`, `DefaultClientAssertionReplayCache`,
   `IssuerOnlyAssertionAudienceRequirement`.

@@ -179,9 +179,10 @@ no secret and is not marked. A secret-revealing endpoint of an extending package
   [ADR-1320](1320-a-rotated-client-secret-overlaps-its-replacement-until-it-expires-or-is-deleted.md),
   [ADR-1391](1391-a-client-secret-is-a-one-way-verifier-unless-its-method-keys-from-its-utf-8-octets.md),
   [ADR-1424](1424-a-management-route-authorizes-at-the-node-it-names-before-it-reads-through-replaceable-validators.md)
-- Issues [#473](https://github.com/NCodeGroup/identity/issues/473), [#488](https://github.com/NCodeGroup/identity/issues/488),
-  [#492](https://github.com/NCodeGroup/identity/issues/492), [#1063](https://github.com/NCodeGroup/identity/issues/1063)
-  and [#1070](https://github.com/NCodeGroup/identity/issues/1070)
+- Issues [#473](https://github.com/NCodeGroup/Identity/issues/473),
+  [#488](https://github.com/NCodeGroup/Identity/issues/488), [#492](https://github.com/NCodeGroup/Identity/issues/492),
+  [#1063](https://github.com/NCodeGroup/Identity/issues/1063) and
+  [#1070](https://github.com/NCodeGroup/Identity/issues/1070)
 - RFC [6749](https://www.rfc-editor.org/rfc/rfc6749), [7591](https://www.rfc-editor.org/rfc/rfc7591),
   [7592](https://www.rfc-editor.org/rfc/rfc7592), [8628](https://www.rfc-editor.org/rfc/rfc8628),
   [9111](https://www.rfc-editor.org/rfc/rfc9111) and [9126](https://www.rfc-editor.org/rfc/rfc9126);

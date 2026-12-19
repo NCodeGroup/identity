@@ -100,6 +100,6 @@ residency to both.**
   — the identity server's registration of both roles
 - [`AwsKmsKeyResidencyOptionsSetup`](../../src/NCode.Identity.Secrets.AwsKms/Options/AwsKmsKeyResidencyOptionsSetup.cs)
   — the key residency post-configuration
-- [#1015](https://github.com/NCodeGroup/identity/issues/1015) (builds this decision)
-- [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)
-- [#1106](https://github.com/NCodeGroup/identity/issues/1106) (the provider packages from NCode.Secrets)
+- [#1015](https://github.com/NCodeGroup/Identity/issues/1015) (builds this decision)
+- [#1012](https://github.com/NCodeGroup/Identity/issues/1012) (this decision)
+- [#1106](https://github.com/NCodeGroup/Identity/issues/1106) (the provider packages from NCode.Secrets)

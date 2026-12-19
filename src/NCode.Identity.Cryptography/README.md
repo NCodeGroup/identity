@@ -16,9 +16,9 @@ registered `IBinaryEncoder`.
 
 ## Documentation
 
-- [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
+- [NCode.Identity](https://github.com/NCodeGroup/Identity#readme), the family's overview: what it is, its packages and
   how they compose.
-- [ADR-1190](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1190-hashing-names-the-framework-algorithm-and-binary-encodings-are-registered-strategies.md):
+- [ADR-1190](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1190-hashing-names-the-framework-algorithm-and-binary-encodings-are-registered-strategies.md):
   hashing names the framework algorithm, and binary encodings are registered strategies.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
-  ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
+  ([ADR-1025](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).

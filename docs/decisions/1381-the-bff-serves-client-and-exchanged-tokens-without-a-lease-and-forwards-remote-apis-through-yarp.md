@@ -12,7 +12,8 @@ its refresh token
 The lease spans the replicas because the OP rotates refresh tokens: two replicas that present the same refresh token
 make the OP revoke the whole family (RFC 9700 §4.14.2).
 
-An endpoint or a remote API needs more than that one requirement (issue [#395](https://github.com/NCodeGroup/identity/issues/395)):
+An endpoint or a remote API needs more than that one requirement (issue
+[#395](https://github.com/NCodeGroup/Identity/issues/395)):
 
 - `client`: the BFF's own token from the `client_credentials` grant (RFC 6749 §4.4).
 - `user_or_client`: the user's token when the request has a session, otherwise the BFF's own.
@@ -176,5 +177,5 @@ HTTP client that a host configures.
 - [ADR-1442](1442-a-bff-serves-the-frontends-its-configuration-lists-each-selected-per-request-by-an-open-rule.md)
 - RFC 6749 §4.4, RFC 8693, RFC 9449, RFC 9700
 - `src/NCode.Identity.Bff/Tokens/`, `src/NCode.Identity.Bff/RemoteApis/`
-- Issues [#395](https://github.com/NCodeGroup/identity/issues/395) and
-  [#716](https://github.com/NCodeGroup/identity/issues/716)
+- Issues [#395](https://github.com/NCodeGroup/Identity/issues/395) and
+  [#716](https://github.com/NCodeGroup/Identity/issues/716)

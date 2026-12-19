@@ -173,5 +173,5 @@ warning, and the build fails on any oversized chunk.**
   [`act`](https://react.dev/reference/react/act)
 - Turborepo: "Dependent tasks that can be run in parallel" (transit nodes), `globalDependencies`
 - Node.js: [type stripping](https://nodejs.org/api/typescript.html#type-stripping)
-- Issues [#149](https://github.com/NCodeGroup/identity/issues/149), [#150](https://github.com/NCodeGroup/identity/issues/150),
-  [#152](https://github.com/NCodeGroup/identity/issues/152)
+- Issues [#149](https://github.com/NCodeGroup/Identity/issues/149),
+  [#150](https://github.com/NCodeGroup/Identity/issues/150), [#152](https://github.com/NCodeGroup/Identity/issues/152)

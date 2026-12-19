@@ -18,11 +18,11 @@ contributor, the core stores and the schema-versioned serializer of the payloads
 
 ## Documentation
 
-- [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
+- [NCode.Identity](https://github.com/NCodeGroup/Identity#readme), the family's overview: what it is, its packages and
   how they compose.
-- [ADR-1052](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1052-entity-framework-persistence-is-a-reusable-framework-that-domain-slices-plug-into.md):
+- [ADR-1052](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1052-entity-framework-persistence-is-a-reusable-framework-that-domain-slices-plug-into.md):
   Entity Framework persistence is a reusable framework that domain slices plug into.
-- [ADR-1073](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md):
+- [ADR-1073](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md):
   one PostgreSQL database holds the host's schema and key ring.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
-  ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
+  ([ADR-1025](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).

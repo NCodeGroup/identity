@@ -195,9 +195,9 @@ built frontend bundles in the same browsers.**
   [ADR-1291](1291-the-bff-refreshes-a-sessions-token-single-flight-under-a-lease-its-winner-releases-by-owner-token.md),
   [ADR-1516](1516-the-frontends-are-themed-with-ncode-brands-instrument-design-system-taken-from-a-vendored-release.md),
   [project-template ADR-0008](project-template/0008-external-inputs-are-pinned-and-kept-current.md)
-- Issues [#418](https://github.com/NCodeGroup/identity/issues/418),
-  [#419](https://github.com/NCodeGroup/identity/issues/419) and
-  [#862](https://github.com/NCodeGroup/identity/issues/862)
+- Issues [#418](https://github.com/NCodeGroup/Identity/issues/418),
+  [#419](https://github.com/NCodeGroup/Identity/issues/419) and
+  [#862](https://github.com/NCodeGroup/Identity/issues/862)
 - `tests/NCode.Identity.Bff.EndToEnd.Tests/`, `tests/NCode.Identity.Frontend.EndToEnd.Tests/`,
   `tests/NCode.Identity.EndToEnd.TestSupport/`, `tests/NCode.Identity.EndToEnd.TestSupport.Tests/`, `build/e2e.ps1`,
   `build/test-projects.ps1`, `.github/workflows/e2e.yml`

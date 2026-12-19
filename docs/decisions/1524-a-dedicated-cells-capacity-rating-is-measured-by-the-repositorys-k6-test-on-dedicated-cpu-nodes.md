@@ -76,4 +76,4 @@ every threshold of `benchmarks/load/token-requests.js` met.**
   the platform's clusters and the Azure load tests.
 - [ADR-1523](1523-a-replica-sheds-a-tenants-protocol-requests-once-its-in-flight-requests-fill-the-tenants-share-of-its-capacity.md):
   the load shedding whose concurrency limit the run sets.
-- Issue [#907](https://github.com/NCodeGroup/identity/issues/907).
+- Issue [#907](https://github.com/NCodeGroup/Identity/issues/907).

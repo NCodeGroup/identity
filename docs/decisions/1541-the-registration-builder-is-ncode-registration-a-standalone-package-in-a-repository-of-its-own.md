@@ -76,4 +76,4 @@ NCode.Identity's host composition contracts.**
   the builder
 - [`StrictConfigurationBindingExtensions`](https://github.com/NCodeGroup/Registration/blob/v0.1.0/src/NCode.Registration/StrictConfigurationBindingExtensions.cs)
   — the strict binding helper
-- [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)
+- [#1012](https://github.com/NCodeGroup/Identity/issues/1012) (this decision)

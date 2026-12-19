@@ -23,7 +23,7 @@ cert-manager DNS-01 token and its collector's token. Each reaches the pods that 
 - **Vendor tokens already live as Parameter Store `SecureString`s**, read through the GitHub OIDC roles
   ([ADR-1132](1132-platform-infrastructure-code-is-public-on-github-and-its-state-and-backups-live-in-aws.md)).
 - **Each cluster reaches AWS KMS for the root key** through web identity federation, or IAM Roles Anywhere for a private
-  issuer ([#177](https://github.com/NCodeGroup/identity/issues/177)).
+  issuer ([#177](https://github.com/NCodeGroup/Identity/issues/177)).
 - **A cell's operational data stays in its region**
   ([ADR-1495](1495-the-hosted-platform-runs-customer-environments-as-tenants-on-production-under-the-ncodeid-net-platform-domain.md)).
 
@@ -36,7 +36,7 @@ Store and writes them as Kubernetes Secrets; Git holds only the parameters' name
    `Cell:CloudRegions` names, encrypted under a customer-managed KMS key of the cell's own, under a path prefix of the
    cell's own. A cluster-wide secret, such as cert-manager's DNS-01 token or the collector's token, sits under the
    cluster's prefix. The parameters are named as the platform names its AWS resources
-   ([#751](https://github.com/NCodeGroup/identity/issues/751)).
+   ([#751](https://github.com/NCodeGroup/Identity/issues/751)).
 2. **Reader.** The operator runs in every cluster as an in-cluster component Flux reconciles. Each cell's namespace has
    a `SecretStore` that authenticates as the namespace's service account through the federation #177 sets up, to an IAM
    role allowed only `ssm:GetParameter*` under the cell's prefix and `kms:Decrypt` on its key. An `ExternalSecret` in
@@ -86,6 +86,6 @@ Store and writes them as Kubernetes Secrets; Git holds only the parameters' name
   the Valkey Secret.
 - [ADR-1521](1521-the-hosted-platform-runs-production-on-akamai-lke-in-washington-dc-and-its-lab-on-oci-oke-basic-in-phoenix.md):
   the platform's clusters.
-- Issues [#177](https://github.com/NCodeGroup/identity/issues/177),
-  [#751](https://github.com/NCodeGroup/identity/issues/751) and
-  [#909](https://github.com/NCodeGroup/identity/issues/909).
+- Issues [#177](https://github.com/NCodeGroup/Identity/issues/177),
+  [#751](https://github.com/NCodeGroup/Identity/issues/751) and
+  [#909](https://github.com/NCodeGroup/Identity/issues/909).

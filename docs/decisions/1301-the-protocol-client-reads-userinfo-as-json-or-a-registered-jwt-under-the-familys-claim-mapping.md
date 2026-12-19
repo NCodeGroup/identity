@@ -130,4 +130,4 @@ claims once.
   — the shared validation core
 - [ADR-1290](1290-the-bff-keeps-each-session-as-an-encrypted-server-side-record-under-a-cookie-handle.md) — BFF sessions
 - Code: `IUserInfoClient`, `DefaultUserInfoClient`, `IClaimsIdentityFactory`, `BffCallbackHandler`
-- Issue [#421](https://github.com/NCodeGroup/identity/issues/421)
+- Issue [#421](https://github.com/NCodeGroup/Identity/issues/421)

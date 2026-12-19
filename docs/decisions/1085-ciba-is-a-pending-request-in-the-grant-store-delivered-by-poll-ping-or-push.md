@@ -140,9 +140,9 @@ poll, ping or push.**
 
 - [OpenID Connect CIBA Core 1.0](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html),
   §10.2 (ping callback), §10.3 (push callback) and §12 (the error payload of a push request).
-- Issues [#55](https://github.com/NCodeGroup/identity/issues/55) (push delivery and signed request objects),
-  [#24](https://github.com/NCodeGroup/identity/issues/24) (durable delivery) and
-  [#291](https://github.com/NCodeGroup/identity/issues/291) (a denial reaches the client).
+- Issues [#55](https://github.com/NCodeGroup/Identity/issues/55) (push delivery and signed request objects),
+  [#24](https://github.com/NCodeGroup/Identity/issues/24) (durable delivery) and
+  [#291](https://github.com/NCodeGroup/Identity/issues/291) (a denial reaches the client).
 - [ADR-1059](1059-the-device-authorization-grant-is-a-pending-request-in-the-grant-store-approved-out-of-band.md): the
   device authorization grant whose pending-request pattern CIBA reuses.
 - [ADR-1001](1001-behavior-is-a-service-a-strategy-collection-or-a-mediator-seam-chosen-by-one-ladder.md): the

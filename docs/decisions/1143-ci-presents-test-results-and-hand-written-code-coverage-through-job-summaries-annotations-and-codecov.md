@@ -134,7 +134,7 @@ summary and in Codecov alike.**
   under `obj/` or `Migrations/`.
 - `./build/dod.ps1 -Fast` collects no coverage, so the coverage setting affects only the full gate that CI runs.
 - `@vitest/coverage-v8` must track the installed Vitest version, so it moves with every Vitest upgrade (issue
-  [#146](https://github.com/NCodeGroup/identity/issues/146)).
+  [#146](https://github.com/NCodeGroup/Identity/issues/146)).
 - Codecov sets no coverage threshold; the frontend's per-package thresholds belong to the frontend gate.
 
 ## References

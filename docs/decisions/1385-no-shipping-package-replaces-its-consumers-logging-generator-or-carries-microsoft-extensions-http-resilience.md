@@ -11,7 +11,7 @@
 targets set `DisableMicrosoftExtensionsLoggingSourceGenerator=true` in every project that consumes it. That removes the
 `Microsoft.Extensions.Logging.Generators` analyzer and adds `Microsoft.Gen.Logging`. The two generators emit a different
 logged-state type for `[LoggerMessage]`, so a package that carries the dependency changes the logging code of every
-consumer's own projects ([#471](https://github.com/NCodeGroup/identity/issues/471)). No shipping package may do that to
+consumer's own projects ([#471](https://github.com/NCodeGroup/Identity/issues/471)). No shipping package may do that to
 its consumers. A fix inside the repository, such as a `Directory.Build.targets` override, is not packed, so it protects
 no consumer.
 
@@ -68,6 +68,6 @@ consumers' logging generator.
 - [ADR-1315](1315-calls-to-caller-supplied-urls-share-one-guarded-bounded-client-and-one-single-flight-helper.md),
   [ADR-1336](1336-the-protocol-client-bounds-every-call-with-a-polly-core-pipeline-and-retries-only-safe-requests.md)
 - [project-template ADR-0145](project-template/0145-outbound-calls-are-bounded-and-caller-supplied-urls-are-guarded.md)
-- Issue [#471](https://github.com/NCodeGroup/identity/issues/471)
+- Issue [#471](https://github.com/NCodeGroup/Identity/issues/471)
 - `GuardedResilienceHandler.cs` and `GuardedResiliencePipelines.cs` in `NCode.Identity.OpenId.Authentication`,
   `ProviderResiliencePipelines.cs` in `NCode.Identity.OpenId.Client`, and `Directory.Build.targets`

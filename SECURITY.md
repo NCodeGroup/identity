@@ -4,7 +4,7 @@
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Report privately via GitHub's **[Security Advisories](https://github.com/NCodeGroup/identity/security/advisories/new)**
+Report privately via GitHub's **[Security Advisories](https://github.com/NCodeGroup/Identity/security/advisories/new)**
 ("Report a vulnerability"). Include a description, affected package(s) and version(s), reproduction steps, and impact.
 You will receive an acknowledgement within 14 days, and we will coordinate a fix and disclosure timeline with you.
 
@@ -20,10 +20,10 @@ line; see [GOVERNANCE.md](GOVERNANCE.md#releases-branches--tags) for the release
 ## Verifying packages
 
 Packages are built deterministically and source-linked to this public repository
-([ADR-1003](docs/decisions/1003-the-family-versions-in-lockstep-from-one-version-json-and-ships-source-linked-symbol-packages.md)); a maintainer
-publishes a release's packages to nuget.org, which signs each package it accepts. From the first stable release the
-packages are also signed and RFC-3161 timestamped by the project
-([#184](https://github.com/NCodeGroup/identity/issues/184)). Verify a downloaded package with:
+([ADR-1003](docs/decisions/1003-the-family-versions-in-lockstep-from-one-version-json-and-ships-source-linked-symbol-packages.md));
+a maintainer publishes a release's packages to nuget.org, which signs each package it accepts. From the first stable
+release the packages are also signed and RFC-3161 timestamped by the project
+([#184](https://github.com/NCodeGroup/Identity/issues/184)). Verify a downloaded package with:
 
 ```shell
 dotnet nuget verify path/to/NCode.Identity.<version>.nupkg
@@ -36,7 +36,7 @@ While the repository is public, the Tag and publish release workflow signs each 
 With gitsign installed, check a tag in a clone of the repository:
 
 ```shell
-gitsign verify-tag --certificate-identity https://github.com/NCodeGroup/identity/.github/workflows/tag-release.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com <tag>
+gitsign verify-tag --certificate-identity https://github.com/NCodeGroup/Identity/.github/workflows/tag-release.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com <tag>
 ```
 
 Releases stay mutable, so `publish-image.yml` can attach each release's `image.json` and `publish-chart.yml` its
@@ -50,13 +50,13 @@ with Grype, and pushed by `.github/workflows/publish-image.yml` to the GitHub co
 `ghcr.io/ncodegroup/<image>:<version>`, a tag that is never pushed again;
 `docker buildx imagetools inspect ghcr.io/ncodegroup/<image>:<version>` lists its platforms. The release's `image.json`
 lists each image with the index's digest and each platform's. Each digest is attested and signed:
-`gh attestation verify oci://ghcr.io/ncodegroup/<image>@<digest> --repo NCodeGroup/identity` checks that this
+`gh attestation verify oci://ghcr.io/ncodegroup/<image>@<digest> --repo NCodeGroup/Identity` checks that this
 repository's workflows built it from the tagged commit, the same command with
 `--predicate-type https://spdx.dev/Document/v2.3` checks its software bill of materials, and this command checks its
 cosign signature, as Flux, Kyverno and Sigstore's policy controller do:
 
 ```shell
-cosign verify ghcr.io/ncodegroup/<image>@<digest> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-image\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/ncodegroup/<image>@<digest> --certificate-identity-regexp '^https://github\.com/NCodeGroup/Identity/\.github/workflows/publish-image\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ## Verify a Chart
@@ -69,15 +69,15 @@ attested and signed: the first command checks that this repository's workflows b
 second checks its cosign signature:
 
 ```shell
-gh attestation verify oci://ghcr.io/ncodegroup/charts/<chart>@<digest> --repo NCodeGroup/identity
-cosign verify ghcr.io/ncodegroup/charts/<chart>@<digest> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-chart\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+gh attestation verify oci://ghcr.io/ncodegroup/charts/<chart>@<digest> --repo NCodeGroup/Identity
+cosign verify ghcr.io/ncodegroup/charts/<chart>@<digest> --certificate-identity-regexp '^https://github\.com/NCodeGroup/Identity/\.github/workflows/publish-chart\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 A release's OpenAPI document, `ghcr.io/ncodegroup/openapi/ncode-identity-host`, is signed and attested by
 `.github/workflows/publish-openapi.yml`: check it with the same `gh attestation verify` command and with:
 
 ```shell
-cosign verify ghcr.io/ncodegroup/openapi/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-openapi\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/ncodegroup/openapi/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/Identity/\.github/workflows/publish-openapi\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ## Scope

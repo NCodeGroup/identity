@@ -94,5 +94,5 @@ count reaches the tenant's share of the replica's concurrency limit, so a tier w
 - [ADR-1418](1418-limits-are-set-by-the-authority-above-their-scope-and-readers-learn-which-they-may-change.md) — who
   writes a limit
 - [Hosting analysis §12](../hosting-analysis.md#12-shared-and-dedicated-cells) — shared and dedicated cells
-- [#906](https://github.com/NCodeGroup/identity/issues/906)
+- [#906](https://github.com/NCodeGroup/Identity/issues/906)
 - [RFC 9110 §15.6.4](https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4) — `503 Service Unavailable`

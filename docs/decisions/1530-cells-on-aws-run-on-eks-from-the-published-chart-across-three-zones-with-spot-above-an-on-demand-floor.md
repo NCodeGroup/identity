@@ -8,7 +8,7 @@
 
 AWS is the hosted platform's growth path, cell by cell
 ([ADR-1521](1521-the-hosted-platform-runs-production-on-akamai-lke-in-washington-dc-and-its-lab-on-oci-oke-basic-in-phoenix.md)
-decision 6), and the shape of a cell there is open ([#914](https://github.com/NCodeGroup/identity/issues/914)). Forces:
+decision 6), and the shape of a cell there is open ([#914](https://github.com/NCodeGroup/Identity/issues/914)). Forces:
 
 - **The platform runs only the artifacts it publishes for self-hosters**
   ([ADR-1133](1133-the-hosted-platform-runs-only-the-published-artifacts-it-offers-self-hosters.md)), so a cell's
@@ -69,7 +69,7 @@ that carries its committed load and spot capacity for headroom.**
 ## Consequences
 
 - The cell module of the fleet has an AWS stack (`stacks/aws`) beside Akamai's
-  ([#845](https://github.com/NCodeGroup/identity/issues/845)).
+  ([#845](https://github.com/NCodeGroup/Identity/issues/845)).
 - The chart and the images run unchanged on AWS, so a cell moves between Akamai and AWS by moving its database.
 - An AWS cell costs about $185–235 a month at the entry size, less with the commitments.
 - A cell on AWS supports an SLA above 99.9%, because it runs across three availability zones.
@@ -101,5 +101,5 @@ that carries its committed load and spot capacity for headroom.**
   the production vendor and the growth path.
 - [ADR-1526](1526-the-platforms-cluster-secrets-reach-each-cluster-from-aws-parameter-store-through-external-secrets-operator.md):
   the cluster secrets' delivery.
-- Issues [#845](https://github.com/NCodeGroup/identity/issues/845) and
-  [#914](https://github.com/NCodeGroup/identity/issues/914).
+- Issues [#845](https://github.com/NCodeGroup/Identity/issues/845) and
+  [#914](https://github.com/NCodeGroup/Identity/issues/914).

@@ -101,7 +101,7 @@ with per-surface overrides from `Frontend:Surfaces`.
   [`FrontendBootstrapOptions`](../../src/NCode.Identity.Server/Frontend/FrontendBootstrapOptions.cs): the document and
   its settings.
 - [`preset.ts`](../../frontend/packages/vite-config/src/preset.ts): the standalone proxy.
-- [NCodeGroup/identity#442](https://github.com/NCodeGroup/identity/issues/442).
+- [NCodeGroup/Identity#442](https://github.com/NCodeGroup/Identity/issues/442).
 - [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md),
   [ADR-1165](1165-a-tenants-stored-issuer-is-its-single-origin-and-its-mtls-alias-a-routed-second-host.md),
   [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md).

@@ -145,8 +145,8 @@ over shared, scoped `@ncodegroup/identity-*` packages, and a layering rule keeps
   [`frontend/packages/shell`](../../frontend/packages/shell),
   [`packages/ui/src/components/BootstrapScreen.tsx`](../../frontend/packages/ui/src/components/BootstrapScreen.tsx),
   [`packages/config/src/loader.ts`](../../frontend/packages/config/src/loader.ts)
-- Issues [#125](https://github.com/NCodeGroup/identity/issues/125), [#40](https://github.com/NCodeGroup/identity/issues/40)
-  and [#150](https://github.com/NCodeGroup/identity/issues/150)
+- Issues [#125](https://github.com/NCodeGroup/Identity/issues/125),
+  [#40](https://github.com/NCodeGroup/Identity/issues/40) and [#150](https://github.com/NCodeGroup/Identity/issues/150)
 - [ADR-1062](1062-the-op-serves-an-opt-in-interactive-sign-in-and-consent-surface-with-a-pluggable-credential-verifier.md)
   (the sign-in bundle's stable-locator contract),
   [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md) (open vocabularies),

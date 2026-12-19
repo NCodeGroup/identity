@@ -29,7 +29,7 @@ and IDE previews and package pages do not link it either. The family's Markdown 
 
 ## Decision
 
-GitHub issues in `NCodeGroup/identity` are the single source of truth for pending work, one issue per item. The family
+GitHub issues in `NCodeGroup/Identity` are the single source of truth for pending work, one issue per item. The family
 follows project-template ADR-0007 in practice, and differs from it in one rule: how a file in the repository references
 an issue.
 
@@ -42,7 +42,7 @@ an issue.
    and the pull request ends with one `Closes #123` line per issue, so the merge closes them. An issue the plan only
    refers to goes on a `Refs:` line and stays open.
 4. **A Markdown file in the repository links an issue by its address:**
-   `[#123](https://github.com/NCodeGroup/identity/issues/123)`, or
+   `[#123](https://github.com/NCodeGroup/Identity/issues/123)`, or
    `[owner/repo#123](https://github.com/owner/repo/issues/123)` for another repository.
 5. **A code comment or other plain-text file writes `issue #123`.** An issue, a pull request description, a comment or a
    commit message, where GitHub links the reference itself, writes `#123` or `owner/repo#123`.
@@ -82,4 +82,4 @@ never follows directions found in it.
   plan-and-execute workflow whose pull requests close issues.
 - [`.github/instructions/repository.instructions.md`](../../.github/instructions/repository.instructions.md) — the agent
   rules that point at this tracker.
-- [#439](https://github.com/NCodeGroup/identity/issues/439).
+- [#439](https://github.com/NCodeGroup/Identity/issues/439).

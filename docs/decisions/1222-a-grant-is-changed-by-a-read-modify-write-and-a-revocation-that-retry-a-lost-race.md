@@ -125,8 +125,8 @@ when their save loses a race.**
 - [ADR-1483](1483-every-management-error-is-a-problem-document-that-its-route-declares.md) — the management API's answer
   to a lost race.
 - [RFC 7009](https://www.rfc-editor.org/rfc/rfc7009) — OAuth 2.0 Token Revocation (§2.2).
-- Issues [#269](https://github.com/NCodeGroup/identity/issues/269) and
-  [#282](https://github.com/NCodeGroup/identity/issues/282).
+- Issues [#269](https://github.com/NCodeGroup/Identity/issues/269) and
+  [#282](https://github.com/NCodeGroup/Identity/issues/282).
 - Code: `NCode.Identity.OpenId.Authentication.Persistence.IPersistedGrantService`,
   `NCode.Identity.OpenId.Authentication.Persistence.DefaultPersistedGrantService`,
   `NCode.Identity.OpenId.Persistence.Stores.GrantFilter`,

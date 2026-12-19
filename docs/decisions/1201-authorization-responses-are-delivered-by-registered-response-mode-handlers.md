@@ -15,8 +15,8 @@ JWT Secured Authorization Response Mode (JARM) adds `query.jwt`, `fragment.jwt`,
 shorthand. The response parameters travel as the claims of one JWT in a single `response` parameter. The JWT is issued
 by the authorization server, addressed to the client, short-lived, signed and optionally encrypted. FAPI 2.0 does not
 need JARM: its responses carry only `code` and `iss`. FAPI 1.0 Advanced (issue
-[#122](https://github.com/NCodeGroup/identity/issues/122)) uses JARM as one of its two permitted responses, and JARM
-is useful on its own because it lets a client verify the response's origin and integrity.
+[#122](https://github.com/NCodeGroup/Identity/issues/122)) uses JARM as one of its two permitted responses, and JARM is
+useful on its own because it lets a client verify the response's origin and integrity.
 
 ## Decision
 
@@ -85,8 +85,8 @@ response is sent.
 
 - The default discovery document advertises the four JARM response modes and the authorization signing and encryption
   algorithms. The conformance coverage row `sec-jarm` therefore reports JARM as implemented.
-- FAPI 1.0 Advanced ([#122](https://github.com/NCodeGroup/identity/issues/122)) can default its tenants to
-  `jwt`-secured responses without further response-mode work.
+- FAPI 1.0 Advanced ([#122](https://github.com/NCodeGroup/Identity/issues/122)) can default its tenants to `jwt`-secured
+  responses without further response-mode work.
 - A custom response mode, such as `web_message`, is a handler registration and a value in `response_modes_supported`.
   It needs no edit to the library.
 - A selector failure is a `server_error` before the user authenticates or a code is issued.
@@ -100,4 +100,4 @@ response is sent.
 - [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md): open vocabularies.
 - [ADR-1155](1155-jwts-exchanged-with-a-client-follow-its-registered-metadata-within-its-effective-ceilings.md): JWTs addressed to a client.
 - JWT Secured Authorization Response Mode for OAuth 2.0 (JARM), RFC 9207, issue
-  [#122](https://github.com/NCodeGroup/identity/issues/122).
+  [#122](https://github.com/NCodeGroup/Identity/issues/122).

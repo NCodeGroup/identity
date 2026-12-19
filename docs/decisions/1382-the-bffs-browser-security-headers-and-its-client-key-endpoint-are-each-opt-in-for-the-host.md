@@ -6,8 +6,8 @@
 
 ## Context
 
-A BFF host may need two things beyond its session and tokens
-(issue [#396](https://github.com/NCodeGroup/identity/issues/396)):
+A BFF host may need two things beyond its session and tokens (issue
+[#396](https://github.com/NCodeGroup/Identity/issues/396)):
 
 - **Security headers for the frontend's pages.** The paved path serves the frontend and the BFF from one origin, so a
   script injected into the frontend calls the BFF with the session cookie. A Content-Security-Policy is the only
@@ -126,4 +126,4 @@ client-authentication key ring and nothing else.** Both are configured per front
   [ADR-1512](1512-an-instance-is-set-up-once-through-a-one-time-setup-token-that-creates-a-root-global-administrator.md)
 - RFC 7517, RFC 7523, RFC 10017 §6.1.4.1, W3C Content Security Policy Level 3
 - `src/NCode.Identity.Bff/Hardening/`, `src/NCode.Identity.Bff/Endpoints/BffJwksHandler.cs`
-- Issue [#396](https://github.com/NCodeGroup/identity/issues/396)
+- Issue [#396](https://github.com/NCodeGroup/Identity/issues/396)

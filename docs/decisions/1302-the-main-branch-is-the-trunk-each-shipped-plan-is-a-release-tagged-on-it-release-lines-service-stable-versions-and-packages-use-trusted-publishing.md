@@ -92,7 +92,7 @@ the first stable release, and a maintainer publishes a release's packages throug
 12. **One version, the one the tag names.** After the full Definition of Done packs every shippable project,
     `build/package-version.ps1` requires the packages to share one version, the tag's without its `v`. Until the first
     stable release the packages publish unsigned; signed and timestamped publishing is issue
-    [#184](https://github.com/NCodeGroup/identity/issues/184).
+    [#184](https://github.com/NCodeGroup/Identity/issues/184).
 13. **Two jobs.**
     - `build` runs the gate and uploads the packages with read-only permissions.
     - `publish` runs in the protected `nuget` environment (required reviewers, a deployment rule for `v*` tags) with
@@ -129,9 +129,9 @@ the first stable release, and a maintainer publishes a release's packages throug
 - Each fix a release line needs costs one backport pull request.
 - A release's notes are the catalog as it stands when the release merges: the changelog's `## [Unreleased]` and the
   entry files in `changelog.d/`.
-- Release publishing ([#184](https://github.com/NCodeGroup/identity/issues/184)) reuses the trusted publishing policy,
+- Release publishing ([#184](https://github.com/NCodeGroup/Identity/issues/184)) reuses the trusted publishing policy,
   the `nuget` environment and the two-job shape, adding signing, timestamping and `dotnet nuget verify`.
-- The `nuget` environment, the trusted publishing policy for `NCodeGroup/identity` and `publish-packages.yml`, and the
+- The `nuget` environment, the trusted publishing policy for `NCodeGroup/Identity` and `publish-packages.yml`, and the
   `NUGET_USER` variable are configured on the host, not in the repository. `NUGET_USER` is an `NCodeGroup` organization
   variable, so every repository that publishes to the same nuget.org account reads one value; a repository or
   environment variable of the same name would override it, so none is defined.
@@ -164,6 +164,6 @@ the first stable release, and a maintainer publishes a release's packages throug
   [`version.json`](../../version.json).
 - [nuget.org trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) and
   [GitHub Actions OIDC](https://docs.github.com/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect).
-- Issues [#324](https://github.com/NCodeGroup/identity/issues/324),
-  [#184](https://github.com/NCodeGroup/identity/issues/184) and
-  [#439](https://github.com/NCodeGroup/identity/issues/439).
+- Issues [#324](https://github.com/NCodeGroup/Identity/issues/324),
+  [#184](https://github.com/NCodeGroup/Identity/issues/184) and
+  [#439](https://github.com/NCodeGroup/Identity/issues/439).

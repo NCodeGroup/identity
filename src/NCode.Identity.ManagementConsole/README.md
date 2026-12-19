@@ -19,11 +19,11 @@ bundle's assets and the console's page.
 
 ## Documentation
 
-- [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
+- [NCode.Identity](https://github.com/NCodeGroup/Identity#readme), the family's overview: what it is, its packages and
   how they compose.
-- [ADR-1437](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1437-the-management-console-is-a-confidential-client-whose-own-bff-host-serves-only-the-console.md):
+- [ADR-1437](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1437-the-management-console-is-a-confidential-client-whose-own-bff-host-serves-only-the-console.md):
   the management console is a confidential client whose own BFF host serves only the console.
-- [ADR-1438](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1438-the-management-console-holds-no-token-and-reads-its-session-from-its-bff.md):
+- [ADR-1438](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1438-the-management-console-holds-no-token-and-reads-its-session-from-its-bff.md):
   the management console holds no token and reads its session from its BFF.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
-  ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
+  ([ADR-1025](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).

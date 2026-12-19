@@ -61,4 +61,4 @@ framework, and no package is exempt.**
   `.github/dependabot.yml`
 - [NCodeGroup/PropertyBag ADR-1002](https://github.com/NCodeGroup/PropertyBag/blob/main/docs/decisions/1002-the-packages-target-only-supported-lts-dotnet-versions.md)
 - [project-template ADR-0009](project-template/0009-new-dependency-versions-wait-a-cooldown.md)
-- Issue [#895](https://github.com/NCodeGroup/identity/issues/895)
+- Issue [#895](https://github.com/NCodeGroup/Identity/issues/895)

@@ -18,7 +18,7 @@ $ErrorActionPreference = 'Stop'
 $watcher = Join-Path $PSScriptRoot '..' 'brand-watch.ps1'
 $fixtureRoot = Join-Path ([System.IO.Path]::GetTempPath()) "identity-brand-watch-$([guid]::NewGuid().ToString('N'))"
 $now = [DateTimeOffset]'2026-12-01T00:00:00Z'
-$issueUrl = 'https://github.com/NCodeGroup/identity/issues/900'
+$issueUrl = 'https://github.com/NCodeGroup/Identity/issues/900'
 # The gh calls that write to GitHub.
 $writeCall = '^(issue (create|edit|close)|label create) '
 $testCount = 0

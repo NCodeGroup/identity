@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-10-23
 - **Deciders:** NCode Group
-- **Conflicts with:** [project-template ADR-0141](project-template/0141-side-effects-after-a-commit-go-through-an-outbox.md), tracked in [#25](https://github.com/NCodeGroup/identity/issues/25)
+- **Conflicts with:** [project-template ADR-0141](project-template/0141-side-effects-after-a-commit-go-through-an-outbox.md), tracked in [#25](https://github.com/NCodeGroup/Identity/issues/25)
 
 ## Context
 
@@ -38,7 +38,7 @@ The configuration binder also reads an enum from a number, and accepts a number 
 
 The durable adapter that project-template ADR-0141 asks for, an outbox written in the transaction of the change, is not
 built. The in-process default writes no outbox row with the change and loses a queued job on a crash, and a CIBA push
-job carries issued tokens. The gap is tracked in issue [#25](https://github.com/NCodeGroup/identity/issues/25).
+job carries issued tokens. The gap is tracked in issue [#25](https://github.com/NCodeGroup/Identity/issues/25).
 
 ## Decision
 
@@ -124,11 +124,12 @@ rest.
 
 ### What stays outside the port
 
-The durable adapter is unbuilt and tracked in issue [#25](https://github.com/NCodeGroup/identity/issues/25): a
+The durable adapter is unbuilt and tracked in issue [#25](https://github.com/NCodeGroup/Identity/issues/25): a
 transactional outbox that writes the serialized job with the change and drains it after commit, at least once, for
 compliance-grade audit and guaranteed push. The management audit records publish inline on their own bounded token
-([ADR-1351](1351-work-that-follows-a-committed-change-runs-on-its-own-bounded-token.md)), and the event seam stays
-best effort ([ADR-1047](1047-observation-is-a-fault-isolated-event-seam-that-audit-specializes-and-protocol-errors-reach-once.md)).
+([ADR-1351](1351-work-that-follows-a-committed-change-runs-on-its-own-bounded-token.md)), and the event seam stays best
+effort
+([ADR-1047](1047-observation-is-a-fault-isolated-event-seam-that-audit-specializes-and-protocol-errors-reach-once.md)).
 
 ## Options considered
 
@@ -160,7 +161,7 @@ best effort ([ADR-1047](1047-observation-is-a-fault-isolated-event-seam-that-aud
   at-least-once across crashes registers a durable `IJobDispatcher` and changes nothing else.
 - The in-process default survives transient handler failures but not a process crash, because an in-memory queue is lost
   on exit, and it does not coordinate nodes. This is the conflict with project-template ADR-0141 that issue
-  [#25](https://github.com/NCodeGroup/identity/issues/25) closes with the durable adapter, whose stored job carries no
+  [#25](https://github.com/NCodeGroup/Identity/issues/25) closes with the durable adapter, whose stored job carries no
   token it could read again.
 - A slow endpoint delays only its own deliveries while fewer than `MaxConcurrentJobs` jobs wait on slow endpoints at
   once. When every consumer waits, the queue fills, and a job dispatched to a full queue is dropped and logged rather
@@ -183,7 +184,7 @@ best effort ([ADR-1047](1047-observation-is-a-fault-isolated-event-seam-that-aud
   `JobDispatchWorker`, `InProcessJobQueue`, `InProcessJobDispatcherOptionsValidator`;
   `NCode.Identity.Dispatch.Options.InProcessJobDispatcherOptions`;
   `NCode.Identity.Server.IdentityServerBuilderExtensions`.
-- Issue [#25](https://github.com/NCodeGroup/identity/issues/25), the durable adapter, and
+- Issue [#25](https://github.com/NCodeGroup/Identity/issues/25), the durable adapter, and
   [project-template ADR-0141](project-template/0141-side-effects-after-a-commit-go-through-an-outbox.md).
 - [ADR-1085](1085-ciba-is-a-pending-request-in-the-grant-store-delivered-by-poll-ping-or-push.md) — the CIBA grant whose delivery the dispatcher carries.
 - [ADR-1380](1380-logout-ends-the-session-found-in-server-state-confirmed-when-unsure-and-notifies-relying-parties.md) — the back-channel logout notification the dispatcher delivers.

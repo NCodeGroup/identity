@@ -26,7 +26,7 @@ The forces:
 - **Enablement per client.** A client accepts the groups and upstream IdPs it was built for, fail-closed, as
   `allowed_connections` merges
   ([ADR-1010](1010-settings-merge-as-ceilings-and-floors-unset-lists-restrict-nothing-and-a-secure-baseline-supplies-defaults.md)).
-- **One model for every authority.** Enterprise federation ([#64](https://github.com/NCodeGroup/identity/issues/64))
+- **One model for every authority.** Enterprise federation ([#64](https://github.com/NCodeGroup/Identity/issues/64))
   needs a per-tenant configuration of each upstream IdP: issuer, discovery, keys, claim mapping. Local, social,
   enterprise and host-scheme sign-ins are one concept, and Auth0, which the family follows
   ([ADR-1025](1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)),
@@ -41,7 +41,7 @@ The forces:
   setting scope ([ADR-1149](1149-settings-declare-the-scopes-they-apply-to-and-the-scopes-are-a-registered-cascade.md)).
 - **A simple tenant stays simple.** A tenant with one group of local users configures nothing.
 
-The decision is right if [#64](https://github.com/NCodeGroup/identity/issues/64)'s strategies, a host-scheme sign-in and
+The decision is right if [#64](https://github.com/NCodeGroup/Identity/issues/64)'s strategies, a host-scheme sign-in and
 every local store fit the resource unchanged, if two groups in one tenant never collide or share a policy by accident,
 and if no sign-in path reads its connection from an upstream claim.
 
@@ -66,7 +66,7 @@ management API in `NCode.Identity.OpenId.Management`.
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ConnectionId` | Opaque, server-minted with `ICryptoService.GenerateResourceId()` ([ADR-1014](1014-management-resources-carry-opaque-server-identifiers-and-list-one-keyset-page-at-a-time.md)), never reissued                                    |
 | `Name`         | Operator-chosen and immutable: 1 to 128 ASCII letters, digits, `-` and `_`, starting with a letter or digit, unique per tenant and compared case-insensitively; what clients, requests and the sign-in page name                  |
-| `Strategy`     | A registered strategy name, immutable: `local`, and [#64](https://github.com/NCodeGroup/identity/issues/64)'s `oidc`, `saml` and `wsfed`                                                                                          |
+| `Strategy`     | A registered strategy name, immutable: `local`, and [#64](https://github.com/NCodeGroup/Identity/issues/64)'s `oidc`, `saml` and `wsfed`                                                                                          |
 | `DisplayName`  | What the sign-in picker shows                                                                                                                                                                                                     |
 | `IsSystem`     | Set only by the server: the seeded `local` connection is a reserved system connection that cannot be deleted, as a reserved resource server cannot; a connection created through the API or promoted to another tenant is not one |
 | `IsEnabled`    | A disabled connection signs no one in and its identities fail subject validation, as a disabled account does ([ADR-1229](1229-a-blocked-disabled-or-deleted-end-user-loses-its-sessions-and-is-refused-with-access-denied.md))    |
@@ -238,15 +238,15 @@ local-accounts section's records by connection id.
 | Several backends in a tenant                                         | No                          | Yes                                         | Yes                             | Yes                                |
 | Enablement per client                                                | No                          | A second allow-list beside the connections' | Yes                             | Yes                                |
 | Two connections to one upstream issuer                               | n/a                         | n/a                                         | Merge, or need a made-up issuer | Separate                           |
-| [#64](https://github.com/NCodeGroup/identity/issues/64) builds on it | Needs its own model         | Needs its own model                         | Yes                             | Yes                                |
+| [#64](https://github.com/NCodeGroup/Identity/issues/64) builds on it | Needs its own model         | Needs its own model                         | Yes                             | Yes                                |
 | Connection read from an upstream claim                               | n/a                         | n/a                                         | The issuer claim chooses it     | Never                              |
 | Configuration for a one-group tenant                                 | None                        | None, with a default                        | None, with a default            | None, with a default               |
 
 - **A. Keep one namespace per tenant.** Rejected. A second tenant does separate two groups, but it duplicates every
   client, resource server, role and key the groups share, gives no per-client choice, and leaves
-  [#64](https://github.com/NCodeGroup/identity/issues/64) to invent the connection resource alone.
+  [#64](https://github.com/NCodeGroup/Identity/issues/64) to invent the connection resource alone.
 - **B. A local-database resource for accounts alone.** Rejected. It covers the local cases, but
-  [#64](https://github.com/NCodeGroup/identity/issues/64)'s connection model would sit beside it with its own enablement
+  [#64](https://github.com/NCodeGroup/Identity/issues/64)'s connection model would sit beside it with its own enablement
   and linkage, and the two would have to be joined later.
 - **C. Connections, with identities still keyed by `(issuer, subject)`.** Rejected. A local connection can take a
   derived issuer, but two upstream connections to one issuer collide, and avoiding that means inventing an issuer, which
@@ -259,7 +259,7 @@ local-accounts section's records by connection id.
 - A tenant can keep groups of users apart, give each its own store and policy, and let each client choose among them. A
   one-group tenant configures nothing.
 - A local account's email is unique within its connection, and a connection can sign users in by email.
-- [#64](https://github.com/NCodeGroup/identity/issues/64) adds strategies to a resource that exists, with enablement,
+- [#64](https://github.com/NCodeGroup/Identity/issues/64) adds strategies to a resource that exists, with enablement,
   linkage, management routes and settings in place.
 - Every sign-in path attaches a connection: the interactive verifier, the password grant, token exchange's subject
   validation and every host-registered scheme. A path that does not provisions nothing, which fails closed.
@@ -282,8 +282,8 @@ local-accounts section's records by connection id.
 
 ## References
 
-- [#931](https://github.com/NCodeGroup/identity/issues/931): building this record's decision.
-  [#64](https://github.com/NCodeGroup/identity/issues/64): enterprise connections built on it.
+- [#931](https://github.com/NCodeGroup/Identity/issues/931): building this record's decision.
+  [#64](https://github.com/NCodeGroup/Identity/issues/64): enterprise connections built on it.
 - [ADR-1035](1035-an-end-user-is-one-tenant-scoped-principal-that-every-authentication-entry-point-resolves-to.md):
   principals, identities, resolution and linking.
 - [ADR-1051](1051-a-local-account-belongs-to-one-local-connection-behind-a-named-pluggable-store-seam.md): local accounts and

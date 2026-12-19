@@ -177,4 +177,4 @@ changes.
 - [ADR-1003](1003-the-family-versions-in-lockstep-from-one-version-json-and-ships-source-linked-symbol-packages.md):
   lockstep versioning.
 - Aspire JavaScript hosting and resource health checks (`WithHttpHealthCheck`, `WaitFor`).
-- Issues [#143](https://github.com/NCodeGroup/identity/issues/143) and #401.
+- Issues [#143](https://github.com/NCodeGroup/Identity/issues/143) and #401.

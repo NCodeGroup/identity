@@ -7,12 +7,14 @@
 ## Context
 
 A client's settings are coherent with the effective settings of its tenant when every registered coherence rule is
-satisfied ([ADR-1206](1206-a-clients-settings-are-checked-by-registered-coherence-rules-wherever-they-are-written-or-bounded.md)).
+satisfied
+([ADR-1206](1206-a-clients-settings-are-checked-by-registered-coherence-rules-wherever-they-are-written-or-bounded.md)).
 A management write is refused while it would make a stored client incoherent. A change of the platform's settings that
 is not a write, a configuration reload or a deployment, cannot be refused, so the reconciliation logs each stored client
-that the change makes incoherent ([ADR-1412](1412-a-settings-change-reaches-every-replica-at-once-and-is-reconciled-per-team-against-what-changed.md)).
+that the change makes incoherent
+([ADR-1412](1412-a-settings-change-reaches-every-replica-at-once-and-is-reconciled-per-team-against-what-changed.md)).
 An operator without the logs cannot find those clients, and each of them fails at its next request (issue
-[#278](https://github.com/NCodeGroup/identity/issues/278)).
+[#278](https://github.com/NCodeGroup/Identity/issues/278)).
 
 A stored settings document can also name a setting, a value or a scope that the registered settings cannot honor: an
 unregistered setting, a value outside its domain, or a setting outside its scope
@@ -27,11 +29,11 @@ Three forces follow from one unreadable document:
 - A settings write refuses only the violations that its change introduces. To find them, the walks over the stored
   tenants and clients throw the `JsonException` for the unreadable document, an exception that escapes fails the write
   with `500`, and one such document blocks every platform write. An unreadable document that a write replaces blocks the
-  very write that would repair it (issue [#295](https://github.com/NCodeGroup/identity/issues/295)).
+  very write that would repair it (issue [#295](https://github.com/NCodeGroup/Identity/issues/295)).
 - A request that needs the effective settings of the document's owner cannot do its work without it: the read of the
   effective settings, the creation of a client, the report, and the judgment of a password's policy. The resolver throws
   a `JsonException`, and an exception that escapes answers `500`, which tells the caller that the server failed, not
-  which document to replace (issue [#301](https://github.com/NCodeGroup/identity/issues/301)).
+  which document to replace (issue [#301](https://github.com/NCodeGroup/Identity/issues/301)).
 - The caller needs a way to list the incoherent clients without the logs.
 
 ## Decision
@@ -187,9 +189,9 @@ The chosen option is the typed exception, one filter, log-and-continue walks and
 
 - [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#name-409-conflict) §15.5.10 — 409 Conflict.
 - [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) — problem details for HTTP APIs.
-- Issues [#278](https://github.com/NCodeGroup/identity/issues/278),
-  [#295](https://github.com/NCodeGroup/identity/issues/295) and
-  [#301](https://github.com/NCodeGroup/identity/issues/301).
+- Issues [#278](https://github.com/NCodeGroup/Identity/issues/278),
+  [#295](https://github.com/NCodeGroup/Identity/issues/295) and
+  [#301](https://github.com/NCodeGroup/Identity/issues/301).
 - [ADR-1080](1080-filtered-reads-are-intent-named-store-methods-and-growing-criteria-are-init-only-dtos.md) — a computed
   predicate cannot be pushed to the database.
 - [ADR-1139](1139-setting-names-are-a-closed-vocabulary-changed-outright-and-settings-the-server-cannot-honor-fail-loudly.md)

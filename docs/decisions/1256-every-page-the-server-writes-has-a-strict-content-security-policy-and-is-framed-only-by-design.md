@@ -16,7 +16,7 @@ they are secured:
 - Antiforgery is the only component that sets a framing policy on the interactive pages, and ASP.NET Core antiforgery
   adds `X-Frame-Options: SAMEORIGIN` to a response only when it stores an antiforgery cookie. A browser that sends its
   cookie back is served those pages with no framing policy, so a page's protection would depend on whether the browser
-  has visited before (issue [#303](https://github.com/NCodeGroup/identity/issues/303)).
+  has visited before (issue [#303](https://github.com/NCodeGroup/Identity/issues/303)).
 - A page that writes its own headers carries what its author remembered: `frame-ancestors` does not fall back to
   `default-src`, so a policy that omits it can be framed.
 - The pages need different policies. The `check_session_iframe` is framed cross-site by relying parties by design
@@ -151,7 +151,7 @@ and the `form_post` response only by its client's origin.**
   and `response_mode=form_post` in an iframe receives the response in a frame of its own page, and the client is the
   response's recipient, so its frame enables no clickjacking.
 - **The model in an Abstractions package.** Rejected: an `*.Abstractions` package holds contracts and data only (issue
-  [#513](https://github.com/NCodeGroup/identity/issues/513)), and these types hold logic.
+  [#513](https://github.com/NCodeGroup/Identity/issues/513)), and these types hold logic.
 - **The model in an implementation package.** Rejected: `NCode.Identity.OpenId.Authentication.Interactive` also writes
   pages, and [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md) forbids an
   implementation package to reference another.

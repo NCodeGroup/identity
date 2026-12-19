@@ -9,7 +9,7 @@
 Kestrel adds `Server: Kestrel` to every response by default. Naming the server software helps an anonymous caller
 fingerprint the stack, and the
 [OWASP HTTP Headers Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
-recommends that a response not name it (issue [#808](https://github.com/NCodeGroup/identity/issues/808)).
+recommends that a response not name it (issue [#808](https://github.com/NCodeGroup/Identity/issues/808)).
 
 Two facts shape where the setting lives:
 
@@ -43,7 +43,7 @@ TLS. Any host composed from the family calls it the same way.
 
 ## References
 
-- Issue [#808](https://github.com/NCodeGroup/identity/issues/808)
+- Issue [#808](https://github.com/NCodeGroup/Identity/issues/808)
 - [OWASP HTTP Headers Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
 - [ADR-1447](1447-each-host-composes-forwarded-header-trust-and-strict-transport-security-from-one-general-package.md),
   [ADR-1499](1499-the-host-accepts-only-tls-1-2-and-1-3-with-aead-cipher-suites.md)

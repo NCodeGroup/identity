@@ -8,7 +8,7 @@
 
 A host behind a TLS-terminating ingress that speaks plain HTTP to the pod carries an HTTPS redirect it cannot use: the
 request reaches the pod as HTTP, so the redirect middleware has no HTTPS port to redirect to and warns about it (issue
-[#774](https://github.com/NCodeGroup/identity/issues/774)). The same shape leaves the hop from the proxy to the pod
+[#774](https://github.com/NCodeGroup/Identity/issues/774)). The same shape leaves the hop from the proxy to the pod
 unencrypted. Transport security should hold by construction, not by a setting that an operator has to remember.
 
 Three facts shape the check:
@@ -108,7 +108,7 @@ The environment's name never skips the check.
 
 ## References
 
-- Issue [#774](https://github.com/NCodeGroup/identity/issues/774)
+- Issue [#774](https://github.com/NCodeGroup/Identity/issues/774)
 - [ADR-1433](1433-a-bff-host-checks-every-endpoints-bff-metadata-at-start-and-again-whenever-the-endpoints-change.md),
   [ADR-1370](1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md),
   [ADR-1447](1447-each-host-composes-forwarded-header-trust-and-strict-transport-security-from-one-general-package.md),

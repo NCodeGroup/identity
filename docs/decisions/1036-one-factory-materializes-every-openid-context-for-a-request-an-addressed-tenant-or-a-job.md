@@ -152,4 +152,4 @@ runs on the request's context under the route's tenant scope.
 - [ADR-1112](1112-every-end-of-a-session-runs-one-termination-seam-once-revoking-the-grants-issued-under-it.md): the session-termination seam the administrative surface drives.
 - [ADR-1001](1001-behavior-is-a-service-a-strategy-collection-or-a-mediator-seam-chosen-by-one-ladder.md): the service,
   strategy and mediator model the factory follows.
-- [#63](https://github.com/NCodeGroup/identity/issues/63): the administrative sessions surface.
+- [#63](https://github.com/NCodeGroup/Identity/issues/63): the administrative sessions surface.

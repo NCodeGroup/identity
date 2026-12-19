@@ -23,8 +23,8 @@ interactive seed and the conformance seed. They are held to these forces:
   issued before.
 - A library that carries one host's identifiers, such as dev-server origins, client ids and redirect URIs, as defaults
   cannot be configured to drop them. The configuration binder appends configured entries to a collection that already
-  holds some, so configuration can extend such a default but never replace it
-  (issue [#98](https://github.com/NCodeGroup/identity/issues/98)).
+  holds some, so configuration can extend such a default but never replace it (issue
+  [#98](https://github.com/NCodeGroup/Identity/issues/98)).
 - Seeded clients are stored in the database, so they outlive the process that created them. A seed that runs in every
   host persists clients in hosts that never asked for them, such as the Conformance environment, which drives an
   entirely different set of clients.
@@ -219,6 +219,6 @@ intercepts keys in memory, no root key provider is a default, and no development
   [ADR-1447](1447-each-host-composes-forwarded-header-trust-and-strict-transport-security-from-one-general-package.md),
   [ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md) and
   [ADR-1512](1512-an-instance-is-set-up-once-through-a-one-time-setup-token-that-creates-a-root-global-administrator.md).
-- [NCodeGroup/identity#98](https://github.com/NCodeGroup/identity/issues/98),
-  [#441](https://github.com/NCodeGroup/identity/issues/441),
-  [#495](https://github.com/NCodeGroup/identity/issues/495) and [#496](https://github.com/NCodeGroup/identity/issues/496).
+- [NCodeGroup/Identity#98](https://github.com/NCodeGroup/Identity/issues/98),
+  [#441](https://github.com/NCodeGroup/Identity/issues/441), [#495](https://github.com/NCodeGroup/Identity/issues/495)
+  and [#496](https://github.com/NCodeGroup/Identity/issues/496).

@@ -112,4 +112,4 @@ names through the store's indexes, ends them, and only then records the token.**
 - [ADR-1290](1290-the-bff-keeps-each-session-as-an-encrypted-server-side-record-under-a-cookie-handle.md) — the session
   record and indexes
 - OpenID Connect RP-Initiated Logout 1.0, OpenID Connect Back-Channel Logout 1.0, RFC 7009 (revocation)
-- Issues #123, #394 and [NCodeGroup/identity#442](https://github.com/NCodeGroup/identity/issues/442)
+- Issues #123, #394 and [NCodeGroup/Identity#442](https://github.com/NCodeGroup/Identity/issues/442)

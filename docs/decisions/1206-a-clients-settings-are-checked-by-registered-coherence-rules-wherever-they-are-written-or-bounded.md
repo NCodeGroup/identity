@@ -135,9 +135,9 @@ lowers is a violation.**
 
 ## References
 
-- Issues [#231](https://github.com/NCodeGroup/identity/issues/231),
-  [#246](https://github.com/NCodeGroup/identity/issues/246) and
-  [#262](https://github.com/NCodeGroup/identity/issues/262).
+- Issues [#231](https://github.com/NCodeGroup/Identity/issues/231),
+  [#246](https://github.com/NCodeGroup/Identity/issues/246) and
+  [#262](https://github.com/NCodeGroup/Identity/issues/262).
 - Code: `NCode.Identity.OpenId.Authentication.Clients.IClientCoherenceRule`,
   `NCode.Identity.OpenId.Authentication.Clients.Coherence.RegisteredValueCoherenceRule`,
   `NCode.Identity.Settings.SettingDescriptor`, `NCode.Identity.Server.SeededClientValidator`.

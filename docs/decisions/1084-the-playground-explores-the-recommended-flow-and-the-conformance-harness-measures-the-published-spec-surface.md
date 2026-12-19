@@ -27,12 +27,12 @@ Two constraints shape the harness:
   certificates and CIBA ping and push need a secret, a client certificate or a server-to-server call that CORS and the
   browser secret model forbid.
 - **An authoritative oracle exists.** The OpenID Foundation Conformance Suite
-  ([#124](https://github.com/NCodeGroup/identity/issues/124),
+  ([#124](https://github.com/NCodeGroup/Identity/issues/124),
   [`docs/conformance-testing.md`](../conformance-testing.md)) is the certified harness. The in-house tools complement
   it: a fast, always-on, self-hosted pre-flight, not a re-implementation of a certified suite's judgment.
 
 The Selenium-driven sign-in and consent surface that the external suite automates is `apps/auth`
-([#125](https://github.com/NCodeGroup/identity/issues/125)), so the conformance dashboard does not duplicate it.
+([#125](https://github.com/NCodeGroup/Identity/issues/125)), so the conformance dashboard does not duplicate it.
 
 ## Decision
 
@@ -95,11 +95,10 @@ back-channel logout. It signs with a Node `crypto` key loaded through `--private
 algorithm from the key (overridable), builds the compact-JWS client assertion (OpenID Connect Core §9) and the DPoP
 proof (RFC 9449 §4), and exits non-zero on any failed probe.
 
-The OpenID Foundation Conformance Suite is the authoritative oracle.
-`build/conformance/run-conformance.ps1` launches the provider, runs the runner as a pre-flight, brings up the
-prebuilt-image suite and drives its OP plans against committed baselines
-([`docs/conformance/external-suite.md`](../conformance/external-suite.md)). No CI pipeline runs it
-([#124](https://github.com/NCodeGroup/identity/issues/124)).
+The OpenID Foundation Conformance Suite is the authoritative oracle. `build/conformance/run-conformance.ps1` launches
+the provider, runs the runner as a pre-flight, brings up the prebuilt-image suite and drives its OP plans against
+committed baselines ([`docs/conformance/external-suite.md`](../conformance/external-suite.md)). No CI pipeline runs it
+([#124](https://github.com/NCodeGroup/Identity/issues/124)).
 
 The harness is a measurement surface: it measures the provider's protocol capabilities and implements none of them.
 
@@ -147,10 +146,11 @@ catalog, and splits exercise between browser, headless runner and the certified 
 
 ## References
 
-- Issues: [#129](https://github.com/NCodeGroup/identity/issues/129) (the spec-coverage harness),
-  [#135](https://github.com/NCodeGroup/identity/issues/135) (the surfaces), [#124](https://github.com/NCodeGroup/identity/issues/124)
-  (the external suite), [#125](https://github.com/NCodeGroup/identity/issues/125) (the sign-in and consent surface),
-  [#130](https://github.com/NCodeGroup/identity/issues/130) (the runner's signer).
+- Issues: [#129](https://github.com/NCodeGroup/Identity/issues/129) (the spec-coverage harness),
+  [#135](https://github.com/NCodeGroup/Identity/issues/135) (the surfaces),
+  [#124](https://github.com/NCodeGroup/Identity/issues/124) (the external suite),
+  [#125](https://github.com/NCodeGroup/Identity/issues/125) (the sign-in and consent surface),
+  [#130](https://github.com/NCodeGroup/Identity/issues/130) (the runner's signer).
 - Code: `frontend/apps/playground` (`flow.ts`), `frontend/apps/conformance`, `frontend/apps/conformance-runner`,
   `frontend/packages/conformance-core`, `build/conformance/run-conformance.ps1`.
 - Platform: [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md),

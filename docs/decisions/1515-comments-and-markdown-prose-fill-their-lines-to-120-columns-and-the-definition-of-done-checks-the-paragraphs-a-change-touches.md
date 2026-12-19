@@ -9,11 +9,11 @@
 Comments and Markdown prose are text that no formatter rewraps, and their width and fill are a recurring finding in
 review. Four forces shape the rule:
 
-- **Review alone enforces it.** Review rounds on pull request [#851](https://github.com/NCodeGroup/identity/pull/851)
+- **Review alone enforces it.** Review rounds on pull request [#851](https://github.com/NCodeGroup/Identity/pull/851)
   spent many findings on the width and the fill of doc comments, work a tool can decide. Reviews of three more pull
   requests found Markdown paragraphs, such as a README's and a changelog entry's, and `//` comments left short or past
   120 columns, each fixed by hand, while the `///` paragraphs a check covered drew no such finding
-  ([#1099](https://github.com/NCodeGroup/identity/issues/1099)).
+  ([#1099](https://github.com/NCodeGroup/Identity/issues/1099)).
 - **No formatter rewraps a comment or a Markdown paragraph.** CSharpier and Prettier format code at 100 columns and
   leave comments as written, and Prettier, which the frontend gate runs over `frontend`'s Markdown, keeps prose line
   breaks as written.
@@ -41,9 +41,10 @@ checks the paragraphs a change adds or edits.**
    C# raw string literal is no comment.
 3. **A Markdown paragraph is a paragraph, a list item or a blockquote's paragraph, and it keeps its prefix on every
    line.** A heading, a table row, a fenced or indented code block, an HTML line or comment, a link reference
-   definition, a callout's `[!NOTE]` line, a thematic break, the front matter and a hard break keep their lines. The
-   files the project template owns keep the template's layout and are not checked, and neither is `frontend/AGENTS.md`,
-   which `turbo` writes, or a file in a `vendor` folder.
+   definition, a callout's `[!NOTE]` line, a thematic break, the front matter, a hard break and a metadata line of a
+   decision record's header, such as `- **Status:** Accepted`, which `build/adr-index.ps1` reads whole, keep their
+   lines. The files the project template owns keep the template's layout and are not checked, and neither is
+   `frontend/AGENTS.md`, which `turbo` writes, or a file in a `vendor` folder.
 4. **`build/doc-comment-fill.ps1` checks the paragraphs a change adds or edits.** It measures from the merge base of
    `HEAD` and `-Base`, and `-Fix` reflows the paragraphs it reports, except one whose reflow would start a line with a
    word that opens a block, such as a list marker, which it leaves as written. `-All` checks every paragraph in scope.

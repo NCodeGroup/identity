@@ -11,7 +11,7 @@ A management resource that is written under optimistic concurrency carries a `co
 of it sends the same token in the `ETag` response header. A write sends the token back in `If-Match`, and a route
 answers `412` when it does not match
 ([project-template ADR-0125](project-template/0125-a-write-that-loses-a-race-is-answered-412.md)). Three forces shape
-the format (issue [#782](https://github.com/NCodeGroup/identity/issues/782)):
+the format (issue [#782](https://github.com/NCodeGroup/Identity/issues/782)):
 
 - **An `ETag` is a quoted entity tag.** RFC 9110 §8.8.3 defines the value as an opaque string between double quotes,
   optionally prefixed `W/` for a weak tag. A header value without the quotes is not an entity tag.
@@ -88,5 +88,5 @@ state.
   problem document that its route declares.
 - [project-template ADR-0125](project-template/0125-a-write-that-loses-a-race-is-answered-412.md): a write that loses a
   race is answered `412`.
-- Issue [#782](https://github.com/NCodeGroup/identity/issues/782)
+- Issue [#782](https://github.com/NCodeGroup/Identity/issues/782)
 - Code: `src/NCode.Identity.OpenId.Management.Abstractions/Endpoints/ManagementEntityTags.cs`

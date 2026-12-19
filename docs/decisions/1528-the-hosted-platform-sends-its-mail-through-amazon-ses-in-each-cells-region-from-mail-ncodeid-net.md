@@ -33,9 +33,9 @@ domain under DMARC `p=reject`.**
 2. **Identity.** The domain identity is `mail.ncodeid.net` with Easy DKIM's three CNAME records, the MAIL FROM domain is
    `bounce.mail.ncodeid.net` with its MX record and SPF `v=spf1 include:amazonses.com -all` so that SPF aligns as well
    as DKIM, and the DMARC policy stays `p=reject`. The platform's OpenTofu writes the records in the `ncodeid.net` zone
-   ([#750](https://github.com/NCodeGroup/identity/issues/750)).
+   ([#750](https://github.com/NCodeGroup/Identity/issues/750)).
 3. **Sending.** The host's Amazon SES transport calls SES v2 `SendEmail` with the raw message in the cell's region, as
-   the cell's IAM role through web identity federation ([#177](https://github.com/NCodeGroup/identity/issues/177)). The
+   the cell's IAM role through web identity federation ([#177](https://github.com/NCodeGroup/Identity/issues/177)). The
    role is allowed `ses:SendEmail` and `ses:SendRawEmail` only on the `mail.ncodeid.net` identity and its configuration
    set. No SMTP credentials exist, so none is stored or rotated. A self-hoster uses the SMTP transport with any
    provider.
@@ -75,6 +75,6 @@ domain under DMARC `p=reject`.**
   the web identity federation that gives a cell's pods an AWS role.
 - [ADR-1532](1532-outbound-mail-is-a-port-that-composes-each-queued-message-at-delivery-for-a-replaceable-transport-with-smtp-and-amazon-ses-adapters.md):
   the mail port and its SMTP and Amazon SES adapters.
-- Issues [#177](https://github.com/NCodeGroup/identity/issues/177),
-  [#750](https://github.com/NCodeGroup/identity/issues/750), [#859](https://github.com/NCodeGroup/identity/issues/859)
-  and [#911](https://github.com/NCodeGroup/identity/issues/911).
+- Issues [#177](https://github.com/NCodeGroup/Identity/issues/177),
+  [#750](https://github.com/NCodeGroup/Identity/issues/750), [#859](https://github.com/NCodeGroup/Identity/issues/859)
+  and [#911](https://github.com/NCodeGroup/Identity/issues/911).

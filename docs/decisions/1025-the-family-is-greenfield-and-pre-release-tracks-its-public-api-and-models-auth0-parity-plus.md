@@ -39,7 +39,7 @@ public API surface with an analyzer so that it evolves compatibly once released,
 version numbers and identifiers, and models Auth0 with finer control where that is cheap and principled.**
 
 1. **Greenfield, pre-release posture.** The owner's standing direction holds until the first stable release, when
-   [#535](https://github.com/NCodeGroup/identity/issues/535) retires it. `AGENTS.md`'s Landing section sets
+   [#535](https://github.com/NCodeGroup/Identity/issues/535) retires it. `AGENTS.md`'s Landing section sets
    `pre-release: untracked`, and every rule about how a text describes the product is
    [project-template ADR-0015](project-template/0015-a-pre-release-project-describes-the-product-as-it-is.md)'s.
 2. **A breaking change is judged by design quality alone.** A clean cutover beats a shim or a dual code path, and
@@ -115,7 +115,7 @@ version numbers and identifiers, and models Auth0 with finer control where that 
 
 - [project-template ADR-0015](project-template/0015-a-pre-release-project-describes-the-product-as-it-is.md)
 - [ADR-1026](1026-resource-servers-own-scopes-settings-and-keys-and-decide-a-clients-scopes-and-token-audiences.md)
-- [#535](https://github.com/NCodeGroup/identity/issues/535)
+- [#535](https://github.com/NCodeGroup/Identity/issues/535)
 - [`repository.instructions.md`](../../.github/instructions/repository.instructions.md)
 - [`docs/api-compatibility.md`](../api-compatibility.md)
 - [`Directory.Build.targets`](../../Directory.Build.targets)

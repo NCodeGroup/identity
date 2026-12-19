@@ -97,7 +97,7 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
    [ADR-1541](1541-the-registration-builder-is-ncode-registration-a-standalone-package-in-a-repository-of-its-own.md)
    and this one among them; the product's repository records its own engineering rules, citing this repository's where
    it takes the same rule.
-6. **ADR-1502 with the product elsewhere.** The move rewrites ADR-1502: `NCodeGroup/identity` holds NCode.Identity's
+6. **ADR-1502 with the product elsewhere.** The move rewrites ADR-1502: `NCodeGroup/Identity` holds NCode.Identity's
    packages; NCode.Jose is a product of its own whose code, decisions and issues are in `NCodeGroup/Jose`, as
    NCode.Buffers' are in `NCodeGroup/Buffers`; a change NCode.Identity needs in it starts as an issue there; and
    NCode.Identity's decisions on how it uses the product stay here. Its decision 7 names the product's packages by
@@ -146,5 +146,5 @@ product's as `NCodeGroup/Jose ADR-NNNN`, linked at the release tag that first ho
   product's version
 - [`docs/decisions/README.md`](README.md) — the citation of another repository's record
 - [`build/adr-index.ps1`](../../build/adr-index.ps1) — the citation check
-- [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)
-- [#1076](https://github.com/NCodeGroup/identity/issues/1076) (a record held under another number)
+- [#1012](https://github.com/NCodeGroup/Identity/issues/1012) (this decision)
+- [#1076](https://github.com/NCodeGroup/Identity/issues/1076) (a record held under another number)

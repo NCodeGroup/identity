@@ -68,5 +68,5 @@ NCode.Secrets key model, and no package of NCode.Secrets or NCode.Jose reference
   — the key-type catalog and its descriptors
 - [`IKeyWrapper`](../../src/NCode.Identity.Secrets.Abstractions/KeyWrapping/IKeyWrapper.cs) — secrets management's key
   wrapper
-- [#1013](https://github.com/NCodeGroup/identity/issues/1013) (the split)
-- [#1106](https://github.com/NCodeGroup/identity/issues/1106) (the key model from NCode.Secrets)
+- [#1013](https://github.com/NCodeGroup/Identity/issues/1013) (the split)
+- [#1106](https://github.com/NCodeGroup/Identity/issues/1106) (the key model from NCode.Secrets)

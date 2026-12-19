@@ -6,10 +6,11 @@
 
 ## Context
 
-FAPI 2.0 readiness (issue [#54](https://github.com/NCodeGroup/identity/issues/54)) requires strong client
+FAPI 2.0 readiness (issue [#54](https://github.com/NCodeGroup/Identity/issues/54)) requires strong client
 authentication: a confidential client proves its identity with asymmetric cryptography rather than a shared secret.
-`private_key_jwt` ([ADR-1102](1102-a-client-authenticates-with-a-single-use-jwt-assertion-signed-by-its-key-or-its-secret.md))
-is one of the two permitted mechanisms; mutual-TLS client authentication
+`private_key_jwt`
+([ADR-1102](1102-a-client-authenticates-with-a-single-use-jwt-assertion-signed-by-its-key-or-its-secret.md)) is one of
+the two permitted mechanisms; mutual-TLS client authentication
 ([RFC 8705 §2](https://datatracker.ietf.org/doc/html/rfc8705#section-2)) is the other. RFC 8705 defines two methods:
 
 - **`tls_client_auth` (§2.1).** A PKI-issued certificate whose subject distinguished name or a subject alternative name
@@ -154,7 +155,7 @@ subject, and trusts no certificate when none are configured. The proxy only requ
 - [RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705) §2, §2.1, §2.1.2, §2.2: mutual-TLS client authentication.
 - RFC 4514, RFC 4517 and RFC 4518: distinguished-name syntax, matching and string preparation. RFC 5280: the
   `clientAuth` extended key usage.
-- Issue [#54](https://github.com/NCodeGroup/identity/issues/54): FAPI 2.0 readiness.
+- Issue [#54](https://github.com/NCodeGroup/Identity/issues/54): FAPI 2.0 readiness.
 - Code: `MutualTlsClientAuthenticationHandler`, `IClientCertificateChainValidator`, `IClientCertificateResolver`,
   `DistinguishedName` and `AsymmetricSecretKey.CertificateRawData`.
 - [ADR-1097](1097-access-tokens-are-sender-constrained-by-dpop-or-mutual-tls-through-one-proof-of-possession-seam.md),

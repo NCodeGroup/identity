@@ -28,7 +28,7 @@ their own words.
 
 ## Layout
 
-This repository, `NCodeGroup/identity`, holds the product: packages, hosts, images, the chart, the frontend, and the
+This repository, `NCodeGroup/Identity`, holds the product: packages, hosts, images, the chart, the frontend, and the
 decisions and issues of the product and its platform. `NCodeGroup/identity-platform` holds the platform's
 infrastructure, and the private `NCodeGroup/identity-cloud` only the managed offering's proprietary parts
 ([ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md)).
@@ -256,8 +256,8 @@ so a bare ADR number names one record. Eleven family records override template r
   nothing.
 
 One family record conflicts with a template record:
-[ADR-1242](docs/decisions/1242-deferred-work-runs-through-a-replaceable-job-dispatch-port-with-a-concurrent-in-process-default.md) with
-project-template ADR-0141, tracked in [#25](https://github.com/NCodeGroup/identity/issues/25).
+[ADR-1242](docs/decisions/1242-deferred-work-runs-through-a-replaceable-job-dispatch-port-with-a-concurrent-in-process-default.md)
+with project-template ADR-0141, tracked in [#25](https://github.com/NCodeGroup/Identity/issues/25).
 
 [`convention-audit.instructions.md`](.github/instructions/convention-audit.instructions.md) holds this repository's
 own sweeps for `/audit-conventions`.
@@ -287,13 +287,15 @@ applies to every `.md` file; [`.claude/rules/markdown.md`](.claude/rules/markdow
 ## Known pending work
 
 Pending work — deferred decisions, feature gaps, follow-ups and review findings — is tracked as
-[GitHub issues](https://github.com/NCodeGroup/identity/issues), the single source of truth for it
-([ADR-1306](docs/decisions/1306-pending-work-is-tracked-as-github-issues-linked-by-address-in-repository-files.md)). Record a pending item as an issue labeled by
-its area (and a non-obvious decision in an ADR), not in chat history or volatile agent memory
-([project-template ADR-0001](docs/decisions/project-template/0001-conventions-and-lessons-live-in-the-repository.md)). A pull request that completes an issue
-closes it with `Closes #<number>`. The same issues and [`docs/decisions/`](docs/decisions/) also hold the pending work
-and decisions of [`NCodeGroup/identity-platform`](https://github.com/NCodeGroup/identity-platform), whose pull
-requests close an issue here with `Closes NCodeGroup/identity#<number>`
+[GitHub issues](https://github.com/NCodeGroup/Identity/issues), the single source of truth for it
+([ADR-1306](docs/decisions/1306-pending-work-is-tracked-as-github-issues-linked-by-address-in-repository-files.md)).
+Record a pending item as an issue labeled by its area (and a non-obvious decision in an ADR), not in chat history or
+volatile agent memory
+([project-template ADR-0001](docs/decisions/project-template/0001-conventions-and-lessons-live-in-the-repository.md)). A
+pull request that completes an issue closes it with `Closes #<number>`. The same issues and
+[`docs/decisions/`](docs/decisions/) also hold the pending work and decisions of
+[`NCodeGroup/identity-platform`](https://github.com/NCodeGroup/identity-platform), whose pull requests close an issue
+here with `Closes NCodeGroup/Identity#<number>`
 ([ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md)).
 
 ## Plan-and-execute workflow

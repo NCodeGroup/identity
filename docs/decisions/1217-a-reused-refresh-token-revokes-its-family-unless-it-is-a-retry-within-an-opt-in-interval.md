@@ -21,7 +21,7 @@ such as several devices with no server-side session.
 A legitimate client can also present a rotated token again. A client that lost the response of a rotation does, and so
 do two tabs of one browser that refresh at the same time, so each of them would lose its session. Auth0 offers a reuse
 interval and Okta a grace period for this, and FAPI 2.0 §5.3.2.1 Note 1 requires an authorization server that rotates
-refresh tokens to let a client retry (issue [#270](https://github.com/NCodeGroup/identity/issues/270)).
+refresh tokens to let a client retry (issue [#270](https://github.com/NCodeGroup/Identity/issues/270)).
 
 ## Decision
 
@@ -118,11 +118,11 @@ token is presented within it, which is a retry.**
   same time both keep their session.
 - A stolen rotated token that is used within the interval receives a branch. Reuse detection still revokes the whole
   family when a spent token is presented outside the interval, and revoking any token of the family ends every branch.
-- A retry that is answered is audited as a retry (issue [#275](https://github.com/NCodeGroup/identity/issues/275)), and
+- A retry that is answered is audited as a retry (issue [#275](https://github.com/NCodeGroup/Identity/issues/275)), and
   a retry that is refused records no event.
 - A client that requires a retry, as the FAPI 2.0 security profile does, and whose refresh tokens rotate has a reuse
   interval, because the coherence rule of decision 11 refuses a client without one (issue
-  [#272](https://github.com/NCodeGroup/identity/issues/272)).
+  [#272](https://github.com/NCodeGroup/Identity/issues/272)).
 - `IPersistedGrantService` declares `AddToRefreshTokenLineageOrDefault` and `RevokeByRefreshTokenLineageAsync`,
   `ITokenService` declares `ReissueRefreshTokenAsync`, `IGrantStore` declares `GetActiveByRefreshTokenLineageAsync`,
   and `IAuditEventRecorder` declares `RecordRefreshTokenRetryAsync`, so every implementation of one of them implements
@@ -146,9 +146,9 @@ token is presented within it, which is a retry.**
 - [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) — OAuth 2.0 Security Best Current Practice (§4.14.2).
 - [RFC 7009](https://www.rfc-editor.org/rfc/rfc7009) — OAuth 2.0 Token Revocation (§2.1).
 - [FAPI 2.0 Security Profile](https://openid.net/specs/fapi-security-profile-2_0-final.html) (§5.3.2.1).
-- Issues [#270](https://github.com/NCodeGroup/identity/issues/270),
-  [#272](https://github.com/NCodeGroup/identity/issues/272) and
-  [#275](https://github.com/NCodeGroup/identity/issues/275).
+- Issues [#270](https://github.com/NCodeGroup/Identity/issues/270),
+  [#272](https://github.com/NCodeGroup/Identity/issues/272) and
+  [#275](https://github.com/NCodeGroup/Identity/issues/275).
 - Code: `NCode.Identity.OpenId.Authentication.Endpoints.Token.RefreshToken.DefaultRefreshTokenGrantHandler`,
   `NCode.Identity.OpenId.Authentication.Tokens.DefaultTokenService`,
   `NCode.Identity.OpenId.Authentication.Persistence.DefaultPersistedGrantService`,

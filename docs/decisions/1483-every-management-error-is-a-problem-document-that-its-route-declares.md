@@ -188,8 +188,6 @@ answers `404` and `409` from the rows it read, and each route declares every pro
 - Code: `NCode.Identity.OpenId.Management.Endpoints.StoreConcurrencyEndpointFilter`, `ManagementRootGroup`,
   `ManagementProblemResponseMiddleware`, `NCode.Identity.AspNetCore.RetryAfterProblem`,
   `frontend/packages/store/src/apiError.ts`.
-- Issues [#261](https://github.com/NCodeGroup/identity/issues/261),
-  [#571](https://github.com/NCodeGroup/identity/issues/571),
-  [#700](https://github.com/NCodeGroup/identity/issues/700),
-  [#701](https://github.com/NCodeGroup/identity/issues/701),
-  [#708](https://github.com/NCodeGroup/identity/issues/708)
+- Issues [#261](https://github.com/NCodeGroup/Identity/issues/261),
+  [#571](https://github.com/NCodeGroup/Identity/issues/571), [#700](https://github.com/NCodeGroup/Identity/issues/700),
+  [#701](https://github.com/NCodeGroup/Identity/issues/701), [#708](https://github.com/NCodeGroup/Identity/issues/708)

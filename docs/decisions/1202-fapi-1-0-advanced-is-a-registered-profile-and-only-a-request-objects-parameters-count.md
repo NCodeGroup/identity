@@ -121,7 +121,7 @@ all require using only the request object's parameters.
   response modes. The seed accepts a client's `Jwks`, imported under the same client-key policy as a dynamically
   registered `jwks` so a key set the policy refuses stops the seeding, and its `SecurityProfiles`. Keys and certificates
   go to a gitignored folder so no private key is committed, and the coverage matrix has a `profile-fapi1-advanced` row.
-  The first end-to-end run is pending in [#124](https://github.com/NCodeGroup/identity/issues/124).
+  The first end-to-end run is pending in [#124](https://github.com/NCodeGroup/Identity/issues/124).
 - A host that omits `AllowAnyClientCertificate()` has Kestrel refuse every self-signed certificate and every
   certificate from a tenant's own PKI before the OP sees it.
 
@@ -134,4 +134,4 @@ all require using only the request object's parameters.
   [ADR-1141](1141-a-response-type-is-a-whole-value-and-the-listed-values-alone-control-front-channel-tokens.md),
   [ADR-1206](1206-a-clients-settings-are-checked-by-registered-coherence-rules-wherever-they-are-written-or-bounded.md)
 - FAPI 1.0 Part 2: Advanced §5.2.2; RFC 9101 §6.3; RFC 9126 §2.1; RFC 8705; RFC 6749 §4.1.2.1
-- Issue [#124](https://github.com/NCodeGroup/identity/issues/124)
+- Issue [#124](https://github.com/NCodeGroup/Identity/issues/124)

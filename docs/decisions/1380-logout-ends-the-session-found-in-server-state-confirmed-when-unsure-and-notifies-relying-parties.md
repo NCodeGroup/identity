@@ -9,8 +9,7 @@
 An `end_session_endpoint` that ends the end user's session for any request that reaches it lets a cross-site link or
 form sign the end user out (logout CSRF). OpenID Connect RP-Initiated Logout 1.0 section 2 says "the OP MUST ask the
 End-User this question if an id_token_hint was not provided or if the supplied ID Token does not belong to the current
-OP session with the RP and/or currently logged in End-User"
-([#494](https://github.com/NCodeGroup/identity/issues/494)).
+OP session with the RP and/or currently logged in End-User" ([#494](https://github.com/NCodeGroup/Identity/issues/494)).
 
 A pairwise subject ([ADR-1093](1093-a-pairwise-subject-is-a-one-way-projection-of-the-principal-over-a-verified-sector.md))
 is a one-way, stateless projection of the stable `PrincipalId`, with no persisted mapping, the same property the grant
@@ -151,7 +150,7 @@ keeps a client's registration within what its tenant supports.
 
 - [OpenID Connect RP-Initiated Logout 1.0](https://openid.net/specs/openid-connect-rpinitiated-1_0.html) section 2 and
   [Back-Channel Logout 1.0](https://openid.net/specs/openid-connect-backchannel-1_0.html).
-- Issue [#494](https://github.com/NCodeGroup/identity/issues/494).
+- Issue [#494](https://github.com/NCodeGroup/Identity/issues/494).
 - [`DefaultResolveEndSessionSubjectHandler.cs`](../../src/NCode.Identity.OpenId.Authentication/Endpoints/EndSession/Handlers/DefaultResolveEndSessionSubjectHandler.cs),
   [`DefaultEndSessionHandler.cs`](../../src/NCode.Identity.OpenId.Authentication/Endpoints/EndSession/Handlers/DefaultEndSessionHandler.cs),
   [`DefaultEndSessionContinueProvider.cs`](../../src/NCode.Identity.OpenId.Authentication/Endpoints/EndSession/DefaultEndSessionContinueProvider.cs),

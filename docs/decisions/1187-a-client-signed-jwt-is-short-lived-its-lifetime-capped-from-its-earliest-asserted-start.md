@@ -137,4 +137,5 @@ kind of client-signed JWT uses it through a lattice-bounded setting.**
 - [FAPI 1.0 Advanced §5.2.2](https://openid.net/specs/openid-financial-api-part-2-1_0.html)
 - [OpenID Connect CIBA Core §7.1.1](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html)
 - [Auth0 — Authenticate with Private Key JWT](https://auth0.com/docs/get-started/authentication-and-authorization-flow/authenticate-with-private-key-jwt)
-- Issues [#78](https://github.com/NCodeGroup/identity/issues/78) and [#79](https://github.com/NCodeGroup/identity/issues/79)
+- Issues [#78](https://github.com/NCodeGroup/Identity/issues/78) and
+  [#79](https://github.com/NCodeGroup/Identity/issues/79)

@@ -13,7 +13,7 @@
 # anonymously.
 #
 # The signing identity of every signature and attestation is this workflow on the release's tag:
-# https://github.com/NCodeGroup/identity/.github/workflows/publish-openapi.yml@refs/tags/<tag>
+# https://github.com/NCodeGroup/Identity/.github/workflows/publish-openapi.yml@refs/tags/<tag>
 #
 # Package visibility and the Actions access of a package are owner settings in GitHub that no workflow can change; see
 # the host chart's README, section "Published artifacts".
@@ -39,7 +39,7 @@ jobs:
 
   build:
     name: Check the release and build the OpenAPI document
-    if: github.repository == 'NCodeGroup/identity'
+    if: github.repository == 'NCodeGroup/Identity'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

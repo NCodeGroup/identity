@@ -162,4 +162,4 @@ named for its tenant, and one general helper reads a single-page bundle and serv
   `frontend/packages/vite-config/src/preset.ts`;
   `tests/NCode.Identity.OpenId.Authentication.Interactive.Tests/BuiltAuthBundleFactAttribute.cs` and
   `InteractiveBundleShellTests.cs`; `.github/workflows/frontend.yml`.
-- Issue [#612](https://github.com/NCodeGroup/identity/issues/612).
+- Issue [#612](https://github.com/NCodeGroup/Identity/issues/612).

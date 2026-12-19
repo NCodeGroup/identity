@@ -9,7 +9,7 @@
 A Postgres operator such as CloudNativePG writes the parts of a connection to a Secret of its own, `<cluster>-app` for
 CloudNativePG: `host`, `port`, `dbname`, `user`, `password`, `uri` and `jdbc-uri`. It writes no Npgsql connection
 string. Two facts follow for a host that reads one finished connection string (issue
-[#780](https://github.com/NCodeGroup/identity/issues/780)):
+[#780](https://github.com/NCodeGroup/Identity/issues/780)):
 
 - **A hand-built copy goes stale.** A deployer who assembles an Npgsql string from the operator's parts and stores it in
   a Secret of their own holds a second copy of the password, and a rotation by the operator leaves the copy behind.
@@ -111,7 +111,7 @@ password stays a password whatever characters it holds.**
 
 ## References
 
-- Issue [#780](https://github.com/NCodeGroup/identity/issues/780)
+- Issue [#780](https://github.com/NCodeGroup/Identity/issues/780)
 - [ADR-1458](1458-the-host-chart-deploys-the-server-and-an-opt-in-management-console-and-refuses-unsafe-releases.md)
 - [ADR-1180](1180-each-host-contexts-migrations-run-before-the-rollout-and-only-expand-the-schema.md)
 - [ADR-1073](1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md)

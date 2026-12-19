@@ -3,7 +3,7 @@
 - **Status:** Living runbook — update it in the same change as anything it describes.
 - **Audience:** the hosted platform's operator on call.
 - **Scope:** how an incident is paged, triaged, contained, communicated and reviewed; the organizational security policy
-  belongs to the SOC 2 work ([#844](https://github.com/NCodeGroup/identity/issues/844)).
+  belongs to the SOC 2 work ([#844](https://github.com/NCodeGroup/Identity/issues/844)).
 
 This runbook names roles, never people or phone numbers.
 
@@ -99,6 +99,6 @@ CloudTrail's event history.
 ## Review
 
 Hold a blameless review within five business days of every SEV1 and SEV2: the timeline, the cause, what worked, and
-actions filed as GitHub issues in `NCodeGroup/identity` (a security-sensitive one as a draft security advisory). Update
+actions filed as GitHub issues in `NCodeGroup/Identity` (a security-sensitive one as a draft security advisory). Update
 this runbook in the same change as anything it got wrong. Rehearse one playbook each quarter with the restore drill
-([#845](https://github.com/NCodeGroup/identity/issues/845)).
+([#845](https://github.com/NCodeGroup/Identity/issues/845)).

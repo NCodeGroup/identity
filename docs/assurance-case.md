@@ -84,7 +84,7 @@ user-facing summary.
   [ADR-1236](decisions/1236-a-password-is-judged-by-one-policy-wherever-it-is-set.md),
   [ADR-1238](decisions/1238-a-password-is-hashed-and-verified-in-its-nfc-form-on-every-path.md)).
 
-Users must not rely on certification, which is in progress ([#124](https://github.com/NCodeGroup/identity/issues/124));
+Users must not rely on certification, which is in progress ([#124](https://github.com/NCodeGroup/Identity/issues/124));
 a setting an operator widens (an implicit or hybrid response type, the opt-in password grant, anonymous dynamic client
 registration), which lowers this posture; the security of what the host runs on (database, KMS, reverse proxy), which is
 the operator's; or a development-only convenience, inert unless `LocalDevelopment:Enabled` is set.
@@ -201,7 +201,7 @@ holds.
   ([project-template ADR-0101](decisions/project-template/0101-central-package-management.md)).
 - **Response:** [SECURITY.md](../SECURITY.md) defines private reporting, coordinated disclosure and credit.
 - **Conformance:** the OpenID Foundation conformance suite runs through the spec-coverage harness, and certification is
-  in progress ([#124](https://github.com/NCodeGroup/identity/issues/124)).
+  in progress ([#124](https://github.com/NCodeGroup/Identity/issues/124)).
 
 ## Security Reviews
 

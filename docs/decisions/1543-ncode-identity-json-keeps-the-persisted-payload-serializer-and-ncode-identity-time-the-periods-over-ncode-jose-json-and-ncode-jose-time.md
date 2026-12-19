@@ -72,5 +72,5 @@ whole-second time helpers
   persisted-payload serializer
 - [`TimeProviderExtensions`](https://github.com/NCodeGroup/Jose/blob/v0.5.1/src/NCode.Jose.Time/TimeProviderExtensions.cs) — the whole-second helpers
 - [`TimerPeriod`](../../src/NCode.Identity.Time/TimerPeriod.cs) — a period NCode.Identity keeps
-- [#1016](https://github.com/NCodeGroup/identity/issues/1016) (builds this decision)
-- [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)
+- [#1016](https://github.com/NCodeGroup/Identity/issues/1016) (builds this decision)
+- [#1012](https://github.com/NCodeGroup/Identity/issues/1012) (this decision)

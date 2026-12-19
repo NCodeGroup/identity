@@ -77,7 +77,7 @@ newest major its upstream supports.
    prefix; under NVS the folder of that prefix's executables is the Node directory the AppHost prepends, so `pnpm`
    resolves beside `node`. A globally installed pnpm switches to the pin by itself (`manage-package-manager-versions`).
 5. **pnpm stays on 10, the newest major Dependabot supports.** Dependabot never bumps `packageManager`, so the pin moves
-   only deliberately. Issue [#153](https://github.com/NCodeGroup/identity/issues/153) tracks pnpm 12 with
+   only deliberately. Issue [#153](https://github.com/NCodeGroup/Identity/issues/153) tracks pnpm 12 with
    `devEngines.runtime`.
 6. **Every pnpm setting lives in `pnpm-workspace.yaml`.** `strictDepBuilds: true` makes an unreviewed install script
    fail the install instead of printing a warning, and `allowBuilds` records each decision. esbuild is `false`: its
@@ -93,7 +93,7 @@ newest major its upstream supports.
      it ages.
    - Security updates bypass both gates, and `pnpm install --frozen-lockfile` does not re-check ages.
 8. **TypeScript stays on the newest major typescript-eslint supports, the 6.x line.** Dependabot ignores TypeScript
-   majors (issue [#147](https://github.com/NCodeGroup/identity/issues/147)).
+   majors (issue [#147](https://github.com/NCodeGroup/Identity/issues/147)).
 9. **Lint is one flat `eslint.config.js` at the workspace root.** It composes `typescript-eslint` (recommended),
    `@eslint-react/eslint-plugin` (`recommended-typescript`), `eslint-plugin-react-hooks` with `@eslint-react`'s
    `disable-conflict-eslint-plugin-react-hooks` preset, and `eslint-config-prettier` last.
@@ -109,7 +109,7 @@ newest major its upstream supports.
 - **Install Corepack from npm.** Rejected: it adds back to every machine and runner a shim layer that Node itself
   dropped. pnpm and its official action provision the pinned version directly.
 - **Let pnpm manage Node as well** (`devEngines.runtime` with `pnpm/setup`). Rejected for now and deferred to
-  [#153](https://github.com/NCodeGroup/identity/issues/153): it would make the runtime a locked, checksummed dependency
+  [#153](https://github.com/NCodeGroup/Identity/issues/153): it would make the runtime a locked, checksummed dependency
   and remove NVS and `setup-node`, but Dependabot supports neither pnpm 12 lockfiles nor `devEngines`, so adopting it
   would stop security updates.
 - **Allow esbuild's build script.** Rejected: nothing needs it, and least privilege says a script runs only when a
@@ -160,8 +160,8 @@ newest major its upstream supports.
   [`build/frontend-install.ps1`](../../build/frontend-install.ps1),
   [`build/Use-PinnedNode.ps1`](../../build/Use-PinnedNode.ps1),
   [`hosts/NCode.Identity.OpenId.LocalDev/Program.cs`](../../hosts/NCode.Identity.OpenId.LocalDev/Program.cs)
-- Issues [#147](https://github.com/NCodeGroup/identity/issues/147) and
-  [#153](https://github.com/NCodeGroup/identity/issues/153)
+- Issues [#147](https://github.com/NCodeGroup/Identity/issues/147) and
+  [#153](https://github.com/NCodeGroup/Identity/issues/153)
 - [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md) (the
   frontend platform),
   [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md),

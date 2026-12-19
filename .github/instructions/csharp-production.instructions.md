@@ -182,19 +182,19 @@ than inlining the rationale.
   `[JsonExtensionData] public Dictionary<string, JsonElement>? ExtensionData { get; set; }` member, so an unrecognized
   wire member round-trips instead of being silently dropped.
 - 👁 **A persisted-at-rest payload is a schema-versioned envelope, and a stored document that lacks what the serving
-  code writes fails closed** — template
-  [Serialized and Stored Data](csharp.instructions.md#serialized-and-stored-data) and
+  code writes fails closed** — template [Serialized and Stored Data](csharp.instructions.md#serialized-and-stored-data)
+  and
   [project-template ADR-0108](../../docs/decisions/project-template/0108-persisted-documents-are-versioned-and-additive.md).
   A domain payload serialized into a stored JSON blob (the `PersistedGrant<TPayload>.Payload` path, the global
   directory's team and platform documents, and the root keys of a cell's team row) is written through
   `IPersistedPayloadSerializer` (`NCode.Identity.Json`, registered by `AddPersistedPayloadSerializer()`), not a bare
-  `JsonSerializer` call, and its members never begin with `$`. A stored document that lacks what the serving code
-  writes — the envelope, or a member the serving code always sets — is malformed: the reader throws rather than
-  supplying a default or a fallback
+  `JsonSerializer` call, and its members never begin with `$`. A stored document that lacks what the serving code writes
+  — the envelope, or a member the serving code always sets — is malformed: the reader throws rather than supplying a
+  default or a fallback
   ([ADR-1395](../../docs/decisions/1395-grant-payloads-have-one-versioned-serializer-and-a-stored-record-missing-written-members-fails-closed.md)).
   A long-lived payload that is rewritten in place (`UpdatePayloadAsync`) carries the `[JsonExtensionData]` bag above so
   a read-modify-write never drops a member it does not model. Until the first stable release
-  ([#535](https://github.com/NCodeGroup/identity/issues/535)), a member the serving code always writes is `required`;
+  ([#535](https://github.com/NCodeGroup/Identity/issues/535)), a member the serving code always writes is `required`;
   from it, a non-additive change bumps `[PersistedPayloadVersion(N)]` on the payload and ships one
   `FromVersion → FromVersion + 1` `IPersistedPayloadUpcaster`.
 - 👁 **A stored settings document is a JSON object, and the empty object is one with no settings.** Code that stores a
@@ -395,7 +395,8 @@ than inlining the rationale.
   record alone so it never overwrites a concurrent write, and take an `IExpiringKeySet` lease keyed by the input's
   version so one replica runs each pass
   ([ADR-1412](../../docs/decisions/1412-a-settings-change-reaches-every-replica-at-once-and-is-reconciled-per-team-against-what-changed.md)).
-- 👁 **Build a protocol endpoint to the canonical shape** per [ADR-1086](../../docs/decisions/1086-endpoints-compose-as-a-declarative-group-tree-and-a-protocol-endpoint-is-a-thin-mediator-driven-provider.md):
+- 👁 **Build a protocol endpoint to the canonical shape** per
+  [ADR-1086](../../docs/decisions/1086-endpoints-compose-as-a-declarative-group-tree-and-a-protocol-endpoint-is-a-thin-mediator-driven-provider.md):
   a **thin** `IEndpointProvider` whose `HandleRouteAsync` only orchestrates — verb/content-type guard →
   `IClientAuthenticationService.AuthenticateClientAsync` → load a **strongly-typed** `OpenIdMessage<T>` request
   (`FooRequest.Load(env, formData)` with `KnownParameter`-backed properties, registered via `AddMessageFactory<T>()`;
@@ -406,8 +407,10 @@ than inlining the rationale.
   **default handler reports “unsupported/undecided”** (reuse `AuthenticateSubjectDisposition` where it fits) so a
   capability package replaces it via `TryAddSingleton`. A side-effecting **transport** (notification, back-channel
   delivery) stays an injectable service invoked **from** a handler, not a mediator command. Exemplars: the token,
-  end-session, and CIBA ([ADR-1085](../../docs/decisions/1085-ciba-is-a-pending-request-in-the-grant-store-delivered-by-poll-ping-or-push.md)) endpoints; the device-authorization endpoint is
-  the pre-convention outlier (issue [#56](https://github.com/NCodeGroup/identity/issues/56)), **not** a template to copy.
+  end-session, and CIBA
+  ([ADR-1085](../../docs/decisions/1085-ciba-is-a-pending-request-in-the-grant-store-delivered-by-poll-ping-or-push.md))
+  endpoints; the device-authorization endpoint is the pre-convention outlier (issue
+  [#56](https://github.com/NCodeGroup/Identity/issues/56)), **not** a template to copy.
 - 👁 **Protocol endpoints are served under the tenant route.** The OpenID protocol group's prefix is the configured
   tenant route (`/{tenantId}`, a literal path, or empty), so an endpoint's own route is relative to the tenant; never
   hard-code an absolute protocol path into a published URL. Generate every URL that leaves the process with
@@ -420,9 +423,10 @@ than inlining the rationale.
   out.** `Directory.Build.props` generates every project's request delegates at compile time, and a handler shape the
   generator cannot produce fails the build — fix the shape, never suppress the diagnostic. A project with an endpoint
   that binds `[FromForm]`, `IFormFile` or `IFormCollection` sets
-  `<EnableRequestDelegateGenerator>false</EnableRequestDelegateGenerator>`, because the generated form binding ignores
-  a failed antiforgery validation and answers 500, and each such endpoint has an integration test that a POST without
-  the antiforgery token answers 4xx and changes nothing (issue [#186](https://github.com/NCodeGroup/identity/issues/186) re-enables the generator). See
+  `<EnableRequestDelegateGenerator>false</EnableRequestDelegateGenerator>`, because the generated form binding ignores a
+  failed antiforgery validation and answers 500, and each such endpoint has an integration test that a POST without the
+  antiforgery token answers 4xx and changes nothing (issue [#186](https://github.com/NCodeGroup/Identity/issues/186)
+  re-enables the generator). See
   [ADR-1262](../../docs/decisions/1262-minimal-api-request-delegates-are-generated-at-compile-time.md).
 - 👁 **A client authenticates only with its registered method, and its type is that one fact.** The registered
   `token_endpoint_auth_method` (RFC 7591 §2; `client_secret_basic` when none is registered) is the only method that
@@ -453,13 +457,13 @@ than inlining the rationale.
   [ADR-1137](../../docs/decisions/1137-configuration-binds-strictly-and-every-option-timer-period-and-retention-is-validated-at-startup.md),
   [ADR-1139](../../docs/decisions/1139-setting-names-are-a-closed-vocabulary-changed-outright-and-settings-the-server-cannot-honor-fail-loudly.md),
   and [ADR-1140](../../docs/decisions/1140-setting-values-are-validated-against-their-domain-not-only-their-type.md).
-- 👁 **Setting names are a closed vocabulary.** Every setting a platform, team, tenant, client, or resource server carries has a
-  registered `SettingDescriptor`, contributed through `ICollectionDataSource<SettingDescriptor>` by the package that
-  reads or writes it; never read or write a setting through an ad-hoc `new SettingKey<T>("…")` without a descriptor.
-  Settings are rejected wherever they enter — configuration on start, management writes (`ISettingSerializer.ValidateSettings`
-  → `400`), and stored documents on read (fail closed). Until the first stable release
-  ([#535](https://github.com/NCodeGroup/identity/issues/535)), retiring, renaming, narrowing the scopes of a setting, or
-  narrowing its domain edits its descriptor and writes no data migration: each host database context has one
+- 👁 **Setting names are a closed vocabulary.** Every setting a platform, team, tenant, client, or resource server
+  carries has a registered `SettingDescriptor`, contributed through `ICollectionDataSource<SettingDescriptor>` by the
+  package that reads or writes it; never read or write a setting through an ad-hoc `new SettingKey<T>("…")` without a
+  descriptor. Settings are rejected wherever they enter — configuration on start, management writes
+  (`ISettingSerializer.ValidateSettings` → `400`), and stored documents on read (fail closed). Until the first stable
+  release ([#535](https://github.com/NCodeGroup/Identity/issues/535)), retiring, renaming, narrowing the scopes of a
+  setting, or narrowing its domain edits its descriptor and writes no data migration: each host database context has one
   re-scaffolded `InitialCreate` that holds no data, and a stored document that names an unregistered setting or holds a
   value outside its domain fails closed
   ([ADR-1180](../../docs/decisions/1180-each-host-contexts-migrations-run-before-the-rollout-and-only-expand-the-schema.md)).
@@ -959,27 +963,28 @@ than inlining the rationale.
   errors in CI** — template [Build](csharp.instructions.md#build) and
   [ADR-1127](../../docs/decisions/1127-every-project-builds-with-zero-warnings-and-the-familys-own-banned-apis-bind-shipping-code.md).
 - ✅ **An EF Core model change re-scaffolds its context's `InitialCreate`.** Until the first stable release
-  ([#535](https://github.com/NCodeGroup/identity/issues/535)), each host context has one migration, `InitialCreate`,
+  ([#535](https://github.com/NCodeGroup/Identity/issues/535)), each host context has one migration, `InitialCreate`,
   which creates its whole model and changes no data: `OpenIdDbContext` in `Migrations/OpenId` and
   `DeveloperDataProtectionDbContext` in `Migrations/DeveloperDataProtection` of `NCode.Identity.OpenId.Host.Database`,
-  and `DirectoryDbContext` in `Migrations/Directory` of `NCode.Identity.OpenId.GlobalDirectory.Host`.
-  Any edit to an entity, an `IEntityTypeConfiguration`, or a model contributor that changes a host context model
-  deletes that context's migration, designer file and model snapshot from its folder and scaffolds them again with
+  and `DirectoryDbContext` in `Migrations/Directory` of `NCode.Identity.OpenId.GlobalDirectory.Host`. Any edit to an
+  entity, an `IEntityTypeConfiguration`, or a model contributor that changes a host context model deletes that context's
+  migration, designer file and model snapshot from its folder and scaffolds them again with
   `dotnet ef migrations add InitialCreate --project hosts/NCode.Identity.OpenId.Host.Database --startup-project hosts/NCode.Identity.OpenId.Host.Database --context OpenIdDbContext --output-dir Migrations/OpenId`
-  (`--context DeveloperDataProtectionDbContext --output-dir Migrations/DeveloperDataProtection` for the other
-  context); the database project carries the design-time factories, so it is both the project and the startup
-  project. The directory's context is scaffolded with
+  (`--context DeveloperDataProtectionDbContext --output-dir Migrations/DeveloperDataProtection` for the other context);
+  the database project carries the design-time factories, so it is both the project and the startup project. The
+  directory's context is scaffolded with
   `dotnet ef migrations add InitialCreate --project hosts/NCode.Identity.OpenId.GlobalDirectory.Host --startup-project hosts/NCode.Identity.OpenId.GlobalDirectory.Host --context DirectoryDbContext --output-dir Migrations/Directory`,
   because the directory host carries its own design-time factory. No migration carries raw SQL or seed-data changes:
   `InitialCreateTests` fails a cell context that holds any migration but `InitialCreate`, and a migration that changes
   data, and `DirectoryInitialCreateTests` holds the directory's context to the same rule. The Definition of Done runs
   `dotnet ef migrations has-pending-model-changes` for the three contexts and fails on un-migrated model drift, so it is
-  caught pre-push and in CI, not at runtime. The dev database is Postgres applied by the migration worker, so
-  migrations are authoritative. A re-scaffold gives `InitialCreate` a fresh identifier, which the migration worker
-  cannot apply over a schema another identifier created; `build/dev-db-reset.ps1` resets the local database.
-  `dotnet ef migrations add` writes its files with a UTF-8 BOM; the repository's files are BOM-less
-  (`charset = utf-8`), so strip the BOM from every generated file. See
-  [ADR-1073](../../docs/decisions/1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md) and
+  caught pre-push and in CI, not at runtime. The dev database is Postgres applied by the migration worker, so migrations
+  are authoritative. A re-scaffold gives `InitialCreate` a fresh identifier, which the migration worker cannot apply
+  over a schema another identifier created; `build/dev-db-reset.ps1` resets the local database.
+  `dotnet ef migrations add` writes its files with a UTF-8 BOM; the repository's files are BOM-less (`charset = utf-8`),
+  so strip the BOM from every generated file. See
+  [ADR-1073](../../docs/decisions/1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md)
+  and
   [ADR-1180](../../docs/decisions/1180-each-host-contexts-migrations-run-before-the-rollout-and-only-expand-the-schema.md).
 - ✅ **Every migration passes the expand-and-contract gate** — template
   [Entity Framework Core](csharp.instructions.md#entity-framework-core). `ExpandOnlyRule.Check` judges every host

@@ -66,4 +66,4 @@ package grants `InternalsVisibleTo`, and `samples` in `site.config.json` names t
 - [ADR-1501](1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md) — the project folders
 - [ADR-1143](1143-ci-presents-test-results-and-hand-written-code-coverage-through-job-summaries-annotations-and-codecov.md)
   — coverage
-- [#1088](https://github.com/NCodeGroup/identity/issues/1088) (this decision)
+- [#1088](https://github.com/NCodeGroup/Identity/issues/1088) (this decision)

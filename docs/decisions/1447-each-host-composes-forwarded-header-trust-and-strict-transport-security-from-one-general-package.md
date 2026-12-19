@@ -31,7 +31,7 @@ HTTPS. Five facts shape the decision:
 - Whether a proxy terminates TLS is the deployment's to say, so a library that adds the helpers for every host would
   decide it for the host.
 
-Issue [#611](https://github.com/NCodeGroup/identity/issues/611) describes the need.
+Issue [#611](https://github.com/NCodeGroup/Identity/issues/611) describes the need.
 
 ## Decision
 
@@ -108,4 +108,4 @@ includeSubDomains`.**
 - OWASP HTTP Strict Transport Security Cheat Sheet:
   <https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html>
 - `src/NCode.Identity.AspNetCore/`
-- Issue [#611](https://github.com/NCodeGroup/identity/issues/611)
+- Issue [#611](https://github.com/NCodeGroup/Identity/issues/611)

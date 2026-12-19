@@ -195,8 +195,8 @@ assignment instead ([ADR-1512](1512-an-instance-is-set-up-once-through-a-one-tim
 - [ADR-1169](1169-every-tenant-is-provisioned-with-a-persisted-key-for-each-configured-algorithm-it-uses.md): the key seed handler.
 - [ADR-1416](1416-a-replica-that-may-have-missed-announcements-evicts-only-teams-and-tenants-whose-row-changed.md):
   revalidation after a missed announcement.
-- [#619](https://github.com/NCodeGroup/identity/issues/619)
-- [#919](https://github.com/NCodeGroup/identity/issues/919)
+- [#619](https://github.com/NCodeGroup/Identity/issues/619)
+- [#919](https://github.com/NCodeGroup/Identity/issues/919)
 - Code: `NCode.Identity.OpenId.Tenants.ITenantProvisioner`, `DefaultTenantProvisioner`, `SeedTenantCommand`,
   `TenantSeedContext`, `TenantPlane`, `PostCommitWork`, `DefaultOpenIdTenantFactory`, `RootTenantOptions`,
   `RootTenantRules`, `ITenantStrategy.GetControlPlaneTenantDisplayName`,

@@ -145,4 +145,4 @@ dedicated HTTP client, and sends its requests to the provider's `mtls_endpoint_a
 - [NCodeGroup/Secrets ADR-1560](https://github.com/NCodeGroup/Secrets/blob/v0.1.0/docs/decisions/1560-a-key-type-is-one-registered-descriptor-in-one-catalog-and-stored-key-material-is-decoded-by-its-encoding.md)
   — public-only certificates
 - [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md) — open vocabularies
-- Issues #392 and [#407](https://github.com/NCodeGroup/identity/issues/407)
+- Issues #392 and [#407](https://github.com/NCodeGroup/Identity/issues/407)

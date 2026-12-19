@@ -107,16 +107,16 @@ semver range, such as `>=0.1.0`, to follow every release.
 Verify the chart signature, then an image's signature, provenance and software bill of materials:
 
 ```bash
-cosign verify ghcr.io/ncodegroup/charts/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-chart\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/ncodegroup/charts/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/Identity/\.github/workflows/publish-chart\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ```bash
-cosign verify ghcr.io/ncodegroup/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/identity/\.github/workflows/publish-image\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/ncodegroup/ncode-identity-host:<version> --certificate-identity-regexp '^https://github\.com/NCodeGroup/Identity/\.github/workflows/publish-image\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ```bash
-gh attestation verify oci://ghcr.io/ncodegroup/ncode-identity-host:<version> --repo NCodeGroup/identity
-gh attestation verify oci://ghcr.io/ncodegroup/ncode-identity-host:<version> --repo NCodeGroup/identity --predicate-type https://spdx.dev/Document/v2.3
+gh attestation verify oci://ghcr.io/ncodegroup/ncode-identity-host:<version> --repo NCodeGroup/Identity
+gh attestation verify oci://ghcr.io/ncodegroup/ncode-identity-host:<version> --repo NCodeGroup/Identity --predicate-type https://spdx.dev/Document/v2.3
 ```
 
 ### Package access
@@ -128,9 +128,9 @@ For each of `ncode-identity-host`, `ncode-identity-management-console`, `ncode-i
 `charts/ncode-identity-host`, `charts/ncode-identity-directory` and `openapi/ncode-identity-host`, open the package from
 the organization's **Packages** tab and:
 
-1. In **Package settings**, under **Manage Actions access**, click **Add repository**, choose `NCodeGroup/identity`
-   and give it the **Write** role.
-2. When the package page shows no linked repository, click **Connect repository** and choose `NCodeGroup/identity`.
+1. In **Package settings**, under **Manage Actions access**, click **Add repository**, choose `NCodeGroup/Identity` and
+   give it the **Write** role.
+2. When the package page shows no linked repository, click **Connect repository** and choose `NCodeGroup/Identity`.
 3. In **Package settings**, under **Danger Zone**, use **Change visibility** to make the package **Public**, so a
    cluster pulls it without credentials.
 

@@ -24,7 +24,7 @@ The host renders working no-JavaScript login, consent and authorization error pa
   has to hold on every network, and a reply that arrives after it themes the page a second time.
 - **The route table selects a surface by path.** The authorization error page is served at the protocol endpoint, which
   is outside the surface's paths, so the bundle's login fallback would replace an error page with a login form (issue
-  [#211](https://github.com/NCodeGroup/identity/issues/211)).
+  [#211](https://github.com/NCodeGroup/Identity/issues/211)).
 - **`logoUrl` is not a tab icon.** A tenant's logo is a header picture of any shape, which a browser would squash into a
   16-pixel square. The OP host and the console host serve the bundle's `index.html`, whose head holds the family's icon
   links, so a tenant's page that shows another organization's brand carries the NCode Identity icon in its tab unless
@@ -153,8 +153,8 @@ branding and the state the page carries.**
 
 ## References
 
-- Issues [#211](https://github.com/NCodeGroup/identity/issues/211) and
-  [#745](https://github.com/NCodeGroup/identity/issues/745).
+- Issues [#211](https://github.com/NCodeGroup/Identity/issues/211) and
+  [#745](https://github.com/NCodeGroup/Identity/issues/745).
 - [ADR-1062](1062-the-op-serves-an-opt-in-interactive-sign-in-and-consent-surface-with-a-pluggable-credential-verifier.md):
   the interactive login and consent surface.
 - [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md): the frontend presentation platform and its branding seam.

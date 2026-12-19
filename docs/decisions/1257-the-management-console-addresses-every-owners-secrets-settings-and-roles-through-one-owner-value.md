@@ -104,4 +104,4 @@ a resource server are tenant resources, addressed by their tenant alone.**
 - Code: `frontend/packages/api/src/owner.ts`, `frontend/packages/store/src/managementApi.ts` and
   `frontend/apps/mgmt/src/containers/` (`OwnerSecretsTab.tsx`, `OwnerSettingsTab.tsx`,
   `OwnerEncryptionKeysTab.tsx`, `OwnerAccessTab.tsx`).
-- Issue [#568](https://github.com/NCodeGroup/identity/issues/568).
+- Issue [#568](https://github.com/NCodeGroup/Identity/issues/568).

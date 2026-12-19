@@ -10,32 +10,32 @@ maintainers say whether it fits.
 
 ## Next Twelve Months
 
-- **First stable release.** Retire the pre-release posture ([#535](https://github.com/NCodeGroup/identity/issues/535)),
-  and publish signed packages from a release tag ([#184](https://github.com/NCodeGroup/identity/issues/184)).
+- **First stable release.** Retire the pre-release posture ([#535](https://github.com/NCodeGroup/Identity/issues/535)),
+  and publish signed packages from a release tag ([#184](https://github.com/NCodeGroup/Identity/issues/184)).
 - **Certification.** OpenID Foundation conformance for the OpenID Connect and FAPI profiles
-  ([#124](https://github.com/NCodeGroup/identity/issues/124),
-  [#761](https://github.com/NCodeGroup/identity/issues/761)), on an ephemeral test environment
-  ([#132](https://github.com/NCodeGroup/identity/issues/132)).
+  ([#124](https://github.com/NCodeGroup/Identity/issues/124),
+  [#761](https://github.com/NCodeGroup/Identity/issues/761)), on an ephemeral test environment
+  ([#132](https://github.com/NCodeGroup/Identity/issues/132)).
 - **Hosted platform.** The deployment artifacts the platform runs
-  ([#87](https://github.com/NCodeGroup/identity/issues/87)), its KMS root key
-  ([#177](https://github.com/NCodeGroup/identity/issues/177)), tenant hosts under wildcard DNS
-  ([#755](https://github.com/NCodeGroup/identity/issues/755)), managing a fleet of cells
-  ([#845](https://github.com/NCodeGroup/identity/issues/845)), and a second region
-  ([#837](https://github.com/NCodeGroup/identity/issues/837)).
-- **Keys and secrets.** More root key providers ([#173](https://github.com/NCodeGroup/identity/issues/173)), on-demand
-  rotation of a tenant's keys ([#877](https://github.com/NCodeGroup/identity/issues/877)), and a bound on how long a
-  backup keeps a deleted tenant crypto-shreddable ([#878](https://github.com/NCodeGroup/identity/issues/878)).
-- **Extensibility.** A claim-shaping pipeline ([#43](https://github.com/NCodeGroup/identity/issues/43)), enterprise
-  connections to upstream identity providers ([#64](https://github.com/NCodeGroup/identity/issues/64)), rate limits for
-  every endpoint group ([#834](https://github.com/NCodeGroup/identity/issues/834)), and a durable job dispatcher
-  ([#25](https://github.com/NCodeGroup/identity/issues/25)).
-- **Cryptography.** Algorithms beyond RFC 7518 ([#66](https://github.com/NCodeGroup/identity/issues/66)), wider COSE and
-  CWT coverage ([#871](https://github.com/NCodeGroup/identity/issues/871)), and post-quantum key management as its
-  standards settle ([#338](https://github.com/NCodeGroup/identity/issues/338),
-  [#178](https://github.com/NCodeGroup/identity/issues/178)).
+  ([#87](https://github.com/NCodeGroup/Identity/issues/87)), its KMS root key
+  ([#177](https://github.com/NCodeGroup/Identity/issues/177)), tenant hosts under wildcard DNS
+  ([#755](https://github.com/NCodeGroup/Identity/issues/755)), managing a fleet of cells
+  ([#845](https://github.com/NCodeGroup/Identity/issues/845)), and a second region
+  ([#837](https://github.com/NCodeGroup/Identity/issues/837)).
+- **Keys and secrets.** More root key providers ([#173](https://github.com/NCodeGroup/Identity/issues/173)), on-demand
+  rotation of a tenant's keys ([#877](https://github.com/NCodeGroup/Identity/issues/877)), and a bound on how long a
+  backup keeps a deleted tenant crypto-shreddable ([#878](https://github.com/NCodeGroup/Identity/issues/878)).
+- **Extensibility.** A claim-shaping pipeline ([#43](https://github.com/NCodeGroup/Identity/issues/43)), enterprise
+  connections to upstream identity providers ([#64](https://github.com/NCodeGroup/Identity/issues/64)), rate limits for
+  every endpoint group ([#834](https://github.com/NCodeGroup/Identity/issues/834)), and a durable job dispatcher
+  ([#25](https://github.com/NCodeGroup/Identity/issues/25)).
+- **Cryptography.** Algorithms beyond RFC 7518 ([#66](https://github.com/NCodeGroup/Identity/issues/66)), wider COSE and
+  CWT coverage ([#871](https://github.com/NCodeGroup/Identity/issues/871)), and post-quantum key management as its
+  standards settle ([#338](https://github.com/NCodeGroup/Identity/issues/338),
+  [#178](https://github.com/NCodeGroup/Identity/issues/178)).
 - **Supply chain.** Keep external inputs pinned and current
   ([project-template ADR-0008](docs/decisions/project-template/0008-external-inputs-are-pinned-and-kept-current.md)),
-  resume Dependabot's version updates ([#36](https://github.com/NCodeGroup/identity/issues/36)), and raise the OpenSSF
+  resume Dependabot's version updates ([#36](https://github.com/NCodeGroup/Identity/issues/36)), and raise the OpenSSF
   Scorecard score where the repository controls it
   ([project-template ADR-0020](docs/decisions/project-template/0020-github-projects-are-scored-by-openssf-scorecard.md)).
 - **OpenSSF Best Practices.** Reach the silver level, which needs a second owner for continuity

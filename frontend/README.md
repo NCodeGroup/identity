@@ -23,10 +23,10 @@ This toolchain is intentionally **outside** the .NET `dod.ps1` inner loop; it ha
 
 The pnpm version is pinned in the root [`package.json`](package.json) `packageManager` field, so every machine and CI
 runner uses the exact same pnpm. Node does not bundle Corepack, so nothing activates it implicitly:
-[`build/frontend-install.ps1`](../build/frontend-install.ps1) installs the pinned version with the pinned Node's
-npm, and CI installs it with `pnpm/action-setup`. A globally installed pnpm 10 or later also switches to the pinned
-version by itself. The pin stays on the newest pnpm major Dependabot supports (10), and Dependabot does not bump it, so
-it moves only by a deliberate change (issue [#153](https://github.com/NCodeGroup/identity/issues/153),
+[`build/frontend-install.ps1`](../build/frontend-install.ps1) installs the pinned version with the pinned Node's npm,
+and CI installs it with `pnpm/action-setup`. A globally installed pnpm 10 or later also switches to the pinned version
+by itself. The pin stays on the newest pnpm major Dependabot supports (10), and Dependabot does not bump it, so it moves
+only by a deliberate change (issue [#153](https://github.com/NCodeGroup/Identity/issues/153),
 [ADR-1152](../docs/decisions/1152-the-frontend-pins-node-and-pnpm-once-gates-dependencies-by-release-age-and-tracks-supported-upstreams.md)).
 
 Every pnpm setting lives in [`pnpm-workspace.yaml`](pnpm-workspace.yaml), not `.npmrc` or the `package.json` `pnpm`
@@ -400,7 +400,8 @@ with an error naming that script when the files are missing; under Aspire the Ap
 
 > Dev connectivity: the console signs in through the OP at `https://localhost:5001` as a confidential client the
 > development seeder (`AddDeveloperInteractiveSeed`) registers, and the interactive login surface
-> ([#125](https://github.com/NCodeGroup/identity/issues/125)) provides local end-to-end sign-in (issues [#133](https://github.com/NCodeGroup/identity/issues/133)/[#139](https://github.com/NCodeGroup/identity/issues/139)).
+> ([#125](https://github.com/NCodeGroup/Identity/issues/125)) provides local end-to-end sign-in (issues
+> [#133](https://github.com/NCodeGroup/Identity/issues/133)/[#139](https://github.com/NCodeGroup/Identity/issues/139)).
 > The AppHost generates the console's private_key_jwt and DPoP keys, so no manual key setup is needed.
 
 ## Gotchas (hard-won)
@@ -444,10 +445,10 @@ with an error naming that script when the files are missing; under Aspire the Ap
   the `environment: 'node'` suites (milliseconds per test) keep Vitest's 5 s default.
 - **A test waits for an outcome, never for the runner.** A test file imports a lazily loaded surface's module before it
   renders the surface, so `React.lazy` resolves from the module cache instead of waiting on a cold transform of the
-  chunk. A debounced input takes its delay as a prop that tests set to `0` (`TenantsPage`'s `addressPreviewDelayMs`),
-  so a test never waits out a real debounce. A test awaits the request mock or the settled UI, never a duration.
-  Testing Library's `waitFor` recognizes only Jest's fake timers, so Vitest's fake timers stall it and MUI transitions
-  and are not an option (issue [#302](https://github.com/NCodeGroup/identity/issues/302)).
+  chunk. A debounced input takes its delay as a prop that tests set to `0` (`TenantsPage`'s `addressPreviewDelayMs`), so
+  a test never waits out a real debounce. A test awaits the request mock or the settled UI, never a duration. Testing
+  Library's `waitFor` recognizes only Jest's fake timers, so Vitest's fake timers stall it and MUI transitions and are
+  not an option (issue [#302](https://github.com/NCodeGroup/Identity/issues/302)).
 - **The interactive bundle mounts over the page the host rendered.** `mountSurface`
   ([`apps/auth/src/mount.tsx`](apps/auth/src/mount.tsx)) runs when the bundle's module runs and fetches nothing: it
   reads the `#branding` block and the page's state with `readServerPage`

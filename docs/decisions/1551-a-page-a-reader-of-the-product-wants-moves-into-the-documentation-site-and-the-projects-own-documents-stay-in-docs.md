@@ -60,4 +60,4 @@ moves it deletes the file in `docs/` and points every link at the page's address
 - [ADR-1547](1547-the-documentation-sites-sections-are-start-guides-concepts-deploy-packages-and-reference-in-that-order.md)
   — the sections
 - [`docs/README.md`](../README.md) — the repository's documents
-- [#1088](https://github.com/NCodeGroup/identity/issues/1088) (this decision)
+- [#1088](https://github.com/NCodeGroup/Identity/issues/1088) (this decision)

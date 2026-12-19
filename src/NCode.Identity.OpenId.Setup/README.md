@@ -17,10 +17,10 @@ starts, and maps the `/setup` routes, served over HTTPS only, or also over plain
 
 ## Documentation
 
-- [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
+- [NCode.Identity](https://github.com/NCodeGroup/Identity#readme), the family's overview: what it is, its packages and
   how they compose.
-- [ADR-1512](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1512-an-instance-is-set-up-once-through-a-one-time-setup-token-that-creates-a-root-global-administrator.md):
+- [ADR-1512](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1512-an-instance-is-set-up-once-through-a-one-time-setup-token-that-creates-a-root-global-administrator.md):
   an instance is set up once through a one-time setup token that creates a root global administrator.
-- [First deployed instance](https://github.com/NCodeGroup/identity/blob/main/docs/first-deployed-instance.md)
+- [First deployed instance](https://github.com/NCodeGroup/Identity/blob/main/docs/first-deployed-instance.md)
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
-  ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
+  ([ADR-1025](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).

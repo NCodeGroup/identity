@@ -46,7 +46,7 @@ public sealed class SurrogateKeyExposureAnalyzer : DiagnosticAnalyzer
             defaultSeverity: DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             description: "Every surrogate key is a Guid and every resource identifier is an opaque string, so a public property or field whose type is or contains a Guid, on a public type in a namespace with a 'Contracts' or 'DataContracts' segment, exposes a surrogate key unless it is a public identifier that carries a [SuppressMessage] with a justification.",
-            helpLinkUri: "https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1517-internal-surrogate-keys-are-uuidv7-minted-in-process-behind-one-seam-and-never-reach-a-caller.md"
+            helpLinkUri: "https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1517-internal-surrogate-keys-are-uuidv7-minted-in-process-behind-one-seam-and-never-reach-a-caller.md"
         );
 
     /// <summary>

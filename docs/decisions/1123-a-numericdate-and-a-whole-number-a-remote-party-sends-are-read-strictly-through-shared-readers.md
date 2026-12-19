@@ -91,4 +91,5 @@ The chosen option reads every such value through the readers of `NCode.Jose.Json
 - [ADR-1187](1187-a-client-signed-jwt-is-short-lived-its-lifetime-capped-from-its-earliest-asserted-start.md)
 - [ADR-1275](1275-the-protocol-client-pushes-authorization-requests-whenever-the-provider-offers-par.md)
 - [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)
-- Issues [#33](https://github.com/NCodeGroup/identity/issues/33), [#352](https://github.com/NCodeGroup/identity/issues/352)
+- Issues [#33](https://github.com/NCodeGroup/Identity/issues/33),
+  [#352](https://github.com/NCodeGroup/Identity/issues/352)

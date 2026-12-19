@@ -68,4 +68,4 @@ limits and the client secret verifier do
 - [ADR-1414](1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md),
   [ADR-1391](1391-a-client-secret-is-a-one-way-verifier-unless-its-method-keys-from-its-utf-8-octets.md),
   [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md)
-- Issue [#573](https://github.com/NCodeGroup/identity/issues/573)
+- Issue [#573](https://github.com/NCodeGroup/Identity/issues/573)

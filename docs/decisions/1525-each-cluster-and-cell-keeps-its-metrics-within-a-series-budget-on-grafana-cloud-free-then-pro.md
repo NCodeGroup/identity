@@ -65,7 +65,7 @@ Cloud Free while only the developer plan runs and moves to Pro before the first 
 - Pro adds $19 a month and per-cell usage from the first paid plan.
 - Adding a metric is a cardinality decision.
 - The collector configuration is part of the fleet's monitoring in `NCodeGroup/identity-platform`
-  ([#845](https://github.com/NCodeGroup/identity/issues/845)).
+  ([#845](https://github.com/NCodeGroup/Identity/issues/845)).
 
 ## References
 
@@ -80,5 +80,5 @@ Cloud Free while only the developer plan runs and moves to Pro before the first 
   the platform's clusters.
 - [ADR-1523](1523-a-replica-sheds-a-tenants-protocol-requests-once-its-in-flight-requests-fill-the-tenants-share-of-its-capacity.md):
   the load shedding whose shed counter is one of a cell's series.
-- Issues [#845](https://github.com/NCodeGroup/identity/issues/845) and
-  [#908](https://github.com/NCodeGroup/identity/issues/908).
+- Issues [#845](https://github.com/NCodeGroup/Identity/issues/845) and
+  [#908](https://github.com/NCodeGroup/Identity/issues/908).

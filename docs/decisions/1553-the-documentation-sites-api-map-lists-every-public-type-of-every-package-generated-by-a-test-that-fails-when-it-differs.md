@@ -68,4 +68,4 @@ The site's tests live in `tests/NCode.Identity.Site.Tests`
   — the sections
 - [ADR-1550](1550-the-documentation-sites-samples-are-regions-of-a-site-test-project-that-compiles-them-against-the-packages-public-api.md)
   — the site test project
-- [#1088](https://github.com/NCodeGroup/identity/issues/1088) (this decision)
+- [#1088](https://github.com/NCodeGroup/Identity/issues/1088) (this decision)

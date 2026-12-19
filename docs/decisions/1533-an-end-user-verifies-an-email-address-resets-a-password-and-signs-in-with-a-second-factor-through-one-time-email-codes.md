@@ -131,4 +131,4 @@ off until the tenant or the end user's connection turns it on.**
   — the mail port that sends a code.
 - [RFC 8176](https://www.rfc-editor.org/rfc/rfc8176) — the `otp` and `mfa` authentication method references.
 - [NIST SP 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html) — email is not an out-of-band authenticator.
-- Issue [#911](https://github.com/NCodeGroup/identity/issues/911).
+- Issue [#911](https://github.com/NCodeGroup/Identity/issues/911).

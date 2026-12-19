@@ -24,7 +24,7 @@ omits, or the list could permit a scope no resource server defines. One of them 
 server validates a token by finding its own identifier there. Each scope is owned by exactly one resource server, so a
 token's effective scopes already say which resource servers it targets. A client that holds scopes for several APIs
 still needs a way to ask for a token aimed at one of them, which is what RFC 8707 resource indicators are for, and FAPI
-deployments (issue [#54](https://github.com/NCodeGroup/identity/issues/54)) need tokens bound tightly to their audience.
+deployments (issue [#54](https://github.com/NCodeGroup/Identity/issues/54)) need tokens bound tightly to their audience.
 
 A resource server also owns per-audience token material, like a client or the tenant does. An API may own a JWE
 decryption key so that access tokens minted for its audience are readable only by it, while the tenant signs every
@@ -183,7 +183,8 @@ database
   reveal, management authority, system resource server keys, runtime key use and the filtered read.
 - [RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749), [RFC 7519](https://datatracker.ietf.org/doc/html/rfc7519),
   [RFC 8414](https://datatracker.ietf.org/doc/html/rfc8414) and
-  [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707); issue [#54](https://github.com/NCodeGroup/identity/issues/54).
+  [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707); issue
+  [#54](https://github.com/NCodeGroup/Identity/issues/54).
 - Code: `ResourceServerEntity`, `ScopeEntity`, `ClientGrantEntity`, `IResourceServerStore`, `IClientGrantStore`,
   `IClientScopeService`, `IResourceServerCredentialResolver`, `DefaultTokenService`, `DefaultDiscoverScopesHandler`,
   `ResourceServerApiEndpointHandler` and `OpenIdIdentityResourceServerSeedHandler`.

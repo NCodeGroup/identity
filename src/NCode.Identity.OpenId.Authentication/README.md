@@ -7,7 +7,7 @@ registration. Behind them sit client authentication with mutual TLS and DPoP, PK
 and rate limits, auditing and tenant usage.
 
 The baseline is secure by default: every authorization code is bound to an S256 PKCE challenge
-([ADR-1144](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1144-authorization-codes-are-bound-to-an-s256-pkce-challenge-unless-an-attested-client-uses-the-nonce.md)),
+([ADR-1144](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1144-authorization-codes-are-bound-to-an-s256-pkce-challenge-unless-an-attested-client-uses-the-nonce.md)),
 and a token is accepted only as a signed token under an explicit policy
 ([NCodeGroup/Jose ADR-1154](https://github.com/NCodeGroup/Jose/blob/v0.1.0/docs/decisions/1154-jwts-are-validated-only-as-signed-tokens-by-requirements-and-handlers-under-the-callers-stated-policy.md)).
 
@@ -30,13 +30,13 @@ The resource-owner password grant is answered as unsupported until a host opts i
 
 ## Documentation
 
-- [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
+- [NCode.Identity](https://github.com/NCodeGroup/Identity#readme), the family's overview: what it is, its packages and
   how they compose.
-- [ADR-1097](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1097-access-tokens-are-sender-constrained-by-dpop-or-mutual-tls-through-one-proof-of-possession-seam.md):
+- [ADR-1097](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1097-access-tokens-are-sender-constrained-by-dpop-or-mutual-tls-through-one-proof-of-possession-seam.md):
   access tokens are sender-constrained by DPoP or mutual TLS through one proof-of-possession seam.
-- [ADR-1203](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1203-redirect-uris-are-matched-exactly-as-written-and-their-kinds-are-narrowed-by-settings.md):
+- [ADR-1203](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1203-redirect-uris-are-matched-exactly-as-written-and-their-kinds-are-narrowed-by-settings.md):
   redirect URIs are matched exactly as written.
-- [ADR-1314](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1314-protocol-endpoints-keep-the-http-methods-their-specifications-require.md):
+- [ADR-1314](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1314-protocol-endpoints-keep-the-http-methods-their-specifications-require.md):
   protocol endpoints keep the HTTP methods their specifications require.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
-  ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
+  ([ADR-1025](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).

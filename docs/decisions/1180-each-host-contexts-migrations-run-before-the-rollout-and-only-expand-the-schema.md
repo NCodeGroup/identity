@@ -151,11 +151,10 @@ A reviewer checks these by hand:
 
 ### After the first stable release
 
-At the first stable release
-([#535](https://github.com/NCodeGroup/identity/issues/535)) each `InitialCreate` becomes the baseline and
-`InitialCreateTests` is removed. From then on every model change adds an expand-first migration, a contract step ships a
-release after its expansion, and a change to a setting vocabulary ships a data migration. The host's README states the
-rule for every migration author.
+At the first stable release ([#535](https://github.com/NCodeGroup/Identity/issues/535)) each `InitialCreate` becomes the
+baseline and `InitialCreateTests` is removed. From then on every model change adds an expand-first migration, a contract
+step ships a release after its expansion, and a change to a setting vocabulary ships a data migration. The host's README
+states the rule for every migration author.
 
 ## Options considered
 
@@ -206,4 +205,4 @@ rule for every migration author.
   [ADR-1458](1458-the-host-chart-deploys-the-server-and-an-opt-in-management-console-and-refuses-unsafe-releases.md),
   [ADR-1245](1245-management-requests-list-incoherent-clients-name-unreadable-stored-settings-and-let-a-write-repair-them.md),
   [ADR-1018](1018-tenant-selection-is-shared-and-tenant-bound-rows-are-scoped-at-the-persistence-layer.md)
-- [#535](https://github.com/NCodeGroup/identity/issues/535)
+- [#535](https://github.com/NCodeGroup/Identity/issues/535)

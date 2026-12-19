@@ -46,7 +46,7 @@ correct C#; the compiler is wrong. `global.json` states the lowest SDK the build
 4. **Dependabot's dotnet-sdk stream raises the floor.** The `dotnet-sdk` entry of `.github/dependabot.yml` proposes each
    new SDK release with a three-day cooldown and ignores major updates, because a major is a planned migration
    (project-template ADR-0008). It keeps its pull-request limit while issue
-   [#36](https://github.com/NCodeGroup/identity/issues/36) pauses the other ecosystems' version updates.
+   [#36](https://github.com/NCodeGroup/Identity/issues/36) pauses the other ecosystems' version updates.
 5. **A floor above the image's SDK fails the image builds.** A proposed floor above the pinned image's SDK fails the
    host, console and directory image builds until the docker stream's digest update lands, which is decision 2 working
    as intended.
@@ -76,7 +76,7 @@ correct C#; the compiler is wrong. `global.json` states the lowest SDK the build
 
 - [dotnet/roslyn#80024](https://github.com/dotnet/roslyn/issues/80024)
 - [dotnet/roslyn#80433](https://github.com/dotnet/roslyn/pull/80433)
-- Issue [#36](https://github.com/NCodeGroup/identity/issues/36)
+- Issue [#36](https://github.com/NCodeGroup/Identity/issues/36)
 - `global.json`, `.github/dependabot.yml`, `.github/actions/install-dotnet`, `build/Install-Dotnet.ps1`
 - [project-template ADR-0008](project-template/0008-external-inputs-are-pinned-and-kept-current.md)
 - [project-template ADR-0009](project-template/0009-new-dependency-versions-wait-a-cooldown.md)

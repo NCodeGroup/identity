@@ -189,4 +189,5 @@ management API at `/api` on the origin of its authority.**
 - [ADR-1425](1425-a-team-promotes-one-tenants-configuration-to-another-and-environment-bound-values-stay.md)
 - `src/NCode.Identity.ManagementConsole/` and `hosts/NCode.Identity.ManagementConsole.Host/`
 - `charts/ncode-identity-host`, `.github/workflows/host-chart.yml`
-- Issues [#158](https://github.com/NCodeGroup/identity/issues/158) and [#720](https://github.com/NCodeGroup/identity/issues/720)
+- Issues [#158](https://github.com/NCodeGroup/Identity/issues/158) and
+  [#720](https://github.com/NCodeGroup/Identity/issues/720)

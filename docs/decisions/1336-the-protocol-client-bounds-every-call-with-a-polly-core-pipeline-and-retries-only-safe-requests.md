@@ -17,7 +17,7 @@ requires every outbound call to carry a total timeout, a per-attempt timeout and
 No shipping package carries `Microsoft.Extensions.Http.Resilience`
 ([ADR-1385](1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)),
 so the protocol client builds the same strategies from `Polly.Core` alone
-([#469](https://github.com/NCodeGroup/identity/issues/469), [#471](https://github.com/NCodeGroup/identity/issues/471)).
+([#469](https://github.com/NCodeGroup/Identity/issues/469), [#471](https://github.com/NCodeGroup/Identity/issues/471)).
 
 ## Decision
 
@@ -97,6 +97,7 @@ twice.
   [ADR-1291](1291-the-bff-refreshes-a-sessions-token-single-flight-under-a-lease-its-winner-releases-by-owner-token.md),
   [ADR-1315](1315-calls-to-caller-supplied-urls-share-one-guarded-bounded-client-and-one-single-flight-helper.md),
   [ADR-1385](1385-no-shipping-package-replaces-its-consumers-logging-generator-or-carries-microsoft-extensions-http-resilience.md)
-- Issues [#469](https://github.com/NCodeGroup/identity/issues/469) and [#471](https://github.com/NCodeGroup/identity/issues/471)
+- Issues [#469](https://github.com/NCodeGroup/Identity/issues/469) and
+  [#471](https://github.com/NCodeGroup/Identity/issues/471)
 - `ProviderResilienceHandler.cs`, `ProviderResiliencePipelines.cs` and `OpenIdClientOptions.cs` in
   `NCode.Identity.OpenId.Client`

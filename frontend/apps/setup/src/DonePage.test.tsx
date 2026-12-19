@@ -176,7 +176,7 @@ describe('DonePage', () => {
     });
     expect(link).toHaveAttribute(
       'href',
-      'https://github.com/NCodeGroup/identity/blob/main/docs/first-deployed-instance.md',
+      'https://github.com/NCodeGroup/Identity/blob/main/docs/first-deployed-instance.md',
     );
     expect(link).toHaveAttribute('href', FIRST_INSTANCE_DOCS_URL);
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');

@@ -56,4 +56,4 @@ section is published by the change that writes its pages.**
 - [ADR-1547](1547-the-documentation-sites-sections-are-start-guides-concepts-deploy-packages-and-reference-in-that-order.md)
   — the sections
 - [ADR-1548](1548-the-documentation-site-is-served-at-identity-ncode-io.md) — the address
-- [#1088](https://github.com/NCodeGroup/identity/issues/1088) (this decision)
+- [#1088](https://github.com/NCodeGroup/Identity/issues/1088) (this decision)

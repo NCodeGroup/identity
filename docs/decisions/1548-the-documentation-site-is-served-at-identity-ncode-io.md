@@ -39,7 +39,7 @@ which carries the hosted platform's site and docs
 - **An address under the product's own domains, such as `docs.ncodeid.com`.** Rejected: it needs the domain verified for
   the organization's Pages and a record in its zone, ties the open-source product's documentation to the hosted
   offering's brand, and sets this site apart from every other NCodeGroup site.
-- **`https://ncodegroup.github.io/identity/`.** Rejected: NCodeGroup's documentation lives under `ncode.io`, and the
+- **`https://ncodegroup.github.io/Identity/`.** Rejected: NCodeGroup's documentation lives under `ncode.io`, and the
   base path changes once a custom domain is set.
 - **A path under `ncode.io`.** Rejected: each repository's Pages site is served at a host of its own.
 - **`https://identity.ncode.io` (chosen).**
@@ -56,4 +56,4 @@ which carries the hosted platform's site and docs
   — `jose.ncode.io`
 - [ADR-1495](1495-the-hosted-platform-runs-customer-environments-as-tenants-on-production-under-the-ncodeid-net-platform-domain.md)
   — the hosted platform's domains
-- [#1088](https://github.com/NCodeGroup/identity/issues/1088) (this decision)
+- [#1088](https://github.com/NCodeGroup/Identity/issues/1088) (this decision)

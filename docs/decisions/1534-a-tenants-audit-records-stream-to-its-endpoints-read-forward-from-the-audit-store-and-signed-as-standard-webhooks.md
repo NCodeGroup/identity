@@ -16,7 +16,7 @@ publishes.
 
 Every replica writes records to the audit store in batches
 ([ADR-1303](1303-audit-records-are-kept-in-an-indexed-store-that-each-replica-writes-in-batches.md)), so a reader that
-follows the store forward needs no durable job dispatcher ([#25](https://github.com/NCodeGroup/identity/issues/25)).
+follows the store forward needs no durable job dispatcher ([#25](https://github.com/NCodeGroup/Identity/issues/25)).
 Replicas commit their batches independently, so a reader must not pass a point that a slower commit can still fill.
 
 A call to a customer's URL goes through the guarded client
@@ -81,7 +81,7 @@ once the endpoint accepts them.**
 
 ## Options considered
 
-- **A dispatcher job per record.** Rejected: durability waits on [#25](https://github.com/NCodeGroup/identity/issues/25)
+- **A dispatcher job per record.** Rejected: durability waits on [#25](https://github.com/NCodeGroup/Identity/issues/25)
   and order is lost.
 - **A static bearer token the receiver checks, as Auth0's custom webhook sends.** Rejected: it proves nothing about the
   body, while an HMAC signs the body and the time.
@@ -123,5 +123,5 @@ once the endpoint accepts them.**
 - [Standard Webhooks specification](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md)
   — the signature
 - RFC 8935 — push-based security event token delivery
-- Issue [#25](https://github.com/NCodeGroup/identity/issues/25) — the durable job dispatcher
-- Issue [#910](https://github.com/NCodeGroup/identity/issues/910) — audit retention and export
+- Issue [#25](https://github.com/NCodeGroup/Identity/issues/25) — the durable job dispatcher
+- Issue [#910](https://github.com/NCodeGroup/Identity/issues/910) — audit retention and export

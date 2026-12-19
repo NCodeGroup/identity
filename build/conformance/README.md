@@ -23,23 +23,21 @@ is slow, so it runs as an opt-in / nightly gate while the `dod.ps1` inner loop s
 The `conformance-user` login identity in the configs and the `client` credentials the pre-flight uses match the
 deterministic seed in
 [`appsettings.Conformance.json`](../../hosts/NCode.Identity.OpenId.Host/appsettings.Conformance.json)
-(`AddConformanceSeed`, issue [#127](https://github.com/NCodeGroup/identity/issues/127)); the Basic OP plan registers its own client per module via Dynamic Client
-Registration. This is a local test harness, never production.
+(`AddConformanceSeed`, issue [#127](https://github.com/NCodeGroup/Identity/issues/127)); the Basic OP plan registers its
+own client per module via Dynamic Client Registration. This is a local test harness, never production.
 
-**Credentials.** No conformance credential is committed
-([#514](https://github.com/NCodeGroup/identity/issues/514),
+**Credentials.** No conformance credential is committed ([#514](https://github.com/NCodeGroup/Identity/issues/514),
 [ADR-1370](../../docs/decisions/1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md)):
 `appsettings.Conformance.json` lists the clients and the test user without a secret or password.
 [`Get-ConformanceSeedCredentials.ps1`](Get-ConformanceSeedCredentials.ps1) generates the client secrets of the clients
 the overlay registers with a `client_secret_*` method (`client`, `client2` and `client-secret-post`) and the test user's
-password once per machine, as owner-only files beside the
-LocalDev AppHost's development secrets in `LocalApplicationData/NCode.Identity/LocalDev` (`conformance-secret-<client_id>`
-and `conformance-user-password`), and the AppHost reads and generates the same files. The script hands them to the OP it
-launches as `ConformanceSeed__` environment variables, to the pre-flight as `CONFORMANCE_CLIENT_SECRET`, and to the
-suite: the configurations that sign the test user in are committed as `*.template.json` with `{{test_user_name}}` and
-`{{test_user_password}}` tokens, and each run renders them beside the template (gitignored, deleted when the run ends).
-Delete a file to get a new value; a persistent database keeps the clients and the test user it seeded first, so reset it
-too. One golden fixture,
+password once per machine, as owner-only files beside the LocalDev AppHost's development secrets in
+`LocalApplicationData/NCode.Identity/LocalDev` (`conformance-secret-<client_id>` and `conformance-user-password`), and
+the AppHost reads and generates the same files. The script hands them to the OP it launches as `ConformanceSeed__`
+environment variables, to the pre-flight as `CONFORMANCE_CLIENT_SECRET`, and to the suite: the configurations that sign
+the test user in are committed as `*.template.json` with `{{test_user_name}}` and `{{test_user_password}}` tokens, and
+each run renders them beside the template (gitignored, deleted when the run ends). Delete a file to get a new value; a
+persistent database keeps the clients and the test user it seeded first, so reset it too. One golden fixture,
 [`conformance-seed-golden.json`](../../tests/NCode.Identity.OpenId.LocalDev.Tests/DevelopmentSecrets/conformance-seed-golden.json),
 holds the script and the AppHost to the same file names, encoding and variable names; the Definition of Done runs
 [`build/tests/conformance-seed-credentials.tests.ps1`](../tests/conformance-seed-credentials.tests.ps1) against it.
@@ -121,33 +119,33 @@ Client Registration. It runs green; its results are in
 
 **FAPI 1.0 Advanced.** `-Fapi1Advanced` runs `fapi1-advanced-final-test-plan` four times, with `private_key_jwt` and
 `mtls` client authentication and the `plain_response` and `jarm` response modes, always with pushed authorization
-requests ([ADR-1202](../../docs/decisions/1202-fapi-1-0-advanced-is-a-registered-profile-and-only-a-request-objects-parameters-count.md)). The
-`mtls` variant uses `self_signed_tls_client_auth`. Each of the four `fapi1-*` clients in
+requests
+([ADR-1202](../../docs/decisions/1202-fapi-1-0-advanced-is-a-registered-profile-and-only-a-request-objects-parameters-count.md)).
+The `mtls` variant uses `self_signed_tls_client_auth`. Each of the four `fapi1-*` clients in
 `appsettings.Conformance.json` gets a P-256 key and a self-signed certificate for it. They are generated on first use
 into `./.fapi1-keys/` (gitignored, never committed) and reused, so the seeded clients keep matching a persistent
 database; delete the folder and purge the database together. The script writes each client's public key set to the
-environment variable `ConformanceSeed__Clients__<client_id>__Jwks`, which the OP inherits and which seeds the client.
-It renders the suite configuration for each method, with the private keys and certificates, from the one
+environment variable `ConformanceSeed__Clients__<client_id>__Jwks`, which the OP inherits and which seeds the client. It
+renders the suite configuration for each method, with the private keys and certificates, from the one
 `fapi1-advanced.template.json`, filling in the issuer from `-IssuerUrl`, and writes `fapi1-advanced-<method>.json`
-beside it (gitignored, deleted when the run ends). FAPI tokens are
-certificate-bound, so the OP is launched requesting client certificates and advertising certificate-bound access
-tokens and the `code id_token` response type; that is why the switch needs a fresh OP (not `-UseRunningOp`).
-The pre-flight still runs first, as in the default run: advertised certificate binding requires a certificate only
-from a client whose security profile requires binding (issue
-[#233](https://github.com/NCodeGroup/identity/issues/233)), and the pre-flight's `client` selects none.
+beside it (gitignored, deleted when the run ends). FAPI tokens are certificate-bound, so the OP is launched requesting
+client certificates and advertising certificate-bound access tokens and the `code id_token` response type; that is why
+the switch needs a fresh OP (not `-UseRunningOp`). The pre-flight still runs first, as in the default run: advertised
+certificate binding requires a certificate only from a client whose security profile requires binding (issue
+[#233](https://github.com/NCodeGroup/Identity/issues/233)), and the pre-flight's `client` selects none.
 `-Fapi1Advanced -PreflightOnly` runs only that pre-flight against the FAPI-configured OP, without Docker or Python.
 
 The pre-flight step bootstraps the frontend pnpm workspace via
 [`build/frontend-install.ps1`](../frontend-install.ps1) (idempotent; also self-heals a partially-installed
 `node_modules`). Pass `-SkipFrontendInstall` to skip it when the workspace is already installed.
 
-**Fail-fast on an unreachable suite.** Each `run-test-plan.py` plan invocation runs under a hard wall-clock
-watchdog (`-PlanTimeoutSeconds`, default `1800`): if the suite container drops out mid-plan the suite script
-would otherwise retry with backoff and hang the wrapper indefinitely, so a plan that blows past the deadline is
-killed (process tree) and the run fails fast. The harness also pins the suite script's own retry bounds
-(`CONFORMANCE_RETRY_TIMEOUT`, `CONFORMANCE_RESTART_RETRIES`, `CONFORMANCE_MAX_CONSECUTIVE_FAILURES`) so the suite
-self-aborts quickly on a dead/flapping server rather than relying on whatever defaults the freshly-cloned
-upstream ships (issue [#131](https://github.com/NCodeGroup/identity/issues/131)).
+**Fail-fast on an unreachable suite.** Each `run-test-plan.py` plan invocation runs under a hard wall-clock watchdog
+(`-PlanTimeoutSeconds`, default `1800`): if the suite container drops out mid-plan the suite script would otherwise
+retry with backoff and hang the wrapper indefinitely, so a plan that blows past the deadline is killed (process tree)
+and the run fails fast. The harness also pins the suite script's own retry bounds (`CONFORMANCE_RETRY_TIMEOUT`,
+`CONFORMANCE_RESTART_RETRIES`, `CONFORMANCE_MAX_CONSECUTIVE_FAILURES`) so the suite self-aborts quickly on a
+dead/flapping server rather than relying on whatever defaults the freshly-cloned upstream ships (issue
+[#131](https://github.com/NCodeGroup/Identity/issues/131)).
 
 On first run the script shallow-clones the suite repo into `./.conformance-suite/` (gitignored) for its
 `scripts/run-test-plan.py` and `docker-compose-prebuilt.yml`, and creates a Python venv there for the suite's

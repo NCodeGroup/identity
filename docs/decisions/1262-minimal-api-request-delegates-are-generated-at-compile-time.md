@@ -34,7 +34,7 @@ the generator checks antiforgery validation.**
    project that maps endpoints gets generated delegates without opting in.
 2. **A project with a form-bound endpoint opts out.** An endpoint that binds `[FromForm]`, `IFormFile` or
    `IFormCollection` makes its project file set `EnableRequestDelegateGenerator=false`, with a comment that names the
-   guard test, this record and issue [#186](https://github.com/NCodeGroup/identity/issues/186).
+   guard test, this record and issue [#186](https://github.com/NCodeGroup/Identity/issues/186).
    `NCode.Identity.OpenId.Authentication.Interactive`, whose pages post antiforgery-protected forms, is that project.
 3. **Every form endpoint has a guard test.** It posts without the antiforgery token and expects a 4xx response and no
    change, as `LocalAccountLifecycleTests.ChangePassword_WithoutTheAntiforgeryToken_ChangesNothing` does for the
@@ -57,7 +57,7 @@ the generator checks antiforgery validation.**
   runtime factory's 400 answer observable.
 - A new project that binds a form must set the opt-out, or its failed-antiforgery posts answer 500; the guard test
   fails in that case.
-- Issue [#186](https://github.com/NCodeGroup/identity/issues/186) tracks re-enabling the generator for the Interactive
+- Issue [#186](https://github.com/NCodeGroup/Identity/issues/186) tracks re-enabling the generator for the Interactive
   package once `dotnet/aspnetcore`'s generated form binding checks `IAntiforgeryValidationFeature`.
 
 ## References
@@ -67,7 +67,7 @@ the generator checks antiforgery validation.**
   — the opt-out.
 - [`LocalAccountLifecycleTests`](../../tests/NCode.Identity.OpenId.Integration.Tests/Endpoints/LocalAccountLifecycleTests.cs)
   — the guard test `ChangePassword_WithoutTheAntiforgeryToken_ChangesNothing`.
-- Issue [#186](https://github.com/NCodeGroup/identity/issues/186).
+- Issue [#186](https://github.com/NCodeGroup/Identity/issues/186).
 - [ADR-1086](1086-endpoints-compose-as-a-declarative-group-tree-and-a-protocol-endpoint-is-a-thin-mediator-driven-provider.md) — the endpoint-group mechanism that
   maps the endpoints.
 - `dotnet/aspnetcore` `release/10.0`: `RequestDelegateGeneratorSources` (`TryResolveFormAsync`) and

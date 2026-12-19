@@ -125,7 +125,7 @@ identifiers only.**
 - [project-template ADR-0123](project-template/0123-resource-ids-are-server-generated-and-opaque.md) — server-generated
   opaque resource identifiers
 - [project-template ADR-0124](project-template/0124-collection-endpoints-use-keyset-pagination.md) — keyset pagination
-- Issue [#843](https://github.com/NCodeGroup/identity/issues/843)
+- Issue [#843](https://github.com/NCodeGroup/Identity/issues/843)
 - [ADR-1014](1014-management-resources-carry-opaque-server-identifiers-and-list-one-keyset-page-at-a-time.md) — public
   identifiers and pages
 - [ADR-1052](1052-entity-framework-persistence-is-a-reusable-framework-that-domain-slices-plug-into.md) — the Entity

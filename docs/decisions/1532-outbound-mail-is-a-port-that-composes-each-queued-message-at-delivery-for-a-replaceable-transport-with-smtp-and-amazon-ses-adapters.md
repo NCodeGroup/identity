@@ -114,7 +114,7 @@ the `Mail:Smtp` and `Mail:AmazonSes` sections.**
 - **Sending inside the request.** Rejected: a slow provider stalls the page, and the timing tells whether an account
   exists.
 - **A mail outbox table.** Rejected: the durable dispatcher is the one durable queue for every job
-  ([#25](https://github.com/NCodeGroup/identity/issues/25)).
+  ([#25](https://github.com/NCodeGroup/Identity/issues/25)).
 - **A static MIME builder.** Rejected: a transport can't take it by injection, a host can't replace it, and it reads
   the wall clock for a message's date.
 - **A delivery job typed by its model.** Rejected: the dispatcher finds a job's handlers by the job's type, so each
@@ -135,7 +135,7 @@ the `Mail:Smtp` and `Mail:AmazonSes` sections.**
   `NCode.Identity.Mail.Mime`, registers through `AddMimeMailTransport` and takes `IMimeMessageFactory` by constructor
   injection.
 - A durable dispatcher stores the model, code included, until the message is delivered, so it protects job payloads at
-  rest ([#25](https://github.com/NCodeGroup/identity/issues/25)). The job holds its model as `object`, so such a
+  rest ([#25](https://github.com/NCodeGroup/Identity/issues/25)). The job holds its model as `object`, so such a
   dispatcher stores the model's type with the job and reads the model back only as a type that a registered
   `IMailComposer` names as its `ModelType`; read back by the job's declared member types alone, the model would reach
   the handler as data that no composer handles.
@@ -161,5 +161,5 @@ the `Mail:Smtp` and `Mail:AmazonSes` sections.**
 - [RFC 3834](https://www.rfc-editor.org/rfc/rfc3834) — `Auto-Submitted`
 - [RFC 6409](https://www.rfc-editor.org/rfc/rfc6409) — message submission
 - [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314) — implicit TLS for submission
-- [#25](https://github.com/NCodeGroup/identity/issues/25)
-- [#911](https://github.com/NCodeGroup/identity/issues/911)
+- [#25](https://github.com/NCodeGroup/Identity/issues/25)
+- [#911](https://github.com/NCodeGroup/Identity/issues/911)

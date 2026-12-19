@@ -95,7 +95,7 @@ another call's arguments in production code, and nothing suppresses it.**
 
 ## References
 
-- [#867](https://github.com/NCodeGroup/identity/issues/867)
+- [#867](https://github.com/NCodeGroup/Identity/issues/867)
 - [ADR-1486](1486-the-repositorys-own-analyzer-project-fails-the-build-on-a-field-an-auto-property-could-replace.md):
   the analyzer project
 - [ADR-1496](1496-an-analyzer-reports-an-own-async-method-that-returns-task-or-lacks-a-trailing-cancellation-token.md):

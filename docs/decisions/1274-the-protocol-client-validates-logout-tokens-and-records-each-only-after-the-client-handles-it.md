@@ -125,4 +125,4 @@ reports that it handled the token. An invalid token is returned as data.**
 - OpenID Connect Back-Channel Logout 1.0 §2.4 (logout token), §2.6 (logout token validation), §2.8 and §4 (security
   considerations)
 - Issue #123
-- [Issue #349](https://github.com/NCodeGroup/identity/issues/349)
+- [Issue #349](https://github.com/NCodeGroup/Identity/issues/349)

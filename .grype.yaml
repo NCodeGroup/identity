@@ -12,7 +12,7 @@
 # https://ubuntu.com/security/CVE-2026-136270
 #
 # TEMPORARY: delete this file once the base images the host Dockerfiles pin carry libc6 2.39-0ubuntu8.13 or later.
-# NCodeGroup/identity#1111 tracks it. The rule names one vulnerability in one package, so every other finding, and the
+# NCodeGroup/Identity#1111 tracks it. The rule names one vulnerability in one package, so every other finding, and the
 # high severity cutoff, still fail the scan.
 ignore:
   - vulnerability: CVE-2026-136270

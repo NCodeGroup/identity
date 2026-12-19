@@ -31,11 +31,11 @@ Forces:
 small components composed into opinionated stacks, and the supported set is limited to what the platform itself runs.**
 
 1. **Helm chart: the primary, vendor-neutral artifact.** The chart for `NCode.Identity.OpenId.Host` is
-   `charts/ncode-identity-host`. It lives in `identity` with the host and its Dockerfile
+   `charts/ncode-identity-host`. It lives in `Identity` with the host and its Dockerfile
    ([ADR-1502](1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md)),
    because it encodes the host's configuration surface (settings, ports, probes) and must change atomically with it
-   ([ADR-1458](1458-the-host-chart-deploys-the-server-and-an-opt-in-management-console-and-refuses-unsafe-releases.md)). It is
-   versioned with the host image and released as a signed OCI chart on GHCR with provenance
+   ([ADR-1458](1458-the-host-chart-deploys-the-server-and-an-opt-in-management-console-and-refuses-unsafe-releases.md)).
+   It is versioned with the host image and released as a signed OCI chart on GHCR with provenance
    ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)).
 2. **Layered building blocks** in `NCodeGroup/identity-platform`, so users can take a single component, a whole stack,
    or a stack as a template to fork:
@@ -99,12 +99,12 @@ small components composed into opinionated stacks, and the supported set is limi
 - Self-hosting documentation is part of the product, and issues from other environments are triaged within the
   supported tiers.
 - Each release publishes the images, the charts and the OpenAPI document to GHCR
-  ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md)); publishing the rest of the artifacts is tracked in
-  [#87](https://github.com/NCodeGroup/identity/issues/87).
+  ([ADR-1505](1505-every-release-publishes-the-host-console-and-directory-images-the-charts-and-the-openapi-document-at-its-version.md));
+  publishing the rest of the artifacts is tracked in [#87](https://github.com/NCodeGroup/Identity/issues/87).
 
 ## References
 
 - [ADR-1132](1132-platform-infrastructure-code-is-public-on-github-and-its-state-and-backups-live-in-aws.md): the public
   `NCodeGroup/identity-platform` repository and its guardrails.
 - [Hosting analysis §9](../hosting-analysis.md#9-iac-and-delivery): delivery layout.
-- Issue [#87](https://github.com/NCodeGroup/identity/issues/87).
+- Issue [#87](https://github.com/NCodeGroup/Identity/issues/87).

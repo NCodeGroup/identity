@@ -10,7 +10,7 @@ An end-user session has two bounds: `session_absolute_lifetime`, how long it las
 `session_idle_timeout`, how long it lasts without a request that resolves it. A bound that a zero turns off lets a
 session under the defaults never end: its grant has no expiry, the grant prune
 ([ADR-1218](1218-ended-grants-are-removed-after-a-retention-period-in-bounded-batches.md)) keeps it, and a user who
-signed in stays signed in until the user signs out (issue [#271](https://github.com/NCodeGroup/identity/issues/271)).
+signed in stays signed in until the user signs out (issue [#271](https://github.com/NCodeGroup/Identity/issues/271)).
 
 An idle window that lives only in the payload of the session grant leaves the grant's row in the table until the
 absolute end, and a request that finds a session past its absolute end has to terminate it through the termination seam
@@ -75,7 +75,7 @@ session ends unless it is used again, and a request that finds an ended session 
 ## Options considered
 
 - **Zero meaning "no bound".** Rejected: a setting may not weaken a security control below its safe baseline, and a
-  session that never ends is the finding of issue [#271](https://github.com/NCodeGroup/identity/issues/271).
+  session that never ends is the finding of issue [#271](https://github.com/NCodeGroup/Identity/issues/271).
 - **A grant expiry at the absolute end, with idle state only in the payload.** Rejected: the grant store does not read
   payloads, so an idle session would stay in the table until its absolute end, and every reader of a session would
   compute the idle end again.
@@ -96,7 +96,7 @@ session ends unless it is used again, and a request that finds an ended session 
   has bypassed the grant's expiry.
 - Tests cover creation with non-positive lifetimes, the touch and its throttle, termination by each reason, the
   listing and the setting domains.
-- This implements issue [#271](https://github.com/NCodeGroup/identity/issues/271).
+- This implements issue [#271](https://github.com/NCodeGroup/Identity/issues/271).
 
 ## References
 

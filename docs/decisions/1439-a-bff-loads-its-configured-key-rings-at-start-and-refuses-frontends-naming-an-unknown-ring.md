@@ -29,7 +29,7 @@ Four further facts shape how a misspelled ring name is found:
   with a source that is not keyed dependency injection.
 - Resolving a key ring loads its keys, which a check that runs on every configuration change must not do.
 
-Issue [#614](https://github.com/NCodeGroup/identity/issues/614) describes the need.
+Issue [#614](https://github.com/NCodeGroup/Identity/issues/614) describes the need.
 
 ## Decision
 
@@ -115,4 +115,4 @@ registers the keyed provider in code.**
 - `src/NCode.Identity.OpenId.Client/KeyRings/ClientPemKeyReader.cs`
 - `src/NCode.Identity.OpenId.Client/KeyRings/ClientKeyRingLoader.cs`
 - `src/NCode.Identity.Bff/Frontends/BffKeyRingCheck.cs`
-- Issue [#614](https://github.com/NCodeGroup/identity/issues/614)
+- Issue [#614](https://github.com/NCodeGroup/Identity/issues/614)

@@ -97,4 +97,4 @@ batches; the store keeps a record for 90 days by default.**
   cell that holds the store
 - [project-template ADR-0142](project-template/0142-data-that-grows-with-use-is-pruned-in-bounded-batches.md) — bounded
   pruning of data that grows with use
-- Issue [#468](https://github.com/NCodeGroup/identity/issues/468) — the prune interval and its own hosted service
+- Issue [#468](https://github.com/NCodeGroup/Identity/issues/468) — the prune interval and its own hosted service

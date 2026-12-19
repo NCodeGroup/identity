@@ -6,15 +6,15 @@ description: >-
 type: application
 # The release's version, which version.json holds; the Definition of Done's chart versions stage keeps both equal
 # to it (ADR-1505).
-version: 0.15.0
-appVersion: "0.15.0"
+version: 0.15.1
+appVersion: "0.15.1"
 # The preStop drain uses the sleep lifecycle action, on by default since Kubernetes 1.30.
 kubeVersion: ">=1.30.0-0"
-home: https://github.com/NCodeGroup/identity
+home: https://github.com/NCodeGroup/Identity
 # The family's logo on its blue tile, from the brand kit under brand/ (ADR-1492).
-icon: https://raw.githubusercontent.com/NCodeGroup/identity/main/brand/tile/ncode-identity-tile-blue-256.png
+icon: https://raw.githubusercontent.com/NCodeGroup/Identity/main/brand/tile/ncode-identity-tile-blue-256.png
 sources:
-  - https://github.com/NCodeGroup/identity
+  - https://github.com/NCodeGroup/Identity
 keywords:
   - openid-connect
   - oauth2

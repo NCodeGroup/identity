@@ -28,7 +28,7 @@ cells; the next cluster is created when one reaches the cap.**
    churn and node replacement during an upgrade stay far from it.
 2. **Clusters B1, B2, … are each created with the HA control plane.** A cell is placed on the newest cluster with room;
    the fleet inventory records each cell's cluster and its checks refuse a sixteenth cell
-   ([#845](https://github.com/NCodeGroup/identity/issues/845)).
+   ([#845](https://github.com/NCodeGroup/Identity/issues/845)).
 3. **Kubernetes upgrades roll cluster by cluster:** the lab, cluster A, B1, B2, …, then each dedicated cluster in its
    maintenance window, each verified on its cells' `canary` tenants.
 4. **LKE Enterprise doesn't replace the fleet.** Its larger limits don't move a cap set by blast radius, and its own
@@ -58,5 +58,5 @@ cells; the next cluster is created when one reaches the cap.**
 - [ADR-1521](1521-the-hosted-platform-runs-production-on-akamai-lke-in-washington-dc-and-its-lab-on-oci-oke-basic-in-phoenix.md):
   the platform's clusters and the control plane that follows the plans.
 - [Hosting analysis §12](../hosting-analysis.md#the-cluster-that-hosts-paid-cells): the cluster that hosts paid cells.
-- Issues [#845](https://github.com/NCodeGroup/identity/issues/845) and
-  [#915](https://github.com/NCodeGroup/identity/issues/915).
+- Issues [#845](https://github.com/NCodeGroup/Identity/issues/845) and
+  [#915](https://github.com/NCodeGroup/Identity/issues/915).

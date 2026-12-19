@@ -155,7 +155,7 @@ roles only at its owning node or beneath it.**
   `src/NCode.Identity.OpenId.Persistence.EntityFramework.Core/Stores/ClientStore.cs`, `IClientPrincipalResolver.cs`,
   `DefaultClientPrincipalResolver.cs`, `ActingClientMemo.cs`, `ManagementCallerGate.cs`,
   `DefaultManagementAuditRecorder.cs`, `DefaultUserInfoEndpointProvider.cs`
-- Issues [#557](https://github.com/NCodeGroup/identity/issues/557), [#587](https://github.com/NCodeGroup/identity/issues/587),
-  [#588](https://github.com/NCodeGroup/identity/issues/588), [#589](https://github.com/NCodeGroup/identity/issues/589),
-  [#632](https://github.com/NCodeGroup/identity/issues/632), [#633](https://github.com/NCodeGroup/identity/issues/633),
-  [#634](https://github.com/NCodeGroup/identity/issues/634)
+- Issues [#557](https://github.com/NCodeGroup/Identity/issues/557),
+  [#587](https://github.com/NCodeGroup/Identity/issues/587), [#588](https://github.com/NCodeGroup/Identity/issues/588),
+  [#589](https://github.com/NCodeGroup/Identity/issues/589), [#632](https://github.com/NCodeGroup/Identity/issues/632),
+  [#633](https://github.com/NCodeGroup/Identity/issues/633), [#634](https://github.com/NCodeGroup/Identity/issues/634)

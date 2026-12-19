@@ -197,11 +197,11 @@ names the cell or the cell answers.**
 - No workload cell gains a route, a call or a dependency, and the control-plane cell calls no workload cell for any of
   it.
 - The routes only read; a move and a name keep the flows of ADR-1514 and ADR-1160.
-- The work is [#1003](https://github.com/NCodeGroup/identity/issues/1003),
-  [#1004](https://github.com/NCodeGroup/identity/issues/1004) and
-  [#1005](https://github.com/NCodeGroup/identity/issues/1005) for the server, and
-  [#1006](https://github.com/NCodeGroup/identity/issues/1006) and
-  [#1007](https://github.com/NCodeGroup/identity/issues/1007) for the console.
+- The work is [#1003](https://github.com/NCodeGroup/Identity/issues/1003),
+  [#1004](https://github.com/NCodeGroup/Identity/issues/1004) and
+  [#1005](https://github.com/NCodeGroup/Identity/issues/1005) for the server, and
+  [#1006](https://github.com/NCodeGroup/Identity/issues/1006) and
+  [#1007](https://github.com/NCodeGroup/Identity/issues/1007) for the console.
 - Smell: a listing a workload cell may call, a route that returns a management URL, or a platform view of a cell built
   from the configured cells only.
 
@@ -233,4 +233,4 @@ names the cell or the cell answers.**
   control-plane cell's `GET /api/cells`
 - [`CellScopeApiEndpointHandler`](../../src/NCode.Identity.OpenId.Management/Endpoints/Cell/CellScopeApiEndpointHandler.cs)
   — a cell's own `GET /api/cell`
-- [#922](https://github.com/NCodeGroup/identity/issues/922) (the console's view of cells)
+- [#922](https://github.com/NCodeGroup/Identity/issues/922) (the console's view of cells)

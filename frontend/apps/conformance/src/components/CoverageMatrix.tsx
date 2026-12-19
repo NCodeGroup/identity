@@ -16,7 +16,7 @@ import type {
 import { Status } from '@ncodegroup/identity-ui';
 import { CoverageStatusChip } from './CoverageStatusChip.js';
 
-const ISSUE_URL = 'https://github.com/NCodeGroup/identity/issues/';
+const ISSUE_URL = 'https://github.com/NCodeGroup/Identity/issues/';
 
 export type CoverageMatrixProps = {
   readonly report: CoverageReport;

@@ -81,4 +81,4 @@ section joins `sidebar` in the change that writes its first page.**
 - [project-template ADR-0095](project-template/0095-a-web-frontend-uses-typescript-react-and-mui-and-a-documentation-site-uses-starlight.md)
   — a documentation site uses Starlight
 - [`AGENTS.md`](../../AGENTS.md) — the Layout's capability families
-- [#1088](https://github.com/NCodeGroup/identity/issues/1088) (this decision)
+- [#1088](https://github.com/NCodeGroup/Identity/issues/1088) (this decision)

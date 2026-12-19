@@ -33,9 +33,10 @@
 
     A Markdown paragraph is a paragraph, a list item or a blockquote's paragraph, read after the front matter. A blank
     line, a heading, a table row, a line that starts with <, a link reference definition, a callout's [!NOTE] line, a
-    thematic break, every line of a fenced code block or an HTML comment and an indented code block that follows a
-    blank line end it, a list item starts a new one, and a line that ends with a hard break (two spaces or a
-    backslash) is its last.
+    thematic break, every line of a fenced code block or an HTML comment, an indented code block that follows a blank
+    line and, in a decision record docs/decisions/NNNN-*.md, a metadata line of its header above its first second-level
+    heading, such as - **Status:** Accepted, which build/adr-index.ps1 reads whole, end it, a list item starts a new
+    one, and a line that ends with a hard break (two spaces or a backslash) is its last.
 
     The check judges the paragraphs a change touches: a paragraph is touched when any of its lines differs between the
     working tree and the merge base of HEAD and -Base, when a deletion removed lines right before or after one of its
@@ -130,6 +131,8 @@ $mdQuote = [regex]::new('^(?: {0,3}> ?)+')
 $mdListItem = [regex]::new('^( *)([-*+]|\d{1,9}[.)]) +(?=\S)')
 $mdFence = [regex]::new('^ *(`{3,}|~{3,})')
 $mdKeep = '^ {0,3}(?:#{1,6}(?: |$)|\||<|\[[^\]]+\]:|\[!\w+\]$|(?:[-*_=] *){3,}$)'
+# A metadata line of a decision record's header, such as `- **Status:** Accepted`, which build/adr-index.ps1 reads whole.
+$mdRecordMetadata = '^- \*\*[^*:]+:\*\*'
 
 function Invoke-Git {
     param([string[]]$Arguments, [string]$Failure)
@@ -338,14 +341,16 @@ function Get-SlashCommentLines([string[]]$Lines, [bool]$IsCSharp) {
 
 # The prose lines of a Markdown file: each line of a paragraph, a list item or a blockquote. A blank line, a heading, a
 # table row, an HTML line, a link reference definition, a callout's marker, a thematic break, a fenced or indented
-# code block, an HTML comment and the front matter are none, so each ends a block.
-function Get-MarkdownLines([string[]]$Lines) {
+# code block, an HTML comment, the front matter and, when $DecisionRecord is set, a metadata line of the record's
+# header are none, so each ends a block.
+function Get-MarkdownLines([string[]]$Lines, [bool]$DecisionRecord) {
     $records = [System.Collections.Generic.List[object]]::new()
     $block = 0
     $inBlock = $false
     $fence = ''
     $inComment = $false
     $start = 0
+    $inHeader = $DecisionRecord
     if ($Lines.Length -gt 0 -and $Lines[0] -ceq '---') {
         for ($j = 1; $j -lt $Lines.Length; $j++) {
             if ($Lines[$j] -ceq '---') {
@@ -381,7 +386,11 @@ function Get-MarkdownLines([string[]]$Lines) {
             $inComment = -not $content.Contains('-->', [StringComparison]::Ordinal)
             continue
         }
-        if ($content.Trim().Length -eq 0 -or $content.TrimEnd() -cmatch $mdKeep) {
+        if ($inHeader -and $content.StartsWith('## ', [StringComparison]::Ordinal)) {
+            $inHeader = $false
+        }
+        if ($content.Trim().Length -eq 0 -or $content.TrimEnd() -cmatch $mdKeep -or
+            ($inHeader -and $content -cmatch $mdRecordMetadata)) {
             continue
         }
         $item = $mdListItem.Match($content)
@@ -633,7 +642,7 @@ function Read-DocFile([string]$FullPath, [string]$RelativePath, [string]$FileKin
     $lines = [regex]::Split($text, '\r?\n')
     $sets = [System.Collections.Generic.List[object]]::new()
     if ($FileKind -ceq 'md') {
-        $sets.Add([pscustomobject]@{ Kind = 'md'; Records = @(Get-MarkdownLines $lines) })
+        $sets.Add([pscustomobject]@{ Kind = 'md'; Records = @(Get-MarkdownLines $lines ($RelativePath -cmatch '^docs/decisions/[0-9]{4}-[^/]+\.md\z')) })
     }
     elseif ($FileKind -ceq 'ts') {
         $sets.Add([pscustomobject]@{ Kind = 'ts'; Records = @(Get-TypeScriptDocLines $lines) })

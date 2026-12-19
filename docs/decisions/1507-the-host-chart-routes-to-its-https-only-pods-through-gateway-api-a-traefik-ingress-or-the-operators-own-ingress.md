@@ -6,12 +6,11 @@
 
 ## Context
 
-The pods serve HTTPS only
-([ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md)), so whatever
-routes traffic to them must speak HTTPS to the Service and verify the pods' certificate, and, when the pods require it,
-present the ingress controller's client certificate
+The pods serve HTTPS only ([ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md)), so
+whatever routes traffic to them must speak HTTPS to the Service and verify the pods' certificate, and, when the pods
+require it, present the ingress controller's client certificate
 ([ADR-1506](1506-the-ingress-controller-holds-a-client-certificate-the-pods-can-require-and-never-read-as-an-end-clients.md)).
-Five facts shape how the chart does that (issue [#792](https://github.com/NCodeGroup/identity/issues/792)):
+Five facts shape how the chart does that (issue [#792](https://github.com/NCodeGroup/Identity/issues/792)):
 
 - **ingress-nginx is retired.** Its maintenance ended in March 2026 and its repository is archived, so it receives no
   fixes. A chart that rendered its annotations would point operators at software without security updates.
@@ -114,8 +113,8 @@ gives a router the pods' private key: the Gateway API mode verifies the pods aga
 
 ## References
 
-- Issue [#792](https://github.com/NCodeGroup/identity/issues/792)
-- Issue [#920](https://github.com/NCodeGroup/identity/issues/920)
+- Issue [#792](https://github.com/NCodeGroup/Identity/issues/792)
+- Issue [#920](https://github.com/NCodeGroup/Identity/issues/920)
 - [ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md)
 - [ADR-1506](1506-the-ingress-controller-holds-a-client-certificate-the-pods-can-require-and-never-read-as-an-end-clients.md)
 - [GEP-3155: Complete Backend mutual TLS Configuration](https://gateway-api.sigs.k8s.io/geps/gep-3155/)

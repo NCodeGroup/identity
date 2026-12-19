@@ -136,5 +136,5 @@ identity of its own in the server's shapes.**
 - [ADR-1478](1478-a-background-job-destroys-the-key-management-service-keys-that-no-stored-secret-names.md)
 - [ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)
 - `charts/ncode-identity-host`, `.github/workflows/host-chart.yml`
-- Issues [#712](https://github.com/NCodeGroup/identity/issues/712) and
-  [#725](https://github.com/NCodeGroup/identity/issues/725)
+- Issues [#712](https://github.com/NCodeGroup/Identity/issues/712) and
+  [#725](https://github.com/NCodeGroup/Identity/issues/725)

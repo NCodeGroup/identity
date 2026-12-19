@@ -181,7 +181,7 @@ sign-in. Nothing is recorded while a flow's setting is off. See the [audit recor
   the session's `acr` is not raised.
 - **A replica that stops loses the codes it holds.** The in-process dispatcher keeps a queued message in memory, so the
   end user asks for another code; a durable dispatcher would keep it, code included, until it is delivered
-  ([#25](https://github.com/NCodeGroup/identity/issues/25)).
+  ([#25](https://github.com/NCodeGroup/Identity/issues/25)).
 - **A host without a transport section sends no mail.** Its tenants keep the three settings off.
 - **The flows serve local accounts.** The surface's seams support nothing until a backend implements them, and the
   local-account capability is the one that does.

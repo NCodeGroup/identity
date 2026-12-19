@@ -110,4 +110,4 @@ no general query protocol.
 - [ADR-1160](1160-a-tenant-is-named-by-its-creator-validated-by-its-strategy-and-never-reissued.md)
 - [ADR-1411](1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md)
 - [ADR-1417](1417-management-authority-is-a-role-assignment-at-a-node-of-the-platform-team-and-tenant-hierarchy.md)
-- [#935](https://github.com/NCodeGroup/identity/issues/935)
+- [#935](https://github.com/NCodeGroup/Identity/issues/935)

@@ -13,9 +13,9 @@ remain on that hop:
 
 - **The ingress controller needs a Secret that holds the CA, and cert-manager issues none that holds only the CA.** The
   Secret that holds the pods' serving certificate also holds their private key, so a controller that reads it receives
-  the key of every pod it fronts (issue [#788](https://github.com/NCodeGroup/identity/issues/788)).
+  the key of every pod it fronts (issue [#788](https://github.com/NCodeGroup/Identity/issues/788)).
 - **The pods accept a connection from anyone who can reach them.** The pod's certificate authenticates the pod to the
-  proxy; nothing authenticates the proxy to the pod (issue [#789](https://github.com/NCodeGroup/identity/issues/789)).
+  proxy; nothing authenticates the proxy to the pod (issue [#789](https://github.com/NCodeGroup/Identity/issues/789)).
 - **The connection has one client-certificate slot.** RFC 8705 mutual-TLS client authentication and certificate-bound
   access tokens read an end client's certificate from it when TLS terminates at the pod
   ([ADR-1173](1173-a-mutual-tls-client-is-authenticated-by-its-registered-certificate-chained-to-configured-trust-anchors.md),
@@ -24,8 +24,8 @@ remain on that hop:
 
 What the chart renders cannot prove that cert-manager issues the Secret, that the controller reads it, or that the pods
 become Ready and the controller verifies and authenticates to them (issues
-[#790](https://github.com/NCodeGroup/identity/issues/790) and
-[#791](https://github.com/NCodeGroup/identity/issues/791)).
+[#790](https://github.com/NCodeGroup/Identity/issues/790) and
+[#791](https://github.com/NCodeGroup/Identity/issues/791)).
 
 ## Decision
 
@@ -132,10 +132,9 @@ client's.**
 
 ## References
 
-- Issues [#788](https://github.com/NCodeGroup/identity/issues/788),
-  [#789](https://github.com/NCodeGroup/identity/issues/789),
-  [#790](https://github.com/NCodeGroup/identity/issues/790) and
-  [#791](https://github.com/NCodeGroup/identity/issues/791)
+- Issues [#788](https://github.com/NCodeGroup/Identity/issues/788),
+  [#789](https://github.com/NCodeGroup/Identity/issues/789), [#790](https://github.com/NCodeGroup/Identity/issues/790)
+  and [#791](https://github.com/NCodeGroup/Identity/issues/791)
 - [ADR-1504](1504-the-hosts-serve-https-only-and-verify-their-certificate-at-startup.md),
   [ADR-1507](1507-the-host-chart-routes-to-its-https-only-pods-through-gateway-api-a-traefik-ingress-or-the-operators-own-ingress.md),
   [ADR-1172](1172-a-forwarded-client-certificate-is-decoded-by-the-decoder-registered-for-its-format.md),

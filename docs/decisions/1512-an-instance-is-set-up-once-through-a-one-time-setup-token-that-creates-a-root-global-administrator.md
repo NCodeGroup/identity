@@ -6,12 +6,12 @@
 
 ## Context
 
-A new platform starts with an empty database: it has no administrator, and no credential is safe to ship as a
-default. Every management authority is a role assignment
-([ADR-1417](1417-management-authority-is-a-role-assignment-at-a-node-of-the-platform-team-and-tenant-hierarchy.md)),
-so the first administrator has to come from somewhere an operator controls (issues
-[#777](https://github.com/NCodeGroup/identity/issues/777) and
-[#776](https://github.com/NCodeGroup/identity/issues/776)).
+A new platform starts with an empty database: it has no administrator, and no credential is safe to ship as a default.
+Every management authority is a role assignment
+([ADR-1417](1417-management-authority-is-a-role-assignment-at-a-node-of-the-platform-team-and-tenant-hierarchy.md)), so
+the first administrator has to come from somewhere an operator controls (issues
+[#777](https://github.com/NCodeGroup/Identity/issues/777) and
+[#776](https://github.com/NCodeGroup/Identity/issues/776)).
 
 A platform is a global directory over independent cells
 ([ADR-1411](1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md)),
@@ -125,8 +125,8 @@ its first cell administrator.**
       `redirect: 'error'`, and sends no custom header, so there is no preflight. The console's key endpoint answers
       `Access-Control-Allow-Origin: *`
       ([ADR-1382](1382-the-bffs-browser-security-headers-and-its-client-key-endpoint-are-each-opt-in-for-the-host.md)).
-      The server does not fetch it, because the outbound guard refuses loopback and private addresses
-      (issue [#783](https://github.com/NCodeGroup/identity/issues/783)) and a console usually sits on one.
+      The server does not fetch it, because the outbound guard refuses loopback and private addresses (issue
+      [#783](https://github.com/NCodeGroup/Identity/issues/783)) and a console usually sits on one.
     - The fetched set passes through the wizard's public-key parser, which refuses a set with private members, and
       fills the JWK Set field. The wizard fetches once when the step opens with a hinted URL, and again when the
       operator chooses "Fetch from the console". A failed read leaves the field for pasting and says why: the console
@@ -184,9 +184,9 @@ The setup packages follow the package shape of
 - **A token that is configured or, failing that, generated (chosen).** An operator who prepared a Secret supplies it, so
   a GitOps install needs no browser. An operator who did not prepare one reads the generated token from the log. Both
   paths end the same way: creating the root administrator.
-- **A server-side fetch of the console's key set.** Rejected: the outbound guard refuses loopback and private
-  addresses (issue [#783](https://github.com/NCodeGroup/identity/issues/783)), and a console usually runs on one. The
-  operator's browser reaches it.
+- **A server-side fetch of the console's key set.** Rejected: the outbound guard refuses loopback and private addresses
+  (issue [#783](https://github.com/NCodeGroup/Identity/issues/783)), and a console usually runs on one. The operator's
+  browser reaches it.
 - **The console hint in `GET /setup/api/status`.** Rejected: that endpoint answers without the token, so it would show
   the deployment's layout to anyone. `POST /setup/api/token` answers the hint only to a holder of the token.
 - **A wildcard `connect-src`.** Rejected: a link that someone else wrote could make the wizard read keys from any
@@ -214,11 +214,10 @@ The setup packages follow the package shape of
 
 ## References
 
-- Issues [#777](https://github.com/NCodeGroup/identity/issues/777) and
-  [#776](https://github.com/NCodeGroup/identity/issues/776), and issues
-  [#783](https://github.com/NCodeGroup/identity/issues/783),
-  [#829](https://github.com/NCodeGroup/identity/issues/829) and
-  [#830](https://github.com/NCodeGroup/identity/issues/830)
+- Issues [#777](https://github.com/NCodeGroup/Identity/issues/777) and
+  [#776](https://github.com/NCodeGroup/Identity/issues/776), and issues
+  [#783](https://github.com/NCodeGroup/Identity/issues/783), [#829](https://github.com/NCodeGroup/Identity/issues/829)
+  and [#830](https://github.com/NCodeGroup/Identity/issues/830)
 - [ADR-1044](1044-the-management-api-authenticates-its-own-access-tokens-and-a-configured-client-bootstraps-the-first-globaladmin.md),
   [ADR-1191](1191-a-management-request-is-authenticated-by-the-control-plane-tenant-and-scoped-by-its-routes-tenant.md),
   [ADR-1382](1382-the-bffs-browser-security-headers-and-its-client-key-endpoint-are-each-opt-in-for-the-host.md),

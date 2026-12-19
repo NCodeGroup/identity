@@ -5,9 +5,9 @@
   </picture>
 </h1>
 
-[![.NET CI](https://github.com/NCodeGroup/identity/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NCodeGroup/identity/actions/workflows/ci.yml)
-[![Frontend CI](https://github.com/NCodeGroup/identity/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/NCodeGroup/identity/actions/workflows/frontend.yml)
-[![codecov](https://codecov.io/gh/NCodeGroup/identity/graph/badge.svg?branch=main)](https://codecov.io/gh/NCodeGroup/identity)
+[![.NET CI](https://github.com/NCodeGroup/Identity/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NCodeGroup/Identity/actions/workflows/ci.yml)
+[![Frontend CI](https://github.com/NCodeGroup/Identity/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/NCodeGroup/Identity/actions/workflows/frontend.yml)
+[![codecov](https://codecov.io/gh/NCodeGroup/Identity/graph/badge.svg?branch=main)](https://codecov.io/gh/NCodeGroup/Identity)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE.txt)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](global.json)
 
@@ -34,7 +34,7 @@ Issues and discussion are welcome, and code is by invitation while the design se
 | **Stage**      | Pre-1.0, greenfield, actively developed                                                           |
 | **Published**  | A `0.x.y` release per shipped plan, tagged on `main`: its images, charts and OpenAPI document on GHCR, and the packages of the releases a maintainer publishes on nuget.org; no stable release |
 | **Stability**  | None promised; public API, schema, and token formats are all free to change                       |
-| **Certified**  | Not yet — OpenID Foundation conformance work is in progress ([#124](https://github.com/NCodeGroup/identity/issues/124))  |
+| **Certified**  | Not yet — OpenID Foundation conformance work is in progress ([#124](https://github.com/NCodeGroup/Identity/issues/124))  |
 | **Target**     | .NET 10                                                                                           |
 | **Repository** | The product's public repository; the platform's infrastructure is [`NCodeGroup/identity-platform`](https://github.com/NCodeGroup/identity-platform) ([Repositories](#repositories)) |
 
@@ -98,9 +98,9 @@ zeroed after use. See [Encryption at Rest](docs/capabilities/encryption-at-rest.
 payloads, tenant-scoped data access enforced at the persistence layer, and a management API with resource-based
 ownership authorization.
 
-Known gaps, deferred decisions, and follow-ups are tracked in [GitHub issues](https://github.com/NCodeGroup/identity/issues) — including the fact that
-independent **OpenID Foundation conformance certification** is still in progress, so nothing here claims to be
-certified.
+Known gaps, deferred decisions, and follow-ups are tracked in
+[GitHub issues](https://github.com/NCodeGroup/Identity/issues) — including the fact that independent **OpenID Foundation
+conformance certification** is still in progress, so nothing here claims to be certified.
 
 ## Layout
 
@@ -136,7 +136,7 @@ The product spans the repositories below, and code is public when a self-hoster 
 
 | Repository                     | Visibility | Holds |
 | ------------------------------ | ---------- | ----- |
-| `NCodeGroup/identity`          | Public     | The product: the NuGet packages (`src/`), the deployables (`hosts/`), the host, console and directory images, the host chart (`charts/ncode-identity-host`), the web apps' pnpm workspace (`frontend/`), and the decisions and issues of the product and its platform ([ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md)) |
+| `NCodeGroup/Identity`          | Public     | The product: the NuGet packages (`src/`), the deployables (`hosts/`), the host, console and directory images, the host chart (`charts/ncode-identity-host`), the web apps' pnpm workspace (`frontend/`), and the decisions and issues of the product and its platform ([ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md)) |
 | `NCodeGroup/identity-platform` | Public     | The reusable OpenTofu modules, Kustomize components and stacks, and the platform's live configuration for `lab` and `production` ([ADR-1132](docs/decisions/1132-platform-infrastructure-code-is-public-on-github-and-its-state-and-backups-live-in-aws.md), [ADR-1133](docs/decisions/1133-the-hosted-platform-runs-only-the-published-artifacts-it-offers-self-hosters.md)) |
 | `NCodeGroup/identity-cloud`    | Private    | Only the managed offering's proprietary parts: billing and metering, sign-up, the customer portal, support tooling and private runbooks |
 
@@ -181,7 +181,8 @@ green run means the same thing in both places. It prints `Definition of Done: PA
 Test results land in `artifacts/test-results/` and the merged coverage report in `artifacts/coverage/` (open
 `index.html`). In CI, each run's summary page shows the stage timings, test results, and coverage, failed tests are
 annotated in place, and coverage history and pull-request diff coverage live on
-[Codecov](https://codecov.io/gh/NCodeGroup/identity) ([ADR-1143](docs/decisions/1143-ci-presents-test-results-and-hand-written-code-coverage-through-job-summaries-annotations-and-codecov.md)).
+[Codecov](https://codecov.io/gh/NCodeGroup/Identity)
+([ADR-1143](docs/decisions/1143-ci-presents-test-results-and-hand-written-code-coverage-through-job-summaries-annotations-and-codecov.md)).
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) has the full workflow. Work lands on the single `main` trunk
 ([project-template ADR-0004](docs/decisions/project-template/0004-trunk-based-development-on-the-default-branch.md)),
@@ -195,7 +196,7 @@ every plan that ships is a release tagged on it, and from the first stable relea
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | [`docs/capabilities/`](docs/capabilities/README.md)            | What the product promises and why it's built that way: an overview first, then the architecture                                          |
 | [`docs/decisions/`](docs/decisions/)                           | Architecture Decision Records — the reasoning behind every non-obvious decision                                                          |
-| [GitHub issues](https://github.com/NCodeGroup/identity/issues) | The single source of truth for known pending work                                                                                        |
+| [GitHub issues](https://github.com/NCodeGroup/Identity/issues) | The single source of truth for known pending work                                                                                        |
 | [`CHANGELOG.md`](CHANGELOG.md)                                 | What the family does until its first stable release, then each release's changes                                                         |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md)                           | Build, conventions, and the change workflow                                                                                              |
 | [`GOVERNANCE.md`](GOVERNANCE.md)                               | Ownership, versioning, releases, and publishing                                                                                          |

@@ -69,7 +69,7 @@ tools such as SPDX and REUSE read.
 
 ## References
 
-- [#448](https://github.com/NCodeGroup/identity/issues/448): the issue that asks for an enforced header.
+- [#448](https://github.com/NCodeGroup/Identity/issues/448): the issue that asks for an enforced header.
 - [SPDX license: Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) and the
   [REUSE specification](https://reuse.software/spec/).
 - [IDE0073: file header](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0073).

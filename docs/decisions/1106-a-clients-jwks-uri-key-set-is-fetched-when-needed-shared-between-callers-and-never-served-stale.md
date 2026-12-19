@@ -7,20 +7,21 @@
 
 ## Context
 
-FAPI 2.0 readiness (issue [#54](https://github.com/NCodeGroup/identity/issues/54)) requires strong client
-authentication. `private_key_jwt` ([ADR-1102](1102-a-client-authenticates-with-a-single-use-jwt-assertion-signed-by-its-key-or-its-secret.md))
-and signed request objects (JAR, RFC 9101) both verify a client-signed JWT against the client's public keys. A client
-onboards those keys as an inline JWK Set at registration, or through a `jwks_uri` that it controls and that the server
-resolves at runtime, so the client can rotate keys without re-registering. The `jwks_uri` is the primary onboarding path
-for FAPI.
+FAPI 2.0 readiness (issue [#54](https://github.com/NCodeGroup/Identity/issues/54)) requires strong client
+authentication. `private_key_jwt`
+([ADR-1102](1102-a-client-authenticates-with-a-single-use-jwt-assertion-signed-by-its-key-or-its-secret.md)) and signed
+request objects (JAR, RFC 9101) both verify a client-signed JWT against the client's public keys. A client onboards
+those keys as an inline JWK Set at registration, or through a `jwks_uri` that it controls and that the server resolves
+at runtime, so the client can rotate keys without re-registering. The `jwks_uri` is the primary onboarding path for
+FAPI.
 
 Resolving a `jwks_uri` is a server-side fetch of a client-supplied URL, which is a server-side request forgery sink.
 [project-template ADR-0145](project-template/0145-outbound-calls-are-bounded-and-caller-supplied-urls-are-guarded.md)
 asks that concurrent callers of one caller-supplied URL share a single fetch (decision 4) and that a failed fetch is
-remembered for a short time (decision 5). Until a key set is cached, every token request of a client would start its
-own fetch, and a `jwks_uri` that is unreachable, answers with an error or publishes a set the import policy refuses
-would be fetched again for every request, so a client that sends many requests would make the server send as many
-(issue [#466](https://github.com/NCodeGroup/identity/issues/466)).
+remembered for a short time (decision 5). Until a key set is cached, every token request of a client would start its own
+fetch, and a `jwks_uri` that is unreachable, answers with an error or publishes a set the import policy refuses would be
+fetched again for every request, so a client that sends many requests would make the server send as many (issue
+[#466](https://github.com/NCodeGroup/Identity/issues/466)).
 
 ## Decision
 
@@ -123,6 +124,6 @@ shared between concurrent callers, remembered when the fetch fails, and never se
 - [ADR-1104](1104-caller-supplied-public-keys-are-imported-through-the-key-types-descriptor-and-stored-by-an-encoding-independent-of-the-key-type.md),
   [ADR-1161](1161-every-owners-public-keys-have-one-source-and-are-imported-under-one-key-policy.md),
   [ADR-1315](1315-calls-to-caller-supplied-urls-share-one-guarded-bounded-client-and-one-single-flight-helper.md)
-- Issues [#54](https://github.com/NCodeGroup/identity/issues/54) and
-  [#466](https://github.com/NCodeGroup/identity/issues/466)
+- Issues [#54](https://github.com/NCodeGroup/Identity/issues/54) and
+  [#466](https://github.com/NCodeGroup/Identity/issues/466)
 - `DefaultClientKeyResolver.cs` and `OutboundHttpOptions.cs` in `NCode.Identity.OpenId.Authentication`

@@ -94,8 +94,8 @@ method that returns `Task` or `Task<T>` and with `NCID0003` on an own asynchrono
 
 ## References
 
-- [#743](https://github.com/NCodeGroup/identity/issues/743)
-- [#744](https://github.com/NCodeGroup/identity/issues/744)
+- [#743](https://github.com/NCodeGroup/Identity/issues/743)
+- [#744](https://github.com/NCodeGroup/Identity/issues/744)
 - [ADR-1486](1486-the-repositorys-own-analyzer-project-fails-the-build-on-a-field-an-auto-property-could-replace.md):
   the analyzer project
 - [ADR-1351](1351-work-that-follows-a-committed-change-runs-on-its-own-bounded-token.md): the post-commit

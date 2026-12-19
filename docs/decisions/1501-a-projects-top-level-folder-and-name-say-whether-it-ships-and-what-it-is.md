@@ -9,7 +9,7 @@
 A person or an agent reads a project's role from its folder and its name. When published packages, deployables, a build
 analyzer and a pnpm workspace share one folder, the folder hides whether a project ships, and only each project's own
 `IsPackable` setting tells. A reader has to open a project file to learn whether a change reaches a consumer
-([#759](https://github.com/NCodeGroup/identity/issues/759)).
+([#759](https://github.com/NCodeGroup/Identity/issues/759)).
 
 Names carry the same signal. `NCode.Identity.Server`, the deployable host and the local-dev orchestrator can read as
 synonyms, although one is a library that ships, one is a process that is deployed and one is a developer-only tool.
@@ -85,9 +85,9 @@ live under `src/`.
 
 ## References
 
-- Issue [#759](https://github.com/NCodeGroup/identity/issues/759).
-- Issue [#849](https://github.com/NCodeGroup/identity/issues/849).
-- Issue [#966](https://github.com/NCodeGroup/identity/issues/966).
+- Issue [#759](https://github.com/NCodeGroup/Identity/issues/759).
+- Issue [#849](https://github.com/NCodeGroup/Identity/issues/849).
+- Issue [#966](https://github.com/NCodeGroup/Identity/issues/966).
 - [ADR-1073](1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md),
   [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md),
   [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md),

@@ -49,17 +49,20 @@ The product spans the repositories below.
 
 | Repository                     | Visibility | Holds |
 | ------------------------------ | ---------- | ----- |
-| `NCodeGroup/identity`          | Public     | The product: the NuGet packages (`src/`), the deployables (`hosts/`), the host, console and directory images, the host chart (`charts/ncode-identity-host`), the web apps' pnpm workspace (`frontend/`), and the decisions and issues of the product and its platform ([ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md)) |
+| `NCodeGroup/Identity`          | Public     | The product: the NuGet packages (`src/`), the deployables (`hosts/`), the host, console and directory images, the host chart (`charts/ncode-identity-host`), the web apps' pnpm workspace (`frontend/`), and the decisions and issues of the product and its platform ([ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md)) |
 | `NCodeGroup/identity-platform` | Public     | The reusable OpenTofu modules, Kustomize components and stacks, and the platform's live configuration for `lab` and `production` ([ADR-1132](docs/decisions/1132-platform-infrastructure-code-is-public-on-github-and-its-state-and-backups-live-in-aws.md), [ADR-1133](docs/decisions/1133-the-hosted-platform-runs-only-the-published-artifacts-it-offers-self-hosters.md)) |
 | `NCodeGroup/identity-cloud`    | Private    | Only the managed offering's proprietary parts: billing and metering, sign-up, the customer portal, support tooling and private runbooks |
 
-- **Public or private.** Code is public when a self-hoster could use it. Anything in `identity-cloud` that a
-  self-hoster would want belongs in `identity` or `identity-platform`.
-- **Decisions and issues.** The decisions and issues of `identity-platform` live in `identity`. `identity-cloud` keeps
-  its private decisions and issues itself; a decision about a public contract it relies on is recorded in `identity`'s
+- **Public or private.** Code is public when a self-hoster could use it. Anything in `identity-cloud` that a self-hoster
+  would want belongs in `Identity` or `identity-platform`.
+- **Decisions and issues.** The decisions and issues of `identity-platform` live in `Identity`. `identity-cloud` keeps
+  its private decisions and issues itself; a decision about a public contract it relies on is recorded in `Identity`'s
   [`docs/decisions/`](docs/decisions/).
 - **Naming.**
-  - Repositories: lowercase kebab-case, product first: `identity`, `identity-platform`, `identity-cloud`.
+  - Repositories: a repository of .NET code is named for its root namespace, in the namespace's casing and without the
+    leading `NCode.`, and every other repository in lowercase kebab case, product first: `Identity` for
+    `NCode.Identity`, then `identity-platform` and `identity-cloud`
+    ([NCodeGroup/.github ADR-1001](https://github.com/NCodeGroup/.github/blob/main/docs/decisions/1001-a-dotnet-repository-is-named-for-its-root-namespace-and-every-other-repository-in-lowercase.md)).
   - NuGet packages: `NCode.Identity.*`
     ([ADR-1500](docs/decisions/1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md)), under the
     `NCode` ID prefix the NCode Group holds on nuget.org.
@@ -75,8 +78,8 @@ The product spans the repositories below.
     `ncodeid.net` is the platform domain that carries every issuer, `ncodeid.com` the brand domain; the redirect-only
     `ncodeidentity.com` and `ncodeidentity.net` guard the name.
 - **GitHub names.** Each repository's name on GitHub is the one the naming bullet gives, and every link and reference
-  spells it that way, such as `https://github.com/NCodeGroup/identity`. GitHub resolves a repository name without
-  regard to case, so a link in any capitalization reaches the repository.
+  spells it that way, such as `https://github.com/NCodeGroup/Identity`. GitHub resolves a repository name without regard
+  to case, so a link in any capitalization reaches the repository.
 
 See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-identity-holds-the-products-and-platforms-decisions.md).
 
@@ -163,7 +166,7 @@ See [ADR-1502](docs/decisions/1502-code-a-self-hoster-could-use-is-public-and-id
   key from nuget.org trusted publishing, and it refuses a release whose packages are all published
   ([ADR-1302](docs/decisions/1302-the-main-branch-is-the-trunk-each-shipped-plan-is-a-release-tagged-on-it-release-lines-service-stable-versions-and-packages-use-trusted-publishing.md)).
 - Until the first stable release the packages publish unsigned; from it, release packages are signed and RFC-3161
-  timestamped so signatures outlive the certificate ([#184](https://github.com/NCodeGroup/identity/issues/184)); verify
+  timestamped so signatures outlive the certificate ([#184](https://github.com/NCodeGroup/Identity/issues/184)); verify
   with `dotnet nuget verify`.
 - Each release publishes the host, management console and directory images to GHCR through the template's
   `Publish container image` workflow (`.github/workflows/publish-image.yml`), for `linux/amd64` and `linux/arm64`,

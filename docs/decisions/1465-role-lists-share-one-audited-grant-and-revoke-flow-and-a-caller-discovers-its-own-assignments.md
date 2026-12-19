@@ -199,12 +199,10 @@ audited; and a caller reads its own assignments, teams and tenants from `GET /ap
 
 ## References
 
-- Issues [#566](https://github.com/NCodeGroup/identity/issues/566),
-  [#583](https://github.com/NCodeGroup/identity/issues/583),
-  [#623](https://github.com/NCodeGroup/identity/issues/623),
-  [#627](https://github.com/NCodeGroup/identity/issues/627),
-  [#628](https://github.com/NCodeGroup/identity/issues/628) and
-  [#934](https://github.com/NCodeGroup/identity/issues/934)
+- Issues [#566](https://github.com/NCodeGroup/Identity/issues/566),
+  [#583](https://github.com/NCodeGroup/Identity/issues/583), [#623](https://github.com/NCodeGroup/Identity/issues/623),
+  [#627](https://github.com/NCodeGroup/Identity/issues/627), [#628](https://github.com/NCodeGroup/Identity/issues/628)
+  and [#934](https://github.com/NCodeGroup/Identity/issues/934)
 - [ADR-1417](1417-management-authority-is-a-role-assignment-at-a-node-of-the-platform-team-and-tenant-hierarchy.md):
   management authority is a role assignment at a node.
 - [ADR-1418](1418-limits-are-set-by-the-authority-above-their-scope-and-readers-learn-which-they-may-change.md): a

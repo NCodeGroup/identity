@@ -156,8 +156,8 @@ any package may reference.**
 
 ## References
 
-- Issue [#758](https://github.com/NCodeGroup/identity/issues/758).
-- Issue [#966](https://github.com/NCodeGroup/identity/issues/966).
+- Issue [#758](https://github.com/NCodeGroup/Identity/issues/758).
+- Issue [#966](https://github.com/NCodeGroup/Identity/issues/966).
 - [ADR-1001](1001-behavior-is-a-service-a-strategy-collection-or-a-mediator-seam-chosen-by-one-ladder.md),
   [ADR-1052](1052-entity-framework-persistence-is-a-reusable-framework-that-domain-slices-plug-into.md),
   [ADR-1150](1150-vocabularies-are-open-unless-provably-closed.md),

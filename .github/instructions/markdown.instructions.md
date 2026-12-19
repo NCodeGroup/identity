@@ -10,8 +10,9 @@ applyTo: "**/*.md"
   continuation indent, a blockquote's `> `. A link `[text](target)` and a backtick code span each count as one word,
   together with any punctuation joined to them, so a link longer than the room a line has sits alone on its line. A
   heading, a table row, a fenced or indented code block, an HTML line, a link reference definition, a callout's
-  `[!NOTE]` line, the front matter and a hard break (two trailing spaces) keep their lines; outside them, only a line
-  that holds such a link alone runs past 120 columns. The `doc comment fill` stage of
+  `[!NOTE]` line, the front matter, a hard break (two trailing spaces) and a metadata line of a decision record's
+  header, such as `- **Status:** Accepted`, which `build/adr-index.ps1` reads whole, keep their lines; outside them,
+  only a line that holds such a link alone runs past 120 columns. The `doc comment fill` stage of
   [`build/dod.ps1`](../../build/dod.ps1) runs [`build/doc-comment-fill.ps1`](../../build/doc-comment-fill.ps1), which
   fails a paragraph that a change adds or edits, measured from its merge base, when a line runs past 120 columns or
   leaves room for the next line's first word; `-Fix` reflows those paragraphs and `-All` lists the whole tree. See

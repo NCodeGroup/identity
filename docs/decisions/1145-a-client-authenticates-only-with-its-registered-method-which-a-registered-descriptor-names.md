@@ -150,7 +150,7 @@ descriptor names each method.**
   at start.
 - `none` is the only public method; no other method is inferred to be public or confidential from its name.
 - The same `IOpenIdError` seam carries the `WWW-Authenticate: Bearer` challenge that sender-constrained access tokens
-  need (issue [#45](https://github.com/NCodeGroup/identity/issues/45)).
+  need (issue [#45](https://github.com/NCodeGroup/Identity/issues/45)).
 
 ## References
 

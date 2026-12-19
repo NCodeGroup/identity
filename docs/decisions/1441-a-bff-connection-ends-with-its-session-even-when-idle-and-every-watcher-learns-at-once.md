@@ -113,6 +113,6 @@ sign out itself.
 - [ADR-1430](1430-end-to-end-suites-run-the-bff-and-the-hosts-built-pages-in-real-browsers-in-their-own-gate.md),
   [ADR-1435](1435-server-rendered-and-blazor-hosts-use-the-bff-session-through-pages-hubs-and-opt-in-packages.md)
 - `src/NCode.Identity.Bff/Hubs/BffHubFilter.cs`, `src/NCode.Identity.Bff/Sessions/DefaultBffConnectionSession.cs`
-- Issues [#603](https://github.com/NCodeGroup/identity/issues/603),
-  [#604](https://github.com/NCodeGroup/identity/issues/604) and
-  [#613](https://github.com/NCodeGroup/identity/issues/613)
+- Issues [#603](https://github.com/NCodeGroup/Identity/issues/603),
+  [#604](https://github.com/NCodeGroup/Identity/issues/604) and
+  [#613](https://github.com/NCodeGroup/Identity/issues/613)

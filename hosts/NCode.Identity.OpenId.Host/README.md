@@ -263,9 +263,9 @@ dotnet user-secrets set DeveloperInteractiveSeed:AdminPassword '<at least 15 cha
 `$secret` is the client secret to present. Without a value neither administrator is seeded. The `Conformance` profile
 reads `BootstrapAdmin__ClientSecret` from the environment, because user secrets load only in Development.
 
-The conformance seed's credentials are generated the same way ([#514](https://github.com/NCodeGroup/identity/issues/514)):
-`appsettings.Conformance.json` lists the conformance clients and the `conformance-user` test user without a secret or
-password. The AppHost and
+The conformance seed's credentials are generated the same way
+([#514](https://github.com/NCodeGroup/Identity/issues/514)): `appsettings.Conformance.json` lists the conformance
+clients and the `conformance-user` test user without a secret or password. The AppHost and
 [`build/conformance/Get-ConformanceSeedCredentials.ps1`](../../build/conformance/Get-ConformanceSeedCredentials.ps1)
 write `conformance-secret-client`, `conformance-secret-client2`, `conformance-secret-client-secret-post` and
 `conformance-user-password` to the same directory and hand them to the conformance OP as `ConformanceSeed__` environment
@@ -295,7 +295,7 @@ host-owned **`NCode.Identity.OpenId.Host.Database`** project under `Migrations/O
 
 ### Each context has one `InitialCreate` until the first stable release
 
-Until the first stable release ([#535](https://github.com/NCodeGroup/identity/issues/535)), each context has one
+Until the first stable release ([#535](https://github.com/NCodeGroup/Identity/issues/535)), each context has one
 migration, `InitialCreate`, which creates its whole model and changes no data
 ([ADR-1180](../../docs/decisions/1180-each-host-contexts-migrations-run-before-the-rollout-and-only-expand-the-schema.md)).
 After changing the EF model, delete the context's migration, designer file and model snapshot, and scaffold
@@ -324,20 +324,19 @@ reset the local database with `build/dev-db-reset.ps1` (below).
 
 ### The expand-only rule governs migrations from the first stable release
 
-From the first stable release ([#535](https://github.com/NCodeGroup/identity/issues/535)), each context's
+From the first stable release ([#535](https://github.com/NCodeGroup/Identity/issues/535)), each context's
 `InitialCreate` is its baseline and every model change adds a migration, which only expands the schema unless it is
 marked a contract step
 ([ADR-1180](../../docs/decisions/1180-each-host-contexts-migrations-run-before-the-rollout-and-only-expand-the-schema.md)).
 The Definition of Done enforces the rule over every migration, the `InitialCreate` migrations included, which pass
 unmarked. `ExpandOnlyRuleTests` runs `ExpandOnlyRule.Check` and fails a migration that drops or renames a table or
 column; adds a required column without a default; makes a column required, removes the default of a required column,
-changes its type, or shortens it or its precision; adds a unique index, unique constraint, primary key, check
-constraint or foreign key to an existing table; or adds a foreign key that restricts deleting rows of an existing
-table. A migration that runs raw SQL or changes seed data classifies the change with a marker:
-`[ExpandMigration("why")]` when the code that reads the existing schema still reads every row it writes, and
-`[ContractMigration("why")]` when it does not. A deliberate contract step, such as dropping a column or making one
-required, carries `[ContractMigration("why")]`, whose reason says why nothing reads what it removes. A migration that
-carries both markers fails.
+changes its type, or shortens it or its precision; adds a unique index, unique constraint, primary key, check constraint
+or foreign key to an existing table; or adds a foreign key that restricts deleting rows of an existing table. A
+migration that runs raw SQL or changes seed data classifies the change with a marker: `[ExpandMigration("why")]` when
+the code that reads the existing schema still reads every row it writes, and `[ContractMigration("why")]` when it does
+not. A deliberate contract step, such as dropping a column or making one required, carries `[ContractMigration("why")]`,
+whose reason says why nothing reads what it removes. A migration that carries both markers fails.
 
 The Definition of Done fails if the model has changes no migration captures (`dotnet ef migrations
 has-pending-model-changes`, run for the cell's two contexts and the directory's), so scaffold the migration before
@@ -393,7 +392,7 @@ section the host registers no transport: every delivery fails and is logged, and
 settings below off. `Tls=None` sends in clear and exists for the local stack's Mailpit; only a host with
 `LocalDevelopment:Enabled` uses it, and the SMTP options validator and the Helm chart refuse it otherwise. The host
 queues each mail's model through the job dispatcher and composes the message at each delivery attempt, so the in-process
-dispatcher loses the models a stopping replica holds ([#25](https://github.com/NCodeGroup/identity/issues/25)).
+dispatcher loses the models a stopping replica holds ([#25](https://github.com/NCodeGroup/Identity/issues/25)).
 
 A tenant turns the flows on with these tenant settings, each under `OpenId:Platform:Settings`:
 

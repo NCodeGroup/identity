@@ -22,8 +22,8 @@ Decided in
 
 | Environment | Where it runs | What runs there |
 | --- | --- | --- |
-| **Production** | Akamai, Washington, DC (`us-iad`) | LKE on 4 × Linode 2 GB, control plane managed by Akamai; a NodeBalancer (L4, PROXY protocol v2) in front of Traefik; Akamai managed PostgreSQL, 3 × 1 GB nodes in the same datacenter; Valkey in the cluster (primary, replica and Sentinels); the root key in AWS KMS through web identity federation ([#177](https://github.com/NCodeGroup/identity/issues/177)) |
-| **Lab** | OCI, Phoenix (`us-phoenix-1`) | OKE Basic on 2 × Ampere A1 (1 OCPU / 6 GB) in two availability domains, inside the free allowance; the free network load balancer; CloudNativePG and Valkey in the cluster; the root key in AWS KMS ([#177](https://github.com/NCodeGroup/identity/issues/177)); arm64 |
+| **Production** | Akamai, Washington, DC (`us-iad`) | LKE on 4 × Linode 2 GB, control plane managed by Akamai; a NodeBalancer (L4, PROXY protocol v2) in front of Traefik; Akamai managed PostgreSQL, 3 × 1 GB nodes in the same datacenter; Valkey in the cluster (primary, replica and Sentinels); the root key in AWS KMS through web identity federation ([#177](https://github.com/NCodeGroup/Identity/issues/177)) |
+| **Lab** | OCI, Phoenix (`us-phoenix-1`) | OKE Basic on 2 × Ampere A1 (1 OCPU / 6 GB) in two availability domains, inside the free allowance; the free network load balancer; CloudNativePG and Valkey in the cluster; the root key in AWS KMS ([#177](https://github.com/NCodeGroup/Identity/issues/177)); arm64 |
 | **Daily development** | The developer's machine or a LAN-only homelab | The Aspire stack, or a k3s cluster that Flux runs; never under `ncodeid.net` |
 | **Ephemeral runs** | Azure, on the Visual Studio credit | Conformance, load and topology runs and Key Vault experiments, created and destroyed per run ([§8](#8-devtest-and-conformance-on-azure-visual-studio-credit)) |
 | **Shared foundations** | AWS `us-west-2`, Cloudflare, GitHub | State, backups and vendor tokens ([ADR-1132](decisions/1132-platform-infrastructure-code-is-public-on-github-and-its-state-and-backups-live-in-aws.md)), DNS ([ADR-1495](decisions/1495-the-hosted-platform-runs-customer-environments-as-tenants-on-production-under-the-ncodeid-net-platform-domain.md)), source, CI and images ([ADR-1133](decisions/1133-the-hosted-platform-runs-only-the-published-artifacts-it-offers-self-hosters.md)) |
@@ -159,7 +159,7 @@ non-production developer plan; paid plans, and the availability they need, are p
    cells move, when, and in which shape is open ([§11](#11-growth-path-aws), [§13](#13-open-decisions)).
 
 Every release goes through the same steps: the conformance suite in CI against each build (the self-hosted OpenID
-Foundation suite in Docker on a GitHub-hosted runner, [#124](https://github.com/NCodeGroup/identity/issues/124), $0),
+Foundation suite in Docker on a GitHub-hosted runner, [#124](https://github.com/NCodeGroup/Identity/issues/124), $0),
 the homelab with every build of `main`, the lab with each release candidate, then production, verified on its `canary`
 tenant. Gate the production GitHub environment with required reviewers.
 
@@ -304,13 +304,14 @@ Why this shape:
 - **Tenants nest under a function label and a region rather than the apex** (`acme.auth.{region}.ncodeid.net`, not
   `acme.ncodeid.net`): no tenant name can ever collide with a service host (`www`, `manage`, `mtls`, `status`, `docs`,
   `dev`, …), so there is no reserved-name list to maintain, and each function in each region gets one wildcard
-  certificate. `{region}` is the region of the cell that hosts the tenant, so the hostname names where the tenant's
-  data lives and resolves to a cell of that region. The root issuer and the control plane sit at `auth.ncodeid.net`, in
-  the dedicated control-plane cell, and carry no region label. A tenant of a dedicated cell, or a tenant that changes cell within
-  its region ([ADR-1411](decisions/1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md)),
+  certificate. `{region}` is the region of the cell that hosts the tenant, so the hostname names where the tenant's data
+  lives and resolves to a cell of that region. The root issuer and the control plane sit at `auth.ncodeid.net`, in the
+  dedicated control-plane cell, and carry no region label. A tenant of a dedicated cell, or a tenant that changes cell
+  within its region
+  ([ADR-1411](decisions/1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md)),
   keeps its issuer through an explicit DNS record for its hostname
-  ([#755](https://github.com/NCodeGroup/identity/issues/755)); custom domains are a separate decision
-  ([#756](https://github.com/NCodeGroup/identity/issues/756)).
+  ([#755](https://github.com/NCodeGroup/Identity/issues/755)); custom domains are a separate decision
+  ([#756](https://github.com/NCodeGroup/Identity/issues/756)).
 - **`mtls` is a sibling namespace, not `mtls.{tenant}.auth…`:** a wildcard covers one label only, so nesting would need a
   certificate per tenant.
 - **`manage` is separate from `auth`:** the management console is a confidential client with a BFF host and origin of
@@ -478,12 +479,14 @@ These are **planning estimates** from the hardware and the code; the load test b
 - **Bandwidth is not a cost driver.** Token responses are a few KB; even 1M interactive logins/month at ~500 KB of
   assets each is ~0.5 TB, below every vendor's included transfer.
 - **Multi-replica readiness:** Data Protection keys already persist to Postgres
-  ([ADR-1073](decisions/1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md); each key is encrypted under the platform
-  master key, whose root key lives outside the database —
-  [ADR-1235](decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md)); the DPoP nonce
-  and the DPoP-proof and client-assertion replay records go to Valkey once there is >1 replica — set the `valkey`
-  connection string ([ADR-1164](decisions/1164-replicas-share-expiring-keys-values-and-indexes-through-ports-with-in-process-and-valkey-adapters.md)); the
-  in-process job dispatcher does not coordinate across nodes (issue [#25](https://github.com/NCodeGroup/identity/issues/25)).
+  ([ADR-1073](decisions/1073-one-postgresql-database-holds-the-hosts-schema-and-key-ring-migrated-by-a-worker-and-drift-checked.md);
+  each key is encrypted under the platform master key, whose root key lives outside the database —
+  [ADR-1235](decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md));
+  the DPoP nonce and the DPoP-proof and client-assertion replay records go to Valkey once there is >1 replica — set the
+  `valkey` connection string
+  ([ADR-1164](decisions/1164-replicas-share-expiring-keys-values-and-indexes-through-ports-with-in-process-and-valkey-adapters.md));
+  the in-process job dispatcher does not coordinate across nodes (issue
+  [#25](https://github.com/NCodeGroup/Identity/issues/25)).
 
 **Measure before buying:** the k6 load test in [`benchmarks/load/`](../benchmarks/load/README.md) drives a tenant's
 token endpoint with generated-secret, `private_key_jwt` and supplied-secret client credentials, and `dotnet-counters` on
@@ -737,9 +740,9 @@ Decided in
 [ADR-1260](decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md),
 [ADR-1471](decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md) and
 [ADR-1479](decisions/1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md); provisioning
-the platform's root key and the cluster's access to it is [#177](https://github.com/NCodeGroup/identity/issues/177). The
+the platform's root key and the cluster's access to it is [#177](https://github.com/NCodeGroup/Identity/issues/177). The
 services compared below inform which one holds a cell's keys in its region
-([#845](https://github.com/NCodeGroup/identity/issues/845)).
+([#845](https://github.com/NCodeGroup/Identity/issues/845)).
 
 Every deployment needs one root key in a key management service (ADR-1235); it wraps the master keys that protect stored
 secrets and is called only when a replica first meets an owner. Remote signing, where a tenant's signing keys stay in a
@@ -747,7 +750,7 @@ key management service (ADR-1471), is the separate, per-request use priced below
 account that also holds the platform's OpenTofu state key. A cluster reaches it through web identity federation, which
 needs the cluster's service-account issuer to be publicly discoverable, because AWS IAM fetches the issuer's discovery
 document and JWKS; a cluster whose issuer is private needs IAM Roles Anywhere (issue
-[#177](https://github.com/NCodeGroup/identity/issues/177)) or the `local` provider. Google Cloud KMS, by contrast,
+[#177](https://github.com/NCodeGroup/Identity/issues/177)) or the `local` provider. Google Cloud KMS, by contrast,
 accepts an uploaded JWKS, so a private issuer is no obstacle there. The `azure-key-vault` and `google-cloud-kms`
 providers
 ([ADR-1260](decisions/1260-a-key-wrapper-is-one-open-contract-and-each-key-management-service-has-a-key-wrapper-package.md))
@@ -783,7 +786,7 @@ Design considerations for remote keys:
 
 Decided in
 [ADR-1521](decisions/1521-the-hosted-platform-runs-production-on-akamai-lke-in-washington-dc-and-its-lab-on-oci-oke-basic-in-phoenix.md);
-building it is [#132](https://github.com/NCodeGroup/identity/issues/132).
+building it is [#132](https://github.com/NCodeGroup/Identity/issues/132).
 
 The Visual Studio Professional subscription includes a **$50/month Azure credit**. Its offer terms (verified
 2026-10-18) match the intended use — **dev, test, and conformance only**:
@@ -824,7 +827,8 @@ VM prices exclude the OS managed disk (a few dollars per month, _(verify)_).
 | **Key Vault remote-key experiments** — Standard vault, EC P-256 software key                        | 100k test signatures ≈ **$1.50**        |
 | Always-on 3-node staging                                                                     | ~$120/mo + 120-hour rule → **doesn't fit** |
 
-**What Azure adds over the local Docker conformance harness ([#124](https://github.com/NCodeGroup/identity/issues/124)):**
+**What Azure adds over the local Docker conformance harness
+([#124](https://github.com/NCodeGroup/Identity/issues/124)):**
 
 - A **publicly reachable HTTPS OP**, which the OpenID Foundation's hosted conformance suite (official certification)
   needs; the local harness only targets `host.docker.internal`. Certification itself runs against production's
@@ -839,7 +843,8 @@ VM prices exclude the OS managed disk (a few dollars per month, _(verify)_).
   ([ADR-1471](decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)),
   including latency measurement.
 
-The plain nightly [#124](https://github.com/NCodeGroup/identity/issues/124) run needs no Azure at all — it runs in Docker on a GitHub-hosted runner.
+The plain nightly [#124](https://github.com/NCodeGroup/Identity/issues/124) run needs no Azure at all — it runs in
+Docker on a GitHub-hosted runner.
 
 **Automation:** a `workflow_dispatch` / scheduled GitHub Actions job authenticates with **GitHub OIDC federation**
 (no stored secret) → `tofu apply` (azurerm) → deploy → run the suite / load test → upload results → `tofu destroy`
@@ -851,7 +856,7 @@ janitor that destroys anything older than a few hours — that also keeps every 
 Decided in
 [ADR-1132](decisions/1132-platform-infrastructure-code-is-public-on-github-and-its-state-and-backups-live-in-aws.md) and
 [ADR-1133](decisions/1133-the-hosted-platform-runs-only-the-published-artifacts-it-offers-self-hosters.md); publishing
-the stacks and components is [#87](https://github.com/NCodeGroup/identity/issues/87).
+the stacks and components is [#87](https://github.com/NCodeGroup/Identity/issues/87).
 
 - **OpenTofu providers** exist for each of the platform's vendors: `linode/linode` (Akamai), `oracle/oci`,
   `hashicorp/aws`, `hashicorp/azurerm`, `cloudflare/cloudflare` (DNS, Email Routing) and `integrations/github`. Manual
@@ -923,7 +928,7 @@ the stacks and components is [#87](https://github.com/NCodeGroup/identity/issues
   tier
   ([ADR-1132](decisions/1132-platform-infrastructure-code-is-public-on-github-and-its-state-and-backups-live-in-aws.md)).
   A restore drill before launch and quarterly; written RPO / RTO targets
-  ([#845](https://github.com/NCodeGroup/identity/issues/845)).
+  ([#845](https://github.com/NCodeGroup/Identity/issues/845)).
 - **Cluster secrets** never sit in Git, plain or encrypted: each cluster's External Secrets Operator reads them from AWS
   Systems Manager Parameter Store, in the cell's AWS region under a KMS key of the cell's own, through web identity
   federation, and OpenTofu writes a secret it generates there without keeping it in state
@@ -968,7 +973,7 @@ on Common Paper's standard terms and reviewed by counsel before they take effect
 ([ADR-1529](decisions/1529-the-hosted-platforms-terms-dpa-and-privacy-policy-are-public-documents-built-on-common-papers-standard-terms.md)),
 and a subprocessor list (Akamai and the Aiven service behind its managed PostgreSQL, Cloudflare, Grafana Labs, and AWS,
 whose Amazon SES also sends the platform's mail, listed per region in
-[#859](https://github.com/NCodeGroup/identity/issues/859)); data residency is US-only (one US region) — EU customers
+[#859](https://github.com/NCodeGroup/Identity/issues/859)); data residency is US-only (one US region) — EU customers
 need a regional cell
 ([ADR-1411](decisions/1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md));
 an SLA no higher than a single-datacenter platform supports (~99.9%), until cells run across availability zones
@@ -1002,9 +1007,9 @@ its OpenTofu state, its backups and the KMS root keys of production and the lab 
   ([ADR-1414](decisions/1414-a-tenant-can-wrap-its-master-keys-under-a-root-key-it-controls.md),
   [ADR-1471](decisions/1471-a-tenants-signing-and-encryption-keys-can-be-held-in-a-key-management-service.md)) are
   reached through EKS Pod Identity, with no public service-account issuer to publish (issue
-  [#177](https://github.com/NCodeGroup/identity/issues/177)), and remote signing stays in-region.
+  [#177](https://github.com/NCodeGroup/Identity/issues/177)), and remote signing stays in-region.
 - **Compliance inheritance.** AWS's SOC 2, ISO 27001, PCI DSS and HIPAA-eligible services, and GovCloud for FedRAMP
-  buyers, shorten the platform's own SOC 2 work (issue [#844](https://github.com/NCodeGroup/identity/issues/844)).
+  buyers, shorten the platform's own SOC 2 work (issue [#844](https://github.com/NCodeGroup/Identity/issues/844)).
 - **Regions for residency.** Regional and sovereign cells ([ADR-1411](decisions/1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md))
   can be placed in AWS regions worldwide.
 - **Enterprise procurement and connectivity.** An AWS Marketplace listing lets enterprises buy against their committed
@@ -1205,7 +1210,7 @@ Cells are decided in
 [ADR-1411](decisions/1411-a-platform-is-a-global-directory-over-independent-cells-and-a-cells-tenants-share-one-database.md),
 their placement on clusters in
 [ADR-1521](decisions/1521-the-hosted-platform-runs-production-on-akamai-lke-in-washington-dc-and-its-lab-on-oci-oke-basic-in-phoenix.md),
-and the automation that provisions and runs them is [#845](https://github.com/NCodeGroup/identity/issues/845).
+and the automation that provisions and runs them is [#845](https://github.com/NCodeGroup/Identity/issues/845).
 
 ### The cell and its placement
 
@@ -1370,9 +1375,9 @@ sovereignty and bank exit plans ask for a regional, sovereign or dedicated cell 
 
 | Gap | Tracked by |
 |---|---|
-| A dedicated cell's tenants need DNS records that take precedence over the wildcard | [#755](https://github.com/NCodeGroup/identity/issues/755) |
+| A dedicated cell's tenants need DNS records that take precedence over the wildcard | [#755](https://github.com/NCodeGroup/Identity/issues/755) |
 | A dedicated cell's capacity rating comes from the load test's run on its dedicated-CPU nodes, which [§3](#3-compute-sizing) records | [ADR-1524](decisions/1524-a-dedicated-cells-capacity-rating-is-measured-by-the-repositorys-k6-test-on-dedicated-cpu-nodes.md) |
-| Infrastructure automation that stamps out one cell, with its node pool, database and DNS, and manages the fleet | [#845](https://github.com/NCodeGroup/identity/issues/845) |
+| Infrastructure automation that stamps out one cell, with its node pool, database and DNS, and manages the fleet | [#845](https://github.com/NCodeGroup/Identity/issues/845) |
 
 ## 13. Open decisions
 
@@ -1380,10 +1385,10 @@ Everything else on this page is decided in the record its section names.
 
 1. **The fleet model** — the cell inventory, the cell module, the release channels and the version-skew rule, where
    fleet telemetry lives, and operator access, recorded before the fleet is built
-   ([#845](https://github.com/NCodeGroup/identity/issues/845)).
+   ([#845](https://github.com/NCodeGroup/Identity/issues/845)).
 2. **The launch work** — what [§10](#10-pre-launch-considerations) lists under Operations, Security hardening, Business
    and legal, and Outbound email that is still to build, among them the restore drill's RPO and RTO targets
-   ([#845](https://github.com/NCodeGroup/identity/issues/845)), a dedicated cell's first capacity rating
+   ([#845](https://github.com/NCodeGroup/Identity/issues/845)), a dedicated cell's first capacity rating
    ([ADR-1524](decisions/1524-a-dedicated-cells-capacity-rating-is-measured-by-the-repositorys-k6-test-on-dedicated-cpu-nodes.md))
    and counsel's review of the [legal documents](legal/README.md)
    ([ADR-1529](decisions/1529-the-hosted-platforms-terms-dpa-and-privacy-policy-are-public-documents-built-on-common-papers-standard-terms.md)).

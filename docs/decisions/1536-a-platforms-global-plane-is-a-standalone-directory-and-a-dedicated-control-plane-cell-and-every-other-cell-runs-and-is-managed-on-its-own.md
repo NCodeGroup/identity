@@ -460,8 +460,8 @@ tokens with keys and authority replicated through the directory's change feed.**
   authority it does not own. A cell's management tenant signs only for the cell's own `CellAdmin` and tenant
   assignments.
 - **Only per-cell management issuers, with platform administrators federated into each.** It needs enterprise
-  connections ([#931](https://github.com/NCodeGroup/identity/issues/931),
-  [#64](https://github.com/NCodeGroup/identity/issues/64)) before a platform can be run, and loses the one sign-in that
+  connections ([#931](https://github.com/NCodeGroup/Identity/issues/931),
+  [#64](https://github.com/NCodeGroup/Identity/issues/64)) before a platform can be run, and loses the one sign-in that
   sees every team's tenants together. Rejected; such a connection can still be added to a cell's management tenant.
 - **The control-plane tenant placed through the directory like any tenant.** Placing it needs a global administrator's
   authority, which comes from that tenant, so the platform could not start. Rejected: the anchor is pinned in
@@ -544,8 +544,8 @@ tokens with keys and authority replicated through the directory's change feed.**
 - Every offline Job of the host chart carries the cell's directory client, its key included, and runs on an empty
   database in any order with the Deployment.
 - Key rollover and secret deletion keep working through any directory outage, because a tenant's key custody is a local
-  fence ([#944](https://github.com/NCodeGroup/identity/issues/944)). The work is
-  [#940](https://github.com/NCodeGroup/identity/issues/940).
+  fence ([#944](https://github.com/NCodeGroup/Identity/issues/944)). The work is
+  [#940](https://github.com/NCodeGroup/Identity/issues/940).
 - The records and documents that describe the control plane in a shared cell are rewritten
   in place to match it
   ([ADR-1508](1508-a-decision-record-is-rewritten-when-its-decision-changes-and-relates-only-to-template-records.md)):
@@ -586,11 +586,11 @@ tokens with keys and authority replicated through the directory's change feed.**
   [RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523) section 2.2,
   [RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449), [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707),
   [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700)
-- [#921](https://github.com/NCodeGroup/identity/issues/921), [#922](https://github.com/NCodeGroup/identity/issues/922)
-  and [#845](https://github.com/NCodeGroup/identity/issues/845) (the console's cells, its view of cells, and fleet
-  management); [#918](https://github.com/NCodeGroup/identity/issues/918),
-  [#919](https://github.com/NCodeGroup/identity/issues/919) and
-  [#933](https://github.com/NCodeGroup/identity/issues/933) (bootstrapping a control-plane cell with its directory);
-  [#955](https://github.com/NCodeGroup/identity/issues/955) (the first deployment of the global plane),
-  [#956](https://github.com/NCodeGroup/identity/issues/956) (the offline commands' topology) and
-  [#957](https://github.com/NCodeGroup/identity/issues/957) (a cell console creates its cell's tenants)
+- [#921](https://github.com/NCodeGroup/Identity/issues/921), [#922](https://github.com/NCodeGroup/Identity/issues/922)
+  and [#845](https://github.com/NCodeGroup/Identity/issues/845) (the console's cells, its view of cells, and fleet
+  management); [#918](https://github.com/NCodeGroup/Identity/issues/918),
+  [#919](https://github.com/NCodeGroup/Identity/issues/919) and
+  [#933](https://github.com/NCodeGroup/Identity/issues/933) (bootstrapping a control-plane cell with its directory);
+  [#955](https://github.com/NCodeGroup/Identity/issues/955) (the first deployment of the global plane),
+  [#956](https://github.com/NCodeGroup/Identity/issues/956) (the offline commands' topology) and
+  [#957](https://github.com/NCodeGroup/Identity/issues/957) (a cell console creates its cell's tenants)

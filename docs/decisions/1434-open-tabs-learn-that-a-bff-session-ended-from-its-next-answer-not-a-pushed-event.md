@@ -82,4 +82,4 @@ between tabs.**
   [ADR-1292](1292-the-bffs-cookie-authenticates-only-guarded-endpoints-which-refuse-cross-site-requests-and-reload-cookieless-navigations.md),
   [ADR-1293](1293-the-bff-ends-sessions-by-a-guarded-logout-form-post-and-by-back-channel-logout-through-indexes.md),
   [ADR-1438](1438-the-management-console-holds-no-token-and-reads-its-session-from-its-bff.md)
-- Issue [#523](https://github.com/NCodeGroup/identity/issues/523)
+- Issue [#523](https://github.com/NCodeGroup/Identity/issues/523)

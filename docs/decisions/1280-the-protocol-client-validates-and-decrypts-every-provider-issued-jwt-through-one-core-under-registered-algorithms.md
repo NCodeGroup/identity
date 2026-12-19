@@ -20,7 +20,7 @@ The NCode OP encrypts both the ID token and the logout token to a client that re
 `id_token_encrypted_response_alg`. A protocol client that registered encryption therefore cannot validate any token the
 OP sends it unless it decrypts. OpenID Connect Core §3.1.3.7 step 1 requires the client to decrypt an ID token with the
 key and algorithms it registered, and OpenID Connect Back-Channel Logout 1.0 §2.6 step 1 requires the same for a logout
-token (issue [#347](https://github.com/NCodeGroup/identity/issues/347)).
+token (issue [#347](https://github.com/NCodeGroup/Identity/issues/347)).
 
 The conventions require a received JWT to be validated only through `IJwtValidator` under an explicit allow-list of
 algorithms and keys
@@ -140,4 +140,4 @@ the client registered encryption, every token must be encrypted.**
   failure codes
 - [ADR-1301](1301-the-protocol-client-reads-userinfo-as-json-or-a-registered-jwt-under-the-familys-claim-mapping.md) —
   the UserInfo claim checks
-- Issue [#347](https://github.com/NCodeGroup/identity/issues/347)
+- Issue [#347](https://github.com/NCodeGroup/Identity/issues/347)

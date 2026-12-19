@@ -176,6 +176,6 @@ a key-wrapper package named for the service, `NCode.Identity.Secrets.<Vendor>`.*
 - [`AzureKeyVaultKeyWrapper`](../../src/NCode.Identity.Secrets.AzureKeyVault/AzureKeyVaultKeyWrapper.cs),
   [`GoogleCloudKmsKeyWrapper`](../../src/NCode.Identity.Secrets.GoogleCloudKms/GoogleCloudKmsKeyWrapper.cs) and
   [`AwsKmsKeyWrapper`](../../src/NCode.Identity.Secrets.AwsKms/AwsKmsKeyWrapper.cs) — the adapters.
-- Issue [#652](https://github.com/NCodeGroup/identity/issues/652).
+- Issue [#652](https://github.com/NCodeGroup/Identity/issues/652).
 - Google Cloud, "Verifying end-to-end data integrity" (CRC32C checksums on Cloud KMS requests and responses).
 - Microsoft, "Key types, algorithms, and operations" (Key Vault and Managed HSM wrap algorithms).

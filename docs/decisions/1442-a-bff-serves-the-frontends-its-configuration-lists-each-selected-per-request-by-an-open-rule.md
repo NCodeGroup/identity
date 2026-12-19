@@ -9,7 +9,7 @@
 A product often has several browser apps, such as a shop and its admin console, on several hosts or on several paths of
 one origin. Each is its own OAuth client: it has its own `client_id`, authentication method and key, scopes, callback,
 return URLs, security headers and remote APIs. Two of them on one origin must never share a session cookie, the rule
-that issue [#89](https://github.com/NCodeGroup/identity/issues/89) sets for the OP's own interactive surfaces
+that issue [#89](https://github.com/NCodeGroup/Identity/issues/89) sets for the OP's own interactive surfaces
 ([ADR-1193](1193-the-interactive-surface-uses-the-tenant-route-host-only-cookies-and-one-shared-single-page-bundle-helper.md)).
 
 A deployment that onboards browser apps while it runs, such as a multi-tenant SaaS that adds a tenant's frontend, adds,
@@ -184,5 +184,6 @@ effect only when the whole set is valid.**
   [ADR-1479](1479-a-protocol-clients-and-a-bffs-keys-can-be-held-in-a-key-management-service.md)
 - `src/NCode.Identity.Bff/Frontends/`, `src/NCode.Identity.Bff/Options/BffFrontendOptions.cs`,
   `src/NCode.Identity.Bff.Abstractions/IBffFrontendSelector.cs`
-- Issues [#89](https://github.com/NCodeGroup/identity/issues/89), [#123](https://github.com/NCodeGroup/identity/issues/123),
-  [#396](https://github.com/NCodeGroup/identity/issues/396) and [#602](https://github.com/NCodeGroup/identity/issues/602)
+- Issues [#89](https://github.com/NCodeGroup/Identity/issues/89),
+  [#123](https://github.com/NCodeGroup/Identity/issues/123), [#396](https://github.com/NCodeGroup/Identity/issues/396)
+  and [#602](https://github.com/NCodeGroup/Identity/issues/602)

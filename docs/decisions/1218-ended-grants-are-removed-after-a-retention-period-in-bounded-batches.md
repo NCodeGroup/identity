@@ -14,7 +14,7 @@ batch its own unit of work. This record applies it to grants.
 Every authorization code, token, rotation of a refresh token and session leaves a grant row, so without a removal the
 grants table grows without bound. Deleting a client or a tenant loads all of its grants into one unit of work
 ([ADR-1212](1212-deleting-a-client-resource-server-principal-or-tenant-removes-what-it-owns.md)), so the growth also
-makes the delete a larger unit of work (issue [#267](https://github.com/NCodeGroup/identity/issues/267)).
+makes the delete a larger unit of work (issue [#267](https://github.com/NCodeGroup/Identity/issues/267)).
 
 A grant that is revoked or expired is still read: a rotated refresh token that is presented again is a reuse
 ([ADR-1217](1217-a-reused-refresh-token-revokes-its-family-unless-it-is-a-retry-within-an-opt-in-interval.md)), and a
@@ -83,7 +83,7 @@ supports.**
   ([ADR-1223](1223-a-session-that-ends-unused-is-terminated-once-in-the-background.md)).
 - An operator sets the retention and the interval through configuration.
 - Every implementation of `IGrantStore` implements `RemoveEndedBeforeAsync`.
-- This implements issue [#267](https://github.com/NCodeGroup/identity/issues/267).
+- This implements issue [#267](https://github.com/NCodeGroup/Identity/issues/267).
 
 ## References
 

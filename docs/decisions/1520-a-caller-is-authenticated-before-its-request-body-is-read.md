@@ -95,7 +95,7 @@ parameters. An endpoint filter does only the work that follows binding.**
 
 ## References
 
-- [#863](https://github.com/NCodeGroup/identity/issues/863)
+- [#863](https://github.com/NCodeGroup/Identity/issues/863)
 - [ADR-1044](1044-the-management-api-authenticates-its-own-access-tokens-and-a-configured-client-bootstraps-the-first-globaladmin.md):
   the management API's access tokens
 - [ADR-1191](1191-a-management-request-is-authenticated-by-the-control-plane-tenant-and-scoped-by-its-routes-tenant.md):

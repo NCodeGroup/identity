@@ -8,7 +8,7 @@
 
 The design leaves one question open for hosts that render on the server
 ([`docs/backend-for-frontend.md`](../backend-for-frontend.md) §11 question 4, issue
-[#524](https://github.com/NCodeGroup/identity/issues/524)): how do Razor Pages, MVC and Blazor use the BFF session?
+[#524](https://github.com/NCodeGroup/Identity/issues/524)): how do Razor Pages, MVC and Blazor use the BFF session?
 
 Five facts shape the answer:
 
@@ -153,5 +153,5 @@ package that depends on nothing but the runtime.**
   [ADR-1500](1500-every-package-names-one-capability-under-the-ncode-identity-prefix-as-an-abstractions-and-implementation-pair.md),
   [ADR-1276](1276-the-oauth-and-openid-connect-wire-vocabulary-lives-in-a-dependency-free-package.md)
 - [RFC 10017](https://datatracker.ietf.org/doc/html/rfc10017)
-- Issues [#524](https://github.com/NCodeGroup/identity/issues/524) and
-  [#605](https://github.com/NCodeGroup/identity/issues/605)
+- Issues [#524](https://github.com/NCodeGroup/Identity/issues/524) and
+  [#605](https://github.com/NCodeGroup/Identity/issues/605)

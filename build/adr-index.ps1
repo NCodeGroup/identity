@@ -42,7 +42,7 @@
 .PARAMETER Repository
     The GitHub repository, as owner/name, that holds these records. A URL into another repository, or a citation
     written <owner>/<repo> ADR-NNNN whose line links into that repository, names that repository's record, so it is
-    not checked. Defaults to NCodeGroup/identity.
+    not checked. Defaults to NCodeGroup/Identity.
 
 .EXAMPLE
     ./build/adr-index.ps1
@@ -50,7 +50,7 @@
 [CmdletBinding()]
 param(
     [string]$Root = (Split-Path -Parent $PSScriptRoot),
-    [string]$Repository = 'NCodeGroup/identity'
+    [string]$Repository = 'NCodeGroup/Identity'
 )
 
 Set-StrictMode -Version Latest

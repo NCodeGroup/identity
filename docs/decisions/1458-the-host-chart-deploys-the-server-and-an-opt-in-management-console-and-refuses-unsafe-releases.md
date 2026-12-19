@@ -20,10 +20,11 @@ a public repository
 must never hold a secret.
 
 The management console is a host and an origin of its own
-([ADR-1437](1437-the-management-console-is-a-confidential-client-whose-own-bff-host-serves-only-the-console.md)). Its key rings are
-PEM files ([ADR-1439](1439-a-bff-loads-its-configured-key-rings-at-start-and-refuses-frontends-naming-an-unknown-ring.md)). Its image is built
-and published beside the host's, and an operator deploys both from one release. Issue
-[#610](https://github.com/NCodeGroup/identity/issues/610) asks for the console in the chart.
+([ADR-1437](1437-the-management-console-is-a-confidential-client-whose-own-bff-host-serves-only-the-console.md)). Its
+key rings are PEM files
+([ADR-1439](1439-a-bff-loads-its-configured-key-rings-at-start-and-refuses-frontends-naming-an-unknown-ring.md)). Its
+image is built and published beside the host's, and an operator deploys both from one release. Issue
+[#610](https://github.com/NCodeGroup/Identity/issues/610) asks for the console in the chart.
 
 ## Decision
 
@@ -142,4 +143,4 @@ release the host or the console would refuse.**
   [ADR-1437](1437-the-management-console-is-a-confidential-client-whose-own-bff-host-serves-only-the-console.md),
   [ADR-1439](1439-a-bff-loads-its-configured-key-rings-at-start-and-refuses-frontends-naming-an-unknown-ring.md)
 - `charts/ncode-identity-host`, `.github/workflows/host-chart.yml`
-- Issue [#610](https://github.com/NCodeGroup/identity/issues/610)
+- Issue [#610](https://github.com/NCodeGroup/Identity/issues/610)

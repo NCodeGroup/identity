@@ -154,7 +154,7 @@ hostname has to resolve to `<target>`'s ingress. Write an explicit DNS record fo
 `<tenant>.mtls.<region>.ncodeid.net`, when the tenant publishes one. The record names `<target>`'s ingress and takes
 precedence over the region's wildcard record. On the NCode hosted platform the OpenTofu pipeline of the infrastructure
 repository is the only writer of DNS ([hosting analysis](hosting-analysis.md#domains-and-dns),
-[#755](https://github.com/NCodeGroup/identity/issues/755)). `<target>`'s ingress has to serve a certificate for the
+[#755](https://github.com/NCodeGroup/Identity/issues/755)). `<target>`'s ingress has to serve a certificate for the
 hostname, as it does for the other tenants of its region.
 
 **Verify:** the hostname resolves to `<target>`'s ingress from outside the platform. A resolver that caches the

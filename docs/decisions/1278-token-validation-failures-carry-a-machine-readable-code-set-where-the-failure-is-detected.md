@@ -89,4 +89,4 @@ vocabularies and where each code is set.
   ID-token validator
 - [ADR-1274](1274-the-protocol-client-validates-logout-tokens-and-records-each-only-after-the-client-handles-it.md): the
   logout-token validator
-- Issue [#343](https://github.com/NCodeGroup/identity/issues/343)
+- Issue [#343](https://github.com/NCodeGroup/Identity/issues/343)

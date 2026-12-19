@@ -54,7 +54,7 @@ package of that product at that release in `Directory.Packages.props`.**
 - [ADR-1544](1544-ncode-identity-references-the-ncode-jose-product-only-as-packages-from-nuget-org.md) — the product as
   packages
 - [`Directory.Packages.props`](../../Directory.Packages.props) — the pins
-- [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)
-- [#1047](https://github.com/NCodeGroup/identity/issues/1047) (builds it)
-- [#1106](https://github.com/NCodeGroup/identity/issues/1106) (pins NCode.Secrets)
-- [#1143](https://github.com/NCodeGroup/identity/issues/1143) (takes NCode.Jose 1.0.0)
+- [#1012](https://github.com/NCodeGroup/Identity/issues/1012) (this decision)
+- [#1047](https://github.com/NCodeGroup/Identity/issues/1047) (builds it)
+- [#1106](https://github.com/NCodeGroup/Identity/issues/1106) (pins NCode.Secrets)
+- [#1143](https://github.com/NCodeGroup/Identity/issues/1143) (takes NCode.Jose 1.0.0)

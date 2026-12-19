@@ -33,18 +33,18 @@ The host refuses to start when an endpoint's BFF metadata is incomplete. `servic
 
 ## Documentation
 
-- [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
+- [NCode.Identity](https://github.com/NCodeGroup/Identity#readme), the family's overview: what it is, its packages and
   how they compose.
-- [Backend for frontend](https://github.com/NCodeGroup/identity/blob/main/docs/backend-for-frontend.md)
-- [ADR-1290](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1290-the-bff-keeps-each-session-as-an-encrypted-server-side-record-under-a-cookie-handle.md):
+- [Backend for frontend](https://github.com/NCodeGroup/Identity/blob/main/docs/backend-for-frontend.md)
+- [ADR-1290](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1290-the-bff-keeps-each-session-as-an-encrypted-server-side-record-under-a-cookie-handle.md):
   the BFF keeps each session as an encrypted server-side record under a cookie handle.
-- [ADR-1381](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1381-the-bff-serves-client-and-exchanged-tokens-without-a-lease-and-forwards-remote-apis-through-yarp.md):
+- [ADR-1381](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1381-the-bff-serves-client-and-exchanged-tokens-without-a-lease-and-forwards-remote-apis-through-yarp.md):
   the BFF serves client and exchanged tokens without a lease and forwards remote APIs through YARP.
-- [ADR-1382](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1382-the-bffs-browser-security-headers-and-its-client-key-endpoint-are-each-opt-in-for-the-host.md):
+- [ADR-1382](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1382-the-bffs-browser-security-headers-and-its-client-key-endpoint-are-each-opt-in-for-the-host.md):
   the BFF's browser security headers and its client key endpoint are each opt-in.
-- [ADR-1433](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1433-a-bff-host-checks-every-endpoints-bff-metadata-at-start-and-again-whenever-the-endpoints-change.md):
+- [ADR-1433](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1433-a-bff-host-checks-every-endpoints-bff-metadata-at-start-and-again-whenever-the-endpoints-change.md):
   a BFF host checks every endpoint's BFF metadata at start.
-- [ADR-1442](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1442-a-bff-serves-the-frontends-its-configuration-lists-each-selected-per-request-by-an-open-rule.md):
+- [ADR-1442](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1442-a-bff-serves-the-frontends-its-configuration-lists-each-selected-per-request-by-an-open-rule.md):
   a BFF serves the frontends its configuration lists, each selected per request by an open rule.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
-  ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
+  ([ADR-1025](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).

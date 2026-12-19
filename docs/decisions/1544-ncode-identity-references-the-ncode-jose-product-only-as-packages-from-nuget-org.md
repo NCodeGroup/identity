@@ -46,5 +46,5 @@ of its code.**
 - [ADR-1545](1545-ncode-identity-takes-the-ncode-jose-and-ncode-secrets-products-releases-through-directory-packages-props.md) — the
   product's releases
 - [`Directory.Packages.props`](../../Directory.Packages.props) — the pins
-- [#1012](https://github.com/NCodeGroup/identity/issues/1012) (this decision)
-- [#1047](https://github.com/NCodeGroup/identity/issues/1047) (builds it)
+- [#1012](https://github.com/NCodeGroup/Identity/issues/1012) (this decision)
+- [#1047](https://github.com/NCodeGroup/Identity/issues/1047) (builds it)

@@ -200,8 +200,8 @@ against the SHA-256 its lock pins. Each web app carries copies of the kit's brow
   [NCodeGroup/brand ADR-1009](https://github.com/NCodeGroup/brand/blob/v0.25.0/docs/decisions/1009-a-release-carries-an-attested-archive-and-vendor-brand-verifies-it-before-writing.md)
   — the kit writer, vendoring from a tagged release, and the attested archive.
 - [`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md) — Inter's copyright and license.
-- Issue [#737](https://github.com/NCodeGroup/identity/issues/737)
-- Issue [#856](https://github.com/NCodeGroup/identity/issues/856)
+- Issue [#737](https://github.com/NCodeGroup/Identity/issues/737)
+- Issue [#856](https://github.com/NCodeGroup/Identity/issues/856)
 - [ADR-1236](1236-a-password-is-judged-by-one-policy-wherever-it-is-set.md) — the bundled list that set the practice for
   third-party material: a pinned source, a script that verifies its SHA-256, and a notice.
 - [ADR-1248](1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md) — the

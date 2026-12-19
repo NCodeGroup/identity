@@ -38,7 +38,7 @@ cluster; the lab runs on OCI OKE Basic in Phoenix inside the free allowance; AWS
    nodes in the same datacenter, with daily backups kept 14 days and point-in-time recovery, beside the nightly
    encrypted off-vendor dump of ADR-1132; Valkey in the cluster (primary, replica, three Sentinels); the root key in AWS
    KMS in the platform's account, in a cloud region the cell's `Cell:CloudRegions` lists (ADR-1134 point 14), reached
-   through web identity federation ([#177](https://github.com/NCodeGroup/identity/issues/177)). It costs $95 a month (4
+   through web identity federation ([#177](https://github.com/NCodeGroup/Identity/issues/177)). It costs $95 a month (4
    × $12 + $10 + $37).
 2. **The control plane follows the plans.** The developer-plan cluster runs LKE's default single-replica control plane:
    free plans carry no SLA, and pods keep serving when it fails. Before the first paid plan a new cluster is created
@@ -50,7 +50,7 @@ cluster; the lab runs on OCI OKE Basic in Phoenix inside the free allowance; AWS
 3. **The lab.** An OCI Pay-As-You-Go tenancy with home region `us-phoenix-1`; OKE Basic, whose control plane is free; 2
    × Ampere A1 (1 OCPU / 6 GB) in two availability domains, inside the free allowance ($0); the free network load
    balancer; CloudNativePG and Valkey in the cluster; the root key in AWS KMS in the platform's account
-   ([#177](https://github.com/NCodeGroup/identity/issues/177)); arm64. It takes release candidates, runs the deployment
+   ([#177](https://github.com/NCodeGroup/Identity/issues/177)); arm64. It takes release candidates, runs the deployment
    posture and never hosts a customer tenant (ADR-1495).
 4. **Development and ephemeral runs.** Daily development runs on the developer's machine (the Aspire stack,
    [ADR-1071](1071-the-aspire-apphost-runs-the-local-stack-in-health-gated-order-after-checking-the-frontend-toolchain.md))
@@ -59,7 +59,7 @@ cluster; the lab runs on OCI OKE Basic in Phoenix inside the free allowance; AWS
    ([ADR-1370](1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md)).
    Runs that need a public OP, three or more nodes or an Azure service (the OpenID Foundation's hosted suite, load
    tests, topology rehearsals, Key Vault experiments) run on Azure through the Visual Studio credit, created and
-   destroyed per run ([#132](https://github.com/NCodeGroup/identity/issues/132)). Certification runs against
+   destroyed per run ([#132](https://github.com/NCodeGroup/Identity/issues/132)). Certification runs against
    production's `conformance` tenant (ADR-1495).
 5. **Shared foundations.** AWS `us-west-2` holds state, backups and vendor tokens (ADR-1132); Cloudflare hosts DNS
    (ADR-1495); GitHub holds source, CI and images (ADR-1133).
@@ -109,15 +109,15 @@ cluster; the lab runs on OCI OKE Basic in Phoenix inside the free allowance; AWS
   plane costs $60 a month.
 - The developer-plan bill is about $98–99 a month: production $95, the lab $0, KMS keys about $2–3 and S3 about $1.
 - `NCodeGroup/identity-platform` builds the `akamai` and `oci` stacks from the LKE, Akamai PostgreSQL, OKE and Flux
-  components ([#87](https://github.com/NCodeGroup/identity/issues/87)). The fleet's cell module serves Akamai first and
-  AWS next ([#845](https://github.com/NCodeGroup/identity/issues/845)). Under ADR-1133's support tiers, Akamai and OCI
+  components ([#87](https://github.com/NCodeGroup/Identity/issues/87)). The fleet's cell module serves Akamai first and
+  AWS next ([#845](https://github.com/NCodeGroup/Identity/issues/845)). Under ADR-1133's support tiers, Akamai and OCI
   are the cluster vendors whose components are supported, beside the components of the platform's other vendors, such as
   AWS and Cloudflare.
 - The lab is arm64 with CloudNativePG and production is amd64 with managed PostgreSQL, so the images are multi-arch
   ([ADR-1248](1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md))
   and each release is verified on the `canary` tenant (ADR-1495).
 - The subprocessors are Akamai (with Aiven behind its managed PostgreSQL), Cloudflare, Grafana Labs and AWS, whose
-  Amazon SES also sends the platform's mail ([#859](https://github.com/NCodeGroup/identity/issues/859),
+  Amazon SES also sends the platform's mail ([#859](https://github.com/NCodeGroup/Identity/issues/859),
   [ADR-1528](1528-the-hosted-platform-sends-its-mail-through-amazon-ses-in-each-cells-region-from-mail-ncodeid-net.md)).
 - The hosting analysis keeps the sizing, the capacity, the chosen vendors' prices and the AWS growth path.
 
@@ -147,9 +147,9 @@ cluster; the lab runs on OCI OKE Basic in Phoenix inside the free allowance; AWS
   the environment model and the platform's domains.
 - [ADR-1530](1530-cells-on-aws-run-on-eks-from-the-published-chart-across-three-zones-with-spot-above-an-on-demand-floor.md):
   the shape of a cell on AWS.
-- Issues [#87](https://github.com/NCodeGroup/identity/issues/87),
-  [#132](https://github.com/NCodeGroup/identity/issues/132), [#177](https://github.com/NCodeGroup/identity/issues/177),
-  [#845](https://github.com/NCodeGroup/identity/issues/845) and
-  [#859](https://github.com/NCodeGroup/identity/issues/859).
+- Issues [#87](https://github.com/NCodeGroup/Identity/issues/87),
+  [#132](https://github.com/NCodeGroup/Identity/issues/132), [#177](https://github.com/NCodeGroup/Identity/issues/177),
+  [#845](https://github.com/NCodeGroup/Identity/issues/845) and
+  [#859](https://github.com/NCodeGroup/Identity/issues/859).
 - Akamai: [HA control plane](https://techdocs.akamai.com/cloud-computing/docs/high-availability-ha-control-plane-on-lke)
   page.

@@ -8,7 +8,7 @@
 
 A Valkey operator writes the server's address and password to a Secret of its own, and it writes no StackExchange.Redis
 connection string. A host that reads one finished connection string leaves two facts for the deployer (issue
-[#780](https://github.com/NCodeGroup/identity/issues/780)):
+[#780](https://github.com/NCodeGroup/Identity/issues/780)):
 
 - **A hand-built copy goes stale.** The deployer assembles a connection string from the operator's parts and stores it
   in the Secret that `valkey.existingSecret` and `managementConsole.valkey.existingSecret` name. That Secret holds a
@@ -66,7 +66,7 @@ the `ConfigurationOptions` from the parts itself, so a password stays a password
 
 ## References
 
-- Issue [#780](https://github.com/NCodeGroup/identity/issues/780)
+- Issue [#780](https://github.com/NCodeGroup/Identity/issues/780)
 - [ADR-1509](1509-the-host-chart-passes-a-postgres-operators-secret-as-the-connections-parts-and-the-host-assembles-the-npgsql-connection.md)
 - [ADR-1458](1458-the-host-chart-deploys-the-server-and-an-opt-in-management-console-and-refuses-unsafe-releases.md)
 - [ADR-1164](1164-replicas-share-expiring-keys-values-and-indexes-through-ports-with-in-process-and-valkey-adapters.md)

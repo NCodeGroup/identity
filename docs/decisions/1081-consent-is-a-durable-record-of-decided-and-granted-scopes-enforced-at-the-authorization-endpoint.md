@@ -106,4 +106,4 @@ requested scopes narrowed to the granted subset.**
 - [ADR-1380](1380-logout-ends-the-session-found-in-server-state-confirmed-when-unsure-and-notifies-relying-parties.md): the session whose logout leaves consent in place
 - [ADR-1212](1212-deleting-a-client-resource-server-principal-or-tenant-removes-what-it-owns.md),
   [ADR-1229](1229-a-blocked-disabled-or-deleted-end-user-loses-its-sessions-and-is-refused-with-access-denied.md)
-- Issue [#40](https://github.com/NCodeGroup/identity/issues/40)
+- Issue [#40](https://github.com/NCodeGroup/Identity/issues/40)

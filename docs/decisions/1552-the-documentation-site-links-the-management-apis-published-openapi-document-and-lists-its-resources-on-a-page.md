@@ -59,4 +59,4 @@ the management API's resources, one per tag; the site draws no OpenAPI document.
   — the Reference section
 - [NCodeGroup/docs ADR-1000](https://github.com/NCodeGroup/docs/blob/v0.25.1/docs/decisions/1000-library-sites-are-built-with-astro-starlight-core-only.md)
   — Starlight core alone
-- [#1088](https://github.com/NCodeGroup/identity/issues/1088) (this decision)
+- [#1088](https://github.com/NCodeGroup/Identity/issues/1088) (this decision)

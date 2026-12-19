@@ -7,7 +7,7 @@
 ## Context
 
 Before it onboards customers, the hosted platform needs terms of service, a data processing agreement and a privacy
-policy, beside the per-region subprocessor list ([#859](https://github.com/NCodeGroup/identity/issues/859)) and an SLA
+policy, beside the per-region subprocessor list ([#859](https://github.com/NCodeGroup/Identity/issues/859)) and an SLA
 no higher than a single-datacenter platform supports
 ([ADR-1521](1521-the-hosted-platform-runs-production-on-akamai-lke-in-washington-dc-and-its-lab-on-oci-oke-basic-in-phoenix.md)).
 Forces:
@@ -89,5 +89,5 @@ policy of the platform's own; counsel reviews all three before they take effect.
   [ADR-1527](1527-the-hosted-platform-keeps-audit-records-for-90-days-and-a-customer-exports-them-through-the-management-api.md)
 - Common Paper's [Cloud Service Agreement 3.0](https://commonpaper.com/standards/cloud-service-agreement/3.0) and
   [DPA 1.1](https://commonpaper.com/standards/data-processing-agreement/1.1).
-- Issues [#859](https://github.com/NCodeGroup/identity/issues/859) and
-  [#912](https://github.com/NCodeGroup/identity/issues/912).
+- Issues [#859](https://github.com/NCodeGroup/Identity/issues/859) and
+  [#912](https://github.com/NCodeGroup/Identity/issues/912).

@@ -7,11 +7,10 @@
 ## Context
 
 A bearer access token authorizes whoever holds it, so a token leaked from a log, a proxy, a browser or a compromised
-resource server can be replayed by anyone. Current guidance
-([RFC 9700](https://www.rfc-editor.org/rfc/rfc9700), the FAPI security profiles, issue
-[#54](https://github.com/NCodeGroup/identity/issues/54)) steers high-value deployments toward sender-constrained
-(proof-of-possession) tokens, which are cryptographically bound to a key the legitimate client holds. Two standardized
-mechanisms exist:
+resource server can be replayed by anyone. Current guidance ([RFC 9700](https://www.rfc-editor.org/rfc/rfc9700), the
+FAPI security profiles, issue [#54](https://github.com/NCodeGroup/Identity/issues/54)) steers high-value deployments
+toward sender-constrained (proof-of-possession) tokens, which are cryptographically bound to a key the legitimate client
+holds. Two standardized mechanisms exist:
 
 - **DPoP** ([RFC 9449](https://www.rfc-editor.org/rfc/rfc9449)) works at the application layer. The client signs a
   per-request proof JWT (`typ: dpop+jwt`) with a key it generates and embeds the public JWK in the proof header. The
@@ -143,7 +142,7 @@ codes are `invalid_dpop_proof` and `use_dpop_nonce`.
 ## Consequences
 
 - Access tokens are DPoP- or certificate-bound end to end, from issuance through the refresh grant's persistence to
-  resource-server validation, which satisfies a core FAPI ([#54](https://github.com/NCodeGroup/identity/issues/54))
+  resource-server validation, which satisfies a core FAPI ([#54](https://github.com/NCodeGroup/Identity/issues/54))
   prerequisite.
 - The public surface is the `IProofOfPossessionService`, `IClientCertificateResolver`, `IDPoPProofReplayCache` and
   `IDPoPNonceService` seams, the `TokenConfirmation` and `ProofOfPossessionBinding` models, the
@@ -160,8 +159,8 @@ codes are `invalid_dpop_proof` and `use_dpop_nonce`.
 - [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449) (DPoP), [RFC 8705](https://www.rfc-editor.org/rfc/rfc8705)
   (mutual TLS), [RFC 7638](https://www.rfc-editor.org/rfc/rfc7638) (JWK thumbprint) and
   [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) (Security BCP).
-- Issue [#54](https://github.com/NCodeGroup/identity/issues/54) (FAPI) and issue
-  [#256](https://github.com/NCodeGroup/identity/issues/256) (the DPoP requirement setting).
+- Issue [#54](https://github.com/NCodeGroup/Identity/issues/54) (FAPI) and issue
+  [#256](https://github.com/NCodeGroup/Identity/issues/256) (the DPoP requirement setting).
 - [ADR-1001](1001-behavior-is-a-service-a-strategy-collection-or-a-mediator-seam-chosen-by-one-ladder.md),
   [ADR-1164](1164-replicas-share-expiring-keys-values-and-indexes-through-ports-with-in-process-and-valkey-adapters.md),
   [ADR-1165](1165-a-tenants-stored-issuer-is-its-single-origin-and-its-mtls-alias-a-routed-second-host.md),

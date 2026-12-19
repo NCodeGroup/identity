@@ -30,12 +30,12 @@ opt-in capabilities, such as the interactive surface, local accounts and instanc
 
 ## Documentation
 
-- [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
+- [NCode.Identity](https://github.com/NCodeGroup/Identity#readme), the family's overview: what it is, its packages and
   how they compose.
-- [First deployed instance](https://github.com/NCodeGroup/identity/blob/main/docs/first-deployed-instance.md)
-- [ADR-1370](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md):
+- [First deployed instance](https://github.com/NCodeGroup/Identity/blob/main/docs/first-deployed-instance.md)
+- [ADR-1370](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1370-a-host-runs-the-deployment-posture-unless-configured-for-local-development-and-always-names-its-root-key-provider.md):
   a host runs the deployment posture unless configured for local development and always names its root key provider.
-- [ADR-1501](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md):
+- [ADR-1501](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1501-a-projects-top-level-folder-and-name-say-whether-it-ships-and-what-it-is.md):
   a project's top-level folder and name say whether it ships and what it is.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
-  ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
+  ([ADR-1025](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).

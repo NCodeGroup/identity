@@ -175,8 +175,8 @@ by SHA-256, and `createAppTheme` builds each surface's theme from them.**
 - NCode Brand's
   [`guidelines/12-applying.md`](https://github.com/NCodeGroup/brand/blob/v0.25.0/guidelines/12-applying.md) — applying
   Instrument.
-- Issue [#861](https://github.com/NCodeGroup/identity/issues/861)
-- Issue [#862](https://github.com/NCodeGroup/identity/issues/862)
+- Issue [#861](https://github.com/NCodeGroup/Identity/issues/861)
+- Issue [#862](https://github.com/NCodeGroup/Identity/issues/862)
 - [ADR-1064](1064-one-frontend-platform-of-shared-packages-and-thin-app-shells-serves-every-web-surface.md)
 - [ADR-1151](1151-every-frontend-workspace-builds-and-tests-from-one-preset-that-fails-on-warnings-and-oversized-chunks.md)
 - [ADR-1248](1248-the-host-console-and-directory-images-are-chiseled-non-root-multi-arch-digest-pinned-and-log-one-line-json.md)

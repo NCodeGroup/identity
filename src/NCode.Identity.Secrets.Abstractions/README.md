@@ -20,13 +20,13 @@ wrapper and the verifier schemes, and each key management service adapter regist
 
 ## Documentation
 
-- [NCode.Identity](https://github.com/NCodeGroup/identity#readme), the family's overview: what it is, its packages and
+- [NCode.Identity](https://github.com/NCodeGroup/Identity#readme), the family's overview: what it is, its packages and
   how they compose.
-- [Encryption at rest](https://github.com/NCodeGroup/identity/blob/main/docs/capabilities/encryption-at-rest.md)
-- [ADR-1235](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md):
+- [Encryption at rest](https://github.com/NCodeGroup/Identity/blob/main/docs/capabilities/encryption-at-rest.md)
+- [ADR-1235](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1235-stored-secrets-and-grant-payloads-are-protected-by-a-key-hierarchy-under-an-external-root-key.md):
   stored secrets and grant payloads are protected by a key hierarchy under an external root key.
-- [ADR-1539](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-secrets-key-model-and-neither-product-references-it.md):
+- [ADR-1539](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1539-secrets-management-is-ncode-identity-secrets-abstractions-over-the-ncode-secrets-key-model-and-neither-product-references-it.md):
   secrets management is NCode.Identity.Secrets.Abstractions over the NCode.Secrets key model, and neither product
   references it.
 - NCode.Identity is pre-release: its API, settings and stored formats change without a deprecation cycle
-  ([ADR-1025](https://github.com/NCodeGroup/identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
+  ([ADR-1025](https://github.com/NCodeGroup/Identity/blob/main/docs/decisions/1025-the-family-is-greenfield-and-pre-release-tracks-its-public-api-and-models-auth0-parity-plus.md)).
